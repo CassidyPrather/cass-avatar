@@ -7,7 +7,8 @@ using UnityEngine;
 namespace Wirenook.Meta.Editor
 {
     /// <summary>
-    /// Import settings for the meta figure's model and textures, applied in
+    /// Import settings for the meta figure's models (the plain one and
+    /// each look, <see cref="MetaBuild.IsModel"/>) and textures, applied in
     /// code on every import like the robot's (BotModelImporter).
     ///
     /// The skeleton is cass's by name, less the eyes and the jaw, which is
@@ -18,7 +19,7 @@ namespace Wirenook.Meta.Editor
     public sealed class MetaModelImporter : AssetPostprocessor
     {
         /// <summary>Bump to make Unity re-import the model after these rules change.</summary>
-        public override uint GetVersion() => 1;
+        public override uint GetVersion() => 2;
 
         private string Path => assetPath.Replace('\\', '/');
 
@@ -40,7 +41,7 @@ namespace Wirenook.Meta.Editor
 
         private void OnPreprocessModel()
         {
-            if (Path != MetaBuild.ModelPath) return;
+            if (!MetaBuild.IsModel(Path)) return;
             var importer = (ModelImporter)assetImporter;
             importer.importCameras = false;
             importer.importLights = false;
@@ -112,7 +113,7 @@ namespace Wirenook.Meta.Editor
 
         private void OnPostprocessModel(GameObject root)
         {
-            if (Path != MetaBuild.ModelPath) return;
+            if (!MetaBuild.IsModel(Path)) return;
             // Exported materials are only names; each maps to the generated material of the same name.
             foreach (var renderer in root.GetComponentsInChildren<Renderer>(true))
             {

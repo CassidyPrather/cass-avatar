@@ -3,7 +3,8 @@
 A low-polygon game master in a hooded robe, in the wirenook.net style of the
 robot (`blender/bot/`): flat faces, pixels painted on instead of detail
 modelled. The hood is deep and there is nothing in it: no face, no visemes,
-no shape keys. Over the shoulders a short mantle with a sigil on the back;
+no shape keys. It also comes in two looks with a theatre mask in the hood
+(see [Looks](#looks)). Over the shoulders a short mantle with a sigil on the back;
 under it a long robe with a stole of runes down the front, a belt with a
 book and a pouch, wide sleeves, wrapped hands and boots. Every vertex and
 texel is made by the scripts in this folder; nothing is modelled by hand and
@@ -13,8 +14,8 @@ the cass avatar's humanoid bone names.
 | | |
 | --- | --- |
 | Mesh | `Body`, one skinned mesh with one material, `meta` |
-| Triangles | 1,878 (limit 5,000) |
-| Vertices | 1,043 in Blender |
+| Triangles | 1,878 (limit 5,000); 2,134 in the look `comedy`, 2,010 in `tragedy` |
+| Vertices | 1,043 in Blender; 1,210 and 1,140 |
 | Bones | 56 (limit 60): 51 humanoid, `HeadVisual`, and 4 that only sway |
 | Shape keys | none |
 | Textures | `meta-atlas.png`, `meta-atlas-emission.png`, `meta-atlas-tint.png`, 256 x 256, for point filtering; 148 rows are used |
@@ -30,14 +31,17 @@ BLENDER="/c/Program Files/Blender Foundation/Blender 5.0/blender.exe"
 "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$PWD/blender/meta/export_meta.py"    # validate, export, read back
 "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$PWD/blender/meta/render_meta.py"    # pictures in dist/meta-review/
 "$BLENDER" -b --factory-startup blender/meta/meta.blend --python "$PWD/blender/meta/meta_validate.py" # validate only
+# and each look, after the plain figure: the same three with `-- --look comedy`, `-- --look tragedy`
 ```
 
 Each exits non-zero on any error. `build_meta.py --force` overwrites a
 `.blend` that was edited by hand; `--draft` saves one that fails validation.
 `render_meta.py -- --only idle,hues` renders some of the sheets (`rest`,
-`idle`, `head`, `hands`, `point`, `walk`, `sit`, `reach`, `arms`, `hues`);
-`--tag=-before` adds a suffix to their names, to keep a sheet from before
-a change. `META_PACKAGE=dist/staging` in the environment sends everything
+`idle`, `head`, `hands`, `fists`, `far`, `point`, `walk`, `sit`, `reach`,
+`arms`, `hues`); `--tag=-before` adds a suffix to their names, to keep a
+sheet from before a change, and `--look` adds the look's name. `far` is the
+figure as tall on the screen as it is at ten metres and at twenty, each
+pixel drawn large: what a look has to be told apart by. `META_PACKAGE=dist/staging` in the environment sends everything
 the build and the export write under the package to that folder instead,
 for work in progress while Unity is busy or must not see it; a `.blend`
 built that way refers to the textures there (`--output` and `--blend`
@@ -52,10 +56,10 @@ name it).
 | `meta_geo.py` | What cloth needs on top of the robot's kit: mirrored halves welded into one solid, strips and fans turned outward by an interior point, paints that know the face they are painting, and parts drawn as worn and stored as they rest. |
 | `meta_pose.py` | Poses of the arms as turns of bones: the ends of what a player does. The `arms` sheet and the validator share them. |
 | `meta_spec.py` | Paths, names, the humanoid map, the extra bones and the signature colour. |
-| `meta_validate.py` | Checks an open `.blend` against the contract below, and poses it to see that no sleeve comes through the mantle. The build and the export both gate on it. |
+| `meta_validate.py` | Checks an open `.blend` against the contract below, and poses it to see that no sleeve comes through the mantle and that no two faces would flicker (`blender/bot/bot_overlap.py`). The build and the export both gate on it. |
 | `export_meta.py` | Exports the FBX and verifies the file. |
 | `render_meta.py` | Review sheets: views, close-ups, poses, and the signature colour turned to other hues. |
-| `meta.blend` | Generator output, stamped like `cass.blend`. Do not edit; change the scripts. |
+| `meta.blend`, `meta-comedy.blend`, `meta-tragedy.blend` | Generator output, stamped like `cass.blend`: the plain figure and each look. Do not edit; change the scripts. |
 
 Everything else the build writes goes under `meta_spec.PACKAGE`, which is
 the avatar's package, `Packages/net.wirenook.meta-avatar`: `Textures/`,
@@ -112,7 +116,13 @@ under the mirror, `.L` and `.R` are swapped in whatever it returns.
 - **The sleeves** widen to a cuff that hangs lower than it rises, hollow
   like the hood, with the wrapped wrist coming out of the dark.
 - The hands, the boots, the belt's buckle, the book and the pouch are
-  rigid solids, one bone each, as on the robot.
+  rigid solids, one bone each, as on the robot. Each segment of a finger
+  is a step smaller than the one before it, no two neighbouring fingers
+  are one thickness, and the toe of a boot is a step narrower than the
+  boot: boxes of one size hinged about the middle of the face they share
+  keep their sides in one plane however far the hinge turns, and where
+  they then overlap the sides flicker (z-fighting). Before 2026-11-27 the
+  fingers and the toes did.
 
 A paint is given the face it paints: where each corner lies on its canvas.
 That is how the mantle's trim follows an edge that slopes, how a fold
@@ -122,6 +132,39 @@ placed on their island so that the seam is a texel boundary.
 
 The build is deterministic: no randomness, no iteration over sets, and a PNG
 writer without metadata.
+
+## Looks
+
+A look is the same figure dressed otherwise: `meta_spec.LOOKS`. Each is a
+model of its own on the same skeleton, with the same one mesh `Body`, the
+same material and the same atlas, saved as `meta-<look>.blend` and exported
+as `BlenderExports/meta-<look>.fbx`. Every build paints every look into the
+one atlas, so the three can be built in any order and the textures come
+out the same. In Unity a variant names a look as its `wardrobe` in
+`Spec/variants.json` and its build exchanges the mesh by name
+(`MetaBuildPlugin`, as cass's does for its wardrobes); `Spec/model.json`
+lists the looks. They are named for what is worn and not for who wears
+it: which avatar wears which is that file's to say.
+
+Both looks put a theatre mask in the hood, 5.5 pixels behind the plane of
+its rim and 4 in front of its black back, on `HeadVisual`. A mask is a thin
+bowed plate with the eyes and the mouth **cut out**, so that the dark of
+the hood shows through. Cut and not painted because a spectre is drawn in
+one colour (and on a phone as a flat glow), and there the holes are all
+that is left of a face. `meta_model.MASKS` gives each as its left half: an
+outline, the holes, and the heights and columns where the plate folds; the
+picture is one island, a texel to a pixel seen from in front.
+
+| Look | Mask | Else |
+| --- | --- | --- |
+| `comedy` | The laughing one: round and wide, ivory, arched eyes lit round their edges in the signature colour, a broad open crescent of a mouth, brass brows and lips, a jewel on the forehead. 256 triangles. | The mantle, as on the plain figure. |
+| `tragedy` | The weeping one: long and narrow, pale and cold, eyes drooping to the outside, a tear in the signature colour under each, the mouth drawn down. 232 triangles. | No mantle (`meta_model.CAPED`): the robe and the cowl alone, so that it is told from the other by its shoulders before its face can be read. |
+
+The two are the classical pair because their difference is the one thing
+that survives distance: a dark shape that turns up at its ends against one
+that turns down. At ten metres (`far`) each mask is about 23 pixels tall
+and the mouths still read; at twenty the masks are a pale round and a pale
+long patch, and the mantle is what tells the figures apart.
 
 ## Contract
 
@@ -162,6 +205,13 @@ writer without metadata.
   material never discards.
 - At most four bones to a vertex, weights summing to 1. Every finger bone
   and every sway bone is followed by something.
+- **A look wears its mask and no other**, on `HeadVisual` alone; the plain
+  figure wears none. A look has the mantle or has not, as
+  `meta_model.CAPED` says.
+- **No two faces lie in one plane over the same ground**, at rest or with
+  the joints bent: the fingers curled and fanned, the hand, forearm, shin,
+  foot and toes turned, 51 poses (`blender/bot/bot_overlap.py`, which says
+  what counts). Such faces flicker.
 - **No sleeve comes through the mantle** with both arms in any of eleven
   poses (`meta_pose.CHECKED`): straight up, raised, hands on the head, up
   with the shoulders shrugged, the T-pose, forward, forward and up, a hand

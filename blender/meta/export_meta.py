@@ -1,8 +1,9 @@
 """Validates the meta figure's .blend and exports it as the FBX Unity imports.
 
-    blender -b --factory-startup --python-exit-code 1 --python blender/meta/export_meta.py -- [--blend PATH] [--output PATH]
+    blender -b --factory-startup --python-exit-code 1 --python blender/meta/export_meta.py -- [--look NAME] [--blend PATH] [--output PATH]
 
-Defaults: blender/meta/meta.blend -> <meta_spec.PACKAGE>/BlenderExports/meta.fbx.
+Defaults: blender/meta/meta.blend -> <meta_spec.PACKAGE>/BlenderExports/meta.fbx, and with --look
+(meta_spec.LOOKS) blender/meta/meta-<look>.blend -> BlenderExports/meta-<look>.fbx.
 
 The export itself is the cass avatar's, imported from blender/scripts/export.py rather than
 copied: the same FBX settings, the same baking of the Z-up to Y-up turn into the mesh and bone
@@ -36,7 +37,8 @@ def parse_args():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(prog="export_meta.py", description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("--blend", help="the .blend to export (default: the open file, else blender/meta/meta.blend)")
-    parser.add_argument("--output", default=str(meta_spec.FBX_PATH), help="where to write the FBX")
+    parser.add_argument("--output", help="where to write the FBX")
+    parser.add_argument("--look", default="", help="the look to export: plain (the default), " + ", ".join(meta_spec.LOOKS))
     return parser.parse_args(argv)
 
 
@@ -99,9 +101,10 @@ def verify_model(promised):
 
 def main():
     args = parse_args()
+    look = meta_spec.look_name(args.look)
     blend = pathlib.Path(args.blend).resolve() if args.blend else None
-    if blend is None and not bpy.data.filepath:
-        blend = meta_spec.BLEND_PATH
+    if blend is None and (look is not None or not bpy.data.filepath):
+        blend = meta_spec.blend_path(look)
     if blend is not None:
         bpy.ops.wm.open_mainfile(filepath=str(blend))
 
@@ -115,7 +118,10 @@ def main():
     expected = cass_export.summarise(objects)
     promised = describe(bpy.data.objects[meta_spec.MESH])
     cass_export.bake_axis_conversion(objects)
-    output = pathlib.Path(args.output).resolve()
+    built = meta_spec.look_name(bpy.context.scene.get(meta_spec.LOOK_PROP, ""))
+    if built != look:
+        raise SystemExit(f"export_meta: the .blend is the look '{built or 'plain'}', not '{look or 'plain'}'")
+    output = pathlib.Path(args.output).resolve() if args.output else meta_spec.fbx_path(look)
     output.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.fbx(filepath=str(output), check_existing=False, collection=collection.name, **cass_export.FBX_SETTINGS)
     print(f"export_meta: wrote {output} ({output.stat().st_size} bytes)")

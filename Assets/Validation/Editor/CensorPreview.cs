@@ -19,11 +19,28 @@ namespace Wirenook.Validation.Editor
     /// outline. If they are pixelated too, the stencil is not doing its
     /// work; if nothing is, the avatar's material is not marking it
     /// (rebuild the materials).
+    ///
+    /// The last pictures of each avatar are taken from close by and from
+    /// inside the volume, where the mosaic used to stop, and once more from
+    /// inside as the wearer's own client draws it, where it should stop.
+    /// The robot follows cass: its ears and tail are drawn in light by a
+    /// second material, and have to be in blocks like the rest of it.
     /// </summary>
     public static class CensorPreview
     {
         private const string Prefab = "Packages/net.wirenook.party-tricks/Prefabs/Wirenook Censor.prefab";
-        private const string Avatar = "Packages/net.wirenook.cass/Prefabs/Variants/cass.prefab";
+
+        private static readonly (string name, string prefab)[] Avatars =
+        {
+            ("cass", "Packages/net.wirenook.cass/Prefabs/Variants/cass.prefab"),
+            ("robot", "Packages/net.wirenook.cass/Prefabs/Variants/wirenook-bot.prefab"),
+        };
+
+        // What the animator gives the volume (PartyTricksBuild.CensorAreas), and where the constraint holds it.
+        private static readonly Vector3 HeadOffset = new Vector3(0f, 0.3f, 0.02f);
+        private static readonly Vector3 HeadSize = new Vector3(0.72f, 0.96f, 0.6f);
+        private static readonly Vector3 BodyOffset = new Vector3(0f, 0.13f, 0f);
+        private static readonly Vector3 BodySize = new Vector3(1.15f, 2.4f, 1.15f);
 
         /// <returns>The folder the pictures were written to.</returns>
         public static string Render()
@@ -31,8 +48,66 @@ namespace Wirenook.Validation.Editor
             var folder = Path.Combine(ContactSheets.OutputFolder, "censor");
             if (Directory.Exists(folder)) Directory.Delete(folder, true);
 
+            var index = 0;
+            foreach (var (name, prefab) in Avatars) index = Render(folder, name, prefab, index);
+            ContactSheets.Compose(folder);
+            return Path.GetFullPath(folder);
+        }
+
+        /// <summary>How far each avatar's figure reaches from its head bone, for sizing the head's volume: up, down to the chin's level is not known, and to the sides.</summary>
+        public static string Measure()
+        {
+            var report = "";
+            foreach (var (name, prefab) in Avatars)
+            {
+                var scene = ValidationScene.Open(out _);
+                var avatar = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(prefab), scene);
+                try
+                {
+                    var animator = avatar.GetComponent<Animator>();
+                    var head = animator.GetBoneTransform(HumanBodyBones.Head).position;
+                    var neck = animator.GetBoneTransform(HumanBodyBones.Neck);
+                    var bounds = new Bounds(head, Vector3.zero);
+                    foreach (var renderer in avatar.GetComponentsInChildren<Renderer>(true))
+                    {
+                        bounds.Encapsulate(renderer.bounds);
+                        if (renderer is SkinnedMeshRenderer skin && skin.sharedMesh != null && skin.bones.Length > 0)
+                        {
+                            // How high the vertices bound to the head and below it reach.
+                            var mesh = skin.sharedMesh;
+                            var weights = mesh.boneWeights;
+                            var vertices = mesh.vertices;
+                            var headIndex = System.Array.IndexOf(skin.bones, animator.GetBoneTransform(HumanBodyBones.Head));
+                            var low = float.MaxValue;
+                            var high = float.MinValue;
+                            for (var i = 0; i < vertices.Length; i++)
+                            {
+                                if (weights[i].boneIndex0 != headIndex && !skin.bones[weights[i].boneIndex0].IsChildOf(skin.bones[System.Math.Max(headIndex, 0)])) continue;
+                                if (headIndex < 0) continue;
+                                var world = skin.rootBone != null ? skin.transform.TransformPoint(vertices[i]) : skin.transform.TransformPoint(vertices[i]);
+                                low = Mathf.Min(low, world.y);
+                                high = Mathf.Max(high, world.y);
+                            }
+
+                            if (high > low) report += "  " + name + " " + renderer.name + ": head's vertices from " + low.ToString("0.00") + " to " + high.ToString("0.00") + "\n";
+                        }
+                    }
+                    report += name + ": head bone at " + head.y.ToString("0.00") + ", neck at " + (neck != null ? neck.position.y.ToString("0.00") : "?") +
+                              ", top of everything " + bounds.max.y.ToString("0.00") + ", widest " + bounds.size.x.ToString("0.00") + " by " + bounds.size.z.ToString("0.00") + "\n";
+                }
+                finally
+                {
+                    Object.DestroyImmediate(avatar);
+                }
+            }
+
+            return report;
+        }
+
+        private static int Render(string folder, string who, string avatarPrefab, int index)
+        {
             var scene = ValidationScene.Open(out _);
-            var avatar = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Avatar), scene);
+            var avatar = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(avatarPrefab), scene);
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Prefab), scene);
             var props = new GameObject("Censor Preview Props");
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(props, scene);
@@ -74,14 +149,41 @@ namespace Wirenook.Validation.Editor
                 ball.transform.localScale = Vector3.one * 0.08f;
                 ball.GetComponent<Renderer>().sharedMaterial = plain;
 
-                // The sizes the animator would give the volume, and where the
-                // constraint would hold it.
-                var head = animator.GetBoneTransform(HumanBodyBones.Head).position + new Vector3(0f, 0.11f, -0.02f);
-                var hips = animator.GetBoneTransform(HumanBodyBones.Hips).position + new Vector3(0f, 0.13f, 0f);
-                var headSize = new Vector3(0.46f, 0.5f, 0.46f);
-                var bodySize = new Vector3(1.15f, 2.4f, 1.15f);
+                // A camera of this preview's own, to stand wherever a viewer might.
+                var close = new GameObject("Censor Preview Camera").AddComponent<Camera>();
+                close.transform.SetParent(props.transform, false);
+                close.CopyFrom(cameras["Front"]);
+                close.fieldOfView = 60f;
+                close.nearClipPlane = 0.02f;
 
-                var index = 0;
+                // The avatar faces -Z on this stage or +Z; the head's forward offset goes with it.
+                var facing = avatar.transform.forward;
+                var head = animator.GetBoneTransform(HumanBodyBones.Head).position + Vector3.up * HeadOffset.y + facing * HeadOffset.z;
+                var hips = animator.GetBoneTransform(HumanBodyBones.Hips).position + BodyOffset;
+
+                void Shoot(string label, Camera camera, bool body, int mode, float mirror, float photo, bool wearer = false)
+                {
+                    volume.transform.position = body ? hips : head;
+                    volume.transform.localScale = body ? BodySize : HeadSize;
+
+                    // The board faces this camera from 1.2 m behind the
+                    // avatar. The ball is beside the knees as this camera
+                    // sees them: inside the whole-body volume, clear of the
+                    // body. The head's volume has no such room to spare.
+                    var view = camera.transform;
+                    board.transform.SetPositionAndRotation(hips + view.forward * 1.2f, view.rotation);
+                    ball.SetActive(body);
+                    ball.transform.position = hips + view.right * 0.38f - Vector3.up * 0.6f;
+
+                    block.SetFloat("_Show", 1f);
+                    block.SetFloat("_Mode", mode);
+                    block.SetFloat("_Inside", wearer ? 0f : 1f);
+                    volume.SetPropertyBlock(block);
+                    Shader.SetGlobalFloat("_VRChatMirrorMode", mirror);
+                    Shader.SetGlobalFloat("_VRChatCameraMode", photo);
+                    ContactSheets.Capture(camera, Path.Combine(folder, "censor", index++.ToString("000") + " " + who + ", " + label + ".png"));
+                }
+
                 foreach (var (label, camera, body, mode, mirror, photo) in new[]
                          {
                              ("head, always", "Front", false, 0, 0f, 0f),
@@ -98,26 +200,35 @@ namespace Wirenook.Validation.Editor
                              ("head, both, mirror in a photo", "Upper Body", false, 4, 2f, 1f),
                          })
                 {
-                    volume.transform.position = body ? hips : head;
-                    volume.transform.localScale = body ? bodySize : headSize;
-
-                    // The board faces this camera from 1.2 m behind the
-                    // avatar. The ball is beside the knees as this camera
-                    // sees them: inside the whole-body volume, clear of the
-                    // body. The head's volume has no such room to spare.
-                    var view = cameras[camera].transform;
-                    board.transform.SetPositionAndRotation(hips + view.forward * 1.2f, view.rotation);
-                    ball.SetActive(body);
-                    ball.transform.position = hips + view.right * 0.38f - Vector3.up * 0.6f;
-
-                    block.SetFloat("_Show", 1f);
-                    block.SetFloat("_Mode", mode);
-                    volume.SetPropertyBlock(block);
-                    Shader.SetGlobalFloat("_VRChatMirrorMode", mirror);
-                    Shader.SetGlobalFloat("_VRChatCameraMode", photo);
-                    ContactSheets.Capture(cameras[camera],
-                        Path.Combine(folder, "censor", index++.ToString("000") + " " + label + ".png"));
+                    // The modes are the shader's and are the same for any avatar: once is enough.
+                    if (who != Avatars[0].name && mode != 0) continue;
+                    Shoot(label, cameras[camera], body, mode, mirror, photo);
                 }
+
+                // From in front of the face, walking in: outside the volume, at its skin, inside it.
+                var front = cameras["Front"].transform.position - hips;
+                front.y = 0f;
+                front.Normalize();
+                void Stand(Vector3 at, Vector3 lookAt)
+                {
+                    close.transform.position = at;
+                    close.transform.rotation = Quaternion.LookRotation(lookAt - at, Vector3.up);
+                }
+
+                foreach (var metres in new[] { 0.6f, 0.36f, 0.24f })
+                {
+                    Stand(head + front * metres, head);
+                    Shoot("head, from " + metres.ToString("0.00") + " m", close, false, 0, 0f, 0f);
+                }
+
+                foreach (var metres in new[] { 0.9f, 0.5f, 0.3f })
+                {
+                    Stand(hips + Vector3.up * 0.25f + front * metres, hips + Vector3.up * 0.1f);
+                    Shoot("body, from " + metres.ToString("0.00") + " m", close, true, 0, 0f, 0f);
+                }
+
+                // The last of those, as the wearer's own client draws it: they are always inside their own volume, and see nothing of it.
+                Shoot("body, from 0.30 m, on the wearer's own client", close, true, 0, 0f, 0f, wearer: true);
             }
             finally
             {
@@ -131,8 +242,7 @@ namespace Wirenook.Validation.Editor
                 Object.DestroyImmediate(avatar);
             }
 
-            ContactSheets.Compose(folder);
-            return Path.GetFullPath(folder);
+            return index;
         }
     }
 }

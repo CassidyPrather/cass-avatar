@@ -1,5 +1,5 @@
 {
-  "$comment": "Facts about the meta figure that Unity needs, written by blender/meta/build_meta.py; do not edit. Lengths are metres. `unity` positions are in the avatar's frame as Unity imports it (x to its right, y up, z forward). The signature colour: every texel that is white in `atlas.tint` is painted in the hue `signature.hue` (0..1), at one of the strengths listed, and nothing else in the atlas is; turning the hue of those texels by (wanted - signature.hue) gives the wearer's colour. `atlas.emission` is white on the subset of them that glows. Each `sway` chain ends at `endUnity`, the far end of its last bone, which is what a physics chain of one bone needs to know to have anything to swing.",
+  "$comment": "Facts about the meta figure that Unity needs, written by blender/meta/build_meta.py; do not edit. Lengths are metres. `unity` positions are in the avatar's frame as Unity imports it (x to its right, y up, z forward). The signature colour: every texel that is white in `atlas.tint` is painted in the hue `signature.hue` (0..1), at one of the strengths listed, and nothing else in the atlas is; turning the hue of those texels by (wanted - signature.hue) gives the wearer's colour. `atlas.emission` is white on the subset of them that glows. Each `sway` chain ends at `endUnity`, the far end of its last bone, which is what a physics chain of one bone needs to know to have anything to swing. `looks` are the same figure dressed otherwise, each a model of its own on the same skeleton with the same mesh name and atlas; a variant that names one is built with that model's mesh in place of this one's.",
   "mesh": "Body",
   "material": "meta",
   "atlas": {
@@ -91,5 +91,21 @@
     "triangles": 1878,
     "vertices": 1043,
     "bones": 56
+  },
+  "looks": {
+    "comedy": {
+      "model": "BlenderExports/meta-comedy.fbx",
+      "triangles": 2134,
+      "vertices": 1210,
+      "mask": "mask-comedy",
+      "mantle": true
+    },
+    "tragedy": {
+      "model": "BlenderExports/meta-tragedy.fbx",
+      "triangles": 2010,
+      "vertices": 1140,
+      "mask": "mask-tragedy",
+      "mantle": false
+    }
   }
 }

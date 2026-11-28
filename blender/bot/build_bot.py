@@ -151,6 +151,11 @@ def make_mesh(name, data, atlas, armature, collection, materials):
     if name == bot_spec.MESH:
         attribute = mesh.attributes.new(bot_spec.SPRITE_ATTRIBUTE, "INT", "POINT")
         attribute.data.foreach_set("value", [1 if flag else 0 for flag in data["sprite"]])
+    # Which solid each face belongs to, for the validator's messages. Not exported.
+    names = sorted(set(data["solids"]))
+    part = mesh.attributes.new(bot_spec.PART_ATTRIBUTE, "INT", "FACE")
+    part.data.foreach_set("value", [names.index(solid) for solid in data["solids"]])
+    mesh[bot_spec.PART_NAMES] = json.dumps(names)
 
     body = bpy.data.objects.new(name, mesh)
     collection.objects.link(body)
@@ -211,6 +216,10 @@ def write_face_json(atlas, keys, depths):
         return {"rect": [island.x, island.y, island.w, island.h],
                 "uv": [island.x / size, 1.0 - (island.y + island.h) / size, (island.x + island.w) / size, 1.0 - island.y / size]}
 
+    def swatch_uv(name, glows):
+        island = atlas.islands[f"swatch/{bot_geo.swatch(name, glows).swatch}:1x1"]
+        return island.uv(0.5, 0.5, atlas.size)
+
     def entry(layer, sprite, screen_rect):
         result = {"name": sprite}
         if layer != "overlay" and sprite == bot_face.NEUTRAL[layer]:
@@ -264,6 +273,8 @@ def write_face_json(atlas, keys, depths):
         "material": bot_spec.MATERIALS[0],
         "atlas": {"texture": "Textures/" + bot_spec.ATLAS_PNG.name, "emission": "Textures/" + bot_spec.EMISSION_PNG.name,
                   "size": atlas.size, "filter": "point", "metresPerTexel": PX},
+        # Where each palette swatch that props may ask for is (bot_spec.PROP_SWATCHES): the middle of its texel, as a UV.
+        "swatches": {name: [round(v, 6) for v in swatch_uv(name, glows)] for name, glows in bot_spec.PROP_SWATCHES},
         "screen": {
             "pixels": [bot_face.SCREEN_W, bot_face.SCREEN_H],
             "eyesRows": bot_face.EYES_H,
@@ -287,7 +298,7 @@ def write_face_json(atlas, keys, depths):
         "shapeKeys": shape_keys,
     }
     bot_spec.FACE_JSON.parent.mkdir(parents=True, exist_ok=True)
-    bot_spec.FACE_JSON.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    bot_spec.FACE_JSON.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def build_scene():
@@ -303,6 +314,10 @@ def build_scene():
     visemes, mmd = bot_spec.spec_shape_names()
     keys = bot_face.shape_keys(visemes, mmd)
     depths = bot_model.build(builder, keys)
+    # The same keys the model's own flat faces use, so a swatch it already paints is not painted twice.
+    for name, glows in bot_spec.PROP_SWATCHES:
+        paint = bot_geo.swatch(name, glows)
+        atlas.island(f"swatch/{paint.swatch}", 1, 1, paint, pad=1)
 
     rows = atlas.pack()
     colour, glow = atlas.render()

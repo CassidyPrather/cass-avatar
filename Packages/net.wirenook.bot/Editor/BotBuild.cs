@@ -94,8 +94,10 @@ namespace Wirenook.Bot.Editor
             EditorUtility.SetDirty(solid);
 
             // Light that adds to what is behind it, for the projected ears
-            // and tail. Unlit, and it leaves the stencil alone: a hologram
-            // is not part of the figure.
+            // and tail. Unlit. It marks the stencil as the body does: whatever
+            // goes by where the figure is (the mosaic censor, a game master's
+            // zone that spares avatars) has to take the ears and tail with it,
+            // or a censored robot keeps two sharp ears.
             var holo = AssetFolders.LoadOrCreate(MaterialPath("bot-holo"), () => new Material(Shader.Find(ToonMaterial.ShaderName)));
             var transparent = Shader.Find("Hidden/lilToonTransparent");
             if (transparent == null) throw new FileNotFoundException("lilToon's transparent shader is missing; is lilToon installed?");
@@ -112,6 +114,7 @@ namespace Wirenook.Bot.Editor
             holo.SetFloat("_UDIMDiscardCompile", 1f);
             holo.SetFloat("_UDIMDiscardUV", ToonMaterial.TileUvChannel);
             holo.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            ToonMaterial.MarkStencil(holo);
             EditorUtility.SetDirty(holo);
             AssetDatabase.SaveAssets();
         }
@@ -332,6 +335,18 @@ namespace Wirenook.Bot.Editor
                 // that does the joining.
                 CassPrefabs.UnifyRenderers(root, CassSpec.Skeleton());
                 CassPrefabs.ConfigureOptimizer(root);
+
+                // Where the model's generator painted the palette swatches that props may ask for
+                // (blender/bot/bot_spec.py, PROP_SWATCHES): a prop drawn in them joins the shell's material.
+                var swatches = FeaturePrefab.Ensure<Wirenook.Assets.WirenookSwatches>(root);
+                swatches.material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath("bot"));
+                swatches.names = new System.Collections.Generic.List<string>();
+                swatches.uvs = new System.Collections.Generic.List<Vector2>();
+                foreach (var entry in (Newtonsoft.Json.Linq.JObject)face["swatches"])
+                {
+                    swatches.names.Add(entry.Key);
+                    swatches.uvs.Add(new Vector2((float)entry.Value[0], (float)entry.Value[1]));
+                }
 
                 PrefabUtility.SaveAsPrefabAsset(root, RootPath);
             }

@@ -44,6 +44,14 @@ FINGERS = {  # name -> (y of the knuckle, segment lengths)
 }
 FINGER_X, FINGER_Z = 88.5, 131.0
 THUMB_ROOT, THUMB_DIRECTION, THUMB_LENGTHS = vec(81.5, -6.5, 130.5), unit(vec(0.55, -0.8, -0.22)), (4.5, 3.5, 3.0)
+# Half of how thick each finger is at its knuckle. No two neighbours alike: the backs of two fingers
+# of one thickness lie in one plane, and flicker where the fingers are brought together.
+FINGER_THICK = {"Index": 1.7, "Middle": 1.8, "Ring": 1.7, "Little": 1.6}
+# How much thinner and narrower each segment of a finger is than the one before, on every side. A
+# joint turns about the middle of the face two segments share, so segments of one size keep their
+# sides in one plane however far it bends, and where they then overlap the sides flicker
+# (z-fighting; bot_overlap.py looks for it). A smaller segment's sides stay inside the larger one's.
+FINGER_STEP_THICK, FINGER_STEP_WIDE = 0.2, 0.15
 
 
 def sides(function):
@@ -590,7 +598,8 @@ def build_leg(b):
                 return swatch("lilac-1")
             return (toe, "top") if i == 4 else (toe, "side") if i in (2, 6) else swatch("lavender")
 
-        b.loft([place(rrect(8.5, 4.5, 1.5, cx=12.0, cy=4.5), (0, -10.0, 0), fa, fb), place(rrect(8.5, 4.0, 1.5, cx=12.0, cy=4.0), (0, -18.0, 0), fa, fb),
+        # A step narrower than the foot it hinges on, for the reason a finger's segments step down.
+        b.loft([place(rrect(8.3, 4.5, 1.5, cx=12.0, cy=4.5), (0, -10.0, 0), fa, fb), place(rrect(8.3, 4.0, 1.5, cx=12.0, cy=4.0), (0, -18.0, 0), fa, fb),
                 place(rrect(6.5, 2.75, 1.5, cx=12.0, cy=2.75), (0, -21.5, 0), fa, fb)], wall, cap0=swatch("ink"), cap1=swatch("lilac-1"),
                up=lambda k, i: Z if i in (2, 6) else None, key="toes")
 
@@ -639,15 +648,17 @@ def build_arm(b):
         for number, length in enumerate(lengths, start=1):
             tip = number == len(lengths)
             end = point + direction * length
+            # Each segment a step smaller than the last (FINGER_STEP_*), so that no two share a plane.
+            a, w = half_a - FINGER_STEP_THICK * (number - 1), half_b - FINGER_STEP_WIDE * (number - 1)
             with b.solid(f"{name}{number}", bone=f"{name}{number}.L"):
-                b.loft([place(rrect(half_a, half_b), point, da, db), place(rrect(half_a * (0.8 if tip else 1.0), half_b * (0.85 if tip else 1.0)), end, da, db)],
+                b.loft([place(rrect(a, w), point, da, db), place(rrect(a * (0.8 if tip else 1.0), w * (0.85 if tip else 1.0)), end, da, db)],
                        sides(lambda k, i, tip=tip: (finger(tip, i == under), "under" if i == under else "over")),
                        cap0=swatch("ink"), cap1=swatch("lilac-1" if tip else "ink"), key=f"digit{'-tip' if tip else ''}")
             point = end
 
-    # A finger is 3.4 thick and 2.6 wide, so that there is a gap between it and the next.
+    # A finger is about 3.4 thick and 2.6 wide at the knuckle, so that there is a gap between it and the next.
     for name, (y, lengths) in FINGERS.items():
-        digit(name, (FINGER_X, y, FINGER_Z), X, lengths, ea, eb, 1.7, 1.3, under=1)
+        digit(name, (FINGER_X, y, FINGER_Z), X, lengths, ea, eb, FINGER_THICK[name], 1.3, under=1)
     ta, tb = frame(THUMB_DIRECTION, -Z)
     digit("Thumb", THUMB_ROOT, THUMB_DIRECTION, THUMB_LENGTHS, ta, tb, 1.5, 1.7, under=0)
 

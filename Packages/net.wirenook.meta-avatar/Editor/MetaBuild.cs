@@ -41,6 +41,11 @@ namespace Wirenook.Meta.Editor
     /// which is made to turn as <c>Head</c> turns and is hidden from its
     /// own wearer the way VRChat hides a head.
     ///
+    /// It comes in looks: the same figure with a theatre mask in its hood,
+    /// each a model of its own beside the plain one
+    /// (<see cref="LookPath"/>). A variant names one as its `wardrobe` in
+    /// Spec/variants.json and is built wearing it (MetaBuildPlugin).
+    ///
     /// Its trim is painted in the signature colour
     /// (<see cref="WirenookSignature"/>): the wearer turns a dial and the
     /// trim, and whatever the avatar carries that follows the same
@@ -63,6 +68,69 @@ namespace Wirenook.Meta.Editor
         public const string SwayHolder = "Sway";
 
         public static string MaterialPath(string blenderMaterialName) => Package + "/Materials/" + blenderMaterialName + ".mat";
+
+        /// <summary>
+        /// The model of a look: the same figure dressed otherwise (a theatre
+        /// mask in the hood), on the same skeleton, with the same mesh name
+        /// and atlas. Spec/model.json lists them under `looks`.
+        /// </summary>
+        public static string LookPath(string look) => Package + "/BlenderExports/meta-" + look + ".fbx";
+
+        /// <summary>Whether a path is one of the figure's exports: the plain one or a look.</summary>
+        public static bool IsModel(string path)
+        {
+            return path == ModelPath ||
+                   path.StartsWith(Package + "/BlenderExports/meta-", StringComparison.Ordinal) && path.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Whether an avatar wears this package's model.</summary>
+        public static bool IsMeta(GameObject avatar)
+        {
+            return avatar.GetComponentsInChildren<SkinnedMeshRenderer>(true).Any(renderer =>
+                renderer.sharedMesh != null && AssetDatabase.GetAssetPath(renderer.sharedMesh) == ModelPath);
+        }
+
+        /// <summary>
+        /// Exchanges every mesh that comes from the plain export for its
+        /// namesake in a look's, bones matched by name. On the copy a build
+        /// works on (MetaBuildPlugin); the prefabs hold the plain figure.
+        /// </summary>
+        public static void UseLook(GameObject avatar, string look)
+        {
+            var path = LookPath(look);
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (model == null)
+            {
+                var known = ((JObject)Model()["looks"])?.Properties().Select(pair => pair.Name) ?? Enumerable.Empty<string>();
+                throw new InvalidOperationException("The meta figure has no look \"" + look + "\" (" + path + " is missing). There are: " +
+                                                    string.Join(", ", known) + ". blender/meta/export_meta.py -- --look <name> exports one.");
+            }
+
+            var plain = new HashSet<Mesh>(AssetDatabase.LoadAllAssetsAtPath(ModelPath).OfType<Mesh>());
+            var sources = model.GetComponentsInChildren<SkinnedMeshRenderer>(true).ToDictionary(renderer => renderer.name);
+            var bones = new Dictionary<string, Transform>();
+            foreach (var transform in avatar.GetComponentsInChildren<Transform>(true))
+            {
+                if (!bones.ContainsKey(transform.name)) bones[transform.name] = transform;
+            }
+
+            foreach (var renderer in avatar.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (renderer.sharedMesh == null || !plain.Contains(renderer.sharedMesh)) continue;
+                if (!sources.TryGetValue(renderer.name, out var source))
+                    throw new InvalidOperationException(path + " has no mesh named \"" + renderer.name + "\"; every look must have the same objects.");
+                var missing = source.bones.Where(bone => !bones.ContainsKey(bone.name)).Select(bone => bone.name).ToList();
+                if (missing.Count > 0)
+                    throw new InvalidOperationException("The avatar lacks bones that \"" + renderer.name + "\" in " + path + " is skinned to: " + string.Join(", ", missing));
+                if (source.sharedMesh.subMeshCount != renderer.sharedMesh.subMeshCount)
+                    throw new InvalidOperationException("\"" + renderer.name + "\" in " + path + " has " + source.sharedMesh.subMeshCount +
+                                                        " material slots and the plain figure " + renderer.sharedMesh.subMeshCount + ".");
+
+                renderer.sharedMesh = source.sharedMesh;
+                renderer.bones = source.bones.Select(bone => bones[bone.name]).ToArray();
+                renderer.localBounds = source.localBounds;
+            }
+        }
 
         public static JObject Skeleton() => JObject.Parse(File.ReadAllText(Package + "/Spec/skeleton.json"));
 

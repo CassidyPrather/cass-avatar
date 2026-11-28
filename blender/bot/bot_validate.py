@@ -13,6 +13,7 @@ import pathlib
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
+import json
 import math
 import struct
 
@@ -21,6 +22,7 @@ import numpy as np
 from mathutils import Vector
 
 import bot_face
+import bot_overlap
 import bot_spec
 
 MOVE_EPSILON = 1e-6
@@ -244,6 +246,32 @@ def check_shell(report, shell):
         report.error(f"the top of the head is at {top:.3f} m, not about {bot_spec.HEIGHT} m")
 
 
+def part_names(obj):
+    """face index -> the name of the solid it belongs to, from what the build left on the mesh."""
+    mesh = obj.data
+    attribute = mesh.attributes.get(bot_spec.PART_ATTRIBUTE)
+    names = json.loads(mesh.get(bot_spec.PART_NAMES, "[]"))
+    if attribute is None or not names:
+        return lambda index: "?"
+    values = np.empty(len(mesh.polygons), dtype=np.int32)
+    attribute.data.foreach_get("value", values)
+    return lambda index: names[values[index]]
+
+
+def check_flicker(report, armature, shell):
+    """Bends the joints and fails if two faces then lie in one plane over the same ground (bot_overlap.py):
+    a depth buffer cannot order them and they flicker. The face's sprites are left out: they are
+    stacked in depth on purpose, behind a plate, and only the one in front is seen."""
+    found = bot_overlap.check(armature, shell)
+    poses = len(bot_overlap.hinges(armature))
+    report.note(f"Faces in one plane over the same ground, in {poses} poses of the joints: "
+                + (", ".join(f"{pose} {len(pairs)}" for pose, pairs in found) if found else "none"))
+    part = part_names(shell)
+    for pose, pairs in found:
+        report.error(f"{shell.name}: with {pose}, {len(pairs)} pair(s) of faces lie in one plane and would flicker: "
+                     f"{bot_overlap.describe(pairs, part)}")
+
+
 def check_face(report, body):
     """Shape keys: the names of the contract, each moving only sprites, straight along the screen's depth."""
     mesh = body.data
@@ -338,6 +366,7 @@ def validate():
         if triangles > bot_spec.MAX_TRIANGLES:
             report.error(f"{triangles} triangles exceed the limit of {bot_spec.MAX_TRIANGLES}")
         check_shell(report, shell)
+        check_flicker(report, armature, shell)
         check_face(report, body)
     check_textures(report)
     return report

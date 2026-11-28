@@ -31,6 +31,32 @@ BLEND_PATH = REPO / "blender" / "meta" / "meta.blend"
 PALETTE_TOML = REPO / "modules" / "wirenook-assets" / "Packages" / "net.wirenook.assets" / "Textures" / "wirenook-palette.toml"
 REVIEW_DIR = REPO / "dist" / "meta-review"
 
+# Looks: the same figure dressed otherwise. Each is a model of its own on the same skeleton, with
+# the same one mesh and the same atlas, exported beside the plain one as meta-<look>.fbx; Unity
+# exchanges the mesh by name for a variant that names a look (as it does cass's wardrobes). They are
+# named for what is worn, a theatre mask in the hood, and not for who wears it: which avatar wears
+# which is Spec/variants.json's to say. `None` is the plain figure, whose hood is empty.
+LOOKS = ("comedy", "tragedy")
+# In the .blend only: the look the scene was built as ("" for the plain one).
+LOOK_PROP = "meta_look"
+
+
+def look_name(look):
+    """None for the plain figure; the look's name, checked, otherwise."""
+    if not look or look == "plain":
+        return None
+    if look not in LOOKS:
+        raise SystemExit(f"meta: there is no look '{look}'; there are plain, " + ", ".join(LOOKS))
+    return look
+
+
+def fbx_path(look=None):
+    return FBX_PATH.with_name(f"meta-{look}.fbx") if look else FBX_PATH
+
+
+def blend_path(look=None):
+    return BLEND_PATH.with_name(f"meta-{look}.blend") if look else BLEND_PATH
+
 EXPORT_COLLECTION = cass_spec.EXPORT_COLLECTION
 ARMATURE = "Armature"
 MESH = "Body"

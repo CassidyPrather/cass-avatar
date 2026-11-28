@@ -1,6 +1,7 @@
 """Paths, names and loaders the bot scripts share. Plain Python, no bpy."""
 
 import json
+import os
 import pathlib
 import sys
 import tomllib
@@ -11,6 +12,10 @@ sys.path.insert(0, str(REPO / "blender" / "scripts"))
 import cass_spec  # noqa: E402  (the humanoid bone names and the blendshape names are the cass avatar's)
 
 PACKAGE = REPO / "Packages" / "net.wirenook.bot"
+# Work in progress goes somewhere Unity is not watching: BOT_PACKAGE=dist/staging sends the textures,
+# Spec/face.json and the FBX there instead. A .blend built that way refers to those textures.
+if os.environ.get("BOT_PACKAGE"):
+    PACKAGE = (REPO / os.environ["BOT_PACKAGE"]).resolve()
 TEXTURES = PACKAGE / "Textures"
 ATLAS_PNG = TEXTURES / "bot-atlas.png"
 EMISSION_PNG = TEXTURES / "bot-atlas-emission.png"
@@ -33,8 +38,18 @@ UV_ATLAS = cass_spec.UV_PALETTE
 UV_TILE = cass_spec.UV_TILE
 # The attribute on `Body` that marks the vertices shape keys may move: the sprites and the anchor.
 SPRITE_ATTRIBUTE = "bot_sprite"
+# In the .blend only: an integer on each face saying which solid of the model it is, and the solids'
+# names, so that the validator can say what it found between which parts.
+PART_ATTRIBUTE = "part"
+PART_NAMES = "parts"
 
 ATLAS_SIZE = 256
+# Flat swatches of the wirenook palette painted into the atlas whether the model uses them or not,
+# for props that other packages draw in the palette (the affliction tracker of
+# net.wirenook.adventure-tools): Unity's build moves such a prop onto these texels and the bot's own
+# material, so that it costs no material slot (face.json lists where each is, under "swatches").
+# (palette name, glows)
+PROP_SWATCHES = (("ink", False), ("grey-light", False), ("glow-red", True))
 MAX_TRIANGLES = 5000
 MAX_INFLUENCES = 4
 HEIGHT = 1.5

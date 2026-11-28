@@ -164,7 +164,7 @@ PrefabInstance:
     - target: {fileID: 6185939343966061372, guid: a1c4a6b2ca73a5141ab79b38478af94a,
         type: 3}
       propertyPath: avatarName
-      value: meta-spectator
+      value: meta-tragedian
       objectReference: {fileID: 0}
     - target: {fileID: 6185939343966061372, guid: a1c4a6b2ca73a5141ab79b38478af94a,
         type: 3}
@@ -226,7 +226,7 @@ PrefabInstance:
     - target: {fileID: 7828360425598548158, guid: a1c4a6b2ca73a5141ab79b38478af94a,
         type: 3}
       propertyPath: m_Name
-      value: meta-spectator
+      value: meta-tragedian
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -239,8 +239,31 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 1311931418278344111}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7828360425598548158, guid: a1c4a6b2ca73a5141ab79b38478af94a,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5635460077383592779}
   m_SourcePrefab: {fileID: 100100000, guid: a1c4a6b2ca73a5141ab79b38478af94a, type: 3}
+--- !u!1 &285000428441664757 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7828360425598548158, guid: a1c4a6b2ca73a5141ab79b38478af94a,
+    type: 3}
+  m_PrefabInstance: {fileID: 8022998039593452619}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5635460077383592779
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 285000428441664757}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f03a0062a9559c4ab50238c5c208c79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  wardrobe: tragedy
 --- !u!4 &630317914153100879 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7487301417413550596, guid: a1c4a6b2ca73a5141ab79b38478af94a,

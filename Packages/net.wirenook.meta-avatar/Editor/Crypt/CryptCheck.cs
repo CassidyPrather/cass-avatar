@@ -247,8 +247,8 @@ namespace Wirenook.Meta.Crypt.Editor
         {
             var sized = plan.Things.Count(thing => thing.name.StartsWith("Zone ", StringComparison.Ordinal) || thing.name == PauseTool.ThingName ||
                                                    thing.name.EndsWith(" Zone", StringComparison.Ordinal) || thing.name == DangerPiece.ThingName);
-            var turned = new[] { BarricadePiece.ThingName, ChestPiece.ChestName, PendulumPiece.ThingName, RiftPiece.ThingName }.Count(name => plan.Things.Any(thing => thing.name == name));
-            return sized + " sizes and " + turned + " headings";
+            // Headings ride the bus beside them, eight bits of their own, and are set by the hand that sets a thing down.
+            return sized + " sizes";
         }
 
         /// <summary>Who is shown the course before it is live and after, how it is drawn for them, and where its contacts are on.</summary>
@@ -682,13 +682,15 @@ namespace Wirenook.Meta.Crypt.Editor
                             " after 4 s alone, then shut and silent for everyone, and it stays shut");
         }
 
-        /// <summary>A size and a heading, set by the wearer, reach a viewer by the bus.</summary>
+        /// <summary>A size the wearer dials and a heading a thing is set down with reach a viewer by the bus.</summary>
         private static void Values(Table table, StringBuilder text, List<string> problems)
         {
             var hot = ElementPiece.ThingName(ElementPiece.Elements[0]);
             string Value(string thing) => BusPrefix + "/" + table.Slots[thing] + "/Value";
             float Radius(Client client) => Size(client, "Stage/" + hot + "/Size");
-            float Heading(Client client) => At(client, "Stage/" + BarricadePiece.ThingName + "/Turn").localEulerAngles.y;
+            // The stage turns the thing's place on the bus; its bones ride that by a constraint, which the editor does not run.
+            var barricade = table.Slots[BarricadePiece.ThingName];
+            float Heading(Client client) => client.Pose(barricade).localEulerAngles.y;
 
             table.Stand(hot, true);
             table.Stand(BarricadePiece.ThingName, true);
@@ -696,7 +698,9 @@ namespace Wirenook.Meta.Crypt.Editor
             table.Run(2f);
 
             table.Wearer.Animator.SetFloat(Value(hot), 1f);
-            table.Wearer.Animator.SetFloat(Value(BarricadePiece.ThingName), 0.25f);
+            // As the bus leaves things when it has stored a slot: its heading, a quarter turn, and the slot asked to be read out next.
+            table.Wearer.Animator.SetFloat(BusPrefix + "/" + barricade + "/Turn", 0.5f);
+            table.Wearer.Animator.SetInteger(BusPrefix + "/Fresh", barricade);
             var heardSize = -1f;
             var heardTurn = -1f;
             var elapsed = 0f;
@@ -704,12 +708,13 @@ namespace Wirenook.Meta.Crypt.Editor
             {
                 elapsed += Step;
                 if (heardSize < 0f && Mathf.Abs(Radius(table.Stranger) - ElementPiece.LargestRadius) < 0.05f) heardSize = elapsed;
-                if (heardTurn < 0f && Mathf.Abs(Mathf.DeltaAngle(Heading(table.Stranger), 90f)) < 2f) heardTurn = elapsed;
+                if (heardTurn < 0f && Mathf.Abs(Mathf.DeltaAngle(Heading(table.Stranger), 90f)) < AnchorBusCheck.HeadingAllowed) heardTurn = elapsed;
             });
             if (Mathf.Abs(Radius(table.Wearer) - ElementPiece.LargestRadius) > 0.01f) problems.Add("The wearer's own hot zone did not take the size they dialled.");
             if (heardSize < 0f || heardSize > 4f) problems.Add("A size the wearer dialled had not reached a stranger after " + (heardSize < 0f ? "6" : heardSize.ToString("0.0")) + " s.");
-            if (heardTurn < 0f || heardTurn > 4f) problems.Add("A heading the wearer dialled had not reached a stranger after " + (heardTurn < 0f ? "6" : heardTurn.ToString("0.0")) + " s.");
-            text.AppendLine("Values: a size dialled by the wearer is with a stranger after " + heardSize.ToString("0.0") + " s, and a heading dialled at the same moment after " +
+            if (Mathf.Abs(Mathf.DeltaAngle(Heading(table.Wearer), 90f)) > 1f) problems.Add("The wearer's own barricade does not face the way it was set down.");
+            if (heardTurn < 0f || heardTurn > 4f) problems.Add("The heading a thing was set down with had not reached a stranger after " + (heardTurn < 0f ? "6" : heardTurn.ToString("0.0")) + " s.");
+            text.AppendLine("Values: a size dialled by the wearer is with a stranger after " + heardSize.ToString("0.0") + " s, and the heading of a thing set down at the same moment after " +
                             heardTurn.ToString("0.0") + " s");
         }
     }

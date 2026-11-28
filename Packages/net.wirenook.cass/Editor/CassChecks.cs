@@ -142,6 +142,30 @@ namespace Wirenook.Cass.Editor
                 problems.Add("The \"AFK\" switch is not in the top level of the menu.");
         }
 
+        /// <summary>
+        /// What the name of a layer that is there to find out what VRChat
+        /// does starts with (net.wirenook.selective-animation,
+        /// SelectiveAnimationBuild.ExperimentLayerPrefix).
+        /// </summary>
+        private const string ExperimentLayerPrefix = "Experiment: ";
+
+        private static IEnumerable<UnityEditor.Animations.AnimatorState> States(UnityEditor.Animations.AnimatorStateMachine machine)
+        {
+            foreach (var child in machine.states) yield return child.state;
+            foreach (var sub in machine.stateMachines)
+            foreach (var state in States(sub.stateMachine))
+                yield return state;
+        }
+
+        private static IEnumerable<AnimationClip> Clips(Motion motion)
+        {
+            if (motion is AnimationClip clip) yield return clip;
+            else if (motion is UnityEditor.Animations.BlendTree tree)
+                foreach (var child in tree.children)
+                foreach (var inner in Clips(child.motion))
+                    yield return inner;
+        }
+
         /// <summary>The layer of the invisible switch (net.wirenook.adventure-tools, PresenceBuild.UnseenLayer).</summary>
         private const string UnseenLayer = "Unseen";
 
@@ -165,6 +189,13 @@ namespace Wirenook.Cass.Editor
         /// The ones a feature has said are not part of the wearer's figure
         /// (<see cref="Wirenook.Assets.WirenookApart"/>: a zone marker left
         /// standing in the world) are that feature's to show and hide.
+        ///
+        /// It reaches them by their materials and never by switching them
+        /// off (<see cref="WirenookRenderers.StayOn"/>). VRChat stops the
+        /// animator of somebody else's avatar while none of its renderers
+        /// is in view, and one that is switched off never is: an animator
+        /// that could switch off every renderer it has could not switch
+        /// them on again.
         /// </summary>
         private static void Unseen(GameObject built, List<string> problems)
         {
@@ -176,49 +207,90 @@ namespace Wirenook.Cass.Editor
                 return;
             }
 
+            bool SwitchesOff(UnityEditor.EditorCurveBinding binding) =>
+                binding.propertyName == "m_Enabled" && typeof(Renderer).IsAssignableFrom(binding.type) ||
+                binding.propertyName == "m_IsActive" && binding.type == typeof(GameObject);
+            string PathOf(Transform transform) => UnityEditor.AnimationUtility.CalculateTransformPath(transform, built.transform);
+
+            var nothing = WirenookRenderers.Nothing();
             var apart = WirenookRenderers.Apart(built);
-            var renderers = built.GetComponentsInChildren<Renderer>(true)
-                .Where(renderer => !apart.Contains(renderer))
-                .Select(renderer => UnityEditor.AnimationUtility.CalculateTransformPath(renderer.transform, built.transform))
-                .Distinct()
-                .ToList();
+            var figure = built.GetComponentsInChildren<Renderer>(true).Where(renderer => !apart.Contains(renderer)).ToList();
             foreach (var state in layer.stateMachine.states)
             {
+                var name = state.state.name;
                 var clip = state.state.motion as AnimationClip;
-                var reached = clip == null
-                    ? new HashSet<string>()
-                    : new HashSet<string>(UnityEditor.AnimationUtility.GetCurveBindings(clip)
-                        // The optimiser merges meshes that are switched alike and
-                        // then switches the merged one by its object.
-                        .Where(binding => binding.propertyName == "m_Enabled" && typeof(Renderer).IsAssignableFrom(binding.type) ||
-                                          binding.propertyName == "m_IsActive" && binding.type == typeof(GameObject))
-                        .Select(binding => binding.path));
-                var missed = renderers.Where(path => !reached.Contains(path)).ToList();
+                if (clip == null)
+                {
+                    problems.Add("The invisible switch's \"" + name + "\" has no animation.");
+                    continue;
+                }
+
+                var says = UnityEditor.AnimationUtility.GetEditorCurve(clip, UnityEditor.EditorCurveBinding.FloatCurve("", typeof(Animator), WirenookSignals.Drawn));
+                if (says == null)
+                {
+                    problems.Add("The invisible switch's \"" + name + "\" does not say how the figure is drawn in it (" + WirenookSignals.Drawn + ").");
+                    continue;
+                }
+
+                var drawn = Mathf.RoundToInt(says.Evaluate(0f)) > 0;
+                var slots = UnityEditor.AnimationUtility.GetObjectReferenceCurveBindings(clip)
+                    .ToDictionary(binding => (binding.path, binding.propertyName), binding => UnityEditor.AnimationUtility.GetObjectReferenceCurve(clip, binding));
+                var switchedOff = UnityEditor.AnimationUtility.GetCurveBindings(clip).Where(SwitchesOff).Select(binding => binding.path).ToList();
+                var missed = new List<string>();
+                var wrong = new List<string>();
+                foreach (var renderer in figure)
+                {
+                    var path = PathOf(renderer.transform);
+                    for (var slot = 0; slot < renderer.sharedMaterials.Length; slot++)
+                    {
+                        if (renderer.sharedMaterials[slot] == null) continue;
+                        if (!slots.TryGetValue((path, "m_Materials.Array.data[" + slot + "]"), out var keys) || keys.Length == 0)
+                        {
+                            missed.Add(path);
+                            break;
+                        }
+
+                        if (keys.Any(key => key.value == nothing == drawn))
+                        {
+                            wrong.Add(path);
+                            break;
+                        }
+                    }
+                }
+
                 if (missed.Count > 0)
-                    problems.Add("The invisible switch's \"" + state.state.name + "\" does not reach " + missed.Count + " of " + renderers.Count +
-                                 " renderers: " + string.Join(", ", missed.Take(4)) + (missed.Count > 4 ? ", ..." : ""));
+                    problems.Add("The invisible switch's \"" + name + "\" does not reach " + missed.Count + " of " + figure.Count +
+                                 " renderers: " + string.Join(", ", missed.Distinct().Take(4)) + (missed.Count > 4 ? ", ..." : ""));
+                if (wrong.Count > 0)
+                    problems.Add("The invisible switch's \"" + name + "\" " + (drawn ? "leaves undrawn" : "goes on drawing") + " " + wrong.Count + " of " +
+                                 figure.Count + " renderers: " + string.Join(", ", wrong.Distinct().Take(4)));
+                if (switchedOff.Count > 0)
+                    problems.Add("The invisible switch's \"" + name + "\" switches " + switchedOff.Count + " objects or renderers off (" +
+                                 string.Join(", ", switchedOff.Take(4)) + "); it has to hide by their materials (WirenookRenderers.StayOn).");
             }
 
-            // VRChat stops the animator of somebody else's avatar while none of its
-            // renderers is in view, and one that is switched off never is. So one
-            // renderer has to be on at rest that no animation switches off, itself
-            // or by an object above it, or the layer above could not undo itself.
-            var switched = new HashSet<string>(Fx(built).animationClips
+            // And whatever else the animator does, one renderer of the figure's
+            // size has to stay on: on as it rests, and switched off by nothing,
+            // itself or by an object above it. A layer named as an experiment
+            // (meta-probe's "Strand me") is there to break this on purpose.
+            var switched = new HashSet<string>(Fx(built).layers
+                .Where(candidate => !candidate.name.StartsWith(ExperimentLayerPrefix, System.StringComparison.Ordinal))
+                .SelectMany(candidate => States(candidate.stateMachine))
+                .SelectMany(state => Clips(state.motion))
                 .SelectMany(clip => UnityEditor.AnimationUtility.GetCurveBindings(clip))
-                .Where(binding => binding.propertyName == "m_Enabled" && typeof(Renderer).IsAssignableFrom(binding.type) ||
-                                  binding.propertyName == "m_IsActive" && binding.type == typeof(GameObject))
+                .Where(SwitchesOff)
                 .Select(binding => binding.path));
             bool StaysOn(Renderer renderer)
             {
                 if (!renderer.enabled || !renderer.gameObject.activeInHierarchy) return false;
                 for (var at = renderer.transform; at != null && at != built.transform; at = at.parent)
-                    if (switched.Contains(UnityEditor.AnimationUtility.CalculateTransformPath(at, built.transform))) return false;
+                    if (switched.Contains(PathOf(at))) return false;
                 return renderer.bounds.size.x > 0.3f && renderer.bounds.size.y > 0.3f;
             }
 
-            if (!built.GetComponentsInChildren<Renderer>(true).Any(StaysOn))
-                problems.Add("No renderer in the build stays on whatever the animator does (net.wirenook.assets, WirenookRenderers.KeepAwake): " +
-                             "once the invisible switch had hidden the avatar from someone, their client would stop its animator and never show it again.");
+            if (!figure.Any(StaysOn))
+                problems.Add("No renderer of the figure stays on whatever the animator does (net.wirenook.assets, WirenookRenderers.StayOn): " +
+                             "once the avatar was hidden from someone, their client would stop its animator and never show it again.");
 
             var switches = Switches(built.GetComponent<VRCAvatarDescriptor>().expressionsMenu, WirenookSignals.Unseen, new HashSet<UnityEngine.Object>());
             if (switches != 1)

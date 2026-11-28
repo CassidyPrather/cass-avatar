@@ -14,7 +14,7 @@ import math
 
 import numpy as np
 
-from bot_geo import frame, ngon, place, rrect
+from bot_geo import BAYER4, frame, ngon, place, rrect
 from meta_spec import MANTLE_UNDER
 from meta_geo import edge_along, edge_distance, facepaint, sides, swatch, unit, vec
 
@@ -38,6 +38,15 @@ FINGERS = {  # name -> (y of the knuckle, segment lengths)
     "Little": (4.65, (4.0, 3.0, 2.5)),
 }
 THUMB_ROOT, THUMB_DIRECTION, THUMB_LENGTHS = vec(89.0, -6.5, 173.5), unit(vec(0.55, -0.8, -0.22)), (4.5, 3.5, 3.0)
+# Half of how thick each finger is at its knuckle. No two neighbours alike: the backs of two fingers
+# of one thickness lie in one plane, and flicker where the fingers are brought together.
+FINGER_THICK = {"Index": 1.7, "Middle": 1.8, "Ring": 1.7, "Little": 1.6}
+# How much thinner and narrower each segment of a finger is than the one before, on every side. A
+# joint turns about the middle of the face two segments share, so segments of one size keep their
+# sides in one plane however far it bends, and where they then overlap the sides flicker. A smaller
+# segment's sides stay inside the larger one's instead. More than a depth buffer resolves at ten
+# metres (bot_overlap.DISTANCE, 0.1 px).
+FINGER_STEP_THICK, FINGER_STEP_WIDE = 0.2, 0.15
 
 # The robe below the belt: (z, half width, half depth, centre y, depth of the pleats).
 SKIRT = ((11.0, 30.0, 27.0, 1.5, 2.8), (36.0, 26.0, 23.5, 1.0, 2.3), (62.0, 22.5, 20.0, 0.5, 1.6),
@@ -710,7 +719,14 @@ def mantle_weights(p):
     return blend(("Shoulder.L", shoulder), ("Chest", 1.0 - shoulder))
 
 
-def build_mantle(b):
+def build_mantle(b, cape=True):
+    """The mantle over the shoulders and the cowl the hood sits in. Without `cape`, the cowl alone."""
+    if cape:
+        build_cape(b)
+    build_cowl(b)
+
+
+def build_cape(b):
     rings = [[vec(*p) for p in row] for row in (MANTLE_EDGE, MANTLE_MID, MANTLE_TOP)]
     last = len(rings[0]) - 2
     inside = (0.0, 0.0, 178.0)
@@ -732,6 +748,8 @@ def build_mantle(b):
         with b.mirrored():
             half()
 
+
+def build_cowl(b):
     # The cowl: the roll of cloth the hood sits in.
     cowl = [half_ring(181.0, 13.5, 13.5, 12, 2.0), half_ring(184.5, 17.0, 16.5, 12, 2.5), half_ring(189.0, 17.0, 16.5, 12, 2.5),
             half_ring(191.5, 14.5, 14.0, 12, 2.5), half_ring(190.0, 11.5, 11.0, 12, 2.5)]
@@ -798,6 +816,258 @@ def build_hood(b):
             half()
 
 
+# --- masks ----------------------------------------------------------------------------------------
+#
+# A theatre mask in the hood: a thin plate, bowed, with the eyes and the mouth cut out of it so that
+# the dark of the hood shows through. Cut out and not painted, because a spectre is drawn in one
+# colour (and on a phone as a flat glow): there the holes are all that is left of a face.
+#
+# A mask is given as its left half, in the plane of the hood's rim: x from the middle, z up. Its
+# outline is (z, x) from chin to crown; a hole is (z, x left, x right) from its lowest point to its
+# highest, straight between. `columns` are x where the plate is given a fold, so that it bows, and
+# `levels` heights where it is given one.
+
+
+def _between(knots, z):
+    """The numbers after z in the row of `knots` at height z, straight between the rows on either side."""
+    for (z0, *a), (z1, *b) in zip(knots, knots[1:]):
+        if z0 - 1e-9 <= z <= z1 + 1e-9:
+            t = 0.0 if z1 - z0 < 1e-12 else (z - z0) / (z1 - z0)
+            # To a millionth of a pixel, so that two edges that meet at a point meet at one number.
+            return [round(p + (q - p) * t, 6) for p, q in zip(a, b)]
+    raise ValueError(f"{z} is outside {knots[0][0]}..{knots[-1][0]}")
+
+
+class Mask:
+    def __init__(self, name, outline, holes, columns, levels, depth, bow, nose, paint):
+        self.name, self.outline, self.holes, self.columns, self.paint = name, outline, holes, columns, paint
+        self.depth, self.bow, self.nose = depth, bow, nose
+        self.bottom, self.top = outline[0][0], outline[-1][0]
+        self.width = max(x for _z, x in outline)
+        heights = {z for z, _x in outline} | {z for hole in holes.values() for z, _l, _r in hole} | set(levels)
+        self.heights = sorted(z for z in heights if self.bottom - 1e-9 <= z <= self.top + 1e-9)
+
+    def edge(self, z):
+        return _between(self.outline, z)[0]
+
+    def open_at(self, z):
+        """[(name, left, right)] of the holes at a height, from the middle outward."""
+        found = []
+        for name, hole in self.holes.items():
+            if hole[0][0] - 1e-9 <= z <= hole[-1][0] + 1e-9:
+                left, right = _between(hole, z)
+                found.append((name, left, right))
+        return sorted(found, key=lambda item: item[1])
+
+    def spans(self, z0, z1):
+        """The plate between two neighbouring heights: [((left, right) below, (left, right) above)]."""
+        below = {name: (left, right) for name, left, right in self.open_at(z0)}
+        above = {name: (left, right) for name, left, right in self.open_at(z1)}
+        spans, start = [], (0.0, 0.0)
+        for name in below:  # in order from the middle outward
+            if name not in above:
+                continue
+            spans.append(((start[0], below[name][0]), (start[1], above[name][0])))
+            start = (below[name][1], above[name][1])
+        spans.append(((start[0], self.edge(z0)), (start[1], self.edge(z1))))
+        return [span for span in spans if span[0][1] - span[0][0] > 1e-6 or span[1][1] - span[1][0] > 1e-6]
+
+    def solid(self, x, z):
+        """(whether the plate is there, the name of the hole that is there instead)."""
+        if not (self.bottom <= z <= self.top) or x > self.edge(z):
+            return False, None
+        for name, left, right in self.open_at(z):
+            if left <= x <= right:
+                return False, name
+        return True, None
+
+    def behind(self, x, z):
+        """How far behind the plane of the hood's rim the plate is at a point."""
+        along = clamp(abs(x) / self.width)
+        back = self.depth + self.bow * along * along
+        z0, z1, z2, height, half = self.nose
+        if z0 < z < z2 and abs(x) < half:
+            rise = (z - z0) / (z1 - z0) if z <= z1 else (z2 - z) / (z2 - z1)
+            back -= height * rise * (1.0 - abs(x) / half)
+        return back
+
+    def point(self, x, z):
+        return vec(x, rim_y(z, self.behind(x, z)), z)
+
+
+def build_mask(b, mask):
+    """The plate, as triangles between the heights where its outline or a hole turns a corner. Every
+    corner on a height is shared by the triangles above and below, so the plate has no cracks
+    however it bows. One island for the half, a texel to a pixel seen from in front."""
+    width, height = math.ceil(mask.width - 1e-6), math.ceil(mask.top - mask.bottom - 1e-6)
+    island = b.atlas.island(f"mask/{mask.name}", width, height, lambda c: mask.paint(c, mask))
+
+    def texel(x, z):
+        return (x, mask.top - z)
+
+    rows = [(z0, z1, mask.spans(z0, z1)) for z0, z1 in zip(mask.heights, mask.heights[1:])]
+    # Every x at which something begins or ends on a height, from the row below it and the row above.
+    marks = {z: set() for z in mask.heights}
+    for z0, z1, spans in rows:
+        for (l0, r0), (l1, r1) in spans:
+            marks[z0].update((l0, r0))
+            marks[z1].update((l1, r1))
+            for column in mask.columns:
+                if l0 < column < r0:
+                    marks[z0].add(column)
+                if l1 < column < r1:
+                    marks[z1].add(column)
+
+    def chain(z, left, right):
+        return sorted({x for x in marks[z] if left - 1e-9 <= x <= right + 1e-9} | {left, right})
+
+    def half():
+        for z0, z1, spans in rows:
+            for (l0, r0), (l1, r1) in spans:
+                low, high = chain(z0, l0, r0), chain(z1, l1, r1)
+                i = j = 0
+                while i < len(low) - 1 or j < len(high) - 1:
+                    # Whichever chain is behind takes the next step.
+                    a = (low[i + 1] - l0) / (r0 - l0) if i < len(low) - 1 else 2.0
+                    c = (high[j + 1] - l1) / (r1 - l1) if j < len(high) - 1 else 2.0
+                    if a <= c:
+                        corners = [(low[i], z0), (low[i + 1], z0), (high[j], z1)]
+                        i += 1
+                    else:
+                        corners = [(low[i], z0), (high[j + 1], z1), (high[j], z1)]
+                        j += 1
+                    b.face_uv([mask.point(x, z) for x, z in corners], [texel(x, z) for x, z in corners], island)
+
+    with b.solid(f"mask-{mask.name}", bone="HeadVisual", closed=False):
+        half()
+        with b.mirrored():
+            half()
+
+
+def mask_paint(base, shade, rims, marks):
+    """A mask's picture. `rims` gives the colour (and whether it glows) of the plate's edge round each
+    hole by name, and round its outline under None. `marks(c, at, mask)` draws what is particular
+    to the mask, after the shading and before the edges; `at(x, z)` is the texel of a point."""
+    def paint(c, mask):
+        def place(i, j):
+            return i + 0.5, mask.top - (j + 0.5)
+
+        def at(x, z):
+            return int(math.floor(x)), int(math.floor(mask.top - z))
+
+        c.fill(base)
+        for j in range(c.h):
+            for i in range(c.w):
+                x, z = place(i, j)
+                # The plate bows away to the sides and darkens there.
+                edge = mask.edge(min(max(z, mask.bottom), mask.top)) - x
+                if edge < 3.5 and BAYER4[j % 4, i % 4] < (0.75 if edge < 2.0 else 0.35):
+                    c.px(i, j, shade)
+        marks(c, at, mask)
+        for j in range(c.h):
+            for i in range(c.w):
+                x, z = place(i, j)
+                if not mask.solid(x, z)[0]:
+                    continue
+                for dx, dz in ((1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0)):
+                    if x + dx < 0.0:
+                        continue  # the other half is beyond the middle
+                    there, hole = mask.solid(x + dx, z + dz)
+                    if not there:
+                        colour, glow = rims.get(hole, rims[None])
+                        c.px(i, j, colour, glow)
+                        break
+    return paint
+
+
+def _comedy_marks(c, at, mask):
+    # Brows arched high over the eyes, a jewel on the forehead, a round of colour on each cheek.
+    for tenth in range(15, 96):
+        x = tenth / 10.0
+        c.px(*at(x, 211.6 - 0.07 * (x - 5.5) ** 2), "brass")
+    for x, z in ((0.5, 213.5), (0.5, 212.5), (1.5, 213.0)):
+        c.px(*at(x, z), "sig", True)
+    for x, z in ((9.5, 202.5), (10.5, 202.5), (9.5, 201.5), (10.5, 201.5)):
+        c.px(*at(x, z), "brass")
+    # The ridge of the nose.
+    for z in (201.5, 202.5, 203.5):
+        c.px(*at(0.5, z), "wrap-mid")
+
+
+def _tragedy_marks(c, at, mask):
+    # Brows drawn up in the middle, and a tear from the outer corner of each eye.
+    for tenth in range(15, 91):
+        x = tenth / 10.0
+        c.px(*at(x, 211.2 - 0.42 * (x - 1.5)), "lilac-3")
+    for z in (202.5, 201.5, 200.5, 199.5):
+        c.px(*at(7.5, z), "sig", True)
+    for x, z in ((6.5, 198.5), (7.5, 198.5), (8.5, 198.5), (7.5, 197.5)):
+        c.px(*at(x, z), "sig-hi" if (x, z) == (7.5, 198.5) else "sig", True)
+    # The ridge of the nose, and a crack up from the chin.
+    for z in (200.5, 201.5, 202.5, 203.5):
+        c.px(*at(0.5, z), "lilac-0")
+    for x, z in ((2.5, 193.5), (2.5, 194.5), (3.5, 194.5)):
+        c.px(*at(x, z), "lilac-1")
+
+
+def _smile(x_end, z_end, lip, floor, heights):
+    """A mouth open in a laugh: under a lip that rises to the corners, over a floor that rises faster."""
+    k_lip, k_floor = (z_end - lip) / x_end ** 2, (z_end - floor) / x_end ** 2
+    rows = []
+    for z in heights:
+        right = math.sqrt(max(0.0, z - floor) / k_floor)
+        left = math.sqrt(max(0.0, z - lip) / k_lip) if z > lip else 0.0
+        rows.append((z, min(left, right), right))
+    return tuple(rows)
+
+
+def _wail(x_end, z_end, lip, floor, heights):
+    """A mouth open in a wail: its corners drawn down, the lip over it falling to them faster than its floor."""
+    k_lip, k_floor = (lip - z_end) / x_end ** 2, (floor - z_end) / x_end ** 2
+    rows = []
+    for z in heights:
+        right = math.sqrt(max(0.0, lip - z) / k_lip)
+        left = math.sqrt(max(0.0, floor - z) / k_floor) if z < floor else 0.0
+        rows.append((z, min(left, right), right))
+    return tuple(rows)
+
+
+MASKS = {
+    # The laughing one: round and wide, ivory, its eyes arched and lit round their edges in the
+    # wearer's colour, its mouth a broad open crescent.
+    "comedy": Mask(
+        "comedy",
+        outline=((191.8, 2.5), (193.0, 5.5), (195.5, 9.0), (199.0, 11.5), (204.0, 12.0), (209.0, 11.0), (213.0, 8.5), (215.5, 4.5)),
+        holes={
+            "eye-in": ((204.4, 2.2, 3.6), (206.4, 3.2, 5.6)),
+            "eye-out": ((204.4, 7.6, 9.0), (206.4, 5.6, 8.0)),
+            "eye": ((206.4, 3.2, 8.0), (208.8, 5.1, 6.1)),
+            "mouth": _smile(8.6, 201.9, 199.2, 195.0, (195.0, 196.4, 197.8, 199.2, 200.5, 201.9)),
+        },
+        columns=(2.0, 6.0, 9.5), levels=(202.8, 211.0),
+        depth=5.5, bow=3.6, nose=(200.0, 201.9, 205.0, 2.2, 2.0),
+        paint=mask_paint("cream", "wrap-mid",
+                         {None: ("wrap-dark", False), "eye-in": ("sig", True), "eye-out": ("sig", True), "eye": ("sig", True),
+                          "mouth": ("brass", False)}, _comedy_marks)),
+    # The weeping one: long and narrow, pale and cold, its eyes drooping to the outside with a tear
+    # in the wearer's colour under each, its mouth drawn down.
+    "tragedy": Mask(
+        "tragedy",
+        outline=((191.6, 2.2), (194.5, 6.0), (198.0, 8.5), (203.0, 9.5), (209.0, 9.0), (213.5, 7.0), (216.0, 3.5)),
+        holes={
+            "eye": ((203.0, 8.3, 8.3), (204.2, 4.5, 8.3), (205.2, 2.57, 8.3), (205.6, 1.8, 7.3), (207.8, 1.8, 1.8)),
+            "mouth": _wail(6.6, 194.9, 199.6, 196.3, (194.9, 196.3, 197.4, 198.5, 199.6)),
+        },
+        columns=(2.0, 5.0, 7.5), levels=(201.0, 210.5),
+        depth=5.5, bow=3.4, nose=(199.9, 201.0, 205.0, 2.4, 2.0),
+        paint=mask_paint("lilac-4", "lilac-0",
+                         {None: ("lilac-3", False), "eye": ("lilac-1", False), "mouth": ("lilac-3", False)}, _tragedy_marks)),
+}
+
+# What else a look changes: whether it wears the mantle over the shoulders.
+CAPED = {None: True, "comedy": True, "tragedy": False}
+
+
 def sleeve_weights(p):
     x, _y, z = (float(c) for c in p)
     if x <= 16.5:
@@ -859,16 +1129,18 @@ def build_arm(b):
         for number, length in enumerate(lengths, start=1):
             tip = number == len(lengths)
             end = point + direction * length
+            # Each segment a step smaller than the last (FINGER_STEP_*), so that no two share a plane.
+            a, w = half_a - FINGER_STEP_THICK * (number - 1), half_b - FINGER_STEP_WIDE * (number - 1)
             with b.solid(f"{name}{number}", bone=f"{name}{number}.L"):
-                b.loft([place(rrect(half_a, half_b), point, da, db), place(rrect(half_a * (0.8 if tip else 1.0), half_b * (0.85 if tip else 1.0)), end, da, db)],
+                b.loft([place(rrect(a, w), point, da, db), place(rrect(a * (0.8 if tip else 1.0), w * (0.85 if tip else 1.0)), end, da, db)],
                        sides(lambda k, i, tip=tip: (digit(tip, i == under), ("tip-" if tip else "") + ("under" if i == under else "over"))),
                        cap0=swatch("wrap-dark"), cap1=swatch("sig", True) if (tip and lit) else swatch("wrap-mid" if tip else "wrap-dark"),
                        key=f"digit{'-tip' if tip else ''}")
             point = end
 
-    # A finger is 3.4 thick and 2.6 wide, so that there is a gap between it and the next.
+    # A finger is about 3.4 thick and 2.6 wide at the knuckle, so that there is a gap between it and the next.
     for name, (y, lengths) in FINGERS.items():
-        finger(name, (KNUCKLE_X, y, ARM_Z), X, lengths, ea, eb, 1.7, 1.3, under=1, lit=name == "Index")
+        finger(name, (KNUCKLE_X, y, ARM_Z), X, lengths, ea, eb, FINGER_THICK[name], 1.3, under=1, lit=name == "Index")
     ta, tb = frame(THUMB_DIRECTION, -Z)
     finger("Thumb", THUMB_ROOT, THUMB_DIRECTION, THUMB_LENGTHS, ta, tb, 1.5, 1.7, under=0)
 
@@ -901,17 +1173,21 @@ def build_boot(b):
                 return swatch("leather-dark")
             return (toe_cap, "top") if i == 4 else (boot_side, "side") if i in (2, 6) else swatch("leather-dark")
 
-        b.loft([place(rrect(6.8, 5.0, 1.5, cx=LEG_X, cy=5.0), (0, -10.0, 0), fa, fb), place(rrect(6.8, 4.4, 1.5, cx=LEG_X, cy=4.4), (0, -21.0, 0), fa, fb),
+        # A step narrower than the boot it hinges on, for the reason a finger's segments step down.
+        b.loft([place(rrect(6.6, 5.0, 1.5, cx=LEG_X, cy=5.0), (0, -10.0, 0), fa, fb), place(rrect(6.6, 4.4, 1.5, cx=LEG_X, cy=4.4), (0, -21.0, 0), fa, fb),
                 place(rrect(5.2, 3.0, 1.5, cx=LEG_X, cy=3.0), (0, -25.5, 0), fa, fb)], wall, cap0=swatch("soot"), cap1=swatch("leather-dark"),
                up=lambda k, i: Z if i in (2, 6) else None, key="boot-toes")
 
 
-def build(b):
+def build(b, look=None):
+    """The figure, plain or in a look (meta_spec.LOOKS): a mask in the hood, and what CAPED says."""
     build_skirt(b)
     build_torso(b)
     build_belt(b)
-    build_mantle(b)
+    build_mantle(b, cape=CAPED[look])
     build_hood(b)
+    if look is not None:
+        build_mask(b, MASKS[look])
     build_arm(b)
     build_boot(b)
     with b.mirrored():

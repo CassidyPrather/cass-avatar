@@ -47,6 +47,23 @@ namespace Wirenook.Cass.Editor
                 any = true;
             }
 
+            // An optimiser that merges meshes switched alike switches the merged one by
+            // its object, and may leave that object off as the build rests until the
+            // animator puts it on (meta-probe's experiment does this). The figure is
+            // then the skinned meshes that are switched off: put them on for the picture.
+            if (!any)
+            {
+                foreach (var renderer in avatar.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                {
+                    for (var at = renderer.transform; at != null && at != avatar.transform; at = at.parent)
+                        if (!at.gameObject.activeSelf) at.gameObject.SetActive(true);
+                    renderer.enabled = true;
+                    if (!any) bounds = renderer.bounds;
+                    else bounds.Encapsulate(renderer.bounds);
+                    any = true;
+                }
+            }
+
             if (!any) throw new InvalidOperationException("Nothing to render: " + avatar.name + " has no renderers.");
 
             var animator = avatar.GetComponent<Animator>();

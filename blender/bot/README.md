@@ -32,6 +32,9 @@ BLENDER="/c/Program Files/Blender Foundation/Blender 5.0/blender.exe"
 Each exits non-zero on any error. `build_bot.py --force` overwrites a
 `.blend` that was edited by hand; `--draft` saves one that fails validation.
 `render_bot.py -- --only front,faces` renders some of the pictures.
+`BOT_PACKAGE=dist/staging` in the environment sends everything the build
+and the export write under the package to that folder instead, for work in
+progress while Unity is busy or must not see it.
 
 ## Files
 
@@ -43,6 +46,7 @@ Each exits non-zero on any error. `build_bot.py --force` overwrites a
 | `bot_geo.py` | The kit: pixel canvas, atlas packer, PNG writer, and the mesh builder with its checks. |
 | `bot_spec.py` | Paths, names and loaders. |
 | `bot_validate.py` | Checks an open `.blend` against the contract below. The build and the export both gate on it. |
+| `bot_overlap.py` | Bends the joints and looks for faces that would flicker: two in one plane, facing the same way, over the same ground. The meta figure's validator uses it too. |
 | `export_bot.py` | Exports `Packages/net.wirenook.bot/BlenderExports/bot.fbx` and verifies the file. |
 | `render_bot.py` | Review pictures: views, face close-ups, a contact sheet of expressions, hands, two poses. |
 | `bot.blend` | Generator output, stamped like `cass.blend`. Do not edit; change the scripts. |
@@ -125,9 +129,29 @@ content digest.
 - Both meshes have the UV layers `UVMap` and `Tile`, in that order.
   `UVMap` is the atlas. `Tile` has every corner at (0.5, 0.5), inside the
   tile the shared material never discards.
+- The atlas also has a texel of each palette swatch in
+  `bot_spec.PROP_SWATCHES` (`ink`, `grey-light`, and `glow-red`, glowing),
+  used by the model or not, and `face.json` says where each is under
+  `swatches`. The bot's root prefab passes that on (`WirenookSwatches`), so
+  that a prop drawn in those swatches, the affliction tracker of
+  net.wirenook.adventure-tools, is drawn from this atlas in `bot` and
+  costs no material slot. Add a swatch there when a prop needs one.
 - Each finger has three boxes, one per bone. They abut at rest and hinge
   apart when the finger bends, showing their dark end caps like the joints
-  of a toy.
+  of a toy. Each box is a step smaller than the one before it (0.2 pixels
+  thinner, 0.15 narrower, on every side), and no two neighbouring fingers
+  are one thickness; the toes are a step narrower than the foot.
+- **No two faces of `Shell` lie in one plane over the same ground**, at
+  rest or with the joints bent (`bot_overlap.py`): the fingers curled and
+  fanned, the hand, forearm, shin, foot and toes turned, 51 poses in all.
+  Such faces flicker, because a depth buffer cannot say which is in front
+  (z-fighting). Boxes of one size hinged about the middle of the face they
+  share keep their sides in one plane however far the hinge turns, which
+  is what the fingers and the toes did before 2026-11-27. Two faces count
+  when they are within 0.75 mm and 3 degrees of each other over a quarter
+  of a square pixel, at rest or in two poses or more; faces that merely
+  cross pass through parallel at one angle and are let be. `Body` is left
+  out: its sprites are stacked in depth on purpose, behind a plate.
 - The point attribute `bot_sprite` on `Body` marks the vertices shape keys
   may move. It is 1 on all of them; a vertex without it does not belong on
   `Body`.

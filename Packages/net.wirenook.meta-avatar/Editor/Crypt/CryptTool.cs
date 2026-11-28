@@ -91,20 +91,19 @@ namespace Wirenook.Meta.Crypt.Editor
         public string Path(Transform target) => Kit.Path(target);
 
         /// <summary>
-        /// A bone under a thing's own that a dial turns about the
-        /// vertical. The stage stands things upright in the world's axes
-        /// and syncs no heading, so a thing with a front is given one by
-        /// its value: see <see cref="TurnLayer"/>.
+        /// A bone under a thing's own that carries what has a front. The
+        /// stage turns the thing itself to the heading it was set down
+        /// with, for everyone, so nothing turns this bone; it is where a
+        /// dial did before the stage kept headings, and is still the
+        /// thing's "front is this way" in the paths of its parts.
         /// </summary>
         public Transform Turn(Transform bone) => GameMasterBuild.Bone(bone.gameObject, "Turn", Vector3.zero);
 
-        /// <summary>Adds the layer that turns a thing to the heading its value says: a whole turn over the dial's travel.</summary>
-        public void TurnLayer(string name, Transform turn, StageThing thing)
+        /// <summary>Takes away a menu entry an earlier build left under a folder, if it is there.</summary>
+        public static void MenuGone(GameObject folder, string name)
         {
-            var path = Path(turn);
-            var clip = Fx.Clip(name.ToLowerInvariant() + " turn", built =>
-                built.Curve(path, typeof(Transform), "localEulerAnglesRaw.y", AnimationCurve.Linear(0f, 0f, 1f, 360f)));
-            Fx.Layer(name + " Turn").State("Turn", clip).MotionTime(thing.Value);
+            var stale = folder.transform.Find(name);
+            if (stale != null) UnityEngine.Object.DestroyImmediate(stale.gameObject);
         }
 
         /// <summary>

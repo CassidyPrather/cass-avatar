@@ -334,9 +334,10 @@ children.
 | `wirenook-bot` | Good | Not cass at all: a low-poly robot with a sprite face, carrying the same drop-in features. See [The robot](#the-robot). |
 | `wirenook-contacts` | Medium | The robot as the build for playing with contacts, for whoever would sooner not wear cass to do it: the contact kit and the shape collector that `cass-contacts` carries, on the robot. It stands on the robot's root and leaves `wirenook-bot`'s party tricks and campfire behind to fit in 256 synced bits (it uses 161), and naps when its wearer is away. PC only. |
 | `meta` | Excellent | Not cass either: a low-poly game master in a hooded robe with nothing in the hood, and trim in a colour its wearer chooses. The base for the avatars that run a game or watch one, kept light enough to rank Excellent on every platform. See [The game master](#the-game-master). |
-| `meta-spectator` | Good | `meta` as a ghost, for watching a game: it loads seen and heard by nobody but the people backstage (everyone wearing this or a game master's avatar, who see each other as spectres in their own colours), and its wearer chooses from there who sees them and who hears them. Flight on PC. Good on Android and iOS too. See [The spectator](#the-spectator). |
-| `meta-dm` | Medium | `meta` with what it takes to run a scene, behind one menu entry: dice rolled for everyone or in secret, a pause, three zone markers and a two-ended portal set down in the world, a light and a laser on the fingertip, a skeleton key for contacts, notices for a table. With presence (it loads seen and heard by all), flight and a seat to carry someone on. Medium on Android and iOS too. See [Running a scene](#running-a-scene). |
-| `meta-dm-crypt` | Poor | `meta-dm` made over for one adventure, as an example of doing that: zones that are hot, cold or windy, a danger zone that warns before it strikes, a barricade that hands take apart or fire burns, a chest that opens once its key is found, a swinging blade and a rift that hands seal, all laid out behind the scenes and made live with one switch. PC only. See [One module's game master](#one-modules-game-master). |
+| `meta-tragedian` | Good | `meta` as a ghost, for watching a game: it loads seen and heard by nobody but the people backstage (everyone wearing this or a game master's avatar, who see each other as spectres in their own colours), and its wearer chooses from there who sees them and who hears them. Flight on PC. Good on Android and iOS too. See [The spectator](#the-spectator). |
+| `meta-director` | Medium | `meta` with what it takes to run a scene, behind one menu entry: dice rolled for everyone or in secret, a pause, three zone markers and a two-ended portal set down in the world, a light and a laser on the fingertip, a skeleton key for contacts, notices for a table. With presence (it loads seen and heard by all), flight and a seat to carry someone on. Medium on Android and iOS too. See [Running a scene](#running-a-scene). |
+| `meta-director-crypt` | Poor | `meta-director` made over for one adventure, as an example of doing that: zones that are hot, cold or windy, a danger zone that warns before it strikes, a barricade that hands take apart or fire burns, a chest that opens once its key is found, a swinging blade and a rift that hands seal, all laid out behind the scenes and made live with one switch. PC only. See [One module's game master](#one-modules-game-master). |
+| `meta-director-desktop` | Medium | `meta-director` for someone at a desktop: the same kit, with what it sets down aimed by the head and set down from the menu, and a dial to turn it. The VR director has no desktop controls, and this has none for hands. Medium on Android and iOS too. |
 | `meta-probe` | Good | Not for wearing: `meta` with five lamps over its head that show what each viewer's client worked out, to find out in a VRChat client whether the mechanisms under the spectator work. PC and Android (Medium there). See [The spectator](#the-spectator). |
 
 ### How much a variant carries
@@ -673,25 +674,35 @@ and stretches in a deep crouch.
 
 ### The spectator
 
-`meta-spectator` is `meta` carrying **presence**
+`meta-tragedian` is `meta` carrying **presence**
 (`net.wirenook.adventure-tools`, on `net.wirenook.selective-animation`):
 its wearer chooses who sees them and who hears them, and each viewer's
 own client works out which side of each choice it is on. It loads as a
 ghost.
 
-- **Shown to** and **Heard by** are each one of everyone, backstage only,
-  or chosen people. Five pairs have a menu entry of their own: Everyone,
-  Ghost (backstage for both), Narrate (heard by all, seen by none),
-  Whisper (heard by the chosen) and Appear (seen and heard by the chosen).
-- **Backstage** is everyone whose avatar carries presence: spectators,
-  and the game masters to come. They always see and hear each other.
-  Someone who is hidden from the room is drawn for them, and for
-  themself, as a spectre in their own signature colour, so that a crowd
-  backstage can tell at a glance who the players cannot see.
-- **Chosen people** are whoever the wearer points at and marks (aim with
-  the head, hold Mark until the reticle shows a green disc).
-- **Not shown** is the invisible switch's layer, told by presence: no
-  renderer of the avatar is drawn on that client. **Not heard** moves the
+- **Shown to** and **Heard by** are each one of everyone, no one, or the
+  chosen. Five pairs are presets: Everyone, Ghost (no one for both),
+  Narrate (heard by all, seen by no one), Whisper (heard by the chosen)
+  and Appear (seen and heard by the chosen). The menu's switches stay lit
+  for whichever is in force.
+- **Backstage** is everyone whose avatar carries presence: tragedians
+  and directors. They always see and hear each other, whatever anyone
+  has chosen, and the invisible switch does not hide them from each
+  other either. Someone who is hidden from the room is drawn for them,
+  and for themself, as a spectre in their own signature colour, so that
+  a crowd backstage can tell at a glance who the players cannot see.
+- **The chosen** are whoever the wearer points at and marks (aim with
+  the head, hold Mark until the reticle shows a green disc). While the
+  wearer is shown to or heard by the chosen only, the chosen see them as
+  an apparition, with the spectre's light climbing over them, so they
+  know the rest of the room does not see or hear what they do (PC only).
+- **Signals**: three cues (Look here, Hold, Go) that put a shape over the
+  sender's head and play a sound for the people backstage, and for
+  nobody else.
+- **Not shown** is the invisible switch's layer, told by presence:
+  nothing of the avatar is drawn on that client, by materials that draw
+  nothing (see [Status](#status) for why it is never by switching a
+  renderer off). **Not heard** moves the
   humanoid head bone two thousand kilometres up on that client, and the
   nameplate goes with the voice; this is what `meta`'s empty head bone is
   for. The avatar's root is marked `WirenookFreeHead`, the build sends
@@ -703,16 +714,18 @@ ghost.
 
 It ranks **Good on PC, Android and iOS** (one mesh on each; the
 selector's two raycasts keep it from Excellent, and on PC the flight's
-collider does too) and costs 19 synced bits: `meta`'s 10, presence's 8
+collider does too) and costs 21 synced bits: `meta`'s 10, presence's 10
 and the flight's 1. Flight is PC only, as
 everywhere.
 
 `meta-probe` is `meta` with the probe of `net.wirenook.selective-animation`:
-five lamps over the head, each lit separately on each viewer's client.
+seven lamps over the head, each lit separately on each viewer's client.
 Two people wearing it find out in two minutes whether the pointer finds
-one viewer, the latch keeps them, the circle knows its own and parameter
-drivers run on other people's copies (that package's README has the
-steps). It is the first thing to wear, before the spectator: presence
+one viewer, the latch keeps them, the circle knows its own, parameter
+drivers run on other people's copies, a synced bool arrives and
+`IsLocal` is what it should be; and with its one experiment, "Strand
+me", whether VRChat stops the animator of an avatar that has nothing
+drawn (that package's README has the steps). It is the first thing to wear, before the spectator: presence
 rests on the first three.
 
 The package's README has presence in full, including what it costs to be
@@ -726,7 +739,7 @@ of viewer is drawn to `dist/validation/presence/<slug>/`.
 
 ### Running a scene
 
-`meta-dm` is `meta` carrying **the game master's kit** of
+`meta-director` is `meta` carrying **the game master's kit** of
 `net.wirenook.adventure-tools`, with presence (the plain one: it loads
 seen and heard by everyone, and is backstage with the spectators),
 flight, and the carry seat of `net.wirenook.avatar-stations`. Everything
@@ -801,13 +814,13 @@ of `avatar-stations`, not several.
 
 ### One module's game master
 
-`meta-dm-crypt` is `meta-dm` made over for one adventure, a module called
+`meta-director-crypt` is `meta-director` made over for one adventure, a module called
 The Sunken Crypt that exists only to be an example. Its kit is the plain
 kit with one more tool in the list (`CryptTool`, in
 `Packages/net.wirenook.meta-avatar/Editor/Crypt`), built with nothing but
 the kit's public parts, the skill checks of `net.wirenook.contacts` and
 VRChat's standard contact tags. The prefab names the plain kit as what it
-replaces, so the variant can extend `meta-dm`. Under "Game Master ▸
+replaces, so the variant can extend `meta-director`. Under "Game Master ▸
 Crypt":
 
 - **Zones that are hot, cold or windy.** A ring of dashes in the
@@ -862,7 +875,7 @@ zones, and the headings of the four pieces that have a front. (The bus
 syncs no heading, so the barricade, the chest, the pendulum and the rift
 each have a "Turn" dial, which is their value.) The price is a second or two of
 delay and no smooth following; `net.wirenook.world-sync`'s README has the
-whole account. It took 24 bits off `meta-dm` as well.
+whole account. It took 24 bits off `meta-director` as well.
 
 **The pieces that react are skill checks.** The barricade, the key, the
 padlock and the rift are each a `CheckSpec` from `net.wirenook.contacts`
@@ -918,7 +931,7 @@ studs and stepped tops are a few more boxes.
 It ranks **Poor on PC**, the only platform it is built for, and is
 priced like the demonstration it is:
 
-| | `meta-dm` | `meta-dm-crypt` |
+| | `meta-director` | `meta-director-crypt` |
 | --- | --- | --- |
 | Triangles | 14,308 | 20,010 |
 | Skinned meshes | 3 | 5 (Medium) |
@@ -1320,30 +1333,36 @@ No atlasing happens at build time: the model is built with its one atlas.
 
 ## Status
 
-**Seventeen variants are uploaded**, each for every platform it is built
-for, as this page describes them. Sixteen are public. `cass-quickhack`,
-which carries a bought prop, is private. The uploads were made on
-2026-11-27, and every one carries the invisible switch. The five `meta`
-variants went up private that morning and again, public, that afternoon,
-with the mantle refitted and the crypt's pendulum, rift and props redone.
-That evening every variant went up once more, with a renderer that is
-never switched off (see below), and `wirenook-contacts` for the first
-time.
+**Eighteen variants are uploaded**, each for every platform it is built
+for, as this page describes them. Seventeen are public. `cass-quickhack`,
+which carries a bought prop, is private. Every one went up again on
+2026-11-28, with the notes from the first evening in a client answered:
+hiding that switches nothing off, the director's two-handed placing and
+dark pause, the masks, the fingers that no longer flicker, the toys and
+the censor. The game master's variants took their new names then
+(`meta-dm` is `meta-director`, `meta-dm-crypt` is `meta-director-crypt`,
+`meta-spectator` is `meta-tragedian`) under the same avatar ids, and
+`meta-director-desktop` went up for the first time.
 
 **The invisible switch stranded people, and the first evening found it.**
 VRChat does not run the animator of somebody else's avatar while none of
 its renderers is in view, and the switch (and the moment of not being
 drawn that every avatar began with) switched all of them off: on any
 client where that happened the animator stopped and could not switch
-them on again. Every build now carries one renderer nothing switches
-off, the size of the figure, that draws nothing
-(`WirenookRenderers.KeepAwake` in `net.wirenook.assets`), and a check
-fails a build without one. On PC it holds a triangle too small to see
-and one material slot, which was seen to work; that slot takes
-`cass-adv` and `cass-contacts` from Medium to Poor and `wirenook-bot`
-from Good to Medium on PC. On Android and iOS it holds a mesh with no
-triangle and no slot, which keeps every rank and **has not been
-confirmed to work**. If it does, PC should take it too.
+them on again. The uploads of that evening added a renderer nothing
+switched off, a triangle too small to see; after them the owner found
+the switch "just didn't toggle on at all", and that renderer cost
+`cass-adv` and `cass-contacts` a rank on PC and `wirenook-bot` one.
+
+**Since 2026-11-28 nothing is switched off** (`WirenookRenderers.StayOn`
+in `net.wirenook.assets`): every renderer stays on in its place, and
+hiding gives each slot a material that draws nothing. No renderer and no
+slot are added, so every variant is back at its rank. While the switch
+is on the wearer sees themself as a spectre, which is how they know.
+These builds went up on 2026-11-28 and have not been worn. What the
+previous builds did in the client is still not understood (the editor,
+playing the uploaded bundle's own animator, hides as it should), and
+`meta-probe` has the switches that tell the explanations apart.
 
 | Variant | Avatar id | Platforms uploaded |
 | --- | --- | --- |
@@ -1360,9 +1379,10 @@ confirmed to work**. If it does, PC should take it too.
 | `wirenook-bot` | `avtr_bf5b646b-a4a3-4ea7-85e4-e8985c7e8dd0` | PC, Android, iOS |
 | `wirenook-contacts` | `avtr_9b9a2c67-0e43-4e29-b752-e10c5f7f6292` | PC |
 | `meta` | `avtr_ac7b2354-77c3-4ae5-9890-fc467fdb1d46` | PC, Android, iOS |
-| `meta-spectator` | `avtr_93dc487a-4fa4-4e4e-a672-95bfc3f15673` | PC, Android, iOS |
-| `meta-dm` | `avtr_94f7f812-36b3-4923-82be-c684d4e14d71` | PC, Android, iOS |
-| `meta-dm-crypt` | `avtr_c79c13b2-b311-4857-ae25-4d19fde60b2b` | PC |
+| `meta-tragedian` | `avtr_93dc487a-4fa4-4e4e-a672-95bfc3f15673` | PC, Android, iOS |
+| `meta-director` | `avtr_94f7f812-36b3-4923-82be-c684d4e14d71` | PC, Android, iOS |
+| `meta-director-crypt` | `avtr_c79c13b2-b311-4857-ae25-4d19fde60b2b` | PC |
+| `meta-director-desktop` | `avtr_42ad4287-43c1-466e-83b3-8667c479a561` | PC, Android, iOS |
 | `meta-probe` | `avtr_99fab1f6-5c12-4b74-880d-7aa79c40d2f0` | PC, Android |
 
 **None of the `meta` variants has been worn.** Everything they do that
@@ -1370,7 +1390,7 @@ depends on what another person's client does (who is pointed at, who is
 chosen, who is backstage, who hears, where a thing set down arrives,
 whether two people see the pendulum in the same place) is checked here
 against models and not in VRChat. `meta-probe` is the two-minute test for
-the mechanisms underneath; it and `meta-spectator` each need a second
+the mechanisms underneath; it and `meta-tragedian` each need a second
 person in the same avatar.
 
 **Three more avatars are still on VRChat and are no longer built**:
@@ -1553,14 +1573,14 @@ Not checked, because only the client can:
   settings for every kind of viewer), read back from the built avatars
   and rendered (`PresencePreview`). Everything they rest on is untried:
   that a pointer against the viewer's own collider finds one client and
-  no other, that a circle knows its own, that a client stops drawing
-  another person's renderers when an animation says so, and that a voice
+  no other, that a circle knows its own, that a client draws nothing
+  where an animation gives every slot the `nothing` material, and that a voice
   and a nameplate go where the head bone goes and are gone at that
   distance. `meta-probe` answers the first two in two minutes with one
-  friend; wearing `meta-spectator` beside someone in any other avatar
+  friend; wearing `meta-tragedian` beside someone in any other avatar
   answers the rest (they should neither see nor hear you until you choose
   "Everyone").
-- The game master's kit of `meta-dm` (2026-11-26) is checked the same
+- The game master's kit of `meta-director` (2026-11-26) is checked the same
   way and no further: its animator is played as a wearer and a viewer
   with VRChat's part stood in for (setting a thing down, all four
   hundred pairs of two d20, who is shown what, the key's nineteen
@@ -1571,7 +1591,7 @@ Not checked, because only the client can:
   on), whether a driver draws whole numbers at random, the pause's card,
   the portal's station, and a contact switched on by animation. The
   package's README says what to do to find each out.
-- The crypt of `meta-dm-crypt` (2026-11-27) is checked the same way:
+- The crypt of `meta-director-crypt` (2026-11-27) is checked the same way:
   its animator is played as a wearer, someone backstage and a stranger
   (who is shown the course before and after it goes live, as a spectre
   or solid, and where its contacts are on; the barricade under hands and
@@ -1598,7 +1618,7 @@ Not checked, because only the client can:
     differ again. Turn its dial: the eye should stay behind the same
     face.
   - *The course going live.* Lay it out with a friend backstage (in
-    `meta-spectator`) and one not: spectres for the first, nothing for
+    `meta-tragedian`) and one not: spectres for the first, nothing for
     the second, until the switch.
   - *A size by the bus.* Turn a zone's dial with a friend watching: it
     should follow within about two seconds, in steps.

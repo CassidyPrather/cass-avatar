@@ -15,7 +15,7 @@ namespace Wirenook.Meta.Crypt.Editor
     /// over for an adventure.
     ///
     /// The prefab stands in for the plain kit on an avatar that is made
-    /// from one carrying it (<c>meta-dm-crypt</c> extends <c>meta-dm</c>):
+    /// from one carrying it (<c>meta-director-crypt</c> extends <c>meta-director</c>):
     /// it names the plain kit as what it replaces, and keeps the plain
     /// kit's parameter names, since those of a feature that is left out of
     /// a build stay declared.
@@ -52,6 +52,8 @@ namespace Wirenook.Meta.Crypt.Editor
         public static System.Collections.Generic.List<IStageTool> Tools()
         {
             var tools = GameMasterBuild.Kit();
+            // This kit is Poor already, by its contacts: its pause may as well have a real light over it.
+            foreach (var pause in tools.OfType<PauseTool>()) pause.Spotlight = true;
             tools.Add(new CryptTool());
             return tools;
         }
@@ -60,7 +62,7 @@ namespace Wirenook.Meta.Crypt.Editor
         {
             Tools = Tools(),
             FeatureId = FeatureId,
-            FeatureLabel = "Game master's kit for The Sunken Crypt",
+            FeatureLabel = GameMaster.Role + "'s kit for The Sunken Crypt",
             Replaces = new[] { GameMasterBuild.FeatureId },
             Carried = { (GameMasterBuild.RoleplayNoticePrefab, true) },
         };

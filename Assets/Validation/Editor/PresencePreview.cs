@@ -14,7 +14,9 @@ namespace Wirenook.Validation.Editor
     /// Renders a built variant as each kind of viewer's client draws it
     /// under presence (net.wirenook.adventure-tools): as it is, for whoever
     /// it is shown to; as a spectre in several signature colours, for those
-    /// backstage and for its wearer; and not at all, for everyone else. The
+    /// backstage and for its wearer; as an apparition, for someone chosen
+    /// while the wearer is for the chosen only; and not at all, for
+    /// everyone else. The
     /// pictures go through the clips the build left in the FX controller:
     /// the same curves, on the same renderers, that a client plays. Made
     /// for the platform builds are pretending to be, so the mobile spectre
@@ -51,6 +53,8 @@ namespace Wirenook.Validation.Editor
                 var drawn = Of("Unseen", "Drawn");
                 var notDrawn = Of("Unseen", "Not drawn");
                 var spectre = Of("Presence Spectral", "Spectre");
+                var asSpectre = Of("Unseen", "Drawn as a spectre");
+                var asApparition = Of("Unseen", "Drawn as an apparition");
                 var turn = Of("Signature", "Hue");
                 if (notDrawn == null) return slug + " has no invisible switch: its build has no \"Unseen\" layer.";
                 if (spectre == null) return slug + " does not carry presence: its build has no \"Presence Spectral\" layer.";
@@ -62,7 +66,12 @@ namespace Wirenook.Validation.Editor
 
                 void Picture(string label, AnimationClip body, AnimationClip look, float hue)
                 {
-                    foreach (var pair in resting) pair.Key.sharedMaterials = pair.Value;
+                    // What the last picture set is gone, as it is when an animator with Write Defaults leaves a state.
+                    foreach (var pair in resting)
+                    {
+                        pair.Key.sharedMaterials = pair.Value;
+                        pair.Key.SetPropertyBlock(null);
+                    }
                     var held = CassPreview.AllOff(CassPreview.Toggles(built));
                     foreach (var clip in new[] { turn, body, look }.Where(clip => clip != null))
                     {
@@ -75,13 +84,13 @@ namespace Wirenook.Validation.Editor
                     }
 
                     // A material swap is not a number; put the materials on by hand, as the animator would.
-                    if (look != null)
+                    foreach (var clip in new[] { body, look }.Where(clip => clip != null))
                     {
-                        foreach (var binding in AnimationUtility.GetObjectReferenceCurveBindings(look))
+                        foreach (var binding in AnimationUtility.GetObjectReferenceCurveBindings(clip))
                         {
                             var target = built.transform.Find(binding.path);
                             var renderer = target != null ? target.GetComponent<Renderer>() : null;
-                            var keys = AnimationUtility.GetObjectReferenceCurve(look, binding);
+                            var keys = AnimationUtility.GetObjectReferenceCurve(clip, binding);
                             var start = binding.propertyName.IndexOf('[');
                             if (renderer == null || keys.Length == 0 || start < 0) continue;
                             var slot = int.Parse(binding.propertyName.Substring(start + 1).TrimEnd(']'));
@@ -97,7 +106,8 @@ namespace Wirenook.Validation.Editor
                 }
 
                 Picture("shown to you", drawn, null, 0f);
-                foreach (var hue in Hues) Picture("a spectre, colour " + hue.ToString("0.00"), drawn, spectre, hue);
+                foreach (var hue in Hues) Picture("a spectre, colour " + hue.ToString("0.00"), asSpectre, spectre, hue);
+                if (asApparition != null) Picture("an apparition, for the chosen", asApparition, null, 0f);
                 Picture("not shown to you", notDrawn, null, 0f);
 
                 string Moves(AnimationClip clip) => clip == null
@@ -106,7 +116,7 @@ namespace Wirenook.Validation.Editor
                         .Concat(AnimationUtility.GetObjectReferenceCurveBindings(clip).Select(binding => binding.path + ":" + binding.propertyName + " (material)"))
                         .Distinct());
                 ContactSheets.Compose(folder);
-                return Path.GetFullPath(folder) + "\nnot drawn moves " + Moves(notDrawn) + "\nthe spectre moves " + Moves(spectre);
+                return Path.GetFullPath(folder) + "\nnot drawn moves " + Moves(notDrawn) + "\na spectre moves " + Moves(asSpectre) + " and " + Moves(spectre);
             }
             finally
             {

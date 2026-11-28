@@ -35,8 +35,10 @@ def parse_args():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(prog="render_meta.py", description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("--out", default=str(meta_spec.REVIEW_DIR))
-    parser.add_argument("--blend", default=str(meta_spec.BLEND_PATH))
-    parser.add_argument("--only", default="", help="comma-separated picture groups (rest, idle, head, hands, point, walk, sit, reach, arms, hues); default all")
+    parser.add_argument("--blend", default="")
+    parser.add_argument("--look", default="", help="the look to draw: plain (the default), " + ", ".join(meta_spec.LOOKS)
+                        + "; its pictures get its name as a suffix")
+    parser.add_argument("--only", default="", help="comma-separated picture groups (rest, idle, head, hands, fists, far, point, walk, sit, reach, arms, hues); default all")
     parser.add_argument("--tag", default="", help="a suffix for the pictures' names, to keep a sheet from before a change beside the one after")
     return parser.parse_args(argv)
 
@@ -251,7 +253,11 @@ def main():
     out = pathlib.Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     only = {name for name in args.only.split(",") if name}
-    bpy.ops.wm.open_mainfile(filepath=str(pathlib.Path(args.blend).resolve()))
+    look = meta_spec.look_name(args.look)
+    blend = pathlib.Path(args.blend).resolve() if args.blend else meta_spec.blend_path(look)
+    # A look's pictures carry its name, after any tag.
+    suffix = args.tag + (f"-{look}" if look else "")
+    bpy.ops.wm.open_mainfile(filepath=str(blend))
     scene = bpy.context.scene
     armature, body = bpy.data.objects[meta_spec.ARMATURE], bpy.data.objects[meta_spec.MESH]
     dial = review_material(body)
@@ -266,19 +272,23 @@ def main():
         for name in names:
             target, direction, width = SHOTS[name]
             aim(camera, target, direction, width)
-            path = out / "tiles" / f"{prefix}-{name}.png"
+            path = out / "tiles" / f"{prefix}{suffix}-{name}.png"
             render(scene, path, size)
             paths.append(path)
-        sheet(paths, columns, out / f"{prefix}.png")
+        sheet(paths, columns, out / f"{prefix}{suffix}.png")
 
-    def close(prefix, views, columns, tile=(700, 700)):
+    def close(prefix, views, columns, tile=(700, 700), enlarge=1):
         paths = []
         for name, (target, direction, width) in views.items():
             aim(camera, target, direction, width)
-            path = out / "tiles" / f"{prefix}-{name}.png"
+            path = out / "tiles" / f"{prefix}{suffix}-{name}.png"
             render(scene, path, tile)
+            if enlarge > 1:
+                # A small picture, each of its pixels drawn large: what is left of the figure at a distance.
+                small = read_png(path)
+                bot_geo.write_png(path, np.repeat(np.repeat(small, enlarge, axis=0), enlarge, axis=1))
             paths.append(path)
-        sheet(paths, columns, out / f"{prefix}.png")
+        sheet(paths, columns, out / f"{prefix}{suffix}.png")
 
     if wanted("rest"):
         pose_rest(armature)
@@ -295,6 +305,19 @@ def main():
         pose_rest(armature)
         close("hands", {"back": ((0.72, 0, 1.345), (0.5, -1, 1.1), 0.42), "palm": ((0.72, 0, 1.33), (0.4, -1, -0.9), 0.42),
                         "cuff": ((0.66, 0, 1.33), (1, -0.35, 0.1), 0.42)}, 3)
+    if wanted("fists"):
+        # Fingers bent and brought together: where faces of one size would lie in one plane and flicker.
+        pose_rest(armature)
+        for side in "LR":
+            curl(armature, side, ("Index", "Middle", "Ring", "Little"), 75, thumb=35)
+        close("fists", {"back": ((0.72, 0, 1.345), (0.5, -1, 1.1), 0.3), "palm": ((0.72, 0, 1.33), (0.4, -1, -0.9), 0.3),
+                        "side": ((0.74, 0, 1.34), (0.15, -1, 0.1), 0.3), "end": ((0.74, 0, 1.34), (1, -0.25, 0.25), 0.3)}, 4)
+    if wanted("far"):
+        # As tall on the screen as the figure is at ten metres, and at twenty: 175 and 88 pixels.
+        pose_idle(armature)
+        views = {"front": (FULL, (0, -1, 0.03), 2.0), "three-quarter": (FULL, (-0.62, -1, 0.22), 2.0)}
+        close("far", views, 2, tile=(200, 200), enlarge=4)
+        close("farther", views, 2, tile=(100, 100), enlarge=8)
     if wanted("point"):
         pose_point(armature)
         close("point", {"outside": (FULL, (-1, -0.75, 0.25), 2.0), "side": (FULL, (-1, -0.1, 0.03), 2.0),
@@ -321,10 +344,10 @@ def main():
             meta_pose.arms(armature, left, right)
             for view, (target, direction, width) in views.items():
                 aim(camera, target, direction, width)
-                path = out / "tiles" / f"arms{args.tag}-{name}-{view}.png"
+                path = out / "tiles" / f"arms{suffix}-{name}-{view}.png"
                 render(scene, path, (560, 560))
                 paths.append(path)
-        sheet(paths, len(views), out / f"arms{args.tag}.png")
+        sheet(paths, len(views), out / f"arms{suffix}.png")
     if wanted("hues"):
         pose_idle(armature)
         paths = []
@@ -333,11 +356,11 @@ def main():
             for view in ("three-quarter", "three-quarter-back"):
                 target, direction, width = SHOTS[view]
                 aim(camera, target, direction, width)
-                path = out / "tiles" / f"hue-{name}-{view}.png"
+                path = out / "tiles" / f"hue{suffix}-{name}-{view}.png"
                 render(scene, path, size)
                 paths.append(path)
         dial.inputs["Hue"].default_value = 0.5
-        sheet(paths, 4, out / "hues.png")
+        sheet(paths, 4, out / f"hues{suffix}.png")
     print(f"render_meta: wrote pictures to {out}")
 
 

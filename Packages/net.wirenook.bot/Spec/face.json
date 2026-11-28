@@ -9,6 +9,20 @@
     "filter": "point",
     "metresPerTexel": 0.0078125
   },
+  "swatches": {
+    "ink": [
+      0.154297,
+      0.279297
+    ],
+    "grey-light": [
+      0.142578,
+      0.279297
+    ],
+    "glow-red": [
+      0.990234,
+      0.435547
+    ]
+  },
   "screen": {
     "pixels": [
       40,

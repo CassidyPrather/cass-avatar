@@ -488,7 +488,6 @@ namespace Wirenook.Meta.Crypt.Editor
         {
             var fx = crypt.Fx;
             var thing = crypt.Stage[ThingName];
-            crypt.TurnLayer(ThingName, _turn, thing);
             crypt.Stage.Show(fx, ThingName, new[] { crypt.Path(_bone) }, thing.Shown);
             crypt.ContactsLayer(ThingName, _contacts, thing);
 
@@ -540,7 +539,7 @@ namespace Wirenook.Meta.Crypt.Editor
             var thing = crypt.Stage[ThingName];
             crypt.Kit.Parameters.AddRange(AvatarSkillCheck.Parameters(Check));
             var folder = crypt.MenuThing(parent, thing, "Barricade", "shield");
-            crypt.Stage.MenuValue(FeaturePrefab.Child(folder, "Menu Turn"), thing, "Turn", "reset");
+            CryptSet.MenuGone(folder, "Menu Turn");
         }
     }
 
@@ -669,7 +668,6 @@ namespace Wirenook.Meta.Crypt.Editor
             var fx = crypt.Fx;
             var chest = crypt.Stage[ChestName];
             var key = crypt.Stage[KeyName];
-            crypt.TurnLayer(ChestName, _turn, chest);
             crypt.Stage.Show(fx, ChestName, new[] { crypt.Path(_chest) }, chest.Shown);
             crypt.ContactsLayer(ChestName, _chestContacts, chest);
 
@@ -741,7 +739,7 @@ namespace Wirenook.Meta.Crypt.Editor
             crypt.Kit.Parameters.AddRange(AvatarSkillCheck.Parameters(Found));
             crypt.Kit.Parameters.AddRange(AvatarSkillCheck.Parameters(Opened));
             var folder = crypt.MenuThing(parent, chest, "Chest", "key");
-            crypt.Stage.MenuValue(FeaturePrefab.Child(folder, "Menu Turn"), chest, "Turn", "reset");
+            CryptSet.MenuGone(folder, "Menu Turn");
             crypt.Stage.MenuAim(FeaturePrefab.Child(folder, "Menu Aim Key"), key, "Aim its key", "key");
             crypt.Stage.MenuShown(FeaturePrefab.Child(folder, "Menu Key Shown"), key, "Key set out", "key");
         }
@@ -842,7 +840,6 @@ namespace Wirenook.Meta.Crypt.Editor
             var thing = crypt.Stage[ThingName];
             var swing = Swing(crypt.Prefix);
             fx.Bool(swing).Bool("IsLocal");
-            crypt.TurnLayer(ThingName, _turn, thing);
             crypt.Stage.Show(fx, ThingName, new[] { crypt.Path(_bone) }, thing.Shown);
             crypt.ContactsLayer(ThingName, _contacts, thing);
 
@@ -890,7 +887,7 @@ namespace Wirenook.Meta.Crypt.Editor
             var thing = crypt.Stage[ThingName];
             crypt.Kit.Parameters.Add(FeaturePrefab.SyncedBool(Swing(crypt.Prefix)));
             var folder = crypt.MenuThing(parent, thing, "Pendulum", "hammer");
-            crypt.Stage.MenuValue(FeaturePrefab.Child(folder, "Menu Turn"), thing, "Turn", "reset");
+            CryptSet.MenuGone(folder, "Menu Turn");
         }
     }
 
@@ -1197,11 +1194,14 @@ namespace Wirenook.Meta.Crypt.Editor
             });
             crypt.ContactsLayer(ThingName, _contacts, thing);
 
-            // Its heading: the tear turns, and the far side is told so that it turns too.
-            var floatPath = crypt.Path(_float);
-            fx.Layer("Rift Turn").State("Turn", fx.Clip("rift turn", clip => clip
-                .Curve(floatPath, typeof(Transform), "localEulerAnglesRaw.y", AnimationCurve.Linear(0f, 0f, 1f, 360f))
-                .Material<SkinnedMeshRenderer>(CryptSet.EffectsName, Heading, AnimationCurve.Linear(0f, 0f, 1f, 1f)))).MotionTime(thing.Value);
+            // Its heading: the stage turns the tear, and the far side is
+            // told so that it turns too. The stage's number runs from half a
+            // turn one way to half a turn the other; the shader wants a
+            // share of a whole turn, which starts again at the front.
+            AnimationClip Facing(float share) => fx.Clip("rift facing " + share.ToString("0.#####"), clip =>
+                clip.Material<SkinnedMeshRenderer>(CryptSet.EffectsName, Heading, share));
+            fx.Layer("Rift Turn").State("Turn", fx.Tree("rift turn", thing.Heading,
+                (-1f, Facing(0.5f)), (-0.0001f, Facing(0.99995f)), (0f, Facing(0f)), (1f, Facing(0.5f))));
 
             // Sealing draws the two sides together to a seam, and then the seam shut.
             var tearPath = crypt.Path(_tear);
@@ -1238,7 +1238,7 @@ namespace Wirenook.Meta.Crypt.Editor
             var thing = crypt.Stage[ThingName];
             crypt.Kit.Parameters.AddRange(AvatarSkillCheck.Parameters(Sealed));
             var folder = crypt.MenuThing(parent, thing, "Rift", "ring");
-            crypt.Stage.MenuValue(FeaturePrefab.Child(folder, "Menu Turn"), thing, "Turn", "reset");
+            CryptSet.MenuGone(folder, "Menu Turn");
         }
     }
 }

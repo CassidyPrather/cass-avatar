@@ -1,10 +1,14 @@
 """Builds the meta figure, a low-polygon game master in a hooded robe, from code alone.
 
-    blender -b --factory-startup --python-exit-code 1 --python blender/meta/build_meta.py -- [--force] [--draft] [--output PATH]
+    blender -b --factory-startup --python-exit-code 1 --python blender/meta/build_meta.py -- [--look NAME] [--force] [--draft] [--output PATH]
 
 Writes blender/meta/meta.blend and, under meta_spec.PACKAGE, the three textures and the two Spec
 files (skeleton.json, model.json). Nothing is read but the wirenook palette and the cass avatar's
 humanoid bone names; every vertex and texel is made here.
+
+With --look (meta_spec.LOOKS) it saves that look's figure instead, as blender/meta/meta-<look>.blend.
+Every run paints every look into the one atlas and writes the same textures and Spec files, so the
+looks can be built in any order and share one material.
 
 The output is deterministic. The scene is stamped as generator output with a digest of its
 content, as the cass build does; an existing .blend that no longer matches its stamp has been
@@ -38,7 +42,8 @@ def parse_args():
     parser = argparse.ArgumentParser(prog="build_meta.py", description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("--force", action="store_true", help="overwrite even a hand-edited .blend")
     parser.add_argument("--draft", action="store_true", help="save even when validation fails, to look at work in progress")
-    parser.add_argument("--output", help="where to save (default: blender/meta/meta.blend)")
+    parser.add_argument("--output", help="where to save (default: blender/meta/meta.blend, or meta-<look>.blend)")
+    parser.add_argument("--look", default="", help="the look to save: plain (the default), " + ", ".join(meta_spec.LOOKS))
     return parser.parse_args(argv)
 
 
@@ -164,7 +169,7 @@ def to_unity(point):
     return [round(-point[0] * PX, 6) + 0.0, round(point[2] * PX, 6) + 0.0, round(-point[1] * PX, 6) + 0.0]
 
 
-def write_spec(atlas, triangles, vertices, bones):
+def write_spec(atlas, triangles, vertices, bones, looks):
     m = meta_model
     skeleton = {
         "$comment": "Bone contract of the meta figure, written by blender/meta/build_meta.py; do not edit. `humanoid` maps "
@@ -188,7 +193,9 @@ def write_spec(atlas, triangles, vertices, bones):
                     "(0..1), at one of the strengths listed, and nothing else in the atlas is; turning the hue of those texels "
                     "by (wanted - signature.hue) gives the wearer's colour. `atlas.emission` is white on the subset of them "
                     "that glows. Each `sway` chain ends at `endUnity`, the far end of its last bone, which is what a physics "
-                    "chain of one bone needs to know to have anything to swing.",
+                    "chain of one bone needs to know to have anything to swing. `looks` are the same figure dressed otherwise, "
+                    "each a model of its own on the same skeleton with the same mesh name and atlas; a variant that names one "
+                    "is built with that model's mesh in place of this one's.",
         "mesh": meta_spec.MESH,
         "material": meta_spec.MATERIAL,
         "atlas": {"texture": "Textures/" + meta_spec.ATLAS_PNG.name, "emission": "Textures/" + meta_spec.EMISSION_PNG.name,
@@ -206,13 +213,14 @@ def write_spec(atlas, triangles, vertices, bones):
                  {"kind": "sleeve", "bones": ["Sway.Sleeve.R"],
                   "endUnity": to_unity((-m.SLEEVE_SWAY_END[0], m.SLEEVE_SWAY_END[1], m.SLEEVE_SWAY_END[2]))}],
         "counts": {"triangles": triangles, "vertices": vertices, "bones": bones},
+        "looks": looks,
     }
     meta_spec.SKELETON_JSON.parent.mkdir(parents=True, exist_ok=True)
     meta_spec.SKELETON_JSON.write_text(json.dumps(skeleton, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     meta_spec.MODEL_JSON.write_text(json.dumps(model, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def build_scene():
+def build_scene(look):
     scene = bpy.context.scene
     scene.unit_settings.system = "METRIC"
     scene.unit_settings.scale_length = 1.0
@@ -221,8 +229,13 @@ def build_scene():
 
     palette = meta_spec.load_palette()
     atlas = bot_geo.Atlas(meta_spec.ATLAS_SIZE, palette, background="night-0")
-    builder = meta_geo.MetaBuilder(atlas)
-    meta_model.build(builder)
+    # Every look is built, so that the atlas holds what each of them needs and is the same whichever
+    # one is saved; the faces of the one asked for become the mesh.
+    builders = {}
+    for name in (None,) + meta_spec.LOOKS:
+        builders[name] = meta_geo.MetaBuilder(atlas)
+        meta_model.build(builders[name], name)
+    builder = builders[look]
 
     rows = atlas.pack()
     colour, glow = atlas.render()
@@ -242,18 +255,24 @@ def build_scene():
     data = builder.collect()
     armature = make_armature(collection)
     make_mesh(data, atlas, armature, collection, make_material())
+    scene[meta_spec.LOOK_PROP] = look or ""
+    plain = builders[None]
+    looks = {name: {"model": "BlenderExports/" + meta_spec.fbx_path(name).name, "triangles": builders[name].triangle_count(),
+                    "vertices": len(builders[name].collect()["vertices"]), "mask": "mask-" + name,
+                    "mantle": meta_model.CAPED[name]} for name in meta_spec.LOOKS}
+    write_spec(atlas, plain.triangle_count(), len(plain.collect()["vertices"]), len(armature.data.bones), looks)
     triangles = builder.triangle_count()
-    write_spec(atlas, triangles, len(data["vertices"]), len(armature.data.bones))
-    print(f"build_meta: {triangles} triangles, {len(data['vertices'])} vertices, {len(armature.data.bones)} bones")
+    print(f"build_meta: {look or 'plain'}: {triangles} triangles, {len(data['vertices'])} vertices, {len(armature.data.bones)} bones")
     return scene
 
 
 def main():
     args = parse_args()
-    output = pathlib.Path(args.output).resolve() if args.output else meta_spec.BLEND_PATH
+    look = meta_spec.look_name(args.look)
+    output = pathlib.Path(args.output).resolve() if args.output else meta_spec.blend_path(look)
     guard_existing(output, args.force)
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    scene = build_scene()
+    scene = build_scene(look)
 
     report = meta_validate.validate()
     report.print()

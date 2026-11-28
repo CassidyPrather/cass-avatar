@@ -44,6 +44,7 @@ namespace Wirenook.Validation.Editor
             string On(string thing) => StagePrefix + "/" + thing.Replace(" ", "");
             string Placed(string thing) => StagePrefix + "/Bus/" + slots[thing] + "/Set";
             string Value(string thing) => StagePrefix + "/Bus/" + slots[thing] + "/Value";
+            string Heading(string thing) => StagePrefix + "/Bus/" + slots[thing] + "/Turn";
             AvatarCheck Check(string name) => new AvatarCheck(name, new CheckSpec());
 
             var scene = ValidationScene.Open(out _);
@@ -144,7 +145,12 @@ namespace Wirenook.Validation.Editor
                 animator.SetFloat(barricade.Touching(SkillTags.Fire), 0f);
                 Play(0.3f);
                 Shot("barricade, down", new Vector3(1.6f, 1.5f, 3.6f), new Vector3(0f, 0.8f, 0f));
-                animator.SetFloat(Value(BarricadePiece.ThingName), 0.125f);
+                // Set down again, an eighth of a turn round. The stage turns the
+                // thing's place by its heading on the bus, and the thing rides
+                // that by a constraint, which nothing runs here: turned by hand.
+                var barricadeBone = instance.transform.Find("Stage/" + BarricadePiece.ThingName);
+                animator.SetFloat(Heading(BarricadePiece.ThingName), 0.25f);
+                barricadeBone.localRotation = Quaternion.Euler(0f, 45f, 0f);
                 Out(BarricadePiece.ThingName, false);
                 Play(0.4f);
                 Out(BarricadePiece.ThingName, true);
@@ -152,6 +158,8 @@ namespace Wirenook.Validation.Editor
                 Shot("barricade, set out again, turned an eighth", new Vector3(1.6f, 1.5f, 3.6f), new Vector3(0f, 0.8f, 0f));
                 Out(BarricadePiece.ThingName, false);
                 Play(0.4f);
+                barricadeBone.localRotation = Quaternion.identity;
+                animator.SetFloat(Heading(BarricadePiece.ThingName), 0f);
 
                 // The chest and its key.
                 var found = Check("crypt-found");
@@ -211,10 +219,14 @@ namespace Wirenook.Validation.Editor
                 Shot("rift, close, the torn edge", middle + new Vector3(0.7f, 0.5f, 1.1f), middle + new Vector3(0f, 0.3f, 0f), 45f);
                 Shot("rift, from above", middle + new Vector3(0.6f, 2.2f, 1.6f), middle, 40f);
                 Shot("rift, in the room", new Vector3(2.6f, 1.7f, 4.6f), new Vector3(0f, 1.2f, 0f), 50f);
-                animator.SetFloat(Value(RiftPiece.ThingName), 0.125f);
+                // Turned an eighth: the tear by hand (see the barricade), the far side by its heading.
+                var riftBone = instance.transform.Find("Stage/" + RiftPiece.ThingName);
+                animator.SetFloat(Heading(RiftPiece.ThingName), 0.25f);
+                riftBone.localRotation = Quaternion.Euler(0f, 45f, 0f);
                 Play(0.3f);
                 Shot("rift, turned an eighth, from in front", middle + new Vector3(0f, 0.1f, 3f), middle, 40f);
-                animator.SetFloat(Value(RiftPiece.ThingName), 0f);
+                animator.SetFloat(Heading(RiftPiece.ThingName), 0f);
+                riftBone.localRotation = Quaternion.identity;
                 animator.SetFloat(sealing.Touching(SkillTags.Hand), 1f);
                 Play(RiftPiece.SealSeconds * 0.4f);
                 Shot("rift, under hands for three seconds", middle + new Vector3(0.8f, 0.1f, 2.9f), middle, 40f);

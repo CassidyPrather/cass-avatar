@@ -968,3 +968,31 @@ more.
   session had changed, and every id needed its agreement recorded again.
 - **A new variant gets its id from `CassUpload.Reserve <slug>`** before
   its first upload, so the agreement can be recorded for it.
+
+### The next morning: hiding without switching off
+
+The owner's answer to the keep-awake renderer: "I believe after the
+reuploads, invisibility just didn't toggle on at all", on the avatars
+that carry the plain switch, while presence on `meta-dm` "seems to work".
+
+- **The uploaded bundle hides in the editor.** Its own FX controller,
+  played on its own objects (`PresenceDump.PlayLatestBundle`), takes
+  every renderer but the keep-awake one off for a stranger and gives
+  them back. So the fault is in something only a client does, and it is
+  not known which. Both paths end in the same layer; `meta-dm`'s is
+  driven by a per-client float and the others' by a synced bool and
+  `IsLocal`, and `meta-probe` now has a lamp for each of those alone.
+- **An animator that culls writes nothing**, in the editor as in a
+  client. Played with its own `CullUpdateTransforms` and no camera, the
+  uploaded bundle's animator walked into "Not drawn" and left every
+  renderer on. Tools that play a built avatar set `AlwaysAnimate`.
+- **Hide by material, never by switch.** Switching a renderer off is the
+  one way of hiding that can stop the animator that would undo it. The
+  switch's clips now say how the figure is drawn (`WN/Drawn`), and after
+  the optimiser the build gives every slot either the renderer's own
+  material or `nothing`. Before the optimiser they still switch, so that
+  it merges what it would. No renderer, no slot, no rank.
+- **A switch nobody can see working looks broken.** The wearer's own
+  client always drew them, so "it did not toggle" and "it toggled and I
+  could not tell" were the same experience. The wearer now sees themself
+  as a spectre while it is on.

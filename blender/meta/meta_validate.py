@@ -22,7 +22,9 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 import meta_spec
+import meta_model
 import meta_pose
+import bot_overlap
 
 WEIGHT_TOLERANCE = 1e-3
 UV_TOLERANCE = 1e-5
@@ -251,8 +253,15 @@ def check_cloth(report, armature, body):
     mesh = body.data
     attribute = mesh.attributes.get(meta_spec.PART_ATTRIBUTE)
     names = json.loads(mesh.get(meta_spec.PART_NAMES, "[]"))
-    if attribute is None or "mantle" not in names or "sleeve" not in names:
+    if attribute is None or "sleeve" not in names:
         report.error(f"{body.name}: the faces do not say which part they are ('{meta_spec.PART_ATTRIBUTE}'); build with build_meta.py")
+        return
+    look = meta_spec.look_name(bpy.context.scene.get(meta_spec.LOOK_PROP, ""))
+    if meta_model.CAPED[look] != ("mantle" in names):
+        report.error(f"{body.name}: the look '{look or 'plain'}' should {'have' if meta_model.CAPED[look] else 'not have'} a mantle")
+        return
+    if "mantle" not in names:
+        report.note("Sleeves through the mantle: this look wears no mantle")
         return
     parts = np.empty(len(mesh.polygons), dtype=np.int32)
     attribute.data.foreach_get("value", parts)
@@ -285,6 +294,49 @@ def check_cloth(report, armature, body):
             report.error(f"{body.name}: with the arms in the pose '{pose}' a sleeve comes through the mantle ({count} pairs of faces cross)")
 
 
+def check_flicker(report, armature, body):
+    """Bends the joints and fails if two faces then lie in one plane over the same ground: a depth
+    buffer cannot order them and they flicker (bot_overlap.py, which the robot shares)."""
+    mesh = body.data
+    attribute = mesh.attributes.get(meta_spec.PART_ATTRIBUTE)
+    names = json.loads(mesh.get(meta_spec.PART_NAMES, "[]"))
+    if attribute is None or not names:
+        report.error(f"{body.name}: the faces do not say which part they are ('{meta_spec.PART_ATTRIBUTE}'); build with build_meta.py")
+        return
+    parts = np.empty(len(mesh.polygons), dtype=np.int32)
+    attribute.data.foreach_get("value", parts)
+    found = bot_overlap.check(armature, body)
+    poses = len(bot_overlap.hinges(armature))
+    report.note(f"Faces in one plane over the same ground, in {poses} poses of the joints: "
+                + (", ".join(f"{pose} {len(pairs)}" for pose, pairs in found) if found else "none"))
+    for pose, pairs in found:
+        report.error(f"{body.name}: with {pose}, {len(pairs)} pair(s) of faces lie in one plane and would flicker: "
+                     f"{bot_overlap.describe(pairs, lambda index: names[parts[index]])}")
+
+
+def check_look(report, body):
+    """A look wears its mask, on the seen head, and nothing else's; the plain figure wears none."""
+    mesh = body.data
+    look = meta_spec.look_name(bpy.context.scene.get(meta_spec.LOOK_PROP, ""))
+    names = json.loads(mesh.get(meta_spec.PART_NAMES, "[]"))
+    masks = [name for name in names if name.startswith("mask-")]
+    wanted = [f"mask-{look}"] if look else []
+    if masks != wanted:
+        report.error(f"{body.name}: the look '{look or 'plain'}' must wear {wanted or 'no mask'}, wears {masks or 'none'}")
+        return
+    report.note(f"Look: {look or 'plain'}" + (f", with {wanted[0]}" if wanted else ", the hood empty"))
+    if not wanted:
+        return
+    attribute = mesh.attributes.get(meta_spec.PART_ATTRIBUTE)
+    parts = np.empty(len(mesh.polygons), dtype=np.int32)
+    attribute.data.foreach_get("value", parts)
+    groups = [group.name for group in body.vertex_groups]
+    corners = {v for index in np.flatnonzero(parts == names.index(wanted[0])) for v in mesh.polygons[index].vertices}
+    astray = [v for v in corners if {groups[e.group] for e in mesh.vertices[v].groups if e.weight > 0.0} != {meta_spec.HEAD_VISUAL}]
+    if astray:
+        report.error(f"{body.name}: {len(astray)} vertex(es) of the mask do not follow {meta_spec.HEAD_VISUAL} alone")
+
+
 def check_textures(report):
     for path in (meta_spec.ATLAS_PNG, meta_spec.EMISSION_PNG, meta_spec.TINT_PNG):
         size = png_size(path) if path.exists() else None
@@ -300,7 +352,9 @@ def validate():
     if armature is not None:
         check_skeleton(report, armature)
         check_mesh(report, body, armature)
+        check_look(report, body)
         check_cloth(report, armature, body)
+        check_flicker(report, armature, body)
     check_textures(report)
     return report
 

@@ -139,6 +139,10 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 1091489421870099142}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: e36535e85bcbbbc47b49a069d4b3faa0,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1484427855359810115}
     - targetCorrespondingSourceObject: {fileID: 3063277780646769099, guid: e36535e85bcbbbc47b49a069d4b3faa0,
         type: 3}
       insertIndex: -1
@@ -1016,6 +1020,27 @@ MonoBehaviour:
     skipReplaceEndBoneWithEndpointPosition: 0
     skipOptimizationWarnings: 0
     skipMirrorIgnoreOtherPhysBonesToIgnoreTransform: 0
+--- !u!114 &1484427855359810115
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3878252242431665646}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 286e58cd49501424292eea7db900dff0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  material: {fileID: 2100000, guid: 5ef74d5bf14c9bf469727d07bec9c963, type: 2}
+  names:
+  - ink
+  - grey-light
+  - glow-red
+  uvs:
+  - {x: 0.154297, y: 0.279297}
+  - {x: 0.142578, y: 0.279297}
+  - {x: 0.990234, y: 0.435547}
 --- !u!4 &5220179828658333855 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8170363056176214048, guid: e36535e85bcbbbc47b49a069d4b3faa0,
