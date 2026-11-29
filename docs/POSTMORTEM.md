@@ -996,3 +996,91 @@ that carry the plain switch, while presence on `meta-dm` "seems to work".
   client always drew them, so "it did not toggle" and "it toggled and I
   could not tell" were the same experience. The wearer now sees themself
   as a spectre while it is on.
+
+### The same day: the second round of notes
+
+The owner tested the invisible switch on desktop and found it working:
+the spectre was what told them. They thought the failure the morning
+answered may have been half that a switch with nothing to show for it
+looks broken. Then a second list: settle the game master's roles, drop
+the base avatar, replace every synthesised sound, a dozen smaller fixes
+to the models, collider speed for the staff, and, once those were done,
+the world. Five forks took the avatar work in parallel on the one
+editor, and a sixth the tragedian's kit when the owner added four asks
+from the staff.
+
+- **Two roles, and "director" is gone.** The tragedian is the whole kit,
+  for anyone behind the scenes (the full kit was never meant to be one
+  person's); the audience watches, sees itself, and is not seen by
+  players. Tragedians choose to see the audience (on) and to be seen by
+  it (off). Every `meta` variant but the probe loads hidden. The ids
+  moved with the jobs, not the names: `meta-tragedian` is the old
+  director's id and `meta-audience` the old tragedian's, so a saved
+  avatar keeps doing the job it did.
+- **A base is not an upload.** The owner deleted `meta` on VRChat. It is
+  still what four variants extend, so it became `"base": true`: built and
+  checked, refused by upload, publish and reserve, skipped by
+  `cass.sh upload`, and given no pedestal.
+- **Which side a viewer is on is now read from beacons.** Each presence
+  avatar has two beacons that exist only on its wearer's own client, and
+  two proximity receivers at the world's origin; a beacon's distance
+  from the origin is the wearer's role and settings. On any one client
+  the only beacons are that client's own, so every presence avatar there
+  reads what its viewer is. Nothing in the editor can show that a
+  receiver reads another avatar's local-only object; that is the first
+  thing a client has to confirm.
+- **The cues had never drawn.** The signals' shapes, and the new eye and
+  ear, were built with their bones already scaled to nothing, which puts
+  every vertex on one point: a mesh that is there, ranked and counted,
+  and invisible. Built at full size and scaled down afterwards, they
+  draw. The check that played the cues looked at the animator, not at
+  the pixels; the pictures now come from the built avatar.
+- **The eye and the ear** over each presence wearer say whether they see
+  and hear you, in three answers, because one is honestly unknowable: a
+  client cannot know whom someone else chose, so "if they chose you" is
+  orange, not a guess. They come from the same model as the rule and are
+  held to it for all 240 pairs.
+- **Block obnoxious effects** is for staff who want to take the edge off
+  someone else's flashing effects without a medical claim. It copies the
+  screen after the opaque world and the sky, and lays that copy, darkened
+  and greyed, over the view last of all, fading in over 1.5 s. What it
+  cannot reach is written down beside it: shaders drawn last after it,
+  camera post-processing, blocked shaders, mobile. The owner will test it
+  before handing it to staff.
+- **The pause did not darken from inside, in a client, and does in the
+  editor.** Built and played as a stranger inside the ring, the avatar
+  darkens everything outside it, invisible or not. Nothing was changed
+  without a cause; the three suspects (blocked shaders, an avatar scaled
+  past the dial's radius, a stencil bit set across the screen) and the
+  test that tells them apart are in the README's status.
+- **A check that switches everything on finds a problem that is not
+  there.** With every `meta` variant resting hidden, the check's measuring
+  copy switched on every renderer, the table's cards included, and then
+  found they rested differently from how the animator starts. It now
+  leaves alone what is marked apart from the figure, and those cards are
+  so marked, so players see a hidden tragedian's notices.
+- **Dash is the collider bug on purpose.** The owner judged it needed for
+  parity with the avatars the staff already use, knowing VRChat may fix
+  it. A sustained push restarts itself, because being pushed is moving;
+  so a dash starts on a jump, or while a button is held, and ends on its
+  own. Only the wearer's copy is ever solid.
+- **Every sound is a recording, chosen by ear by nobody.** Kenney's packs
+  on the local mirror covered most; it had no water, air or ice, and
+  OpenGameArt's CC0 recordings filled those. Each was picked by its name,
+  the shape of its pitch and its loudness. Sites whose terms forbid
+  passing the files on (Pixabay, Sonniss, the BBC) were left alone,
+  because the sources live in the repository.
+- **The robot's walk is stamped with every locomotion source file**, so
+  adding `DashBuild.cs` made it look stale and a rebuild re-baked it:
+  about 430,000 changed lines of controller with nothing in it changed.
+  The stamp should count only what the bake reads.
+- **Forks on one editor step on each other's generated files.** One fork
+  ran the adventure-tools rebuild while another's code was half done,
+  and the second had to regenerate everything from its finished code.
+  The lock serialises the editor, not the meaning of what it writes.
+
+Open: nothing from the afternoon has been in a client. In order of what
+the rest rests on: the beacons; the eye and ear in a headset; the pause's
+dark from inside; Block obnoxious effects against a real effect, in a
+mirror and a headset; Dash, and a wall at full speed; the sounds, by ear;
+the robot's ears; the flames. The world's notes wait for the next round.
