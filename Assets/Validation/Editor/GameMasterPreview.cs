@@ -65,7 +65,7 @@ namespace Wirenook.Validation.Editor
 
                 animator.SetBool(Wirenook.AdventureTools.Editor.Afflictions.HandOn, true);
                 Play(0.3f);
-                Shot("a director's hand on, the marks throbbing");
+                Shot("a tragedian's hand on, the marks throbbing");
             }
             finally
             {

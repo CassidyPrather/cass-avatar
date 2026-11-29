@@ -131,8 +131,17 @@ namespace Wirenook.Cass.Editor
         /// Sends a variant's name, description, tags and visibility to
         /// VRChat without building or uploading the avatar again.
         /// </summary>
+        /// <summary>Refuses a variant that is only a base for others: it has no avatar on VRChat to send anything to.</summary>
+        private static void NotABase(string slug)
+        {
+            var variant = CassSpec.Variants().Variants.FirstOrDefault(candidate => candidate.Slug == slug);
+            if (variant != null && variant.Base)
+                throw new InvalidOperationException(slug + " is a base (Spec/variants.json): it is built and checked, and never uploaded.");
+        }
+
         public static async Task<string> Publish(string slug)
         {
+            NotABase(slug);
             await SignedIn();
 
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(CassBuild.LoadVariant(slug));
@@ -242,6 +251,7 @@ namespace Wirenook.Cass.Editor
         /// </summary>
         public static async Task<string> Reserve(string slug)
         {
+            NotABase(slug);
             await SignedIn();
             CassPrefabs.SeparateBlueprints();
             var prefab = CassBuild.LoadVariant(slug);
@@ -268,6 +278,7 @@ namespace Wirenook.Cass.Editor
         /// <summary>Builds and uploads a variant. Needs an account signed in through the SDK control panel.</summary>
         public static async Task<string> Upload(string slug)
         {
+            NotABase(slug);
             // The SDK builds for the editor's active target, whatever a build
             // has been told to pretend.
             WirenookPlatform.Pretend("");

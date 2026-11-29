@@ -47,6 +47,8 @@ FINGER_THICK = {"Index": 1.7, "Middle": 1.8, "Ring": 1.7, "Little": 1.6}
 # segment's sides stay inside the larger one's instead. More than a depth buffer resolves at ten
 # metres (bot_overlap.DISTANCE, 0.1 px).
 FINGER_STEP_THICK, FINGER_STEP_WIDE = 0.2, 0.15
+# How far a finger reaches back into the hand, past its knuckle: the ring there follows the hand alone.
+FINGER_SINK = 1.0
 
 # The robe below the belt: (z, half width, half depth, centre y, depth of the pleats).
 SKIRT = ((11.0, 30.0, 27.0, 1.5, 2.8), (36.0, 26.0, 23.5, 1.0, 2.3), (62.0, 22.5, 20.0, 0.5, 1.6),
@@ -1125,18 +1127,45 @@ def build_arm(b):
                 place(rrect(2.5, 6.5, 1.0), (KNUCKLE_X, 0, ARM_Z), ea, eb)], palm, cap0=swatch("wrap-dark"), cap1=swatch("wrap-dark"), key="palm")
 
     def finger(name, root, direction, lengths, da, db, half_a, half_b, under, lit=False):
-        point = np.asarray(root, dtype=np.float64)
-        for number, length in enumerate(lengths, start=1):
-            tip = number == len(lengths)
-            end = point + direction * length
-            # Each segment a step smaller than the last (FINGER_STEP_*), so that no two share a plane.
-            a, w = half_a - FINGER_STEP_THICK * (number - 1), half_b - FINGER_STEP_WIDE * (number - 1)
-            with b.solid(f"{name}{number}", bone=f"{name}{number}.L"):
-                b.loft([place(rrect(a, w), point, da, db), place(rrect(a * (0.8 if tip else 1.0), w * (0.85 if tip else 1.0)), end, da, db)],
-                       sides(lambda k, i, tip=tip: (digit(tip, i == under), ("tip-" if tip else "") + ("under" if i == under else "over"))),
-                       cap0=swatch("wrap-dark"), cap1=swatch("sig", True) if (tip and lit) else swatch("wrap-mid" if tip else "wrap-dark"),
-                       key=f"digit{'-tip' if tip else ''}")
-            point = end
+        """One finger, one welded solid: a tube from inside the hand to the tip, with a ring at the
+        knuckle and at each joint. A joint's ring follows the two bones that meet there half each,
+        so a bent finger stays one piece; before 2026-11-28 each segment was a box of its own, and
+        a bent finger came apart into them. The ring inside the hand follows the hand alone, so the
+        knuckle bends out of the palm instead of leaving a gap at it. Each ring a step smaller than
+        the one before (FINGER_STEP_*), so that the backs of neighbouring fingers never share a plane."""
+        root = np.asarray(root, dtype=np.float64)
+        direction = np.asarray(direction, dtype=np.float64)
+        stations = [-FINGER_SINK, 0.0]
+        for length in lengths:
+            stations.append(stations[-1] + length)
+        bones = ["Hand.L"] + [f"{name}{number}.L" for number in range(1, len(lengths) + 1)]
+        # Station k is followed by bones[k - 1] and bones[k] half each; the first by the hand alone, the last by the tip alone.
+        follow = [{"Hand.L": 1.0}] + [{bones[k - 1]: 0.5, bones[k]: 0.5} for k in range(1, len(lengths) + 1)] + [{bones[-1]: 1.0}]
+
+        def weights(p):
+            s = float((np.asarray(p, dtype=np.float64) - root) @ direction)
+            k = int(np.argmin([abs(s - station) for station in stations]))
+            return follow[k]
+
+        rings = []
+        for k, s in enumerate(stations):
+            step = max(k - 1, 0)
+            a, w = half_a - FINGER_STEP_THICK * step, half_b - FINGER_STEP_WIDE * step
+            if k == len(stations) - 1:
+                a, w = (half_a - FINGER_STEP_THICK * (step - 1)) * 0.8, (half_b - FINGER_STEP_WIDE * (step - 1)) * 0.85
+            rings.append(place(rrect(a, w), root + direction * s, da, db))
+
+        last = len(stations) - 2
+
+        @sides
+        def wall(k, i):
+            if k == 0:
+                return swatch("wrap-dark")  # inside the hand
+            tip = k == last
+            return digit(tip, i == under), ("tip-" if tip else "") + ("under" if i == under else "over")
+
+        with b.solid(name, weights=weights):
+            b.loft(rings, wall, cap0=swatch("wrap-dark"), cap1=swatch("sig", True) if lit else swatch("wrap-mid"), key="digit")
 
     # A finger is about 3.4 thick and 2.6 wide at the knuckle, so that there is a gap between it and the next.
     for name, (y, lengths) in FINGERS.items():

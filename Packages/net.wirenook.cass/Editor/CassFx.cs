@@ -234,6 +234,11 @@ namespace Wirenook.Cass.Editor
                 : new List<int>();
             foreach (var value in yieldsTo) toNeutral.Or().Equal(_gesture[Hand.Right], value);
 
+            // Asleep, the face is the nap's: its eyes are shut by the blink
+            // layer, and an expression's own closed eyes laid over them close
+            // the lids twice over. Every expression stands down until it wakes.
+            toNeutral.Or().Greater(Asleep, 0.5f);
+
             foreach (var pair in mapped.OrderBy(entry => entry.Key))
             {
                 var expression = gestures.Expressions[pair.Value];
@@ -243,10 +248,11 @@ namespace Wirenook.Cass.Editor
                 var toTracked = layer.Any(tracked).Fade(ExpressionFade)
                     .Equal(parameter, pair.Key).IfTrue(TrackingEnabled).IfTrue(UserFaceTracking);
                 foreach (var value in yieldsTo) toTracked.NotEqual(_gesture[Hand.Right], value);
+                toTracked.Less(Asleep, 0.5f);
                 var toFull = layer.Any(full).Fade(ExpressionFade)
-                    .Equal(parameter, pair.Key).IfFalse(TrackingEnabled);
+                    .Equal(parameter, pair.Key).IfFalse(TrackingEnabled).Less(Asleep, 0.5f);
                 foreach (var value in yieldsTo) toFull.NotEqual(_gesture[Hand.Right], value);
-                toFull.Or().Equal(parameter, pair.Key).IfFalse(UserFaceTracking);
+                toFull.Or().Equal(parameter, pair.Key).IfFalse(UserFaceTracking).Less(Asleep, 0.5f);
                 foreach (var value in yieldsTo) toFull.NotEqual(_gesture[Hand.Right], value);
             }
         }

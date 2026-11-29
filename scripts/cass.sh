@@ -54,10 +54,10 @@ as_platform() {
     return $status
 }
 
-# The variants whose whole slug matches a regular expression, in the order the spec lists them.
-# Given a platform as well, only those built for it.
+# The variants whose whole slug matches a regular expression, in the order the spec lists them,
+# less the bases (built and checked, never uploaded). Given a platform as well, only those built for it.
 matching() {
-    python -c 'import json, re, sys; print(" ".join(v["slug"] for v in json.load(open("Packages/net.wirenook.cass/Spec/variants.json", encoding="utf-8"))["variants"] if re.fullmatch(sys.argv[1], v["slug"]) and (len(sys.argv) < 3 or sys.argv[2] in v.get("platforms", [sys.argv[2]]))))' "$@"
+    python -c 'import json, re, sys; print(" ".join(v["slug"] for v in json.load(open("Packages/net.wirenook.cass/Spec/variants.json", encoding="utf-8"))["variants"] if not v.get("base") and re.fullmatch(sys.argv[1], v["slug"]) and (len(sys.argv) < 3 or sys.argv[2] in v.get("platforms", [sys.argv[2]]))))' "$@"
 }
 
 # Uploads the variants matching a regular expression for the platform the

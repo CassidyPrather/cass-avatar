@@ -40,6 +40,12 @@ drawn once. The build lists each feature's *summary icon*, which like
 features share, so a flashlight and a lantern show as one light and the
 pointer, megaphone and notices as one megaphone.
 
+Some icons are never drawn, because nearly every avatar has what they
+stand for: `nap` and `away` (how it looks while its wearer is away),
+`unseen` (the invisible switch), `outfit` and `signature`. Others are
+drawn as one: `tester` and `shield` both as `contact-kit`. Both lists are
+at the top of `manifest.py`.
+
 The cut-out is an RGBA PNG of the avatar from the chest up on a transparent
 background. Its transparent margin is trimmed, then it is scaled, up or
 down, to fit the picture whole and stood on the bottom edge. It is never

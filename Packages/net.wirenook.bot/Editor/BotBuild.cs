@@ -99,8 +99,10 @@ namespace Wirenook.Bot.Editor
             // zone that spares avatars) has to take the ears and tail with it,
             // or a censored robot keeps two sharp ears.
             var holo = AssetFolders.LoadOrCreate(MaterialPath("bot-holo"), () => new Material(Shader.Find(ToonMaterial.ShaderName)));
-            var transparent = Shader.Find("Hidden/lilToonTransparent");
-            if (transparent == null) throw new FileNotFoundException("lilToon's transparent shader is missing; is lilToon installed?");
+            // The wirenook toon shader drawn through, so the ears can take a mood's
+            // colour and glitch (BotEars) as the accent the body is not.
+            var transparent = Shader.Find(ToonMaterial.TransparentShaderName);
+            if (transparent == null) throw new FileNotFoundException("The shader \"" + ToonMaterial.TransparentShaderName + "\" is missing; is lilToon installed?");
             holo.shader = transparent;
             holo.SetTexture("_MainTex", atlas);
             holo.SetColor("_Color", new Color(1f, 1f, 1f, 0.7f));
@@ -114,6 +116,7 @@ namespace Wirenook.Bot.Editor
             holo.SetFloat("_UDIMDiscardCompile", 1f);
             holo.SetFloat("_UDIMDiscardUV", ToonMaterial.TileUvChannel);
             holo.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            holo.SetFloat(ToonMaterial.Accent, 1f);
             ToonMaterial.MarkStencil(holo);
             EditorUtility.SetDirty(holo);
             AssetDatabase.SaveAssets();
@@ -148,6 +151,8 @@ namespace Wirenook.Bot.Editor
             var gone = away.State("Away", fx.Clip("face away", clip => clip.Blendshape(Mesh, "face.bluescreen", 100f)));
             here.To(gone).IfTrue(WirenookSignals.Afk).Or().IfTrue(WirenookSignals.Away);
             gone.To(here).IfFalse(WirenookSignals.Afk).IfFalse(WirenookSignals.Away);
+
+            BotEars.Layer(fx, "Ears and Tail", "");
             fx.Save();
         }
 
@@ -328,6 +333,8 @@ namespace Wirenook.Bot.Editor
                     sway.allowCollision = VRCPhysBoneBase.AdvancedBool.False;
                     sway.allowGrabbing = VRCPhysBoneBase.AdvancedBool.True;
                     sway.allowPosing = VRCPhysBoneBase.AdvancedBool.True;
+                    // The moods turn the chains' roots (BotEars): sway about the pose, not the rest.
+                    sway.isAnimated = true;
                 }
 
                 // The face and the shell alike in what a build compares, so

@@ -525,11 +525,7 @@ namespace Wirenook.Meta.Crypt.Editor
             var flamesPath = crypt.Path(_flames);
             var burning = thing.Real.And(Audience.WhenBelow(Check.Progress, 0.999f))
                 .And(Audience.WhenAbove(Check.Touching(SkillTags.Fire)).Or(Audience.WhenAbove(Check.Touching(SkillTags.Hot))));
-            var lit = fx.Clip("barricade burning", clip =>
-            {
-                PopToggle.Scale(clip, flamesPath, Curves.Eased((0f, 0.85f), (0.11f, 1.1f), (0.2f, 0.9f), (0.33f, 1.15f), (0.45f, 0.85f)));
-                clip.Loop();
-            });
+            var lit = fx.Clip("barricade burning", clip => Flicker.Add(clip, flamesPath, leap: 0.2f, seed: 4));
             var unlit = fx.Clip("barricade not burning", clip => PopToggle.Scale(clip, flamesPath, Curves.Flat(1f / 60f, 0f)));
             burning.Layer(fx, "Barricade Burning", lit, unlit);
         }

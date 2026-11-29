@@ -340,7 +340,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   avatarName: meta
-  description: A hooded low-poly game master from wirenook.net, with trim in a colour
+  description: A hooded low-poly figure from wirenook.net, with trim in a colour
     its wearer chooses. AGPLv3. github.com/CassidyPrather/cass-avatar
   extraTags: []
   carries: []

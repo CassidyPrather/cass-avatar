@@ -16,6 +16,15 @@ _KEYS = ("icons", "cutout")
 # kebab-case; anything else (a path, an extension) is a mistake in the manifest.
 _ICON_NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
+# Icons a thumbnail leaves out because nearly every avatar has what they
+# stand for, so they tell avatars apart no better than a blank tile: how it
+# looks while its wearer is away (nap, away), the invisible switch (unseen),
+# the outfit switches and the signature colour.
+RETIRED = frozenset({"nap", "away", "unseen", "outfit", "signature"})
+
+# Icons drawn as another: features that only come together, shown as one.
+FOLDED = {"tester": "contact-kit", "shield": "contact-kit"}
+
 
 class ManifestError(ValueError):
     """The manifest is unusable; the message says which field and why."""
@@ -56,9 +65,13 @@ def parse(data: object, base: pathlib.Path) -> Manifest:
         if not isinstance(icon, str) or not _ICON_NAME.fullmatch(icon.strip()):
             raise ManifestError(f'manifest: icons[{index}] must be a kebab-case icon name such as "face-tracking" '
                                 f"(no path, no extension); got {icon!r}")
+        name = icon.strip()
+        if name in RETIRED:
+            continue
+        name = FOLDED.get(name, name)
         # The same icon twice says nothing the first one did not.
-        if icon.strip() not in seen:
-            seen.append(icon.strip())
+        if name not in seen:
+            seen.append(name)
 
     cutout = data.get("cutout")
     if cutout is not None and not isinstance(cutout, str):

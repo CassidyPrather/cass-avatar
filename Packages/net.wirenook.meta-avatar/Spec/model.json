@@ -89,21 +89,21 @@
   ],
   "counts": {
     "triangles": 1878,
-    "vertices": 1043,
+    "vertices": 1003,
     "bones": 56
   },
   "looks": {
     "comedy": {
       "model": "BlenderExports/meta-comedy.fbx",
       "triangles": 2134,
-      "vertices": 1210,
+      "vertices": 1170,
       "mask": "mask-comedy",
       "mantle": true
     },
     "tragedy": {
       "model": "BlenderExports/meta-tragedy.fbx",
       "triangles": 2010,
-      "vertices": 1140,
+      "vertices": 1100,
       "mask": "mask-tragedy",
       "mantle": false
     }

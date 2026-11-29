@@ -8,7 +8,8 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: bot-holo
-  m_Shader: {fileID: 4800000, guid: 165365ab7100a044ca85fc8c33548a62, type: 3}
+  m_Shader: {fileID: -7482078289662181024, guid: 72daeb57c391fe3459d5dba0a302396c,
+    type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -248,6 +249,10 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _SmoothnessTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _WirenookSignatureMask:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
@@ -629,7 +634,10 @@ Material:
     - _UseRimShade: 0
     - _UseShadow: 0
     - _VertexLightStrength: 0
+    - _WirenookAccent: 1
+    - _WirenookAccentGlitch: 0
     - _WirenookGlitch: 0
+    - _WirenookPartsSway: 0
     - _WirenookScreen: 0
     - _WirenookScreenTile: -1
     - _WirenookSign: 0
@@ -638,6 +646,8 @@ Material:
     - _WirenookSignC: 0
     - _WirenookSignCShow: 0
     - _WirenookSignShow: 0
+    - _WirenookSignature: 0
+    - _WirenookSpectral: 0
     - _ZClip: 1
     - _ZTest: 4
     - _ZWrite: 0
@@ -721,6 +731,8 @@ Material:
     - _ShadowAOShift2: {r: 1, g: 0, b: 1, a: 0}
     - _ShadowBorderColor: {r: 1, g: 0.09999997, b: 0, a: 1}
     - _ShadowColor: {r: 0.82, g: 0.76, b: 0.85, a: 1}
+    - _WirenookAccentTint: {r: 1, g: 1, b: 1, a: 0}
+    - _WirenookParts: {r: 1, g: 1, b: 1, a: 1}
     - _e2ga0: {r: 1, g: 0, b: 0, a: 0}
     - _e2ga1: {r: 1, g: 0, b: 0, a: 1}
     - _e2ga2: {r: 1, g: 0, b: 0, a: 0}

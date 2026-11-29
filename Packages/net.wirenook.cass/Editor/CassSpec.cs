@@ -226,6 +226,7 @@ namespace Wirenook.Cass.Editor
                     Root = (string)token["root"],
                     Description = (string)token["description"],
                     Unreleased = (bool?)token["unreleased"] ?? false,
+                    Base = (bool?)token["base"] ?? false,
                     Lite = (string)token["model"] == "lite",
                     Wardrobe = (string)token["wardrobe"],
                     Afk = (string)token["afk"],
@@ -450,6 +451,12 @@ namespace Wirenook.Cass.Editor
         /// the change of mind without another upload.
         /// </summary>
         public bool Unreleased;
+
+        /// <summary>
+        /// Built and checked, never uploaded: the base the variants that
+        /// extend it stand on, with no avatar of its own on VRChat.
+        /// </summary>
+        public bool Base;
 
         /// <summary>Builds from the low-polygon model on every platform, not only on mobile.</summary>
         public bool Lite;

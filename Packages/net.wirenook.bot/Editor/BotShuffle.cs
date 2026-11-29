@@ -192,6 +192,7 @@ namespace Wirenook.Bot.Editor
                 // The robot's face goes on working whether it shows or not.
                 BotBuild.Hands(own, "Robot Face", robotFace);
                 BotBuild.Blink(own, "Robot Blink", robotFace, staresWhileAway: false);
+                BotEars.Layer(own, "Robot Ears", FeaturePrefab.PathTo(guests, robotModel.transform));
                 var visemes = BotBuild.Visemes();
                 var speech = own.Layer("Robot Visemes");
                 for (var viseme = 0; viseme < visemes.Length; viseme++)

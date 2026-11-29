@@ -98,6 +98,11 @@ class ThumbnailTest(unittest.TestCase):
         self.assertEqual(manifest_module.parse({"icons": ["flight", "flight", "carry"]}, self.directory).icons,
                          ("flight", "carry"))
 
+    def test_everyday_icons_are_left_out_and_the_contact_toys_shown_as_one(self):
+        icons = ["nap", "locomotion", "unseen", "tester", "away", "shield", "outfit", "signature", "target"]
+        self.assertEqual(manifest_module.parse({"icons": icons}, self.directory).icons,
+                         ("locomotion", "contact-kit", "target"))
+
     def test_unknown_keys_are_ignored(self):
         parsed = manifest_module.parse({"icons": ["flight"], "triangles": 9000, "name": "cass"}, self.directory)
         self.assertEqual(parsed.icons, ("flight",))

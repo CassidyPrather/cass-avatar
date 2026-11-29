@@ -15,7 +15,7 @@ the cass avatar's humanoid bone names.
 | --- | --- |
 | Mesh | `Body`, one skinned mesh with one material, `meta` |
 | Triangles | 1,878 (limit 5,000); 2,134 in the look `comedy`, 2,010 in `tragedy` |
-| Vertices | 1,043 in Blender; 1,210 and 1,140 |
+| Vertices | 1,003 in Blender; 1,170 and 1,100 |
 | Bones | 56 (limit 60): 51 humanoid, `HeadVisual`, and 4 that only sway |
 | Shape keys | none |
 | Textures | `meta-atlas.png`, `meta-atlas-emission.png`, `meta-atlas-tint.png`, 256 x 256, for point filtering; 148 rows are used |
@@ -115,14 +115,21 @@ under the mirror, `.L` and `.R` are swapped in whatever it returns.
   black back.
 - **The sleeves** widen to a cuff that hangs lower than it rises, hollow
   like the hood, with the wrapped wrist coming out of the dark.
-- The hands, the boots, the belt's buckle, the book and the pouch are
-  rigid solids, one bone each, as on the robot. Each segment of a finger
-  is a step smaller than the one before it, no two neighbouring fingers
-  are one thickness, and the toe of a boot is a step narrower than the
-  boot: boxes of one size hinged about the middle of the face they share
-  keep their sides in one plane however far the hinge turns, and where
-  they then overlap the sides flicker (z-fighting). Before 2026-11-27 the
-  fingers and the toes did.
+- **Each finger is one skinned tube**, from a ring inside the hand to its
+  tip, with a ring at the knuckle and at each joint. A joint's ring
+  follows the two bones that meet there half each, so a bent finger bends
+  as one piece; the ring inside the hand follows the hand alone, so the
+  knuckle bends out of the palm instead of opening a gap at it. Before
+  2026-11-28 each segment was a box of its own on its own bone, and a
+  curled finger came apart into them. Each ring is a step smaller than
+  the one before it and no two neighbouring fingers are one thickness, so
+  the backs of two fingers brought together never share a plane.
+- The palm, the wrist, the boots, the belt's buckle, the book and the
+  pouch are rigid solids, one bone each, as on the robot. The toe of a
+  boot is a step narrower than the boot: boxes of one size hinged about
+  the middle of the face they share keep their sides in one plane however
+  far the hinge turns, and where they then overlap the sides flicker
+  (z-fighting). Before 2026-11-27 the fingers and the toes did.
 
 A paint is given the face it paints: where each corner lies on its canvas.
 That is how the mantle's trim follows an edge that slopes, how a fold

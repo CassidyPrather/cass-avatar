@@ -243,6 +243,80 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 5380528929710119216}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &5738648569887629441
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 4123301127858119851}
+    m_Modifications:
+    - target: {fileID: 2213756340240408016, guid: 5e50e1c683c695f4e95a89a5f60a2225,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2213756340240408016, guid: 5e50e1c683c695f4e95a89a5f60a2225,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2213756340240408016, guid: 5e50e1c683c695f4e95a89a5f60a2225,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2213756340240408016, guid: 5e50e1c683c695f4e95a89a5f60a2225,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2213756340240408016, guid: 5e50e1c683c695f4e95a89a5f60a2225,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2213756340240408016, guid: 5e50e1c683c695f4e95a89a5f60a2225,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2213756340240408016, guid: 5e50e1c683c695f4e95a89a5f60a2225,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2213756340240408016, guid: 5e50e1c683c695f4e95a89a5f60a2225,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2213756340240408016, guid: 5e50e1c683c695f4e95a89a5f60a2225,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2213756340240408016, guid: 5e50e1c683c695f4e95a89a5f60a2225,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5961607080888171128, guid: 5e50e1c683c695f4e95a89a5f60a2225,
+        type: 3}
+      propertyPath: m_Name
+      value: Wirenook Dash
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 5e50e1c683c695f4e95a89a5f60a2225, type: 3}
+--- !u!4 &5844284533703769425 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2213756340240408016, guid: 5e50e1c683c695f4e95a89a5f60a2225,
+    type: 3}
+  m_PrefabInstance: {fileID: 5738648569887629441}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &6832194279545620143
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -259,14 +333,14 @@ PrefabInstance:
     - target: {fileID: 6185939343966061372, guid: a1c4a6b2ca73a5141ab79b38478af94a,
         type: 3}
       propertyPath: avatarName
-      value: meta-director-desktop
+      value: meta-tragedian-desktop
       objectReference: {fileID: 0}
     - target: {fileID: 6185939343966061372, guid: a1c4a6b2ca73a5141ab79b38478af94a,
         type: 3}
       propertyPath: description
-      value: 'A hooded low-poly director from wirenook.net, for running a scene from
-        a desktop: dice, a pause, zone markers, a pointer, a portal and a key, aimed
-        with the head. AGPLv3. github.com/CassidyPrather/cass-avatar'
+      value: 'A hooded low-poly tragedian from wirenook.net, for running a scene
+        from a desktop: dice, a pause, zone markers, a pointer, a portal and a key,
+        aimed with the head. Loads unseen. AGPLv3. github.com/CassidyPrather/cass-avatar'
       objectReference: {fileID: 0}
     - target: {fileID: 7487301417413550596, guid: a1c4a6b2ca73a5141ab79b38478af94a,
         type: 3}
@@ -321,7 +395,7 @@ PrefabInstance:
     - target: {fileID: 7828360425598548158, guid: a1c4a6b2ca73a5141ab79b38478af94a,
         type: 3}
       propertyPath: m_Name
-      value: meta-director-desktop
+      value: meta-tragedian-desktop
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -342,6 +416,10 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 2928525067970185595}
+    - targetCorrespondingSourceObject: {fileID: 7487301417413550596, guid: a1c4a6b2ca73a5141ab79b38478af94a,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5844284533703769425}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 7828360425598548158, guid: a1c4a6b2ca73a5141ab79b38478af94a,
         type: 3}

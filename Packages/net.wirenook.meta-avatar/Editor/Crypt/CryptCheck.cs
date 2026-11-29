@@ -68,7 +68,7 @@ namespace Wirenook.Meta.Crypt.Editor
                 Wearer = new Client(prefab, controller, BusPrefix, true, false);
                 Backstage = new Client(prefab, controller, BusPrefix, false, false);
                 Stranger = new Client(prefab, controller, BusPrefix, false, false);
-                Backstage.Animator.SetBool(CircleNames.Seen(PresenceModel.BackstageCircle), true);
+                Backstage.Animator.SetFloat(PresenceModel.ViewerWho, PresenceModel.LevelValue(1));
                 foreach (var client in All) client.AlsoSynced.AddRange(synced);
             }
 

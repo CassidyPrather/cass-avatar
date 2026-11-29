@@ -1,19 +1,33 @@
 {
-  "$comment": "Which sprites of the bot's face (Spec/face.json) make each of the expressions the hands choose. The gestures and the expressions' names are cass's own (net.wirenook.cass, Spec/gestures.json): the same hand makes the same face on either avatar. An expression names an eyes sprite, a mouth sprite, or both; a layer it does not name keeps its neutral sprite, and `blush` adds the blush overlay. Sprites are named as in face.json, without the layer.",
+  "$comment": "Which sprites of the bot's face (Spec/face.json) make each of the expressions the hands choose, and what its projected ears and tail do with them. The gestures and the expressions' names are cass's own (net.wirenook.cass, Spec/gestures.json): the same hand makes the same face on either avatar. An expression names an eyes sprite, a mouth sprite, or both; a layer it does not name keeps its neutral sprite, and `blush` adds the blush overlay. Sprites are named as in face.json, without the layer. `ears` names an entry of `poses`, held by the ears and the tail with the expression; `tint` is the colour the hologram takes, [r, g, b, how much] from 0 to 1, keeping its lightness; `glitch` (0 to 1) tears the hologram as the away crash tears the whole robot. Tint and glitch are drawn on PC only: on Android and iOS the ears are solid and drawn with the body's material, and only pose. A pose lists, per bone, [forward, out, twist] in degrees about the avatar's own axes, as cass's poses do: tipped towards the way it faces (for the tail, which points back, that lifts it), leant away from the middle of the body, turned about the vertical. `Ear` stands for Ear.L and Ear.R, mirrored, and `Ear.001` for the bones above them; the ears bend mostly from the root. `away` is the pose, tint and glitch held while the wearer is away.",
   "expressions": {
-    "happy": {"eyes": "happy", "mouth": "big-smile"},
-    "sad": {"eyes": "sad", "mouth": "frown"},
-    "angry": {"eyes": "angry", "mouth": "wavy"},
-    "smug": {"eyes": "smug", "mouth": "smirk"},
-    "excited": {"eyes": "stars", "mouth": "big-smile"},
-    "afraid": {"eyes": "wide", "mouth": "wavy"},
-    "flummoxed": {"eyes": "dizzy", "mouth": "small-o"},
-    "hungry": {"eyes": "stars", "mouth": "tongue"},
-    "heart_eyes": {"eyes": "hearts", "mouth": "cat", "blush": true},
-    "wink_1": {"eyes": "wink-left", "mouth": "smile"},
-    "wink_2": {"eyes": "wink-right", "mouth": "tongue"},
-    "sleepy_content": {"eyes": "closed", "mouth": "smile"},
-    "sleepy_sad": {"eyes": "sleepy", "mouth": "frown"},
-    "sleepy_happy": {"eyes": "squeeze", "mouth": "smile", "blush": true}
-  }
+    "happy": {"eyes": "happy", "mouth": "big-smile", "ears": "perked", "tint": [1.0, 0.85, 0.35, 0.55]},
+    "sad": {"eyes": "sad", "mouth": "frown", "ears": "droop", "tint": [0.3, 0.5, 1.0, 0.75]},
+    "angry": {"eyes": "angry", "mouth": "wavy", "ears": "back", "tint": [1.0, 0.12, 0.08, 0.9], "glitch": 0.8},
+    "smug": {"eyes": "smug", "mouth": "smirk", "ears": "smug", "tint": [0.75, 0.45, 1.0, 0.6]},
+    "excited": {"eyes": "stars", "mouth": "big-smile", "ears": "alert", "tint": [1.0, 0.95, 0.6, 0.5]},
+    "afraid": {"eyes": "wide", "mouth": "wavy", "ears": "pinned", "tint": [0.75, 0.9, 1.0, 0.6], "glitch": 0.18},
+    "flummoxed": {"eyes": "dizzy", "mouth": "small-o", "ears": "askew", "tint": [0.55, 1.0, 0.45, 0.6], "glitch": 0.3},
+    "hungry": {"eyes": "stars", "mouth": "tongue", "ears": "perked", "tint": [1.0, 0.6, 0.2, 0.6]},
+    "heart_eyes": {"eyes": "hearts", "mouth": "cat", "blush": true, "ears": "heart", "tint": [1.0, 0.4, 0.7, 0.8]},
+    "wink_1": {"eyes": "wink-left", "mouth": "smile", "ears": "cocked-left"},
+    "wink_2": {"eyes": "wink-right", "mouth": "tongue", "ears": "cocked-right"},
+    "sleepy_content": {"eyes": "closed", "mouth": "smile", "ears": "relaxed", "tint": [0.45, 0.45, 0.7, 0.6]},
+    "sleepy_sad": {"eyes": "sleepy", "mouth": "frown", "ears": "droop", "tint": [0.2, 0.3, 0.7, 0.75]},
+    "sleepy_happy": {"eyes": "squeeze", "mouth": "smile", "blush": true, "ears": "relaxed", "tint": [1.0, 0.7, 0.8, 0.5]}
+  },
+  "poses": {
+    "perked": {"Ear": [10, -5, 0], "Ear.001": [4, -2, 0], "Tail": [18, 0, 0]},
+    "alert": {"Ear": [2, -12, 0], "Ear.001": [0, -4, 0], "Tail": [38, 0, 0]},
+    "heart": {"Ear": [10, -16, 0], "Ear.001": [8, -14, 0], "Tail": [24, 0, 0]},
+    "relaxed": {"Ear": [-8, 32, 0], "Ear.001": [-4, 12, 0], "Tail": [-12, 0, 0]},
+    "droop": {"Ear": [-12, 72, 0], "Ear.001": [-6, 26, 0], "Tail": [-34, 0, 0]},
+    "back": {"Ear": [-58, 8, 0], "Ear.001": [-20, 0, 0], "Tail": [-6, 0, 0]},
+    "pinned": {"Ear": [-74, 22, 0], "Ear.001": [-26, 6, 0], "Tail": [-48, 0, 0]},
+    "askew": {"Ear.L": [28, 10, 0], "Ear.L.001": [10, 0, 0], "Ear.R": [-46, 26, 0], "Ear.R.001": [-14, 8, 0], "Tail": [0, 0, 28]},
+    "smug": {"Ear.L": [-48, 36, 0], "Ear.L.001": [-12, 8, 0], "Ear.R": [8, -4, 0], "Tail": [12, 0, 30]},
+    "cocked-left": {"Ear.L": [48, 6, 0], "Ear.L.001": [26, 0, 0], "Ear.R": [6, -4, 0]},
+    "cocked-right": {"Ear.R": [48, 6, 0], "Ear.R.001": [26, 0, 0], "Ear.L": [6, -4, 0]}
+  },
+  "away": {"ears": "droop", "tint": [0.35, 0.35, 0.45, 0.6]}
 }

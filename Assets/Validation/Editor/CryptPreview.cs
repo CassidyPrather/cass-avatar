@@ -241,11 +241,11 @@ namespace Wirenook.Validation.Editor
                 // Behind the scenes: the course before it is live, to someone backstage, and to a stranger.
                 animator.SetBool("IsLocal", false);
                 animator.SetBool(StagePrefix + "/Live", false);
-                animator.SetBool(CircleNames.Seen(PresenceModel.BackstageCircle), true);
+                animator.SetFloat(PresenceModel.ViewerWho, PresenceModel.LevelValue(1));
                 Out(BarricadePiece.ThingName, true);
                 Play(1f);
                 Shot("rehearsal, the barricade to someone backstage", new Vector3(1.6f, 1.5f, 3.6f), new Vector3(0f, 0.8f, 0f));
-                animator.SetBool(CircleNames.Seen(PresenceModel.BackstageCircle), false);
+                animator.SetFloat(PresenceModel.ViewerWho, 0f);
                 Play(0.6f);
                 Shot("rehearsal, the same to a stranger", new Vector3(1.6f, 1.5f, 3.6f), new Vector3(0f, 0.8f, 0f));
                 animator.SetBool(StagePrefix + "/Live", true);
