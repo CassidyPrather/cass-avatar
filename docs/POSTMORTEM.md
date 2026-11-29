@@ -1079,8 +1079,43 @@ from the staff.
   and the second had to regenerate everything from its finished code.
   The lock serialises the editor, not the meaning of what it writes.
 
+Then the world, rebuilt the same day from a layout boxed out first by a
+fork that only designed:
+
+- **The first z-fighting fix only checked geometry,** and the owner still
+  saw flicker in the avatar hall and at the range. Faces that are
+  separate in the model can still share depth at a distance. The new
+  `WorldFlicker` renders 67 to 84 views at shifted near planes and
+  compares them; it found 94 fights, among them the lab's grid one lift
+  step over a paved floor and the plaza's paving level with every path.
+  It finds none now and runs in `world.sh check`. Look, do not only
+  measure.
+- **Seams and overflowing text** were the same kind of fault: nothing
+  measured them. Signs, booths and pedestal bases are rebuilt without
+  seams, and every text is measured and fitted to its box.
+- **The sky** is a seamless procedural night with far hills and ten CC0
+  KayKit clouds. The reference camera's near plane went to 0.05 m, so
+  hands closer than 5 cm clip; whether that is too near is for a client.
+- **The Avatar Hall** took the pedestals off the plaza: nine bays and
+  sixteen pedestals, a feature table generated from the build reports
+  (`CassFeatures.Write`, `tools/thumbnail/features.py`,
+  `world.sh features`), twenty menu boards from `Spec/tutorials.json`,
+  the presence diagram, a slow fountain for Block obnoxious effects, a
+  long walk for Dash and a pillar for flight.
+- **The Stanford bunny** on the plaza is the one asset that is not CC0:
+  free non-commercial use with credit, given on a plaque.
+- **A tool that can be carried anywhere solves everything.** The tools
+  now live in places that suit them and go home after 120 seconds alone,
+  and the dungeon hears tags only from the world's own objects
+  (`WorldOnlyTags`, `contacts` 0.1.3), so an avatar's tester cannot
+  solve it. Only the mallet breaks the wall.
+- **The grill** went to a hidden clearing at (62, -58). Every world sound
+  is a CC0 recording.
+
 Open: nothing from the afternoon has been in a client. In order of what
 the rest rests on: the beacons; the eye and ear in a headset; the pause's
 dark from inside; Block obnoxious effects against a real effect, in a
 mirror and a headset; Dash, and a wall at full speed; the sounds, by ear;
-the robot's ears; the flames. The world's notes wait for the next round.
+the robot's ears; the flames. In the world: an avatar's tester failing in
+the dungeon, two receivers on one object, the lab's exit trigger, Respawn
+for everyone, and whether the boards read from where people stand.

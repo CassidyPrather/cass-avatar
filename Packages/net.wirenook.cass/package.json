@@ -1,7 +1,7 @@
 {
   "name": "net.wirenook.cass",
   "displayName": "Cass (Avatar)",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "unity": "2022.3",
   "description": "Cassidy's VRChat avatar: one root prefab, upload variants layered over it, and the build-time tooling that optimises and publishes them.",
   "author": {

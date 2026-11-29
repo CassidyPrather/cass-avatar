@@ -66,10 +66,13 @@ Spec/*.json ──────────────────────�
 [`wirenook-world`](https://github.com/CassidyPrather/wirenook-world) is
 mounted beside them and is not a package: it is the wirenook.net world, a
 Unity project of its own with the Worlds SDK, generated, played and checked
-from the command line. Avatar pedestals, a stall for each package here, a
-contact lab, light rooms, a render-queue gallery, Cassidy's grill, and a
-puzzle dungeon built on the skill checks of `contacts`. Its README says what is in it and
-how to build it; nothing here opens it.
+from the command line. A plaza with the Stanford bunny; the Avatar Hall to
+the west, with a pedestal for each avatar, a feature table, a menu board
+for what each one does and places to try it; a stall for each package
+here, a contact lab, light rooms, a render-queue gallery, Cassidy's grill
+in a clearing off the paths, and a puzzle dungeon built on the skill
+checks of `contacts`. Its README says what is in it and how to build it;
+nothing here opens it.
 
 **A package for both targets.** `contacts` serves worlds as well as
 avatars. Each side of it is an assembly that only compiles where what it
@@ -1539,7 +1542,7 @@ what is described here. The packages are on the VPM listing at
 <https://wirenook.net/vpm/listing.json>, each with its `.zip` and
 `.unitypackage` on GitHub: `net.wirenook.adventure-tools` 0.3.2;
 `assets` 0.2.5; `world-sync` and `party-tricks` 0.2.2; `locomotion` 0.2.1;
-`avatar-stations` 0.2.0; `contacts` and `selective-animation` 0.1.2.
+`avatar-stations` 0.2.0; `contacts` 0.1.3; `selective-animation` 0.1.2.
 This repository's three packages, `net.wirenook.cass`,
 `net.wirenook.meta-avatar` and `net.wirenook.bot`, are 0.3.4 (see
 [Releasing](#releasing)). Earlier versions stay listed beside them.
@@ -1556,12 +1559,45 @@ and iOS, since 2026-11-27:
 `wrld_fb7e84be-3276-443d-bcb1-104d031144d5`. Its own project builds it in
 batch mode, where nobody is signed in, and this project's editor, which
 is, sends the build (`Assets/DevTools/WorldUpload`;
-`scripts/world.sh upload|live|publish` in `modules/wirenook-world`). It
-has a pedestal for each `meta` variant and a yard where the crypt's
-pieces fit. The uploaded world still names them as they were on the
-morning of 2026-11-28; the new names, and no pedestal for `meta`, are in
-its spec (`pedestals.json`) for its next build. Nobody has been in it: it is
-checked by tests played in ClientSim, by stills and by measurement.
+`scripts/world.sh upload|live|publish` in `modules/wirenook-world`).
+The owner has walked it; its notes were answered by a rebuild on
+2026-11-28, uploaded that day, and the world's README has the whole of
+it:
+
+- **Z-fighting, found by looking.** The first fix only checked geometry.
+  `WorldFlicker` renders 67 to 84 views at shifted near planes and
+  compares them, and found 94 fights, among them the lab's grid one lift
+  step over a paved floor at the shooting range and the plaza's paving
+  level with every path. It finds none now, and is part of
+  `world.sh check`.
+- **Signs, booths and pedestal bases** are rebuilt without the seams
+  that showed from behind, and every text is measured and fitted to its
+  box.
+- **The sky** is a seamless procedural night with far hills and ten CC0
+  KayKit clouds, in place of the skybox's seam and pinch. The reference
+  camera's near plane is 0.05 m, so hands closer than 5 cm are clipped;
+  a client should judge whether that is too near.
+- **The Avatar Hall**, west of the plaza, has nine bays and sixteen
+  pedestals (the centre has none now), a feature table generated from
+  the avatars' build reports (`CassFeatures.Write`, then
+  `tools/thumbnail/features.py` writes `docs/features.json`, then
+  `world.sh features`), twenty menu boards from `Spec/tutorials.json`,
+  the presence diagram, a slow fountain to try Block obnoxious effects
+  on, a long walk for Dash, and a pillar for flight.
+- **The plaza** holds the Stanford bunny. It is the world's one asset that
+  is not CC0: free for non-commercial use with credit, which a plaque
+  gives.
+- **The tools live in places that suit them** and go home after 120
+  seconds left alone. The dungeon hears contact tags only from the
+  world's own objects (`WorldOnlyTags`, `contacts` 0.1.3), so an avatar's
+  tester cannot solve it and the world's tools do; only the mallet breaks
+  the cracked wall.
+- **The grill** is in a hidden clearing at (62, -58). Every sound in the
+  world is a CC0 recording.
+
+Untried, and for a client: an avatar's tester failing in the dungeon,
+two receivers on one object, the lab's exit trigger, Respawn for
+everyone, and whether the boards read at the distance people stand.
 
 The build before this one was worn at an event on 2026-11-19, briefly.
 What was noticed there is what the uploads of 2026-11-20 changed: the
