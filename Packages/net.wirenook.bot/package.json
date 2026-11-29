@@ -1,7 +1,7 @@
 {
   "name": "net.wirenook.bot",
   "displayName": "Wirenook Bot (Avatar)",
-  "version": "0.3.5",
+  "version": "0.3.7",
   "unity": "2022.3",
   "description": "A low-poly robot avatar in the wirenook.net style: pixel textures, a sprite face, and rabbit ears and a tail projected in light. Built by the cass pipeline, as the proof that its parts carry over to another avatar.",
   "author": {
@@ -16,7 +16,7 @@
     "nadena.dev.modular-avatar": "^1.18.7",
     "jp.lilxyzw.liltoon": "^2.4.1",
     "net.wirenook.assets": "^0.2.5",
-    "net.wirenook.cass": "^0.3.6",
+    "net.wirenook.cass": "^0.3.7",
     "net.wirenook.locomotion": "^0.2.1"
   },
   "documentationUrl": "https://github.com/CassidyPrather/cass-avatar#readme",
