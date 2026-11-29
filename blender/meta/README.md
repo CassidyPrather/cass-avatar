@@ -159,7 +159,7 @@ its rim and 4 in front of its black back: in fact all eight masks of
 (`Mask.<name>`) under one holder (`Masks`) under `HeadVisual`. Unity shows
 one at a time and swaps them as the wearer's hands make cass's gestures
 (`Packages/net.wirenook.meta-avatar/Spec/masks.json`), and the holder puts
-them all away; a look rests in the mask it is named for (`meta_model.RESTS`).
+them all away (Presence ▸ Mask in the menu); a look rests in the mask it is named for (`meta_model.RESTS`).
 The plain figure has the bones and nothing on them.
 
 A mask is a thin bowed plate with the eyes and the mouth **cut out**, so

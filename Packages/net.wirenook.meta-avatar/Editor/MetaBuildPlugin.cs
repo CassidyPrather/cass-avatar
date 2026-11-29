@@ -19,7 +19,7 @@ namespace Wirenook.Meta.Editor
     ///
     /// A look carries every mask, and the build gives it the look's FX
     /// controller, which swaps them as the hands' gestures say, and a
-    /// "Mask" switch in the menu to put them away (<see cref="MetaBuild.WearMasks"/>).
+    /// "Mask" switch in the Presence folder to put them away (<see cref="MetaBuild.WearMasks"/>).
     /// </summary>
     public sealed class MetaBuildPlugin : Plugin<MetaBuildPlugin>
     {

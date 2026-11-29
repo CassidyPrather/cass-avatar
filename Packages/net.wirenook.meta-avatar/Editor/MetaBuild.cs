@@ -353,7 +353,7 @@ namespace Wirenook.Meta.Editor
         /// mask but the one it rests in turned edge on (so that a picture of
         /// the avatar, or a client that has not run its animator yet, shows
         /// one mask and not all of them), and a menu entry to put the mask
-        /// away, with its parameter.
+        /// away (in the Presence folder, or at the top without one), with its parameter.
         /// </summary>
         public static void WearMasks(GameObject avatar, string look)
         {
@@ -386,8 +386,14 @@ namespace Wirenook.Meta.Editor
                 bone.localScale = scale;
             }
 
-            var menu = FeaturePrefab.Child(avatar, MaskMenuName);
-            FeaturePrefab.InstallMenu(menu);
+            // In the Presence folder, how the wearer is seen, where the avatar
+            // has one: a tragedian's top menu is full, and an entry more there
+            // would push the kit itself onto a second page.
+            var presence = avatar.GetComponentsInChildren<nadena.dev.modular_avatar.core.ModularAvatarMenuItem>(true).FirstOrDefault(entry =>
+                entry.label == "Presence" && entry.MenuSource == nadena.dev.modular_avatar.core.SubmenuSource.Children &&
+                entry.Control.type == VRCExpressionsMenu.Control.ControlType.SubMenu);
+            var menu = FeaturePrefab.Child(presence != null ? presence.gameObject : avatar, MaskMenuName);
+            if (presence == null) FeaturePrefab.InstallMenu(menu);
             FeaturePrefab.MenuToggle(menu, "Mask", "expressions", MaskParameter);
             var item = menu.GetComponent<nadena.dev.modular_avatar.core.ModularAvatarMenuItem>();
             item.isSaved = true;

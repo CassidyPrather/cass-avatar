@@ -108,7 +108,7 @@ namespace Wirenook.Meta.Editor
                     Run(0.6f);
                     if (holder.localScale.x < 0.99f) problems.Add(look.Key + ": switched back on, the masks do not come back.");
 
-                    var menu = figure.transform.Find(MetaBuild.MaskMenuName);
+                    var menu = figure.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == MetaBuild.MaskMenuName);
                     if (menu == null) problems.Add(look.Key + ": the build adds no Mask entry to the menu.");
                     text.AppendLine(look.Key + ": rests in " + look.Value + "; " + cases + " pairs of gestures each show the mask they should" +
                                     (swapped ? "" : " (none of them swaps?)") + "; a swap is " + midway.ToString("0.00") + " wide half way; the switch puts them away and back");
