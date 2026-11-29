@@ -748,6 +748,14 @@ namespace Wirenook.Cass.Editor
             // parent's to remove.
             foreach (var child in root.transform.Cast<Transform>().ToList())
             {
+                // A feature whose prefab has since been deleted from its package.
+                if (PrefabUtility.IsPrefabAssetMissing(child.gameObject) && PrefabUtility.IsOutermostPrefabInstanceRoot(child.gameObject))
+                {
+                    Debug.Log("[cass] Variant " + variant.Slug + " held " + child.name + ", whose prefab is gone; removed.");
+                    UnityEngine.Object.DestroyImmediate(child.gameObject);
+                    continue;
+                }
+
                 if (!PrefabUtility.IsAddedGameObjectOverride(child.gameObject)) continue;
                 if (child.GetComponentInChildren<Wirenook.Assets.WirenookFeature>(true) == null) continue;
                 var source = PrefabUtility.GetCorrespondingObjectFromSource(child.gameObject);

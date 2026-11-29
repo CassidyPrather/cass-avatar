@@ -1119,3 +1119,50 @@ mirror and a headset; Dash, and a wall at full speed; the sounds, by ear;
 the robot's ears; the flames. In the world: an avatar's tester failing in
 the dungeon, two receivers on one object, the lab's exit trigger, Respawn
 for everyone, and whether the boards read from where people stand.
+
+### The same day: notes from a session in a client
+
+The eye and the ear worked between wearers. The rest of the session's
+notes, and what each turned out to be:
+
+- **The wearer did not see their own effect blocker.** For the wearer's
+  own avatar, VRChat bounds a skinned mesh by where its vertices are and
+  not by the bounds it was built with. All of the cover's corners sat on
+  one point at the chest, below the wearer's view, so their own client
+  never drew it. One invisible triangle now reaches 26 m out. (The same
+  is likely of anything drawn from one point; worth remembering.)
+- **The blocker put out the pause.** The cover lays a copy of the screen
+  taken before the pause's dark over everything, dark included. The
+  pause now marks what it darkens in the stencil buffer and the cover
+  leaves those pixels, and the cards. Zones are drawn before the copy, so
+  the blocker greys them rather than hiding them.
+- **The pause was easy to miss.** A band of light round the ring at waist
+  height, which Android and iOS draw too, a larger card that stays ten
+  seconds, and the loudest sound VRChat lets an avatar play.
+- **The button** moved from in front of the chest to over the aiming
+  wrist, level whichever way the hand turns.
+- **"Rotation does not take"** found no fault in the code or the checks:
+  everything that could be set down was round. The door is now a ring on
+  edge with an arrow through it, the way out has an arrow, and travellers
+  arrive facing it.
+- **The portal kept people.** Its station switches off for a quarter of a
+  second every two seconds, which lets anyone in it go.
+- **The key's contacts shrank** with the key as it popped in and out, and
+  with a hidden tragedian's whole figure on players' clients. They sit at
+  full size on the grip now and are switched on and off.
+- **The contact tool's contacts stayed on when it was put away.** A
+  contact scaled to nothing is a point, and a point inside a receiver
+  touches it. Every prop's contacts are switched off with the prop now,
+  and each shot's only while it flies.
+- **A zone flickering at a distance** did not reproduce in the editor at
+  any distance up to 120 m. A zone is part of the tragedian's avatar, so
+  a viewer's avatar culling distance or impostors would do it.
+- **Whisper and Appear silenced a tragedian for the audience.** That was
+  the rule as written; the audience now hears whatever the chosen hear.
+- **Cut**: presence's signals and the affliction tracker with its
+  afflicting hand, as more than a scene needed. They are in the history
+  of adventure-tools before `204f537`.
+- **The world**: the test rooms' signs lost their captions, and the
+  pedestals could not be clicked. An Udon world's pedestal only shows
+  its avatar; the SDK's sample adds a collider and a program that
+  changes the player into it. Every pedestal has both now.

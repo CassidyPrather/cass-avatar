@@ -20,60 +20,6 @@ namespace Wirenook.Validation.Editor
     /// </summary>
     public static class GameMasterPreview
     {
-        /// <summary>The affliction tracker, which a character wears, at none, one, two and three, and with a hand on it.</summary>
-        private static void Afflictions(UnityEngine.SceneManagement.Scene scene, string folder)
-        {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Wirenook.AdventureTools.Editor.Afflictions.Prefab);
-            var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
-            var rig = new GameObject("Afflictions Preview Camera");
-            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(rig, scene);
-            try
-            {
-                var animator = instance.AddComponent<Animator>();
-                animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Wirenook.AdventureTools.Editor.Afflictions.Controller);
-                animator.Rebind();
-                animator.Update(0f);
-                foreach (var skinned in instance.GetComponentsInChildren<SkinnedMeshRenderer>(true)) skinned.forceMatrixRecalculationPerRender = true;
-                var camera = rig.AddComponent<Camera>();
-                camera.CopyFrom(ValidationScene.Cameras(scene).First(candidate => candidate.name == "Front"));
-                camera.nearClipPlane = 0.05f;
-                camera.fieldOfView = 30f;
-                // With no head to ride, the marks float over where a head would be.
-                var marks = instance.transform.Find("Marks/Ring").position;
-                var index = 0;
-                void Play(float seconds)
-                {
-                    for (var time = 0f; time < seconds; time += 1f / 72f) animator.Update(1f / 72f);
-                }
-
-                void Shot(string label)
-                {
-                    var from = marks + new Vector3(0.25f, 0.12f, 0.55f);
-                    camera.transform.SetPositionAndRotation(from, Quaternion.LookRotation(marks - from, Vector3.up));
-                    ContactSheets.Capture(camera, Path.Combine(folder, "afflictions", index++.ToString("000") + " " + label + ".png"));
-                }
-
-                animator.SetBool("IsLocal", false);
-                animator.SetBool(Wirenook.AdventureTools.Editor.Afflictions.Shown, true);
-                foreach (var count in new[] { 0, 1, 2, 3 })
-                {
-                    animator.SetBool(Wirenook.AdventureTools.Editor.Afflictions.CountBit(0), AfflictionModel.Bit(count, 0));
-                    animator.SetBool(Wirenook.AdventureTools.Editor.Afflictions.CountBit(1), AfflictionModel.Bit(count, 1));
-                    Play(1f);
-                    Shot(count == AfflictionModel.Most ? "three afflictions, out" : count + " of three afflictions");
-                }
-
-                animator.SetBool(Wirenook.AdventureTools.Editor.Afflictions.HandOn, true);
-                Play(0.3f);
-                Shot("a tragedian's hand on, the marks throbbing");
-            }
-            finally
-            {
-                Object.DestroyImmediate(rig);
-                Object.DestroyImmediate(instance);
-            }
-        }
-
         private const string Prefix = "GM";
         private const string Stage = Prefix + "/Stage";
 
@@ -230,25 +176,18 @@ namespace Wirenook.Validation.Editor
                 animator.SetBool(Prefix + "/Finger/Laser", false);
                 animator.SetBool(Prefix + "/Finger", false);
 
-                // The wearer aiming: the mark, with which way the thing will face, and the button by the other hand.
+                // The wearer aiming: the mark, with which way the thing will face, and the button over the aiming wrist (the kit stands at its origin here, so the wrist is there too).
                 animator.SetBool("IsLocal", true);
                 animator.SetInteger(Stage + "/Aim", 2);
                 Play(0.6f);
                 Shot("aiming a zone, the wearer's view of it and of the mark", new Vector3(2.6f, 2.2f, 3.4f), new Vector3(0f, 0.3f, 0f), 50f);
-                Shot("aiming, the red button from the wearer's eyes", new Vector3(0f, 1.55f, 0f), new Vector3(-0.2f, 1.1f, 0.32f), 60f);
+                Shot("aiming, the red button over the wrist", new Vector3(0.25f, 0.4f, -0.35f), new Vector3(0f, 0.12f, 0f), 40f);
                 animator.SetFloat(Stage + "/Push", 0.7f);
                 Play(0.3f);
-                Shot("aiming, the button pressed, sunk and lit", new Vector3(0f, 1.55f, 0f), new Vector3(-0.2f, 1.1f, 0.32f), 60f);
+                Shot("aiming, the button pressed, sunk and lit", new Vector3(0.25f, 0.4f, -0.35f), new Vector3(0f, 0.12f, 0f), 40f);
                 animator.SetFloat(Stage + "/Push", 0f);
                 animator.SetInteger(Stage + "/Aim", 0);
                 animator.SetBool("IsLocal", false);
-                Play(0.4f);
-
-                // The afflicting hand, armed: a red bead about the wrist for everyone.
-                animator.SetBool(AfflictTool.Armed(Prefix), true);
-                Play(0.6f);
-                Shot("the afflicting hand, armed", new Vector3(0.3f, 0.2f, 0.4f), Vector3.zero, 30f);
-                animator.SetBool(AfflictTool.Armed(Prefix), false);
                 Play(0.4f);
 
                 // The key, sending fire, feeling fire, water and a blade.
@@ -271,7 +210,6 @@ namespace Wirenook.Validation.Editor
                 Object.DestroyImmediate(instance);
             }
 
-            Afflictions(scene, folder);
             ContactSheets.Compose(folder);
             return Path.GetFullPath(folder);
         }

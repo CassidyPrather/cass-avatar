@@ -747,13 +747,11 @@ loads hidden from players.
   (a client cannot know whom someone else chose), red and struck through
   for no. Players see neither. They are made from the same model as the
   visibility rule, and the checks hold them to it for all 240 pairs of
-  settings and viewers. PC only, like the cues; on mobile they would
+  settings and viewers. PC only, like the reticle; on mobile they would
   need swatches on `meta`'s atlas.
-- **Signals**: three cues (Look here, Hold, Go) that put a shape over a
-  tragedian's head and play a sound for the people backstage, and for
-  nobody else. Until 2026-11-28 the cues never drew at all: their shapes
-  were built with their bones already scaled to nothing, which puts every
-  vertex on one point.
+- **Speaking to the chosen** (Whisper, Appear) is heard by the audience
+  too, so stepping out to one player never silences a tragedian for the
+  people watching.
 - **How each client knows what the others are.** Each presence avatar
   carries two beacons that exist only on its wearer's own client, and
   two proximity receivers at the world's origin. How far a beacon stands

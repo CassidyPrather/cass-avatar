@@ -2134,37 +2134,6 @@
         "type": "Toggle",
         "icon": "unseen",
         "entries": null
-      },
-      {
-        "name": "Afflictions",
-        "type": "SubMenu",
-        "icon": "contacts",
-        "entries": [
-          {
-            "name": "Shown",
-            "type": "Toggle",
-            "icon": "seen",
-            "entries": null
-          },
-          {
-            "name": "Add one",
-            "type": "Button",
-            "icon": "drop",
-            "entries": null
-          },
-          {
-            "name": "Take one off",
-            "type": "Button",
-            "icon": "pick-up",
-            "entries": null
-          },
-          {
-            "name": "Clear",
-            "type": "Button",
-            "icon": "reset",
-            "entries": null
-          }
-        ]
       }
     ]
   },
@@ -2538,31 +2507,6 @@
             ]
           },
           {
-            "name": "Signal",
-            "type": "SubMenu",
-            "icon": "ping",
-            "entries": [
-              {
-                "name": "Look here",
-                "type": "Button",
-                "icon": "ping",
-                "entries": null
-              },
-              {
-                "name": "Hold",
-                "type": "Button",
-                "icon": "pause",
-                "entries": null
-              },
-              {
-                "name": "Go",
-                "type": "Button",
-                "icon": "run",
-                "entries": null
-              }
-            ]
-          },
-          {
             "name": "Settings",
             "type": "SubMenu",
             "icon": "settings",
@@ -3054,12 +2998,6 @@
             "type": "SubMenu",
             "icon": "icon-more-a",
             "entries": [
-              {
-                "name": "Afflicting hand",
-                "type": "Toggle",
-                "icon": "contacts",
-                "entries": null
-              },
               {
                 "name": "Say",
                 "type": "SubMenu",
@@ -3252,31 +3190,6 @@
             ]
           },
           {
-            "name": "Signal",
-            "type": "SubMenu",
-            "icon": "ping",
-            "entries": [
-              {
-                "name": "Look here",
-                "type": "Button",
-                "icon": "ping",
-                "entries": null
-              },
-              {
-                "name": "Hold",
-                "type": "Button",
-                "icon": "pause",
-                "entries": null
-              },
-              {
-                "name": "Go",
-                "type": "Button",
-                "icon": "run",
-                "entries": null
-              }
-            ]
-          },
-          {
             "name": "Settings",
             "type": "SubMenu",
             "icon": "settings",
@@ -3805,12 +3718,6 @@
             "type": "SubMenu",
             "icon": "icon-more-a",
             "entries": [
-              {
-                "name": "Afflicting hand",
-                "type": "Toggle",
-                "icon": "contacts",
-                "entries": null
-              },
               {
                 "name": "Crypt",
                 "type": "SubMenu",
@@ -4181,31 +4088,6 @@
                 "name": "Fists as buttons",
                 "type": "Toggle",
                 "icon": "gestures",
-                "entries": null
-              }
-            ]
-          },
-          {
-            "name": "Signal",
-            "type": "SubMenu",
-            "icon": "ping",
-            "entries": [
-              {
-                "name": "Look here",
-                "type": "Button",
-                "icon": "ping",
-                "entries": null
-              },
-              {
-                "name": "Hold",
-                "type": "Button",
-                "icon": "pause",
-                "entries": null
-              },
-              {
-                "name": "Go",
-                "type": "Button",
-                "icon": "run",
                 "entries": null
               }
             ]
@@ -4750,12 +4632,6 @@
             "type": "SubMenu",
             "icon": "icon-more-a",
             "entries": [
-              {
-                "name": "Afflicting hand",
-                "type": "Toggle",
-                "icon": "contacts",
-                "entries": null
-              },
               {
                 "name": "Say",
                 "type": "SubMenu",

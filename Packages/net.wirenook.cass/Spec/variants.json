@@ -155,8 +155,7 @@
           "path": "Packages/net.wirenook.party-tricks/Prefabs/Wirenook Party Tricks.prefab",
           "pcOnly": true
         },
-        "Packages/net.wirenook.contacts/Prefabs/Wirenook Campfire.prefab",
-        "Packages/net.wirenook.adventure-tools/Prefabs/Wirenook Afflictions.prefab"
+        "Packages/net.wirenook.contacts/Prefabs/Wirenook Campfire.prefab"
       ],
       "worstRankMobile": "Medium"
     },

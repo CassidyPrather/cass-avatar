@@ -440,10 +440,6 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 5934547378119768626}
-    - targetCorrespondingSourceObject: {fileID: 4510778825213230932, guid: 352cd0ba858dd944a8728143eb14764b,
-        type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 6392536544315667569}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 3878252242431665646, guid: 352cd0ba858dd944a8728143eb14764b,
         type: 3}
@@ -496,80 +492,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4510778825213230932, guid: 352cd0ba858dd944a8728143eb14764b,
     type: 3}
   m_PrefabInstance: {fileID: 4710679720125998533}
-  m_PrefabAsset: {fileID: 0}
---- !u!1001 &5336978341617970361
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 9207102898466396817}
-    m_Modifications:
-    - target: {fileID: 1343791879601576136, guid: 25e16bc75af823e45b755338a4470755,
-        type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1343791879601576136, guid: 25e16bc75af823e45b755338a4470755,
-        type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1343791879601576136, guid: 25e16bc75af823e45b755338a4470755,
-        type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1343791879601576136, guid: 25e16bc75af823e45b755338a4470755,
-        type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1343791879601576136, guid: 25e16bc75af823e45b755338a4470755,
-        type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1343791879601576136, guid: 25e16bc75af823e45b755338a4470755,
-        type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1343791879601576136, guid: 25e16bc75af823e45b755338a4470755,
-        type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1343791879601576136, guid: 25e16bc75af823e45b755338a4470755,
-        type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1343791879601576136, guid: 25e16bc75af823e45b755338a4470755,
-        type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1343791879601576136, guid: 25e16bc75af823e45b755338a4470755,
-        type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5553985598350463922, guid: 25e16bc75af823e45b755338a4470755,
-        type: 3}
-      propertyPath: m_Name
-      value: Wirenook Afflictions
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 25e16bc75af823e45b755338a4470755, type: 3}
---- !u!4 &6392536544315667569 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 1343791879601576136, guid: 25e16bc75af823e45b755338a4470755,
-    type: 3}
-  m_PrefabInstance: {fileID: 5336978341617970361}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &7367286270337187276
 PrefabInstance:

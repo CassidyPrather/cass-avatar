@@ -78,7 +78,7 @@
     {
       "icon": "contacts",
       "group": "contacts",
-      "label": "Reactions to contact traits / Affliction tracker"
+      "label": "Reactions to contact traits"
     },
     {
       "icon": "hammer",
@@ -275,8 +275,7 @@
         "censor": "pc",
         "busy": "pc",
         "campfire": "pc",
-        "locomotion": "all",
-        "contacts": "all"
+        "locomotion": "all"
       }
     },
     {
