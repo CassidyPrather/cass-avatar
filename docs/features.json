@@ -1,0 +1,364 @@
+{
+  "columns": [
+    {
+      "icon": "carry",
+      "group": "moving",
+      "label": "Carry seat"
+    },
+    {
+      "icon": "catch-up",
+      "group": "moving",
+      "label": "Catch-up portal"
+    },
+    {
+      "icon": "flight",
+      "group": "moving",
+      "label": "Flight"
+    },
+    {
+      "icon": "ladder",
+      "group": "moving",
+      "label": "Stepladder"
+    },
+    {
+      "icon": "locomotion",
+      "group": "moving",
+      "label": "Weighty locomotion / Walk styles to choose between / Machine locomotion"
+    },
+    {
+      "icon": "ring",
+      "group": "moving",
+      "label": "Seats"
+    },
+    {
+      "icon": "run",
+      "group": "moving",
+      "label": "Dash"
+    },
+    {
+      "icon": "beacon",
+      "group": "showing",
+      "label": "Beacon and compass"
+    },
+    {
+      "icon": "busy",
+      "group": "showing",
+      "label": "Busy sign"
+    },
+    {
+      "icon": "censor",
+      "group": "showing",
+      "label": "Mosaic censor"
+    },
+    {
+      "icon": "flashlight",
+      "group": "showing",
+      "label": "Flashlight / Lantern / Flashlight (real light)"
+    },
+    {
+      "icon": "lantern",
+      "group": "showing",
+      "label": "Lantern (real light)"
+    },
+    {
+      "icon": "megaphone",
+      "group": "showing",
+      "label": "Laser pointer with ping / Megaphone / Screen notices / Laser pointer / Roleplay notices"
+    },
+    {
+      "icon": "campfire",
+      "group": "contacts",
+      "label": "Campfire"
+    },
+    {
+      "icon": "contact-kit",
+      "group": "contacts",
+      "label": "Contact tester / Shield that burns"
+    },
+    {
+      "icon": "contacts",
+      "group": "contacts",
+      "label": "Reactions to contact traits / Affliction tracker"
+    },
+    {
+      "icon": "hammer",
+      "group": "contacts",
+      "label": "Bonk hammer"
+    },
+    {
+      "icon": "target",
+      "group": "contacts",
+      "label": "Target range"
+    },
+    {
+      "icon": "tricks",
+      "group": "contacts",
+      "label": "Shape collector"
+    },
+    {
+      "icon": "game-master",
+      "group": "game master",
+      "label": "Tragedian's kit / Tragedian's kit for The Sunken Crypt"
+    },
+    {
+      "icon": "info",
+      "group": "game master",
+      "label": "Selective animation probe"
+    },
+    {
+      "icon": "presence",
+      "group": "game master",
+      "label": "Presence"
+    },
+    {
+      "icon": "vanish",
+      "group": "looks",
+      "label": "Vanishing act"
+    }
+  ],
+  "variants": [
+    {
+      "slug": "cass-lite",
+      "platforms": [
+        "pc",
+        "android",
+        "ios"
+      ],
+      "cells": {
+        "locomotion": "all"
+      }
+    },
+    {
+      "slug": "cass",
+      "platforms": [
+        "pc",
+        "android",
+        "ios"
+      ],
+      "cells": {
+        "locomotion": "all",
+        "hammer": "pc",
+        "vanish": "pc",
+        "censor": "pc",
+        "busy": "pc"
+      }
+    },
+    {
+      "slug": "cass-adv",
+      "platforms": [
+        "pc",
+        "android",
+        "ios"
+      ],
+      "cells": {
+        "locomotion": "all",
+        "hammer": "pc",
+        "vanish": "pc",
+        "censor": "pc",
+        "busy": "pc",
+        "flight": "pc",
+        "ladder": "all",
+        "carry": "all",
+        "catch-up": "all",
+        "ring": "all",
+        "megaphone": "all",
+        "flashlight": "all",
+        "beacon": "pc"
+      }
+    },
+    {
+      "slug": "cass-flashlight",
+      "platforms": [
+        "pc",
+        "android",
+        "ios"
+      ],
+      "cells": {
+        "locomotion": "all",
+        "hammer": "pc",
+        "vanish": "pc",
+        "censor": "pc",
+        "busy": "pc",
+        "flight": "pc",
+        "carry": "all",
+        "catch-up": "all",
+        "megaphone": "all",
+        "flashlight": "all",
+        "ladder": "all"
+      }
+    },
+    {
+      "slug": "cass-lantern",
+      "platforms": [
+        "pc",
+        "android",
+        "ios"
+      ],
+      "cells": {
+        "locomotion": "all",
+        "hammer": "pc",
+        "vanish": "pc",
+        "censor": "pc",
+        "busy": "pc",
+        "flight": "pc",
+        "carry": "all",
+        "catch-up": "all",
+        "megaphone": "all",
+        "lantern": "all",
+        "ladder": "all"
+      }
+    },
+    {
+      "slug": "cass-contacts",
+      "platforms": [
+        "pc"
+      ],
+      "cells": {
+        "locomotion": "pc",
+        "hammer": "pc",
+        "vanish": "pc",
+        "censor": "pc",
+        "busy": "pc",
+        "contact-kit": "pc",
+        "target": "pc",
+        "contacts": "pc",
+        "tricks": "pc"
+      }
+    },
+    {
+      "slug": "cass-shuffle",
+      "platforms": [
+        "pc"
+      ],
+      "cells": {
+        "locomotion": "pc",
+        "hammer": "pc",
+        "vanish": "pc",
+        "censor": "pc",
+        "busy": "pc"
+      }
+    },
+    {
+      "slug": "cass-gaits",
+      "platforms": [
+        "pc"
+      ],
+      "cells": {
+        "locomotion": "pc"
+      }
+    },
+    {
+      "slug": "cass-cyber",
+      "platforms": [
+        "pc",
+        "android",
+        "ios"
+      ],
+      "cells": {
+        "locomotion": "all",
+        "hammer": "pc",
+        "vanish": "pc",
+        "censor": "pc",
+        "busy": "pc"
+      }
+    },
+    {
+      "slug": "wirenook-bot",
+      "platforms": [
+        "pc",
+        "android",
+        "ios"
+      ],
+      "cells": {
+        "hammer": "pc",
+        "vanish": "pc",
+        "censor": "pc",
+        "busy": "pc",
+        "campfire": "pc",
+        "locomotion": "all",
+        "contacts": "all"
+      }
+    },
+    {
+      "slug": "wirenook-contacts",
+      "platforms": [
+        "pc"
+      ],
+      "cells": {
+        "locomotion": "pc",
+        "contact-kit": "pc",
+        "target": "pc",
+        "contacts": "pc",
+        "tricks": "pc"
+      }
+    },
+    {
+      "slug": "meta-audience",
+      "platforms": [
+        "pc",
+        "android",
+        "ios"
+      ],
+      "cells": {
+        "presence": "all",
+        "flight": "pc"
+      }
+    },
+    {
+      "slug": "meta-tragedian",
+      "platforms": [
+        "pc",
+        "android",
+        "ios"
+      ],
+      "cells": {
+        "presence": "all",
+        "game-master": "all",
+        "megaphone": "pc",
+        "flight": "pc",
+        "carry": "pc",
+        "run": "pc"
+      }
+    },
+    {
+      "slug": "meta-tragedian-crypt",
+      "platforms": [
+        "pc"
+      ],
+      "cells": {
+        "presence": "pc",
+        "game-master": "pc",
+        "megaphone": "pc",
+        "flight": "pc",
+        "carry": "pc",
+        "run": "pc"
+      }
+    },
+    {
+      "slug": "meta-tragedian-desktop",
+      "platforms": [
+        "pc",
+        "android",
+        "ios"
+      ],
+      "cells": {
+        "presence": "all",
+        "game-master": "all",
+        "megaphone": "pc",
+        "flight": "pc",
+        "carry": "pc",
+        "run": "pc"
+      }
+    },
+    {
+      "slug": "meta-probe",
+      "platforms": [
+        "pc",
+        "android"
+      ],
+      "cells": {
+        "info": "all"
+      }
+    }
+  ]
+}

@@ -83,6 +83,7 @@ two icons overlap, from no icons to thirty.
 | --- | --- |
 | `make_thumbnail.py` | Command line, the stamps, and the layout |
 | `manifest.py` | Manifest loading and validation |
+| `features.py` | `docs/features.json` for the wirenook.net world's feature table: which public variant has which feature, under the same rules for which icons are worth showing. Run by `Wirenook.Cass.Editor.CassFeatures.Write`, which also writes `docs/menus.json`, every public variant's expressions menu as built |
 | `paint.py` | Colours and the supersampled canvas |
 | `sample-manifest.json` | A six-icon example without a cut-out |
 | `test_thumbnail.py` | `unittest` suite; renders into a temporary directory |

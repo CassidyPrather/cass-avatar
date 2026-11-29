@@ -1,0 +1,4935 @@
+[
+  {
+    "slug": "cass-lite",
+    "menu": [
+      {
+        "name": "Face Tracking",
+        "type": "Toggle",
+        "icon": "face-tracking",
+        "entries": null
+      },
+      {
+        "name": "Outfit",
+        "type": "SubMenu",
+        "icon": "outfit",
+        "entries": [
+          {
+            "name": "Boots",
+            "type": "Toggle",
+            "icon": "outfit-boots",
+            "entries": null
+          },
+          {
+            "name": "Hat",
+            "type": "Toggle",
+            "icon": "outfit-hat",
+            "entries": null
+          },
+          {
+            "name": "Skirt",
+            "type": "Toggle",
+            "icon": "outfit-skirt",
+            "entries": null
+          },
+          {
+            "name": "Vest",
+            "type": "Toggle",
+            "icon": "outfit-vest",
+            "entries": null
+          },
+          {
+            "name": "Long Hair",
+            "type": "Toggle",
+            "icon": "hair-long",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "AFK",
+        "type": "Toggle",
+        "icon": "away",
+        "entries": null
+      },
+      {
+        "name": "Invisible",
+        "type": "Toggle",
+        "icon": "unseen",
+        "entries": null
+      }
+    ]
+  },
+  {
+    "slug": "cass",
+    "menu": [
+      {
+        "name": "Face Tracking",
+        "type": "Toggle",
+        "icon": "face-tracking",
+        "entries": null
+      },
+      {
+        "name": "Outfit",
+        "type": "SubMenu",
+        "icon": "outfit",
+        "entries": [
+          {
+            "name": "Boots",
+            "type": "Toggle",
+            "icon": "outfit-boots",
+            "entries": null
+          },
+          {
+            "name": "Hat",
+            "type": "Toggle",
+            "icon": "outfit-hat",
+            "entries": null
+          },
+          {
+            "name": "Skirt",
+            "type": "Toggle",
+            "icon": "outfit-skirt",
+            "entries": null
+          },
+          {
+            "name": "Vest",
+            "type": "Toggle",
+            "icon": "outfit-vest",
+            "entries": null
+          },
+          {
+            "name": "Long Hair",
+            "type": "Toggle",
+            "icon": "hair-long",
+            "entries": null
+          },
+          {
+            "name": "Shuffle",
+            "type": "Toggle",
+            "icon": "reset",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "Tricks",
+        "type": "SubMenu",
+        "icon": "tricks",
+        "entries": [
+          {
+            "name": "Bonk Hammer",
+            "type": "Toggle",
+            "icon": "hammer",
+            "entries": null
+          },
+          {
+            "name": "Vanish",
+            "type": "Toggle",
+            "icon": "vanish",
+            "entries": null
+          },
+          {
+            "name": "Censor",
+            "type": "SubMenu",
+            "icon": "censor",
+            "entries": [
+              {
+                "name": "Head",
+                "type": "SubMenu",
+                "icon": "censor",
+                "entries": [
+                  {
+                    "name": "Always",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Mirrors",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors Or Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Whole Body",
+                "type": "SubMenu",
+                "icon": "censor",
+                "entries": [
+                  {
+                    "name": "Always",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Mirrors",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors Or Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Busy",
+            "type": "Toggle",
+            "icon": "busy",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "AFK",
+        "type": "Toggle",
+        "icon": "away",
+        "entries": null
+      },
+      {
+        "name": "Invisible",
+        "type": "Toggle",
+        "icon": "unseen",
+        "entries": null
+      }
+    ]
+  },
+  {
+    "slug": "cass-adv",
+    "menu": [
+      {
+        "name": "Face Tracking",
+        "type": "Toggle",
+        "icon": "face-tracking",
+        "entries": null
+      },
+      {
+        "name": "Outfit",
+        "type": "SubMenu",
+        "icon": "outfit",
+        "entries": [
+          {
+            "name": "Boots",
+            "type": "Toggle",
+            "icon": "outfit-boots",
+            "entries": null
+          },
+          {
+            "name": "Hat",
+            "type": "Toggle",
+            "icon": "outfit-hat",
+            "entries": null
+          },
+          {
+            "name": "Skirt",
+            "type": "Toggle",
+            "icon": "outfit-skirt",
+            "entries": null
+          },
+          {
+            "name": "Vest",
+            "type": "Toggle",
+            "icon": "outfit-vest",
+            "entries": null
+          },
+          {
+            "name": "Long Hair",
+            "type": "Toggle",
+            "icon": "hair-long",
+            "entries": null
+          },
+          {
+            "name": "Shuffle",
+            "type": "Toggle",
+            "icon": "reset",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "Tricks",
+        "type": "SubMenu",
+        "icon": "tricks",
+        "entries": [
+          {
+            "name": "Bonk Hammer",
+            "type": "Toggle",
+            "icon": "hammer",
+            "entries": null
+          },
+          {
+            "name": "Vanish",
+            "type": "Toggle",
+            "icon": "vanish",
+            "entries": null
+          },
+          {
+            "name": "Censor",
+            "type": "SubMenu",
+            "icon": "censor",
+            "entries": [
+              {
+                "name": "Head",
+                "type": "SubMenu",
+                "icon": "censor",
+                "entries": [
+                  {
+                    "name": "Always",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Mirrors",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors Or Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Whole Body",
+                "type": "SubMenu",
+                "icon": "censor",
+                "entries": [
+                  {
+                    "name": "Always",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Mirrors",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors Or Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Busy",
+            "type": "Toggle",
+            "icon": "busy",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "AFK",
+        "type": "Toggle",
+        "icon": "away",
+        "entries": null
+      },
+      {
+        "name": "Invisible",
+        "type": "Toggle",
+        "icon": "unseen",
+        "entries": null
+      },
+      {
+        "name": "Flight",
+        "type": "Toggle",
+        "icon": "flight",
+        "entries": null
+      },
+      {
+        "name": "Stepladder",
+        "type": "Toggle",
+        "icon": "ladder",
+        "entries": null
+      },
+      {
+        "name": "More",
+        "type": "SubMenu",
+        "icon": "icon-more-a",
+        "entries": [
+          {
+            "name": "Stations",
+            "type": "SubMenu",
+            "icon": "seat",
+            "entries": [
+              {
+                "name": "Carry Seat",
+                "type": "Toggle",
+                "icon": "carry",
+                "entries": null
+              },
+              {
+                "name": "Catch-up Portal",
+                "type": "Toggle",
+                "icon": "catch-up",
+                "entries": null
+              },
+              {
+                "name": "Seats",
+                "type": "SubMenu",
+                "icon": "ring",
+                "entries": [
+                  {
+                    "name": "Seats",
+                    "type": "Toggle",
+                    "icon": "ring",
+                    "entries": null
+                  },
+                  {
+                    "name": "Face A Screen",
+                    "type": "Toggle",
+                    "icon": "screen",
+                    "entries": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Tools",
+            "type": "SubMenu",
+            "icon": "more",
+            "entries": [
+              {
+                "name": "Laser Pointer",
+                "type": "SubMenu",
+                "icon": "laser-pointer",
+                "entries": [
+                  {
+                    "name": "Laser Pointer",
+                    "type": "Toggle",
+                    "icon": "laser-pointer",
+                    "entries": null
+                  },
+                  {
+                    "name": "Ping",
+                    "type": "Button",
+                    "icon": "ping",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Megaphone",
+                "type": "Toggle",
+                "icon": "megaphone",
+                "entries": null
+              },
+              {
+                "name": "Flashlight",
+                "type": "Toggle",
+                "icon": "flashlight",
+                "entries": null
+              },
+              {
+                "name": "Lantern",
+                "type": "Toggle",
+                "icon": "lantern",
+                "entries": null
+              },
+              {
+                "name": "Notice",
+                "type": "SubMenu",
+                "icon": "notice",
+                "entries": [
+                  {
+                    "name": "Portal",
+                    "type": "Toggle",
+                    "icon": "notice-portal",
+                    "entries": null
+                  },
+                  {
+                    "name": "Respawn",
+                    "type": "Toggle",
+                    "icon": "notice-respawn",
+                    "entries": null
+                  },
+                  {
+                    "name": "Follow me",
+                    "type": "Toggle",
+                    "icon": "catch-up",
+                    "entries": null
+                  },
+                  {
+                    "name": "Wait up",
+                    "type": "Toggle",
+                    "icon": "info",
+                    "entries": null
+                  },
+                  {
+                    "name": "Regroup",
+                    "type": "Toggle",
+                    "icon": "teleport-pair",
+                    "entries": null
+                  },
+                  {
+                    "name": "Look here",
+                    "type": "Toggle",
+                    "icon": "laser-pointer",
+                    "entries": null
+                  },
+                  {
+                    "name": "Back soon",
+                    "type": "Toggle",
+                    "icon": "seat",
+                    "entries": null
+                  },
+                  {
+                    "name": "All clear",
+                    "type": "Toggle",
+                    "icon": "wirenook",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Beacon",
+                "type": "Toggle",
+                "icon": "beacon",
+                "entries": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "cass-flashlight",
+    "menu": [
+      {
+        "name": "Face Tracking",
+        "type": "Toggle",
+        "icon": "face-tracking",
+        "entries": null
+      },
+      {
+        "name": "Outfit",
+        "type": "SubMenu",
+        "icon": "outfit",
+        "entries": [
+          {
+            "name": "Boots",
+            "type": "Toggle",
+            "icon": "outfit-boots",
+            "entries": null
+          },
+          {
+            "name": "Hat",
+            "type": "Toggle",
+            "icon": "outfit-hat",
+            "entries": null
+          },
+          {
+            "name": "Skirt",
+            "type": "Toggle",
+            "icon": "outfit-skirt",
+            "entries": null
+          },
+          {
+            "name": "Vest",
+            "type": "Toggle",
+            "icon": "outfit-vest",
+            "entries": null
+          },
+          {
+            "name": "Long Hair",
+            "type": "Toggle",
+            "icon": "hair-long",
+            "entries": null
+          },
+          {
+            "name": "Shuffle",
+            "type": "Toggle",
+            "icon": "reset",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "Tricks",
+        "type": "SubMenu",
+        "icon": "tricks",
+        "entries": [
+          {
+            "name": "Bonk Hammer",
+            "type": "Toggle",
+            "icon": "hammer",
+            "entries": null
+          },
+          {
+            "name": "Vanish",
+            "type": "Toggle",
+            "icon": "vanish",
+            "entries": null
+          },
+          {
+            "name": "Censor",
+            "type": "SubMenu",
+            "icon": "censor",
+            "entries": [
+              {
+                "name": "Head",
+                "type": "SubMenu",
+                "icon": "censor",
+                "entries": [
+                  {
+                    "name": "Always",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Mirrors",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors Or Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Whole Body",
+                "type": "SubMenu",
+                "icon": "censor",
+                "entries": [
+                  {
+                    "name": "Always",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Mirrors",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors Or Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Busy",
+            "type": "Toggle",
+            "icon": "busy",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "AFK",
+        "type": "Toggle",
+        "icon": "away",
+        "entries": null
+      },
+      {
+        "name": "Invisible",
+        "type": "Toggle",
+        "icon": "unseen",
+        "entries": null
+      },
+      {
+        "name": "Flight",
+        "type": "Toggle",
+        "icon": "flight",
+        "entries": null
+      },
+      {
+        "name": "Stations",
+        "type": "SubMenu",
+        "icon": "seat",
+        "entries": [
+          {
+            "name": "Carry Seat",
+            "type": "Toggle",
+            "icon": "carry",
+            "entries": null
+          },
+          {
+            "name": "Catch-up Portal",
+            "type": "Toggle",
+            "icon": "catch-up",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "More",
+        "type": "SubMenu",
+        "icon": "icon-more-a",
+        "entries": [
+          {
+            "name": "Tools",
+            "type": "SubMenu",
+            "icon": "more",
+            "entries": [
+              {
+                "name": "Laser Pointer",
+                "type": "Toggle",
+                "icon": "laser-pointer",
+                "entries": null
+              },
+              {
+                "name": "Megaphone",
+                "type": "Toggle",
+                "icon": "megaphone",
+                "entries": null
+              },
+              {
+                "name": "Flashlight",
+                "type": "SubMenu",
+                "icon": "flashlight",
+                "entries": [
+                  {
+                    "name": "Flashlight",
+                    "type": "Toggle",
+                    "icon": "flashlight",
+                    "entries": null
+                  },
+                  {
+                    "name": "Place",
+                    "type": "Toggle",
+                    "icon": "drop",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Notice",
+                "type": "SubMenu",
+                "icon": "notice",
+                "entries": [
+                  {
+                    "name": "Portal",
+                    "type": "Toggle",
+                    "icon": "notice-portal",
+                    "entries": null
+                  },
+                  {
+                    "name": "Respawn",
+                    "type": "Toggle",
+                    "icon": "notice-respawn",
+                    "entries": null
+                  },
+                  {
+                    "name": "Follow me",
+                    "type": "Toggle",
+                    "icon": "catch-up",
+                    "entries": null
+                  },
+                  {
+                    "name": "Wait up",
+                    "type": "Toggle",
+                    "icon": "info",
+                    "entries": null
+                  },
+                  {
+                    "name": "Regroup",
+                    "type": "Toggle",
+                    "icon": "teleport-pair",
+                    "entries": null
+                  },
+                  {
+                    "name": "Look here",
+                    "type": "Toggle",
+                    "icon": "laser-pointer",
+                    "entries": null
+                  },
+                  {
+                    "name": "Back soon",
+                    "type": "Toggle",
+                    "icon": "seat",
+                    "entries": null
+                  },
+                  {
+                    "name": "All clear",
+                    "type": "Toggle",
+                    "icon": "wirenook",
+                    "entries": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Stepladder",
+            "type": "Toggle",
+            "icon": "ladder",
+            "entries": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "cass-lantern",
+    "menu": [
+      {
+        "name": "Face Tracking",
+        "type": "Toggle",
+        "icon": "face-tracking",
+        "entries": null
+      },
+      {
+        "name": "Outfit",
+        "type": "SubMenu",
+        "icon": "outfit",
+        "entries": [
+          {
+            "name": "Boots",
+            "type": "Toggle",
+            "icon": "outfit-boots",
+            "entries": null
+          },
+          {
+            "name": "Hat",
+            "type": "Toggle",
+            "icon": "outfit-hat",
+            "entries": null
+          },
+          {
+            "name": "Skirt",
+            "type": "Toggle",
+            "icon": "outfit-skirt",
+            "entries": null
+          },
+          {
+            "name": "Vest",
+            "type": "Toggle",
+            "icon": "outfit-vest",
+            "entries": null
+          },
+          {
+            "name": "Long Hair",
+            "type": "Toggle",
+            "icon": "hair-long",
+            "entries": null
+          },
+          {
+            "name": "Shuffle",
+            "type": "Toggle",
+            "icon": "reset",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "Tricks",
+        "type": "SubMenu",
+        "icon": "tricks",
+        "entries": [
+          {
+            "name": "Bonk Hammer",
+            "type": "Toggle",
+            "icon": "hammer",
+            "entries": null
+          },
+          {
+            "name": "Vanish",
+            "type": "Toggle",
+            "icon": "vanish",
+            "entries": null
+          },
+          {
+            "name": "Censor",
+            "type": "SubMenu",
+            "icon": "censor",
+            "entries": [
+              {
+                "name": "Head",
+                "type": "SubMenu",
+                "icon": "censor",
+                "entries": [
+                  {
+                    "name": "Always",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Mirrors",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors Or Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Whole Body",
+                "type": "SubMenu",
+                "icon": "censor",
+                "entries": [
+                  {
+                    "name": "Always",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Mirrors",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors Or Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Busy",
+            "type": "Toggle",
+            "icon": "busy",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "AFK",
+        "type": "Toggle",
+        "icon": "away",
+        "entries": null
+      },
+      {
+        "name": "Invisible",
+        "type": "Toggle",
+        "icon": "unseen",
+        "entries": null
+      },
+      {
+        "name": "Flight",
+        "type": "Toggle",
+        "icon": "flight",
+        "entries": null
+      },
+      {
+        "name": "Stations",
+        "type": "SubMenu",
+        "icon": "seat",
+        "entries": [
+          {
+            "name": "Carry Seat",
+            "type": "Toggle",
+            "icon": "carry",
+            "entries": null
+          },
+          {
+            "name": "Catch-up Portal",
+            "type": "Toggle",
+            "icon": "catch-up",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "More",
+        "type": "SubMenu",
+        "icon": "icon-more-a",
+        "entries": [
+          {
+            "name": "Tools",
+            "type": "SubMenu",
+            "icon": "more",
+            "entries": [
+              {
+                "name": "Laser Pointer",
+                "type": "Toggle",
+                "icon": "laser-pointer",
+                "entries": null
+              },
+              {
+                "name": "Megaphone",
+                "type": "Toggle",
+                "icon": "megaphone",
+                "entries": null
+              },
+              {
+                "name": "Lantern",
+                "type": "SubMenu",
+                "icon": "lantern",
+                "entries": [
+                  {
+                    "name": "Lantern",
+                    "type": "Toggle",
+                    "icon": "lantern",
+                    "entries": null
+                  },
+                  {
+                    "name": "Place",
+                    "type": "Toggle",
+                    "icon": "drop",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Notice",
+                "type": "SubMenu",
+                "icon": "notice",
+                "entries": [
+                  {
+                    "name": "Portal",
+                    "type": "Toggle",
+                    "icon": "notice-portal",
+                    "entries": null
+                  },
+                  {
+                    "name": "Respawn",
+                    "type": "Toggle",
+                    "icon": "notice-respawn",
+                    "entries": null
+                  },
+                  {
+                    "name": "Follow me",
+                    "type": "Toggle",
+                    "icon": "catch-up",
+                    "entries": null
+                  },
+                  {
+                    "name": "Wait up",
+                    "type": "Toggle",
+                    "icon": "info",
+                    "entries": null
+                  },
+                  {
+                    "name": "Regroup",
+                    "type": "Toggle",
+                    "icon": "teleport-pair",
+                    "entries": null
+                  },
+                  {
+                    "name": "Look here",
+                    "type": "Toggle",
+                    "icon": "laser-pointer",
+                    "entries": null
+                  },
+                  {
+                    "name": "Back soon",
+                    "type": "Toggle",
+                    "icon": "seat",
+                    "entries": null
+                  },
+                  {
+                    "name": "All clear",
+                    "type": "Toggle",
+                    "icon": "wirenook",
+                    "entries": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Stepladder",
+            "type": "Toggle",
+            "icon": "ladder",
+            "entries": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "cass-contacts",
+    "menu": [
+      {
+        "name": "Face Tracking",
+        "type": "Toggle",
+        "icon": "face-tracking",
+        "entries": null
+      },
+      {
+        "name": "Outfit",
+        "type": "SubMenu",
+        "icon": "outfit",
+        "entries": [
+          {
+            "name": "Boots",
+            "type": "Toggle",
+            "icon": "outfit-boots",
+            "entries": null
+          },
+          {
+            "name": "Hat",
+            "type": "Toggle",
+            "icon": "outfit-hat",
+            "entries": null
+          },
+          {
+            "name": "Skirt",
+            "type": "Toggle",
+            "icon": "outfit-skirt",
+            "entries": null
+          },
+          {
+            "name": "Vest",
+            "type": "Toggle",
+            "icon": "outfit-vest",
+            "entries": null
+          },
+          {
+            "name": "Long Hair",
+            "type": "Toggle",
+            "icon": "hair-long",
+            "entries": null
+          },
+          {
+            "name": "Shuffle",
+            "type": "Toggle",
+            "icon": "reset",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "Tricks",
+        "type": "SubMenu",
+        "icon": "tricks",
+        "entries": [
+          {
+            "name": "Bonk Hammer",
+            "type": "Toggle",
+            "icon": "hammer",
+            "entries": null
+          },
+          {
+            "name": "Vanish",
+            "type": "Toggle",
+            "icon": "vanish",
+            "entries": null
+          },
+          {
+            "name": "Censor",
+            "type": "SubMenu",
+            "icon": "censor",
+            "entries": [
+              {
+                "name": "Head",
+                "type": "SubMenu",
+                "icon": "censor",
+                "entries": [
+                  {
+                    "name": "Always",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Mirrors",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors Or Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Whole Body",
+                "type": "SubMenu",
+                "icon": "censor",
+                "entries": [
+                  {
+                    "name": "Always",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Mirrors",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors Or Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Busy",
+            "type": "Toggle",
+            "icon": "busy",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "AFK",
+        "type": "Toggle",
+        "icon": "away",
+        "entries": null
+      },
+      {
+        "name": "Invisible",
+        "type": "Toggle",
+        "icon": "unseen",
+        "entries": null
+      },
+      {
+        "name": "Contacts",
+        "type": "SubMenu",
+        "icon": "contacts",
+        "entries": [
+          {
+            "name": "Tester",
+            "type": "SubMenu",
+            "icon": "tester",
+            "entries": [
+              {
+                "name": "Tester",
+                "type": "Toggle",
+                "icon": "tester",
+                "entries": null
+              },
+              {
+                "name": "Head",
+                "type": "SubMenu",
+                "icon": "tester-head",
+                "entries": [
+                  {
+                    "name": "Fire",
+                    "type": "Toggle",
+                    "icon": "trait-fire",
+                    "entries": null
+                  },
+                  {
+                    "name": "Ice",
+                    "type": "Toggle",
+                    "icon": "trait-ice",
+                    "entries": null
+                  },
+                  {
+                    "name": "Water",
+                    "type": "Toggle",
+                    "icon": "trait-water",
+                    "entries": null
+                  },
+                  {
+                    "name": "Wind",
+                    "type": "Toggle",
+                    "icon": "trait-wind",
+                    "entries": null
+                  },
+                  {
+                    "name": "Bonk",
+                    "type": "Toggle",
+                    "icon": "trait-bonk",
+                    "entries": null
+                  },
+                  {
+                    "name": "Poke",
+                    "type": "Toggle",
+                    "icon": "trait-poke",
+                    "entries": null
+                  },
+                  {
+                    "name": "Snack",
+                    "type": "Toggle",
+                    "icon": "trait-snack",
+                    "entries": null
+                  },
+                  {
+                    "name": "More",
+                    "type": "SubMenu",
+                    "icon": "icon-more-a",
+                    "entries": [
+                      {
+                        "name": "Brush",
+                        "type": "Toggle",
+                        "icon": "trait-brush",
+                        "entries": null
+                      },
+                      {
+                        "name": "Dye",
+                        "type": "Toggle",
+                        "icon": "trait-dye",
+                        "entries": null
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "Shot",
+                "type": "SubMenu",
+                "icon": "tester-shot",
+                "entries": [
+                  {
+                    "name": "Dart",
+                    "type": "Toggle",
+                    "icon": "shot-dart",
+                    "entries": null
+                  },
+                  {
+                    "name": "Floater",
+                    "type": "Toggle",
+                    "icon": "shot-floater",
+                    "entries": null
+                  },
+                  {
+                    "name": "Lob",
+                    "type": "Toggle",
+                    "icon": "shot-lob",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Fire",
+                "type": "Button",
+                "icon": "tester-fire",
+                "entries": null
+              }
+            ]
+          },
+          {
+            "name": "Shield",
+            "type": "Toggle",
+            "icon": "shield",
+            "entries": null
+          },
+          {
+            "name": "Targets",
+            "type": "Toggle",
+            "icon": "target",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "Shape Course",
+        "type": "SubMenu",
+        "icon": "tricks",
+        "entries": [
+          {
+            "name": "Place",
+            "type": "SubMenu",
+            "icon": "drop",
+            "entries": [
+              {
+                "name": "Triangle",
+                "type": "Button",
+                "icon": "drop",
+                "entries": null
+              },
+              {
+                "name": "Square",
+                "type": "Button",
+                "icon": "drop",
+                "entries": null
+              },
+              {
+                "name": "Circle",
+                "type": "Button",
+                "icon": "drop",
+                "entries": null
+              },
+              {
+                "name": "Gate Left",
+                "type": "Button",
+                "icon": "drop",
+                "entries": null
+              },
+              {
+                "name": "Gate Right",
+                "type": "Button",
+                "icon": "drop",
+                "entries": null
+              },
+              {
+                "name": "Sign",
+                "type": "Button",
+                "icon": "drop",
+                "entries": null
+              }
+            ]
+          },
+          {
+            "name": "Open Course",
+            "type": "Toggle",
+            "icon": "world-anchor",
+            "entries": null
+          },
+          {
+            "name": "Start Over",
+            "type": "Button",
+            "icon": "reset",
+            "entries": null
+          },
+          {
+            "name": "Clear All",
+            "type": "Button",
+            "icon": "pick-up",
+            "entries": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "cass-shuffle",
+    "menu": [
+      {
+        "name": "Face Tracking",
+        "type": "Toggle",
+        "icon": "face-tracking",
+        "entries": null
+      },
+      {
+        "name": "Outfit",
+        "type": "SubMenu",
+        "icon": "outfit",
+        "entries": [
+          {
+            "name": "Boots",
+            "type": "Toggle",
+            "icon": "outfit-boots",
+            "entries": null
+          },
+          {
+            "name": "Hat",
+            "type": "Toggle",
+            "icon": "outfit-hat",
+            "entries": null
+          },
+          {
+            "name": "Skirt",
+            "type": "Toggle",
+            "icon": "outfit-skirt",
+            "entries": null
+          },
+          {
+            "name": "Vest",
+            "type": "Toggle",
+            "icon": "outfit-vest",
+            "entries": null
+          },
+          {
+            "name": "Long Hair",
+            "type": "Toggle",
+            "icon": "hair-long",
+            "entries": null
+          },
+          {
+            "name": "Shuffle",
+            "type": "Toggle",
+            "icon": "reset",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "Tricks",
+        "type": "SubMenu",
+        "icon": "tricks",
+        "entries": [
+          {
+            "name": "Bonk Hammer",
+            "type": "Toggle",
+            "icon": "hammer",
+            "entries": null
+          },
+          {
+            "name": "Vanish",
+            "type": "Toggle",
+            "icon": "vanish",
+            "entries": null
+          },
+          {
+            "name": "Censor",
+            "type": "SubMenu",
+            "icon": "censor",
+            "entries": [
+              {
+                "name": "Head",
+                "type": "SubMenu",
+                "icon": "censor",
+                "entries": [
+                  {
+                    "name": "Always",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Mirrors",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors Or Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Whole Body",
+                "type": "SubMenu",
+                "icon": "censor",
+                "entries": [
+                  {
+                    "name": "Always",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Mirrors",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors Or Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Busy",
+            "type": "Toggle",
+            "icon": "busy",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "AFK",
+        "type": "Toggle",
+        "icon": "away",
+        "entries": null
+      },
+      {
+        "name": "Invisible",
+        "type": "Toggle",
+        "icon": "unseen",
+        "entries": null
+      }
+    ]
+  },
+  {
+    "slug": "cass-gaits",
+    "menu": [
+      {
+        "name": "Face Tracking",
+        "type": "Toggle",
+        "icon": "face-tracking",
+        "entries": null
+      },
+      {
+        "name": "Outfit",
+        "type": "SubMenu",
+        "icon": "outfit",
+        "entries": [
+          {
+            "name": "Boots",
+            "type": "Toggle",
+            "icon": "outfit-boots",
+            "entries": null
+          },
+          {
+            "name": "Hat",
+            "type": "Toggle",
+            "icon": "outfit-hat",
+            "entries": null
+          },
+          {
+            "name": "Skirt",
+            "type": "Toggle",
+            "icon": "outfit-skirt",
+            "entries": null
+          },
+          {
+            "name": "Vest",
+            "type": "Toggle",
+            "icon": "outfit-vest",
+            "entries": null
+          },
+          {
+            "name": "Long Hair",
+            "type": "Toggle",
+            "icon": "hair-long",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "Walk style",
+        "type": "SubMenu",
+        "icon": "locomotion",
+        "entries": [
+          {
+            "name": "Weighty",
+            "type": "Toggle",
+            "icon": "locomotion",
+            "entries": null
+          },
+          {
+            "name": "Light",
+            "type": "Toggle",
+            "icon": "locomotion",
+            "entries": null
+          },
+          {
+            "name": "Sway",
+            "type": "Toggle",
+            "icon": "locomotion",
+            "entries": null
+          },
+          {
+            "name": "Bouncy",
+            "type": "Toggle",
+            "icon": "locomotion",
+            "entries": null
+          },
+          {
+            "name": "Swagger",
+            "type": "Toggle",
+            "icon": "locomotion",
+            "entries": null
+          },
+          {
+            "name": "Dainty",
+            "type": "Toggle",
+            "icon": "locomotion",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "AFK",
+        "type": "Toggle",
+        "icon": "away",
+        "entries": null
+      },
+      {
+        "name": "Invisible",
+        "type": "Toggle",
+        "icon": "unseen",
+        "entries": null
+      }
+    ]
+  },
+  {
+    "slug": "cass-cyber",
+    "menu": [
+      {
+        "name": "Face Tracking",
+        "type": "Toggle",
+        "icon": "face-tracking",
+        "entries": null
+      },
+      {
+        "name": "Outfit",
+        "type": "SubMenu",
+        "icon": "outfit",
+        "entries": [
+          {
+            "name": "Boots",
+            "type": "Toggle",
+            "icon": "outfit-boots",
+            "entries": null
+          },
+          {
+            "name": "Hat",
+            "type": "Toggle",
+            "icon": "outfit-hat",
+            "entries": null
+          },
+          {
+            "name": "Skirt",
+            "type": "Toggle",
+            "icon": "outfit-skirt",
+            "entries": null
+          },
+          {
+            "name": "Vest",
+            "type": "Toggle",
+            "icon": "outfit-vest",
+            "entries": null
+          },
+          {
+            "name": "Long Hair",
+            "type": "Toggle",
+            "icon": "hair-long",
+            "entries": null
+          },
+          {
+            "name": "Shuffle",
+            "type": "Toggle",
+            "icon": "reset",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "Tricks",
+        "type": "SubMenu",
+        "icon": "tricks",
+        "entries": [
+          {
+            "name": "Bonk Hammer",
+            "type": "Toggle",
+            "icon": "hammer",
+            "entries": null
+          },
+          {
+            "name": "Vanish",
+            "type": "Toggle",
+            "icon": "vanish",
+            "entries": null
+          },
+          {
+            "name": "Censor",
+            "type": "SubMenu",
+            "icon": "censor",
+            "entries": [
+              {
+                "name": "Head",
+                "type": "SubMenu",
+                "icon": "censor",
+                "entries": [
+                  {
+                    "name": "Always",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Mirrors",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors Or Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Whole Body",
+                "type": "SubMenu",
+                "icon": "censor",
+                "entries": [
+                  {
+                    "name": "Always",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Mirrors",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors Or Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Busy",
+            "type": "Toggle",
+            "icon": "busy",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "Invisible",
+        "type": "Toggle",
+        "icon": "unseen",
+        "entries": null
+      },
+      {
+        "name": "AFK",
+        "type": "Toggle",
+        "icon": "away",
+        "entries": null
+      }
+    ]
+  },
+  {
+    "slug": "wirenook-bot",
+    "menu": [
+      {
+        "name": "AFK",
+        "type": "Toggle",
+        "icon": "away",
+        "entries": null
+      },
+      {
+        "name": "Tricks",
+        "type": "SubMenu",
+        "icon": "tricks",
+        "entries": [
+          {
+            "name": "Bonk Hammer",
+            "type": "Toggle",
+            "icon": "hammer",
+            "entries": null
+          },
+          {
+            "name": "Vanish",
+            "type": "Toggle",
+            "icon": "vanish",
+            "entries": null
+          },
+          {
+            "name": "Censor",
+            "type": "SubMenu",
+            "icon": "censor",
+            "entries": [
+              {
+                "name": "Head",
+                "type": "SubMenu",
+                "icon": "censor",
+                "entries": [
+                  {
+                    "name": "Always",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Mirrors",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors Or Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Whole Body",
+                "type": "SubMenu",
+                "icon": "censor",
+                "entries": [
+                  {
+                    "name": "Always",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Mirrors",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors Or Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Busy",
+            "type": "Toggle",
+            "icon": "busy",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "Campfire",
+        "type": "SubMenu",
+        "icon": "campfire",
+        "entries": [
+          {
+            "name": "Campfire",
+            "type": "Toggle",
+            "icon": "campfire",
+            "entries": null
+          },
+          {
+            "name": "Match",
+            "type": "Toggle",
+            "icon": "match",
+            "entries": null
+          },
+          {
+            "name": "Marshmallow",
+            "type": "Toggle",
+            "icon": "marshmallow",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "Invisible",
+        "type": "Toggle",
+        "icon": "unseen",
+        "entries": null
+      },
+      {
+        "name": "Afflictions",
+        "type": "SubMenu",
+        "icon": "contacts",
+        "entries": [
+          {
+            "name": "Shown",
+            "type": "Toggle",
+            "icon": "seen",
+            "entries": null
+          },
+          {
+            "name": "Add one",
+            "type": "Button",
+            "icon": "drop",
+            "entries": null
+          },
+          {
+            "name": "Take one off",
+            "type": "Button",
+            "icon": "pick-up",
+            "entries": null
+          },
+          {
+            "name": "Clear",
+            "type": "Button",
+            "icon": "reset",
+            "entries": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "wirenook-contacts",
+    "menu": [
+      {
+        "name": "Contacts",
+        "type": "SubMenu",
+        "icon": "contacts",
+        "entries": [
+          {
+            "name": "Tester",
+            "type": "SubMenu",
+            "icon": "tester",
+            "entries": [
+              {
+                "name": "Tester",
+                "type": "Toggle",
+                "icon": "tester",
+                "entries": null
+              },
+              {
+                "name": "Head",
+                "type": "SubMenu",
+                "icon": "tester-head",
+                "entries": [
+                  {
+                    "name": "Fire",
+                    "type": "Toggle",
+                    "icon": "trait-fire",
+                    "entries": null
+                  },
+                  {
+                    "name": "Ice",
+                    "type": "Toggle",
+                    "icon": "trait-ice",
+                    "entries": null
+                  },
+                  {
+                    "name": "Water",
+                    "type": "Toggle",
+                    "icon": "trait-water",
+                    "entries": null
+                  },
+                  {
+                    "name": "Wind",
+                    "type": "Toggle",
+                    "icon": "trait-wind",
+                    "entries": null
+                  },
+                  {
+                    "name": "Bonk",
+                    "type": "Toggle",
+                    "icon": "trait-bonk",
+                    "entries": null
+                  },
+                  {
+                    "name": "Poke",
+                    "type": "Toggle",
+                    "icon": "trait-poke",
+                    "entries": null
+                  },
+                  {
+                    "name": "Snack",
+                    "type": "Toggle",
+                    "icon": "trait-snack",
+                    "entries": null
+                  },
+                  {
+                    "name": "More",
+                    "type": "SubMenu",
+                    "icon": "icon-more-a",
+                    "entries": [
+                      {
+                        "name": "Brush",
+                        "type": "Toggle",
+                        "icon": "trait-brush",
+                        "entries": null
+                      },
+                      {
+                        "name": "Dye",
+                        "type": "Toggle",
+                        "icon": "trait-dye",
+                        "entries": null
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "Shot",
+                "type": "SubMenu",
+                "icon": "tester-shot",
+                "entries": [
+                  {
+                    "name": "Dart",
+                    "type": "Toggle",
+                    "icon": "shot-dart",
+                    "entries": null
+                  },
+                  {
+                    "name": "Floater",
+                    "type": "Toggle",
+                    "icon": "shot-floater",
+                    "entries": null
+                  },
+                  {
+                    "name": "Lob",
+                    "type": "Toggle",
+                    "icon": "shot-lob",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Fire",
+                "type": "Button",
+                "icon": "tester-fire",
+                "entries": null
+              }
+            ]
+          },
+          {
+            "name": "Shield",
+            "type": "Toggle",
+            "icon": "shield",
+            "entries": null
+          },
+          {
+            "name": "Targets",
+            "type": "Toggle",
+            "icon": "target",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "Shape Course",
+        "type": "SubMenu",
+        "icon": "tricks",
+        "entries": [
+          {
+            "name": "Place",
+            "type": "SubMenu",
+            "icon": "drop",
+            "entries": [
+              {
+                "name": "Triangle",
+                "type": "Button",
+                "icon": "drop",
+                "entries": null
+              },
+              {
+                "name": "Square",
+                "type": "Button",
+                "icon": "drop",
+                "entries": null
+              },
+              {
+                "name": "Circle",
+                "type": "Button",
+                "icon": "drop",
+                "entries": null
+              },
+              {
+                "name": "Gate Left",
+                "type": "Button",
+                "icon": "drop",
+                "entries": null
+              },
+              {
+                "name": "Gate Right",
+                "type": "Button",
+                "icon": "drop",
+                "entries": null
+              },
+              {
+                "name": "Sign",
+                "type": "Button",
+                "icon": "drop",
+                "entries": null
+              }
+            ]
+          },
+          {
+            "name": "Open Course",
+            "type": "Toggle",
+            "icon": "world-anchor",
+            "entries": null
+          },
+          {
+            "name": "Start Over",
+            "type": "Button",
+            "icon": "reset",
+            "entries": null
+          },
+          {
+            "name": "Clear All",
+            "type": "Button",
+            "icon": "pick-up",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "AFK",
+        "type": "Toggle",
+        "icon": "away",
+        "entries": null
+      },
+      {
+        "name": "Invisible",
+        "type": "Toggle",
+        "icon": "unseen",
+        "entries": null
+      }
+    ]
+  },
+  {
+    "slug": "meta-audience",
+    "menu": [
+      {
+        "name": "Colour",
+        "type": "RadialPuppet",
+        "icon": "signature",
+        "entries": null
+      },
+      {
+        "name": "AFK",
+        "type": "Toggle",
+        "icon": "away",
+        "entries": null
+      },
+      {
+        "name": "Invisible",
+        "type": "Toggle",
+        "icon": "unseen",
+        "entries": null
+      },
+      {
+        "name": "Presence",
+        "type": "SubMenu",
+        "icon": "presence",
+        "entries": [
+          {
+            "name": "Shown to everyone",
+            "type": "Toggle",
+            "icon": "seen",
+            "entries": null
+          },
+          {
+            "name": "Shown to the audience",
+            "type": "Toggle",
+            "icon": "unseen",
+            "entries": null
+          },
+          {
+            "name": "Heard by everyone",
+            "type": "Toggle",
+            "icon": "sound",
+            "entries": null
+          },
+          {
+            "name": "Heard by the audience",
+            "type": "Toggle",
+            "icon": "sound-off",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "Flight",
+        "type": "Toggle",
+        "icon": "flight",
+        "entries": null
+      }
+    ]
+  },
+  {
+    "slug": "meta-tragedian",
+    "menu": [
+      {
+        "name": "Colour",
+        "type": "RadialPuppet",
+        "icon": "signature",
+        "entries": null
+      },
+      {
+        "name": "AFK",
+        "type": "Toggle",
+        "icon": "away",
+        "entries": null
+      },
+      {
+        "name": "Invisible",
+        "type": "Toggle",
+        "icon": "unseen",
+        "entries": null
+      },
+      {
+        "name": "Presence",
+        "type": "SubMenu",
+        "icon": "presence",
+        "entries": [
+          {
+            "name": "Everyone",
+            "type": "Toggle",
+            "icon": "seen",
+            "entries": null
+          },
+          {
+            "name": "Ghost",
+            "type": "Toggle",
+            "icon": "presence",
+            "entries": null
+          },
+          {
+            "name": "Narrate",
+            "type": "Toggle",
+            "icon": "megaphone",
+            "entries": null
+          },
+          {
+            "name": "Whisper",
+            "type": "Toggle",
+            "icon": "sound",
+            "entries": null
+          },
+          {
+            "name": "Appear",
+            "type": "Toggle",
+            "icon": "target",
+            "entries": null
+          },
+          {
+            "name": "Choose",
+            "type": "SubMenu",
+            "icon": "target",
+            "entries": [
+              {
+                "name": "Aim",
+                "type": "Toggle",
+                "icon": "target",
+                "entries": null
+              },
+              {
+                "name": "Mark (hold)",
+                "type": "Button",
+                "icon": "ping",
+                "entries": null
+              },
+              {
+                "name": "Unmark (hold)",
+                "type": "Button",
+                "icon": "back",
+                "entries": null
+              },
+              {
+                "name": "Clear all",
+                "type": "Button",
+                "icon": "reset",
+                "entries": null
+              },
+              {
+                "name": "Fists as buttons",
+                "type": "Toggle",
+                "icon": "gestures",
+                "entries": null
+              }
+            ]
+          },
+          {
+            "name": "Signal",
+            "type": "SubMenu",
+            "icon": "ping",
+            "entries": [
+              {
+                "name": "Look here",
+                "type": "Button",
+                "icon": "ping",
+                "entries": null
+              },
+              {
+                "name": "Hold",
+                "type": "Button",
+                "icon": "pause",
+                "entries": null
+              },
+              {
+                "name": "Go",
+                "type": "Button",
+                "icon": "run",
+                "entries": null
+              }
+            ]
+          },
+          {
+            "name": "Settings",
+            "type": "SubMenu",
+            "icon": "settings",
+            "entries": [
+              {
+                "name": "Shown to everyone",
+                "type": "Toggle",
+                "icon": "seen",
+                "entries": null
+              },
+              {
+                "name": "Shown to no one",
+                "type": "Toggle",
+                "icon": "unseen",
+                "entries": null
+              },
+              {
+                "name": "Shown to the chosen",
+                "type": "Toggle",
+                "icon": "target",
+                "entries": null
+              },
+              {
+                "name": "Heard by everyone",
+                "type": "Toggle",
+                "icon": "sound",
+                "entries": null
+              },
+              {
+                "name": "Heard by no one",
+                "type": "Toggle",
+                "icon": "sound-off",
+                "entries": null
+              },
+              {
+                "name": "Heard by the chosen",
+                "type": "Toggle",
+                "icon": "target",
+                "entries": null
+              },
+              {
+                "name": "See the audience",
+                "type": "Toggle",
+                "icon": "seen",
+                "entries": null
+              },
+              {
+                "name": "Seen by the audience",
+                "type": "Toggle",
+                "icon": "presence",
+                "entries": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Tragedian",
+        "type": "SubMenu",
+        "icon": "game-master",
+        "entries": [
+          {
+            "name": "Dice",
+            "type": "SubMenu",
+            "icon": "dice",
+            "entries": [
+              {
+                "name": "Coin",
+                "type": "Button",
+                "icon": "coin",
+                "entries": null
+              },
+              {
+                "name": "1d6",
+                "type": "Button",
+                "icon": "dice",
+                "entries": null
+              },
+              {
+                "name": "2d6",
+                "type": "Button",
+                "icon": "dice",
+                "entries": null
+              },
+              {
+                "name": "1d20",
+                "type": "Button",
+                "icon": "dice",
+                "entries": null
+              },
+              {
+                "name": "2d20",
+                "type": "Button",
+                "icon": "dice",
+                "entries": null
+              },
+              {
+                "name": "Roll in secret",
+                "type": "Toggle",
+                "icon": "unseen",
+                "entries": null
+              },
+              {
+                "name": "Backstage sees secrets",
+                "type": "Toggle",
+                "icon": "presence",
+                "entries": null
+              },
+              {
+                "name": "Take it down",
+                "type": "Button",
+                "icon": "pick-up",
+                "entries": null
+              }
+            ]
+          },
+          {
+            "name": "Pause",
+            "type": "SubMenu",
+            "icon": "pause",
+            "entries": [
+              {
+                "name": "Pause here",
+                "type": "Button",
+                "icon": "pause",
+                "entries": null
+              },
+              {
+                "name": "Paused",
+                "type": "Toggle",
+                "icon": "pause",
+                "entries": null
+              },
+              {
+                "name": "Size",
+                "type": "RadialPuppet",
+                "icon": "zone",
+                "entries": null
+              }
+            ]
+          },
+          {
+            "name": "Block obnoxious effects",
+            "type": "Toggle",
+            "icon": "censor",
+            "entries": null
+          },
+          {
+            "name": "Zones",
+            "type": "SubMenu",
+            "icon": "zone",
+            "entries": [
+              {
+                "name": "Zone 1",
+                "type": "SubMenu",
+                "icon": "zone",
+                "entries": [
+                  {
+                    "name": "Aim",
+                    "type": "Toggle",
+                    "icon": "drop",
+                    "entries": null
+                  },
+                  {
+                    "name": "Shown",
+                    "type": "Toggle",
+                    "icon": "seen",
+                    "entries": null
+                  },
+                  {
+                    "name": "Backstage only",
+                    "type": "Toggle",
+                    "icon": "presence",
+                    "entries": null
+                  },
+                  {
+                    "name": "Size",
+                    "type": "RadialPuppet",
+                    "icon": "zone",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Zone 2",
+                "type": "SubMenu",
+                "icon": "zone",
+                "entries": [
+                  {
+                    "name": "Aim",
+                    "type": "Toggle",
+                    "icon": "drop",
+                    "entries": null
+                  },
+                  {
+                    "name": "Shown",
+                    "type": "Toggle",
+                    "icon": "seen",
+                    "entries": null
+                  },
+                  {
+                    "name": "Backstage only",
+                    "type": "Toggle",
+                    "icon": "presence",
+                    "entries": null
+                  },
+                  {
+                    "name": "Size",
+                    "type": "RadialPuppet",
+                    "icon": "zone",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Zone 3",
+                "type": "SubMenu",
+                "icon": "zone",
+                "entries": [
+                  {
+                    "name": "Aim",
+                    "type": "Toggle",
+                    "icon": "drop",
+                    "entries": null
+                  },
+                  {
+                    "name": "Shown",
+                    "type": "Toggle",
+                    "icon": "seen",
+                    "entries": null
+                  },
+                  {
+                    "name": "Backstage only",
+                    "type": "Toggle",
+                    "icon": "presence",
+                    "entries": null
+                  },
+                  {
+                    "name": "Size",
+                    "type": "RadialPuppet",
+                    "icon": "zone",
+                    "entries": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Pointer",
+            "type": "SubMenu",
+            "icon": "finger-light",
+            "entries": [
+              {
+                "name": "Finger light",
+                "type": "Toggle",
+                "icon": "finger-light",
+                "entries": null
+              },
+              {
+                "name": "Laser",
+                "type": "Toggle",
+                "icon": "laser-pointer",
+                "entries": null
+              },
+              {
+                "name": "Light when I point",
+                "type": "Toggle",
+                "icon": "gestures",
+                "entries": null
+              }
+            ]
+          },
+          {
+            "name": "Portal",
+            "type": "SubMenu",
+            "icon": "teleport",
+            "entries": [
+              {
+                "name": "Aim the door",
+                "type": "Toggle",
+                "icon": "teleport",
+                "entries": null
+              },
+              {
+                "name": "Door open",
+                "type": "Toggle",
+                "icon": "teleport",
+                "entries": null
+              },
+              {
+                "name": "Aim the way out",
+                "type": "Toggle",
+                "icon": "teleport-pair",
+                "entries": null
+              },
+              {
+                "name": "Leads there (off: to me)",
+                "type": "Toggle",
+                "icon": "catch-up",
+                "entries": null
+              }
+            ]
+          },
+          {
+            "name": "Key",
+            "type": "SubMenu",
+            "icon": "key",
+            "entries": [
+              {
+                "name": "Skeleton key",
+                "type": "Toggle",
+                "icon": "key",
+                "entries": null
+              },
+              {
+                "name": "Send",
+                "type": "SubMenu",
+                "icon": "contacts",
+                "entries": [
+                  {
+                    "name": "Heat",
+                    "type": "SubMenu",
+                    "icon": "trait-fire",
+                    "entries": [
+                      {
+                        "name": "Fire",
+                        "type": "Toggle",
+                        "icon": "trait-fire",
+                        "entries": null
+                      },
+                      {
+                        "name": "Hot",
+                        "type": "Toggle",
+                        "icon": "trait-fire",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Cold",
+                    "type": "SubMenu",
+                    "icon": "trait-ice",
+                    "entries": [
+                      {
+                        "name": "Cold",
+                        "type": "Toggle",
+                        "icon": "trait-ice",
+                        "entries": null
+                      },
+                      {
+                        "name": "Freezer",
+                        "type": "Toggle",
+                        "icon": "trait-ice",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Water",
+                    "type": "SubMenu",
+                    "icon": "trait-water",
+                    "entries": [
+                      {
+                        "name": "Water",
+                        "type": "Toggle",
+                        "icon": "trait-water",
+                        "entries": null
+                      },
+                      {
+                        "name": "Wet",
+                        "type": "Toggle",
+                        "icon": "trait-water",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Wind",
+                    "type": "Toggle",
+                    "icon": "trait-wind",
+                    "entries": null
+                  },
+                  {
+                    "name": "Harm",
+                    "type": "SubMenu",
+                    "icon": "trait-bonk",
+                    "entries": [
+                      {
+                        "name": "Damage",
+                        "type": "Toggle",
+                        "icon": "trait-bonk",
+                        "entries": null
+                      },
+                      {
+                        "name": "DamageBlunt",
+                        "type": "Toggle",
+                        "icon": "trait-bonk",
+                        "entries": null
+                      },
+                      {
+                        "name": "DamageSharp",
+                        "type": "Toggle",
+                        "icon": "trait-bonk",
+                        "entries": null
+                      },
+                      {
+                        "name": "Weapon",
+                        "type": "Toggle",
+                        "icon": "trait-bonk",
+                        "entries": null
+                      },
+                      {
+                        "name": "Projectile",
+                        "type": "Toggle",
+                        "icon": "trait-bonk",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Gear",
+                    "type": "SubMenu",
+                    "icon": "shield",
+                    "entries": [
+                      {
+                        "name": "Shield",
+                        "type": "Toggle",
+                        "icon": "shield",
+                        "entries": null
+                      },
+                      {
+                        "name": "Ammunition",
+                        "type": "Toggle",
+                        "icon": "shield",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Food",
+                    "type": "SubMenu",
+                    "icon": "trait-snack",
+                    "entries": [
+                      {
+                        "name": "Consumable",
+                        "type": "Toggle",
+                        "icon": "trait-snack",
+                        "entries": null
+                      },
+                      {
+                        "name": "ConsumableFood",
+                        "type": "Toggle",
+                        "icon": "trait-snack",
+                        "entries": null
+                      },
+                      {
+                        "name": "ConsumableDrink",
+                        "type": "Toggle",
+                        "icon": "trait-snack",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Craft",
+                    "type": "SubMenu",
+                    "icon": "trait-brush",
+                    "entries": [
+                      {
+                        "name": "Brush",
+                        "type": "Toggle",
+                        "icon": "trait-brush",
+                        "entries": null
+                      },
+                      {
+                        "name": "Dye",
+                        "type": "Toggle",
+                        "icon": "trait-brush",
+                        "entries": null
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "More",
+            "type": "SubMenu",
+            "icon": "icon-more-a",
+            "entries": [
+              {
+                "name": "Afflicting hand",
+                "type": "Toggle",
+                "icon": "contacts",
+                "entries": null
+              },
+              {
+                "name": "Say",
+                "type": "SubMenu",
+                "icon": "notice",
+                "entries": [
+                  {
+                    "name": "Scene starts",
+                    "type": "Toggle",
+                    "icon": "notice",
+                    "entries": null
+                  },
+                  {
+                    "name": "Scene ends",
+                    "type": "Toggle",
+                    "icon": "away",
+                    "entries": null
+                  },
+                  {
+                    "name": "Your turn",
+                    "type": "Toggle",
+                    "icon": "target",
+                    "entries": null
+                  },
+                  {
+                    "name": "One at a time",
+                    "type": "Toggle",
+                    "icon": "megaphone",
+                    "entries": null
+                  },
+                  {
+                    "name": "Time passes",
+                    "type": "Toggle",
+                    "icon": "nap",
+                    "entries": null
+                  },
+                  {
+                    "name": "Short break",
+                    "type": "Toggle",
+                    "icon": "seat",
+                    "entries": null
+                  },
+                  {
+                    "name": "Gather round",
+                    "type": "Toggle",
+                    "icon": "teleport-pair",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Clear all",
+                "type": "Button",
+                "icon": "pick-up",
+                "entries": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Flight",
+        "type": "Toggle",
+        "icon": "flight",
+        "entries": null
+      },
+      {
+        "name": "Carry Seat",
+        "type": "Toggle",
+        "icon": "carry",
+        "entries": null
+      },
+      {
+        "name": "Dash",
+        "type": "SubMenu",
+        "icon": "run",
+        "entries": [
+          {
+            "name": "Dash on jump",
+            "type": "Toggle",
+            "icon": "run",
+            "entries": null
+          },
+          {
+            "name": "Hold to dash",
+            "type": "Button",
+            "icon": "run",
+            "entries": null
+          },
+          {
+            "name": "Dash speed",
+            "type": "RadialPuppet",
+            "icon": "run",
+            "entries": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "meta-tragedian-crypt",
+    "menu": [
+      {
+        "name": "Colour",
+        "type": "RadialPuppet",
+        "icon": "signature",
+        "entries": null
+      },
+      {
+        "name": "AFK",
+        "type": "Toggle",
+        "icon": "away",
+        "entries": null
+      },
+      {
+        "name": "Invisible",
+        "type": "Toggle",
+        "icon": "unseen",
+        "entries": null
+      },
+      {
+        "name": "Presence",
+        "type": "SubMenu",
+        "icon": "presence",
+        "entries": [
+          {
+            "name": "Everyone",
+            "type": "Toggle",
+            "icon": "seen",
+            "entries": null
+          },
+          {
+            "name": "Ghost",
+            "type": "Toggle",
+            "icon": "presence",
+            "entries": null
+          },
+          {
+            "name": "Narrate",
+            "type": "Toggle",
+            "icon": "megaphone",
+            "entries": null
+          },
+          {
+            "name": "Whisper",
+            "type": "Toggle",
+            "icon": "sound",
+            "entries": null
+          },
+          {
+            "name": "Appear",
+            "type": "Toggle",
+            "icon": "target",
+            "entries": null
+          },
+          {
+            "name": "Choose",
+            "type": "SubMenu",
+            "icon": "target",
+            "entries": [
+              {
+                "name": "Aim",
+                "type": "Toggle",
+                "icon": "target",
+                "entries": null
+              },
+              {
+                "name": "Mark (hold)",
+                "type": "Button",
+                "icon": "ping",
+                "entries": null
+              },
+              {
+                "name": "Unmark (hold)",
+                "type": "Button",
+                "icon": "back",
+                "entries": null
+              },
+              {
+                "name": "Clear all",
+                "type": "Button",
+                "icon": "reset",
+                "entries": null
+              },
+              {
+                "name": "Fists as buttons",
+                "type": "Toggle",
+                "icon": "gestures",
+                "entries": null
+              }
+            ]
+          },
+          {
+            "name": "Signal",
+            "type": "SubMenu",
+            "icon": "ping",
+            "entries": [
+              {
+                "name": "Look here",
+                "type": "Button",
+                "icon": "ping",
+                "entries": null
+              },
+              {
+                "name": "Hold",
+                "type": "Button",
+                "icon": "pause",
+                "entries": null
+              },
+              {
+                "name": "Go",
+                "type": "Button",
+                "icon": "run",
+                "entries": null
+              }
+            ]
+          },
+          {
+            "name": "Settings",
+            "type": "SubMenu",
+            "icon": "settings",
+            "entries": [
+              {
+                "name": "Shown to everyone",
+                "type": "Toggle",
+                "icon": "seen",
+                "entries": null
+              },
+              {
+                "name": "Shown to no one",
+                "type": "Toggle",
+                "icon": "unseen",
+                "entries": null
+              },
+              {
+                "name": "Shown to the chosen",
+                "type": "Toggle",
+                "icon": "target",
+                "entries": null
+              },
+              {
+                "name": "Heard by everyone",
+                "type": "Toggle",
+                "icon": "sound",
+                "entries": null
+              },
+              {
+                "name": "Heard by no one",
+                "type": "Toggle",
+                "icon": "sound-off",
+                "entries": null
+              },
+              {
+                "name": "Heard by the chosen",
+                "type": "Toggle",
+                "icon": "target",
+                "entries": null
+              },
+              {
+                "name": "See the audience",
+                "type": "Toggle",
+                "icon": "seen",
+                "entries": null
+              },
+              {
+                "name": "Seen by the audience",
+                "type": "Toggle",
+                "icon": "presence",
+                "entries": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Flight",
+        "type": "Toggle",
+        "icon": "flight",
+        "entries": null
+      },
+      {
+        "name": "Carry Seat",
+        "type": "Toggle",
+        "icon": "carry",
+        "entries": null
+      },
+      {
+        "name": "Dash",
+        "type": "SubMenu",
+        "icon": "run",
+        "entries": [
+          {
+            "name": "Dash on jump",
+            "type": "Toggle",
+            "icon": "run",
+            "entries": null
+          },
+          {
+            "name": "Hold to dash",
+            "type": "Button",
+            "icon": "run",
+            "entries": null
+          },
+          {
+            "name": "Dash speed",
+            "type": "RadialPuppet",
+            "icon": "run",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "Tragedian",
+        "type": "SubMenu",
+        "icon": "game-master",
+        "entries": [
+          {
+            "name": "Dice",
+            "type": "SubMenu",
+            "icon": "dice",
+            "entries": [
+              {
+                "name": "Coin",
+                "type": "Button",
+                "icon": "coin",
+                "entries": null
+              },
+              {
+                "name": "1d6",
+                "type": "Button",
+                "icon": "dice",
+                "entries": null
+              },
+              {
+                "name": "2d6",
+                "type": "Button",
+                "icon": "dice",
+                "entries": null
+              },
+              {
+                "name": "1d20",
+                "type": "Button",
+                "icon": "dice",
+                "entries": null
+              },
+              {
+                "name": "2d20",
+                "type": "Button",
+                "icon": "dice",
+                "entries": null
+              },
+              {
+                "name": "Roll in secret",
+                "type": "Toggle",
+                "icon": "unseen",
+                "entries": null
+              },
+              {
+                "name": "Backstage sees secrets",
+                "type": "Toggle",
+                "icon": "presence",
+                "entries": null
+              },
+              {
+                "name": "Take it down",
+                "type": "Button",
+                "icon": "pick-up",
+                "entries": null
+              }
+            ]
+          },
+          {
+            "name": "Pause",
+            "type": "SubMenu",
+            "icon": "pause",
+            "entries": [
+              {
+                "name": "Pause here",
+                "type": "Button",
+                "icon": "pause",
+                "entries": null
+              },
+              {
+                "name": "Paused",
+                "type": "Toggle",
+                "icon": "pause",
+                "entries": null
+              },
+              {
+                "name": "Size",
+                "type": "RadialPuppet",
+                "icon": "zone",
+                "entries": null
+              }
+            ]
+          },
+          {
+            "name": "Block obnoxious effects",
+            "type": "Toggle",
+            "icon": "censor",
+            "entries": null
+          },
+          {
+            "name": "Zones",
+            "type": "SubMenu",
+            "icon": "zone",
+            "entries": [
+              {
+                "name": "Zone 1",
+                "type": "SubMenu",
+                "icon": "zone",
+                "entries": [
+                  {
+                    "name": "Aim",
+                    "type": "Toggle",
+                    "icon": "drop",
+                    "entries": null
+                  },
+                  {
+                    "name": "Shown",
+                    "type": "Toggle",
+                    "icon": "seen",
+                    "entries": null
+                  },
+                  {
+                    "name": "Backstage only",
+                    "type": "Toggle",
+                    "icon": "presence",
+                    "entries": null
+                  },
+                  {
+                    "name": "Size",
+                    "type": "RadialPuppet",
+                    "icon": "zone",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Zone 2",
+                "type": "SubMenu",
+                "icon": "zone",
+                "entries": [
+                  {
+                    "name": "Aim",
+                    "type": "Toggle",
+                    "icon": "drop",
+                    "entries": null
+                  },
+                  {
+                    "name": "Shown",
+                    "type": "Toggle",
+                    "icon": "seen",
+                    "entries": null
+                  },
+                  {
+                    "name": "Backstage only",
+                    "type": "Toggle",
+                    "icon": "presence",
+                    "entries": null
+                  },
+                  {
+                    "name": "Size",
+                    "type": "RadialPuppet",
+                    "icon": "zone",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Zone 3",
+                "type": "SubMenu",
+                "icon": "zone",
+                "entries": [
+                  {
+                    "name": "Aim",
+                    "type": "Toggle",
+                    "icon": "drop",
+                    "entries": null
+                  },
+                  {
+                    "name": "Shown",
+                    "type": "Toggle",
+                    "icon": "seen",
+                    "entries": null
+                  },
+                  {
+                    "name": "Backstage only",
+                    "type": "Toggle",
+                    "icon": "presence",
+                    "entries": null
+                  },
+                  {
+                    "name": "Size",
+                    "type": "RadialPuppet",
+                    "icon": "zone",
+                    "entries": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Pointer",
+            "type": "SubMenu",
+            "icon": "finger-light",
+            "entries": [
+              {
+                "name": "Finger light",
+                "type": "Toggle",
+                "icon": "finger-light",
+                "entries": null
+              },
+              {
+                "name": "Laser",
+                "type": "Toggle",
+                "icon": "laser-pointer",
+                "entries": null
+              },
+              {
+                "name": "Light when I point",
+                "type": "Toggle",
+                "icon": "gestures",
+                "entries": null
+              }
+            ]
+          },
+          {
+            "name": "Portal",
+            "type": "SubMenu",
+            "icon": "teleport",
+            "entries": [
+              {
+                "name": "Aim the door",
+                "type": "Toggle",
+                "icon": "teleport",
+                "entries": null
+              },
+              {
+                "name": "Door open",
+                "type": "Toggle",
+                "icon": "teleport",
+                "entries": null
+              },
+              {
+                "name": "Aim the way out",
+                "type": "Toggle",
+                "icon": "teleport-pair",
+                "entries": null
+              },
+              {
+                "name": "Leads there (off: to me)",
+                "type": "Toggle",
+                "icon": "catch-up",
+                "entries": null
+              }
+            ]
+          },
+          {
+            "name": "Key",
+            "type": "SubMenu",
+            "icon": "key",
+            "entries": [
+              {
+                "name": "Skeleton key",
+                "type": "Toggle",
+                "icon": "key",
+                "entries": null
+              },
+              {
+                "name": "Send",
+                "type": "SubMenu",
+                "icon": "contacts",
+                "entries": [
+                  {
+                    "name": "Heat",
+                    "type": "SubMenu",
+                    "icon": "trait-fire",
+                    "entries": [
+                      {
+                        "name": "Fire",
+                        "type": "Toggle",
+                        "icon": "trait-fire",
+                        "entries": null
+                      },
+                      {
+                        "name": "Hot",
+                        "type": "Toggle",
+                        "icon": "trait-fire",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Cold",
+                    "type": "SubMenu",
+                    "icon": "trait-ice",
+                    "entries": [
+                      {
+                        "name": "Cold",
+                        "type": "Toggle",
+                        "icon": "trait-ice",
+                        "entries": null
+                      },
+                      {
+                        "name": "Freezer",
+                        "type": "Toggle",
+                        "icon": "trait-ice",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Water",
+                    "type": "SubMenu",
+                    "icon": "trait-water",
+                    "entries": [
+                      {
+                        "name": "Water",
+                        "type": "Toggle",
+                        "icon": "trait-water",
+                        "entries": null
+                      },
+                      {
+                        "name": "Wet",
+                        "type": "Toggle",
+                        "icon": "trait-water",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Wind",
+                    "type": "Toggle",
+                    "icon": "trait-wind",
+                    "entries": null
+                  },
+                  {
+                    "name": "Harm",
+                    "type": "SubMenu",
+                    "icon": "trait-bonk",
+                    "entries": [
+                      {
+                        "name": "Damage",
+                        "type": "Toggle",
+                        "icon": "trait-bonk",
+                        "entries": null
+                      },
+                      {
+                        "name": "DamageBlunt",
+                        "type": "Toggle",
+                        "icon": "trait-bonk",
+                        "entries": null
+                      },
+                      {
+                        "name": "DamageSharp",
+                        "type": "Toggle",
+                        "icon": "trait-bonk",
+                        "entries": null
+                      },
+                      {
+                        "name": "Weapon",
+                        "type": "Toggle",
+                        "icon": "trait-bonk",
+                        "entries": null
+                      },
+                      {
+                        "name": "Projectile",
+                        "type": "Toggle",
+                        "icon": "trait-bonk",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Gear",
+                    "type": "SubMenu",
+                    "icon": "shield",
+                    "entries": [
+                      {
+                        "name": "Shield",
+                        "type": "Toggle",
+                        "icon": "shield",
+                        "entries": null
+                      },
+                      {
+                        "name": "Ammunition",
+                        "type": "Toggle",
+                        "icon": "shield",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Food",
+                    "type": "SubMenu",
+                    "icon": "trait-snack",
+                    "entries": [
+                      {
+                        "name": "Consumable",
+                        "type": "Toggle",
+                        "icon": "trait-snack",
+                        "entries": null
+                      },
+                      {
+                        "name": "ConsumableFood",
+                        "type": "Toggle",
+                        "icon": "trait-snack",
+                        "entries": null
+                      },
+                      {
+                        "name": "ConsumableDrink",
+                        "type": "Toggle",
+                        "icon": "trait-snack",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Craft",
+                    "type": "SubMenu",
+                    "icon": "trait-brush",
+                    "entries": [
+                      {
+                        "name": "Brush",
+                        "type": "Toggle",
+                        "icon": "trait-brush",
+                        "entries": null
+                      },
+                      {
+                        "name": "Dye",
+                        "type": "Toggle",
+                        "icon": "trait-brush",
+                        "entries": null
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "More",
+            "type": "SubMenu",
+            "icon": "icon-more-a",
+            "entries": [
+              {
+                "name": "Afflicting hand",
+                "type": "Toggle",
+                "icon": "contacts",
+                "entries": null
+              },
+              {
+                "name": "Crypt",
+                "type": "SubMenu",
+                "icon": "game-master",
+                "entries": [
+                  {
+                    "name": "Course is live",
+                    "type": "Toggle",
+                    "icon": "seen",
+                    "entries": null
+                  },
+                  {
+                    "name": "Elements",
+                    "type": "SubMenu",
+                    "icon": "zone",
+                    "entries": [
+                      {
+                        "name": "Hot",
+                        "type": "SubMenu",
+                        "icon": "trait-fire",
+                        "entries": [
+                          {
+                            "name": "Aim",
+                            "type": "Toggle",
+                            "icon": "drop",
+                            "entries": null
+                          },
+                          {
+                            "name": "Set out",
+                            "type": "Toggle",
+                            "icon": "seen",
+                            "entries": null
+                          },
+                          {
+                            "name": "Size",
+                            "type": "RadialPuppet",
+                            "icon": "zone",
+                            "entries": null
+                          }
+                        ]
+                      },
+                      {
+                        "name": "Cold",
+                        "type": "SubMenu",
+                        "icon": "trait-ice",
+                        "entries": [
+                          {
+                            "name": "Aim",
+                            "type": "Toggle",
+                            "icon": "drop",
+                            "entries": null
+                          },
+                          {
+                            "name": "Set out",
+                            "type": "Toggle",
+                            "icon": "seen",
+                            "entries": null
+                          },
+                          {
+                            "name": "Size",
+                            "type": "RadialPuppet",
+                            "icon": "zone",
+                            "entries": null
+                          }
+                        ]
+                      },
+                      {
+                        "name": "Windy",
+                        "type": "SubMenu",
+                        "icon": "trait-wind",
+                        "entries": [
+                          {
+                            "name": "Aim",
+                            "type": "Toggle",
+                            "icon": "drop",
+                            "entries": null
+                          },
+                          {
+                            "name": "Set out",
+                            "type": "Toggle",
+                            "icon": "seen",
+                            "entries": null
+                          },
+                          {
+                            "name": "Size",
+                            "type": "RadialPuppet",
+                            "icon": "zone",
+                            "entries": null
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Danger",
+                    "type": "SubMenu",
+                    "icon": "target",
+                    "entries": [
+                      {
+                        "name": "Aim",
+                        "type": "Toggle",
+                        "icon": "drop",
+                        "entries": null
+                      },
+                      {
+                        "name": "Set out",
+                        "type": "Toggle",
+                        "icon": "seen",
+                        "entries": null
+                      },
+                      {
+                        "name": "Size",
+                        "type": "RadialPuppet",
+                        "icon": "zone",
+                        "entries": null
+                      },
+                      {
+                        "name": "Strike once",
+                        "type": "Button",
+                        "icon": "target",
+                        "entries": null
+                      },
+                      {
+                        "name": "Keep striking",
+                        "type": "Toggle",
+                        "icon": "target",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Barricade",
+                    "type": "SubMenu",
+                    "icon": "shield",
+                    "entries": [
+                      {
+                        "name": "Aim",
+                        "type": "Toggle",
+                        "icon": "drop",
+                        "entries": null
+                      },
+                      {
+                        "name": "Set out",
+                        "type": "Toggle",
+                        "icon": "seen",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Chest",
+                    "type": "SubMenu",
+                    "icon": "key",
+                    "entries": [
+                      {
+                        "name": "Aim",
+                        "type": "Toggle",
+                        "icon": "drop",
+                        "entries": null
+                      },
+                      {
+                        "name": "Set out",
+                        "type": "Toggle",
+                        "icon": "seen",
+                        "entries": null
+                      },
+                      {
+                        "name": "Aim its key",
+                        "type": "Toggle",
+                        "icon": "key",
+                        "entries": null
+                      },
+                      {
+                        "name": "Key set out",
+                        "type": "Toggle",
+                        "icon": "key",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Pendulum",
+                    "type": "SubMenu",
+                    "icon": "hammer",
+                    "entries": [
+                      {
+                        "name": "Aim",
+                        "type": "Toggle",
+                        "icon": "drop",
+                        "entries": null
+                      },
+                      {
+                        "name": "Set out",
+                        "type": "Toggle",
+                        "icon": "seen",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Rift",
+                    "type": "SubMenu",
+                    "icon": "ring",
+                    "entries": [
+                      {
+                        "name": "Aim",
+                        "type": "Toggle",
+                        "icon": "drop",
+                        "entries": null
+                      },
+                      {
+                        "name": "Set out",
+                        "type": "Toggle",
+                        "icon": "seen",
+                        "entries": null
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "Say",
+                "type": "SubMenu",
+                "icon": "notice",
+                "entries": [
+                  {
+                    "name": "Scene starts",
+                    "type": "Toggle",
+                    "icon": "notice",
+                    "entries": null
+                  },
+                  {
+                    "name": "Scene ends",
+                    "type": "Toggle",
+                    "icon": "away",
+                    "entries": null
+                  },
+                  {
+                    "name": "Your turn",
+                    "type": "Toggle",
+                    "icon": "target",
+                    "entries": null
+                  },
+                  {
+                    "name": "One at a time",
+                    "type": "Toggle",
+                    "icon": "megaphone",
+                    "entries": null
+                  },
+                  {
+                    "name": "Time passes",
+                    "type": "Toggle",
+                    "icon": "nap",
+                    "entries": null
+                  },
+                  {
+                    "name": "Short break",
+                    "type": "Toggle",
+                    "icon": "seat",
+                    "entries": null
+                  },
+                  {
+                    "name": "Gather round",
+                    "type": "Toggle",
+                    "icon": "teleport-pair",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Clear all",
+                "type": "Button",
+                "icon": "pick-up",
+                "entries": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "meta-tragedian-desktop",
+    "menu": [
+      {
+        "name": "Colour",
+        "type": "RadialPuppet",
+        "icon": "signature",
+        "entries": null
+      },
+      {
+        "name": "AFK",
+        "type": "Toggle",
+        "icon": "away",
+        "entries": null
+      },
+      {
+        "name": "Invisible",
+        "type": "Toggle",
+        "icon": "unseen",
+        "entries": null
+      },
+      {
+        "name": "Presence",
+        "type": "SubMenu",
+        "icon": "presence",
+        "entries": [
+          {
+            "name": "Everyone",
+            "type": "Toggle",
+            "icon": "seen",
+            "entries": null
+          },
+          {
+            "name": "Ghost",
+            "type": "Toggle",
+            "icon": "presence",
+            "entries": null
+          },
+          {
+            "name": "Narrate",
+            "type": "Toggle",
+            "icon": "megaphone",
+            "entries": null
+          },
+          {
+            "name": "Whisper",
+            "type": "Toggle",
+            "icon": "sound",
+            "entries": null
+          },
+          {
+            "name": "Appear",
+            "type": "Toggle",
+            "icon": "target",
+            "entries": null
+          },
+          {
+            "name": "Choose",
+            "type": "SubMenu",
+            "icon": "target",
+            "entries": [
+              {
+                "name": "Aim",
+                "type": "Toggle",
+                "icon": "target",
+                "entries": null
+              },
+              {
+                "name": "Mark (hold)",
+                "type": "Button",
+                "icon": "ping",
+                "entries": null
+              },
+              {
+                "name": "Unmark (hold)",
+                "type": "Button",
+                "icon": "back",
+                "entries": null
+              },
+              {
+                "name": "Clear all",
+                "type": "Button",
+                "icon": "reset",
+                "entries": null
+              },
+              {
+                "name": "Fists as buttons",
+                "type": "Toggle",
+                "icon": "gestures",
+                "entries": null
+              }
+            ]
+          },
+          {
+            "name": "Signal",
+            "type": "SubMenu",
+            "icon": "ping",
+            "entries": [
+              {
+                "name": "Look here",
+                "type": "Button",
+                "icon": "ping",
+                "entries": null
+              },
+              {
+                "name": "Hold",
+                "type": "Button",
+                "icon": "pause",
+                "entries": null
+              },
+              {
+                "name": "Go",
+                "type": "Button",
+                "icon": "run",
+                "entries": null
+              }
+            ]
+          },
+          {
+            "name": "Settings",
+            "type": "SubMenu",
+            "icon": "settings",
+            "entries": [
+              {
+                "name": "Shown to everyone",
+                "type": "Toggle",
+                "icon": "seen",
+                "entries": null
+              },
+              {
+                "name": "Shown to no one",
+                "type": "Toggle",
+                "icon": "unseen",
+                "entries": null
+              },
+              {
+                "name": "Shown to the chosen",
+                "type": "Toggle",
+                "icon": "target",
+                "entries": null
+              },
+              {
+                "name": "Heard by everyone",
+                "type": "Toggle",
+                "icon": "sound",
+                "entries": null
+              },
+              {
+                "name": "Heard by no one",
+                "type": "Toggle",
+                "icon": "sound-off",
+                "entries": null
+              },
+              {
+                "name": "Heard by the chosen",
+                "type": "Toggle",
+                "icon": "target",
+                "entries": null
+              },
+              {
+                "name": "See the audience",
+                "type": "Toggle",
+                "icon": "seen",
+                "entries": null
+              },
+              {
+                "name": "Seen by the audience",
+                "type": "Toggle",
+                "icon": "presence",
+                "entries": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Tragedian",
+        "type": "SubMenu",
+        "icon": "game-master",
+        "entries": [
+          {
+            "name": "Dice",
+            "type": "SubMenu",
+            "icon": "dice",
+            "entries": [
+              {
+                "name": "Coin",
+                "type": "Button",
+                "icon": "coin",
+                "entries": null
+              },
+              {
+                "name": "1d6",
+                "type": "Button",
+                "icon": "dice",
+                "entries": null
+              },
+              {
+                "name": "2d6",
+                "type": "Button",
+                "icon": "dice",
+                "entries": null
+              },
+              {
+                "name": "1d20",
+                "type": "Button",
+                "icon": "dice",
+                "entries": null
+              },
+              {
+                "name": "2d20",
+                "type": "Button",
+                "icon": "dice",
+                "entries": null
+              },
+              {
+                "name": "Roll in secret",
+                "type": "Toggle",
+                "icon": "unseen",
+                "entries": null
+              },
+              {
+                "name": "Backstage sees secrets",
+                "type": "Toggle",
+                "icon": "presence",
+                "entries": null
+              },
+              {
+                "name": "Take it down",
+                "type": "Button",
+                "icon": "pick-up",
+                "entries": null
+              }
+            ]
+          },
+          {
+            "name": "Pause",
+            "type": "SubMenu",
+            "icon": "pause",
+            "entries": [
+              {
+                "name": "Pause here",
+                "type": "Button",
+                "icon": "pause",
+                "entries": null
+              },
+              {
+                "name": "Paused",
+                "type": "Toggle",
+                "icon": "pause",
+                "entries": null
+              },
+              {
+                "name": "Size",
+                "type": "RadialPuppet",
+                "icon": "zone",
+                "entries": null
+              }
+            ]
+          },
+          {
+            "name": "Block obnoxious effects",
+            "type": "Toggle",
+            "icon": "censor",
+            "entries": null
+          },
+          {
+            "name": "Zones",
+            "type": "SubMenu",
+            "icon": "zone",
+            "entries": [
+              {
+                "name": "Zone 1",
+                "type": "SubMenu",
+                "icon": "zone",
+                "entries": [
+                  {
+                    "name": "Aim",
+                    "type": "Toggle",
+                    "icon": "drop",
+                    "entries": null
+                  },
+                  {
+                    "name": "Set down",
+                    "type": "Button",
+                    "icon": "drop",
+                    "entries": null
+                  },
+                  {
+                    "name": "Turn it",
+                    "type": "RadialPuppet",
+                    "icon": "reset",
+                    "entries": null
+                  },
+                  {
+                    "name": "Shown",
+                    "type": "Toggle",
+                    "icon": "seen",
+                    "entries": null
+                  },
+                  {
+                    "name": "Backstage only",
+                    "type": "Toggle",
+                    "icon": "presence",
+                    "entries": null
+                  },
+                  {
+                    "name": "Size",
+                    "type": "RadialPuppet",
+                    "icon": "zone",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Zone 2",
+                "type": "SubMenu",
+                "icon": "zone",
+                "entries": [
+                  {
+                    "name": "Aim",
+                    "type": "Toggle",
+                    "icon": "drop",
+                    "entries": null
+                  },
+                  {
+                    "name": "Set down",
+                    "type": "Button",
+                    "icon": "drop",
+                    "entries": null
+                  },
+                  {
+                    "name": "Turn it",
+                    "type": "RadialPuppet",
+                    "icon": "reset",
+                    "entries": null
+                  },
+                  {
+                    "name": "Shown",
+                    "type": "Toggle",
+                    "icon": "seen",
+                    "entries": null
+                  },
+                  {
+                    "name": "Backstage only",
+                    "type": "Toggle",
+                    "icon": "presence",
+                    "entries": null
+                  },
+                  {
+                    "name": "Size",
+                    "type": "RadialPuppet",
+                    "icon": "zone",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Zone 3",
+                "type": "SubMenu",
+                "icon": "zone",
+                "entries": [
+                  {
+                    "name": "Aim",
+                    "type": "Toggle",
+                    "icon": "drop",
+                    "entries": null
+                  },
+                  {
+                    "name": "Set down",
+                    "type": "Button",
+                    "icon": "drop",
+                    "entries": null
+                  },
+                  {
+                    "name": "Turn it",
+                    "type": "RadialPuppet",
+                    "icon": "reset",
+                    "entries": null
+                  },
+                  {
+                    "name": "Shown",
+                    "type": "Toggle",
+                    "icon": "seen",
+                    "entries": null
+                  },
+                  {
+                    "name": "Backstage only",
+                    "type": "Toggle",
+                    "icon": "presence",
+                    "entries": null
+                  },
+                  {
+                    "name": "Size",
+                    "type": "RadialPuppet",
+                    "icon": "zone",
+                    "entries": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Pointer",
+            "type": "SubMenu",
+            "icon": "finger-light",
+            "entries": [
+              {
+                "name": "Finger light",
+                "type": "Toggle",
+                "icon": "finger-light",
+                "entries": null
+              },
+              {
+                "name": "Laser",
+                "type": "Toggle",
+                "icon": "laser-pointer",
+                "entries": null
+              },
+              {
+                "name": "Light when I point",
+                "type": "Toggle",
+                "icon": "gestures",
+                "entries": null
+              }
+            ]
+          },
+          {
+            "name": "Portal",
+            "type": "SubMenu",
+            "icon": "teleport",
+            "entries": [
+              {
+                "name": "Aim the door",
+                "type": "Toggle",
+                "icon": "teleport",
+                "entries": null
+              },
+              {
+                "name": "Door open",
+                "type": "Toggle",
+                "icon": "teleport",
+                "entries": null
+              },
+              {
+                "name": "Aim the way out",
+                "type": "Toggle",
+                "icon": "teleport-pair",
+                "entries": null
+              },
+              {
+                "name": "Leads there (off: to me)",
+                "type": "Toggle",
+                "icon": "catch-up",
+                "entries": null
+              },
+              {
+                "name": "Set down",
+                "type": "Button",
+                "icon": "drop",
+                "entries": null
+              },
+              {
+                "name": "Turn it",
+                "type": "RadialPuppet",
+                "icon": "reset",
+                "entries": null
+              }
+            ]
+          },
+          {
+            "name": "Key",
+            "type": "SubMenu",
+            "icon": "key",
+            "entries": [
+              {
+                "name": "Skeleton key",
+                "type": "Toggle",
+                "icon": "key",
+                "entries": null
+              },
+              {
+                "name": "Send",
+                "type": "SubMenu",
+                "icon": "contacts",
+                "entries": [
+                  {
+                    "name": "Heat",
+                    "type": "SubMenu",
+                    "icon": "trait-fire",
+                    "entries": [
+                      {
+                        "name": "Fire",
+                        "type": "Toggle",
+                        "icon": "trait-fire",
+                        "entries": null
+                      },
+                      {
+                        "name": "Hot",
+                        "type": "Toggle",
+                        "icon": "trait-fire",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Cold",
+                    "type": "SubMenu",
+                    "icon": "trait-ice",
+                    "entries": [
+                      {
+                        "name": "Cold",
+                        "type": "Toggle",
+                        "icon": "trait-ice",
+                        "entries": null
+                      },
+                      {
+                        "name": "Freezer",
+                        "type": "Toggle",
+                        "icon": "trait-ice",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Water",
+                    "type": "SubMenu",
+                    "icon": "trait-water",
+                    "entries": [
+                      {
+                        "name": "Water",
+                        "type": "Toggle",
+                        "icon": "trait-water",
+                        "entries": null
+                      },
+                      {
+                        "name": "Wet",
+                        "type": "Toggle",
+                        "icon": "trait-water",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Wind",
+                    "type": "Toggle",
+                    "icon": "trait-wind",
+                    "entries": null
+                  },
+                  {
+                    "name": "Harm",
+                    "type": "SubMenu",
+                    "icon": "trait-bonk",
+                    "entries": [
+                      {
+                        "name": "Damage",
+                        "type": "Toggle",
+                        "icon": "trait-bonk",
+                        "entries": null
+                      },
+                      {
+                        "name": "DamageBlunt",
+                        "type": "Toggle",
+                        "icon": "trait-bonk",
+                        "entries": null
+                      },
+                      {
+                        "name": "DamageSharp",
+                        "type": "Toggle",
+                        "icon": "trait-bonk",
+                        "entries": null
+                      },
+                      {
+                        "name": "Weapon",
+                        "type": "Toggle",
+                        "icon": "trait-bonk",
+                        "entries": null
+                      },
+                      {
+                        "name": "Projectile",
+                        "type": "Toggle",
+                        "icon": "trait-bonk",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Gear",
+                    "type": "SubMenu",
+                    "icon": "shield",
+                    "entries": [
+                      {
+                        "name": "Shield",
+                        "type": "Toggle",
+                        "icon": "shield",
+                        "entries": null
+                      },
+                      {
+                        "name": "Ammunition",
+                        "type": "Toggle",
+                        "icon": "shield",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Food",
+                    "type": "SubMenu",
+                    "icon": "trait-snack",
+                    "entries": [
+                      {
+                        "name": "Consumable",
+                        "type": "Toggle",
+                        "icon": "trait-snack",
+                        "entries": null
+                      },
+                      {
+                        "name": "ConsumableFood",
+                        "type": "Toggle",
+                        "icon": "trait-snack",
+                        "entries": null
+                      },
+                      {
+                        "name": "ConsumableDrink",
+                        "type": "Toggle",
+                        "icon": "trait-snack",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Craft",
+                    "type": "SubMenu",
+                    "icon": "trait-brush",
+                    "entries": [
+                      {
+                        "name": "Brush",
+                        "type": "Toggle",
+                        "icon": "trait-brush",
+                        "entries": null
+                      },
+                      {
+                        "name": "Dye",
+                        "type": "Toggle",
+                        "icon": "trait-brush",
+                        "entries": null
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "More",
+            "type": "SubMenu",
+            "icon": "icon-more-a",
+            "entries": [
+              {
+                "name": "Afflicting hand",
+                "type": "Toggle",
+                "icon": "contacts",
+                "entries": null
+              },
+              {
+                "name": "Say",
+                "type": "SubMenu",
+                "icon": "notice",
+                "entries": [
+                  {
+                    "name": "Scene starts",
+                    "type": "Toggle",
+                    "icon": "notice",
+                    "entries": null
+                  },
+                  {
+                    "name": "Scene ends",
+                    "type": "Toggle",
+                    "icon": "away",
+                    "entries": null
+                  },
+                  {
+                    "name": "Your turn",
+                    "type": "Toggle",
+                    "icon": "target",
+                    "entries": null
+                  },
+                  {
+                    "name": "One at a time",
+                    "type": "Toggle",
+                    "icon": "megaphone",
+                    "entries": null
+                  },
+                  {
+                    "name": "Time passes",
+                    "type": "Toggle",
+                    "icon": "nap",
+                    "entries": null
+                  },
+                  {
+                    "name": "Short break",
+                    "type": "Toggle",
+                    "icon": "seat",
+                    "entries": null
+                  },
+                  {
+                    "name": "Gather round",
+                    "type": "Toggle",
+                    "icon": "teleport-pair",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Clear all",
+                "type": "Button",
+                "icon": "pick-up",
+                "entries": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Flight",
+        "type": "Toggle",
+        "icon": "flight",
+        "entries": null
+      },
+      {
+        "name": "Carry Seat",
+        "type": "Toggle",
+        "icon": "carry",
+        "entries": null
+      },
+      {
+        "name": "Dash",
+        "type": "SubMenu",
+        "icon": "run",
+        "entries": [
+          {
+            "name": "Dash on jump",
+            "type": "Toggle",
+            "icon": "run",
+            "entries": null
+          },
+          {
+            "name": "Hold to dash",
+            "type": "Button",
+            "icon": "run",
+            "entries": null
+          },
+          {
+            "name": "Dash speed",
+            "type": "RadialPuppet",
+            "icon": "run",
+            "entries": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "meta-probe",
+    "menu": [
+      {
+        "name": "Colour",
+        "type": "RadialPuppet",
+        "icon": "signature",
+        "entries": null
+      },
+      {
+        "name": "AFK",
+        "type": "Toggle",
+        "icon": "away",
+        "entries": null
+      },
+      {
+        "name": "Invisible",
+        "type": "Toggle",
+        "icon": "unseen",
+        "entries": null
+      },
+      {
+        "name": "Selective Probe",
+        "type": "SubMenu",
+        "icon": "info",
+        "entries": [
+          {
+            "name": "Lamps",
+            "type": "Toggle",
+            "icon": "info",
+            "entries": null
+          },
+          {
+            "name": "Aim",
+            "type": "Toggle",
+            "icon": "target",
+            "entries": null
+          },
+          {
+            "name": "Mark (hold)",
+            "type": "Button",
+            "icon": "ping",
+            "entries": null
+          },
+          {
+            "name": "Unmark (hold)",
+            "type": "Button",
+            "icon": "back",
+            "entries": null
+          },
+          {
+            "name": "Clear all",
+            "type": "Button",
+            "icon": "reset",
+            "entries": null
+          },
+          {
+            "name": "Fists as buttons",
+            "type": "Toggle",
+            "icon": "gestures",
+            "entries": null
+          },
+          {
+            "name": "Synced lamp",
+            "type": "Toggle",
+            "icon": "ping",
+            "entries": null
+          },
+          {
+            "name": "Strand me",
+            "type": "Toggle",
+            "icon": "unseen",
+            "entries": null
+          }
+        ]
+      }
+    ]
+  }
+]
