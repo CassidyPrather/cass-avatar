@@ -2402,6 +2402,12 @@
             "type": "Toggle",
             "icon": "sound-off",
             "entries": null
+          },
+          {
+            "name": "Mask",
+            "type": "Toggle",
+            "icon": "expressions",
+            "entries": null
           }
         ]
       },
@@ -2560,6 +2566,12 @@
                 "entries": null
               }
             ]
+          },
+          {
+            "name": "Mask",
+            "type": "Toggle",
+            "icon": "expressions",
+            "entries": null
           }
         ]
       },
@@ -3004,13 +3016,13 @@
                 "icon": "notice",
                 "entries": [
                   {
-                    "name": "Scene starts",
+                    "name": "Cards up",
                     "type": "Toggle",
                     "icon": "notice",
                     "entries": null
                   },
                   {
-                    "name": "Scene ends",
+                    "name": "Cards down",
                     "type": "Toggle",
                     "icon": "away",
                     "entries": null
@@ -3243,6 +3255,12 @@
                 "entries": null
               }
             ]
+          },
+          {
+            "name": "Mask",
+            "type": "Toggle",
+            "icon": "expressions",
+            "entries": null
           }
         ]
       },
@@ -3944,13 +3962,13 @@
                 "icon": "notice",
                 "entries": [
                   {
-                    "name": "Scene starts",
+                    "name": "Cards up",
                     "type": "Toggle",
                     "icon": "notice",
                     "entries": null
                   },
                   {
-                    "name": "Scene ends",
+                    "name": "Cards down",
                     "type": "Toggle",
                     "icon": "away",
                     "entries": null
@@ -4146,6 +4164,12 @@
                 "entries": null
               }
             ]
+          },
+          {
+            "name": "Mask",
+            "type": "Toggle",
+            "icon": "expressions",
+            "entries": null
           }
         ]
       },
@@ -4638,13 +4662,13 @@
                 "icon": "notice",
                 "entries": [
                   {
-                    "name": "Scene starts",
+                    "name": "Cards up",
                     "type": "Toggle",
                     "icon": "notice",
                     "entries": null
                   },
                   {
-                    "name": "Scene ends",
+                    "name": "Cards down",
                     "type": "Toggle",
                     "icon": "away",
                     "entries": null

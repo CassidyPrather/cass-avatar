@@ -224,10 +224,20 @@ namespace Wirenook.Meta.Editor
         /// left to its right: scaled to nothing along it, a mask is turned
         /// edge on and gone.
         /// </summary>
-        public static string Across(Transform bone, Transform root)
+        public static string Across(Transform bone, Transform root) => Along(bone, root.right);
+
+        /// <summary>
+        /// The two axes a mask is put away along: across it and through it.
+        /// Gathered on both, it is a line, which nothing draws from any side;
+        /// gathered across alone it would be a sheet seen edge on, a sliver
+        /// from anywhere but straight ahead.
+        /// </summary>
+        public static string[] Folded(Transform bone, Transform root) => new[] { Along(bone, root.right), Along(bone, root.forward) };
+
+        private static string Along(Transform bone, Vector3 direction)
         {
             var axes = new[] { Vector3.right, Vector3.up, Vector3.forward };
-            var best = Enumerable.Range(0, 3).OrderByDescending(axis => Mathf.Abs(Vector3.Dot(bone.rotation * axes[axis], root.right))).First();
+            var best = Enumerable.Range(0, 3).OrderByDescending(axis => Mathf.Abs(Vector3.Dot(bone.rotation * axes[axis], direction))).First();
             return "m_LocalScale." + "xyz"[best];
         }
 
@@ -262,7 +272,7 @@ namespace Wirenook.Meta.Editor
             var holder = FeaturePrefab.Find(model, holderName);
             var holderPath = FeaturePrefab.PathTo(model, holder);
             var paths = bones.ToDictionary(pair => pair.Key, pair => FeaturePrefab.PathTo(model, FeaturePrefab.Find(model, pair.Value)));
-            var across = bones.ToDictionary(pair => pair.Key, pair => Across(FeaturePrefab.Find(model, pair.Value), model.transform));
+            var folded = bones.ToDictionary(pair => pair.Key, pair => Folded(FeaturePrefab.Find(model, pair.Value), model.transform));
 
             var fx = ControllerBuilder.Rebuild(LookFxPath(look.Key));
             fx.Int("GestureLeft").Int("GestureRight").Bool(MaskParameter, true);
@@ -277,9 +287,9 @@ namespace Wirenook.Meta.Editor
                     var width = mask == worn
                         ? new AnimationCurve(new Keyframe(0f, 0f, 0f, 0f), new Keyframe(turn / 2f, 0f, 0f, 0f), new Keyframe(turn, 1f, 0f, 0f))
                         : AnimationCurve.Constant(0f, turn, 0f);
-                    // All three, the other two at their size: a scale is bound whole.
+                    // All three, the upright one at its size: a scale is bound whole.
                     foreach (var axis in new[] { "m_LocalScale.x", "m_LocalScale.y", "m_LocalScale.z" })
-                        clip.Curve(paths[mask], typeof(Transform), axis, axis == across[mask] ? width : AnimationCurve.Constant(0f, turn, 1f));
+                        clip.Curve(paths[mask], typeof(Transform), axis, folded[mask].Contains(axis) ? width : AnimationCurve.Constant(0f, turn, 1f));
                 }
             });
 
@@ -291,7 +301,7 @@ namespace Wirenook.Meta.Editor
             {
                 foreach (var mask in bones.Keys)
                 foreach (var axis in new[] { "m_LocalScale.x", "m_LocalScale.y", "m_LocalScale.z" })
-                    clip.Curve(paths[mask], typeof(Transform), axis, AnimationCurve.Constant(0f, 1f / 60f, axis != across[mask] || mask == rests ? 1f : 0f));
+                    clip.Curve(paths[mask], typeof(Transform), axis, AnimationCurve.Constant(0f, 1f / 60f, !folded[mask].Contains(axis) || mask == rests ? 1f : 0f));
             }));
             var states = bones.Keys.ToDictionary(mask => mask, mask => masks.State(mask, Wearing(mask)));
 
@@ -376,11 +386,11 @@ namespace Wirenook.Meta.Editor
             {
                 var bone = FeaturePrefab.Find(avatar, pair.Value);
                 var scale = bone.localScale;
-                switch (Across(bone, avatar.transform))
+                foreach (var axis in Folded(bone, avatar.transform))
                 {
-                    case "m_LocalScale.x": scale.x = 0f; break;
-                    case "m_LocalScale.y": scale.y = 0f; break;
-                    default: scale.z = 0f; break;
+                    if (axis.EndsWith("x")) scale.x = 0f;
+                    else if (axis.EndsWith("y")) scale.y = 0f;
+                    else scale.z = 0f;
                 }
 
                 bone.localScale = scale;

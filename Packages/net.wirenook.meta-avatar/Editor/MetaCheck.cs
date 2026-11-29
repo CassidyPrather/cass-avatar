@@ -49,16 +49,18 @@ namespace Wirenook.Meta.Editor
 
                     var holder = FeaturePrefab.Find(figure, holderName);
                     var masks = bones.ToDictionary(pair => pair.Key, pair => FeaturePrefab.Find(figure, pair.Value));
-                    float Width(Transform bone)
-                    {
-                        var across = MetaBuild.Across(bone, figure.transform);
-                        return across.EndsWith("x") ? bone.localScale.x : across.EndsWith("y") ? bone.localScale.y : bone.localScale.z;
-                    }
+                    float Scale(Transform bone, string axis) =>
+                        axis.EndsWith("x") ? bone.localScale.x : axis.EndsWith("y") ? bone.localScale.y : bone.localScale.z;
+
+                    // How much of a mask is there: the lesser of its width and its depth.
+                    // Put away, both are nothing, and it is a line no side draws.
+                    float Width(Transform bone) => MetaBuild.Folded(bone, figure.transform).Min(axis => Scale(bone, axis));
 
                     string Showing()
                     {
                         var shown = masks.Where(pair => Width(pair.Value) > 0.99f).Select(pair => pair.Key).ToList();
-                        var stray = masks.Where(pair => Width(pair.Value) > 0.01f && Width(pair.Value) <= 0.99f).Select(pair => pair.Key).ToList();
+                        var stray = masks.Where(pair => MetaBuild.Folded(pair.Value, figure.transform).Max(axis => Scale(pair.Value, axis)) > 0.01f &&
+                                                        Width(pair.Value) <= 0.99f).Select(pair => pair.Key).ToList();
                         return shown.Count == 1 && stray.Count == 0 ? shown[0] : "[" + string.Join(", ", shown.Concat(stray)) + "]";
                     }
 
