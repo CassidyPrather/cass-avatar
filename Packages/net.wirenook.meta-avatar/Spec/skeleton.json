@@ -78,6 +78,51 @@
       "name": "Sway.Sleeve.R",
       "parent": "LowerArm.R",
       "sway": "sleeve"
+    },
+    {
+      "name": "Masks",
+      "parent": "HeadVisual",
+      "masks": true
+    },
+    {
+      "name": "Mask.comedy",
+      "parent": "Masks",
+      "mask": "comedy"
+    },
+    {
+      "name": "Mask.tragedy",
+      "parent": "Masks",
+      "mask": "tragedy"
+    },
+    {
+      "name": "Mask.serene",
+      "parent": "Masks",
+      "mask": "serene"
+    },
+    {
+      "name": "Mask.fury",
+      "parent": "Masks",
+      "mask": "fury"
+    },
+    {
+      "name": "Mask.fright",
+      "parent": "Masks",
+      "mask": "fright"
+    },
+    {
+      "name": "Mask.sly",
+      "parent": "Masks",
+      "mask": "sly"
+    },
+    {
+      "name": "Mask.adoring",
+      "parent": "Masks",
+      "mask": "adoring"
+    },
+    {
+      "name": "Mask.wink",
+      "parent": "Masks",
+      "mask": "wink"
     }
   ]
 }

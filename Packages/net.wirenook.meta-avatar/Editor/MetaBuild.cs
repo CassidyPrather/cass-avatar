@@ -14,6 +14,7 @@ using VRC.SDK3.Dynamics.PhysBone.Components;
 using VRC.SDKBase;
 using Wirenook.Assets;
 using Wirenook.Assets.Editor;
+using Wirenook.Cass.Core;
 using Wirenook.Cass.Editor;
 
 namespace Wirenook.Meta.Editor
@@ -176,11 +177,11 @@ namespace Wirenook.Meta.Editor
         }
 
         /// <summary>
-        /// The FX controller, which does nothing: the figure has no face to
-        /// move. Layers 1 and 2 are still kept, empty, because that is where
-        /// every avatar on this pipeline has its hand expressions, MMD
-        /// worlds silence exactly those two, and features are merged in
-        /// after them.
+        /// The FX controller of the plain figure, which does nothing: it has
+        /// no face to move. Layers 1 and 2 are still kept, empty, because
+        /// that is where every avatar on this pipeline has its hand
+        /// expressions, MMD worlds silence exactly those two, and features
+        /// are merged in after them. A look's is <see cref="LookFx"/>.
         /// </summary>
         private static void Fx()
         {
@@ -189,6 +190,209 @@ namespace Wirenook.Meta.Editor
             fx.Layer("Left Hand (unused)").State("Idle");
             fx.Layer("Right Hand (unused)").State("Idle");
             fx.Save();
+            foreach (var look in LooksWithMasks()) LookFx(look);
+        }
+
+        /// <summary>The hands' faces on a look: which gesture shows which mask, and how long a swap takes.</summary>
+        private const string MasksSpecPath = Package + "/Spec/masks.json";
+
+        /// <summary>Synced bool, saved, on by default: whether the mask is worn at all.</summary>
+        public const string MaskParameter = "Meta/Mask";
+
+        /// <summary>The object a build adds the mask's menu entry and parameter on.</summary>
+        public const string MaskMenuName = "Mask Menu";
+
+        /// <summary>The FX controller of a look that carries masks: the plain one's, with the masks in its hand layers.</summary>
+        public static string LookFxPath(string look) => Generated + "/meta-" + look + "-fx.controller";
+
+        /// <summary>The looks of Spec/model.json that carry masks, and the mask each rests in.</summary>
+        public static Dictionary<string, string> LooksWithMasks()
+        {
+            var looks = (JObject)Model()["looks"] ?? new JObject();
+            return looks.Properties().Where(pair => pair.Value["rests"] != null).ToDictionary(pair => pair.Name, pair => (string)pair.Value["rests"]);
+        }
+
+        /// <summary>The masks a look carries, by name, with their bones; and the bone that holds them all.</summary>
+        public static (string holder, Dictionary<string, string> bones) Masks()
+        {
+            var masks = Model()["masks"] ?? throw new InvalidDataException("Spec/model.json lists no masks; build the model (blender/meta/build_meta.py).");
+            return ((string)masks["holder"], ((JObject)masks["bones"]).Properties().ToDictionary(pair => pair.Name, pair => (string)pair.Value));
+        }
+
+        /// <summary>
+        /// The axis of a mask's bone that runs across the figure, from its
+        /// left to its right: scaled to nothing along it, a mask is turned
+        /// edge on and gone.
+        /// </summary>
+        public static string Across(Transform bone, Transform root)
+        {
+            var axes = new[] { Vector3.right, Vector3.up, Vector3.forward };
+            var best = Enumerable.Range(0, 3).OrderByDescending(axis => Mathf.Abs(Vector3.Dot(bone.rotation * axes[axis], root.right))).First();
+            return "m_LocalScale." + "xyz"[best];
+        }
+
+        /// <summary>
+        /// A look's FX controller. Layer 1, Masks, swaps the mask in the hood
+        /// as the hands' gestures say (Spec/masks.json), the right hand
+        /// winning: the mask going narrows to nothing, as if turned edge on,
+        /// and the one coming widens in its place. Layer 2, Mask Worn, puts
+        /// them all away while the wearer has switched the mask off. Nothing
+        /// else: a look has no more face than the plain figure.
+        /// </summary>
+        private static void LookFx(KeyValuePair<string, string> look)
+        {
+            var spec = JObject.Parse(File.ReadAllText(MasksSpecPath));
+            var turn = (float)spec["turnSeconds"];
+            var (holderName, bones) = Masks();
+            var rests = look.Value;
+            if (!bones.ContainsKey(rests)) throw new InvalidDataException("The look " + look.Key + " rests in the mask " + rests + ", which Spec/model.json does not list.");
+
+            var gestures = CassSpec.Gestures();
+            var map = ((JObject)spec["expressions"]).Properties().ToDictionary(pair => pair.Name, pair => (string)pair.Value);
+            foreach (var hand in new[] { Hand.Left, Hand.Right })
+            foreach (var expression in gestures.For(hand).Values)
+            {
+                if (!map.TryGetValue(expression, out var mask))
+                    throw new InvalidDataException("Spec/masks.json says nothing of cass's expression \"" + expression + "\", which the " + hand + " hand makes.");
+                if (!bones.ContainsKey(mask))
+                    throw new InvalidDataException("Spec/masks.json shows the mask \"" + mask + "\" for " + expression + "; the masks are " + string.Join(", ", bones.Keys) + ".");
+            }
+
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath);
+            var holder = FeaturePrefab.Find(model, holderName);
+            var holderPath = FeaturePrefab.PathTo(model, holder);
+            var paths = bones.ToDictionary(pair => pair.Key, pair => FeaturePrefab.PathTo(model, FeaturePrefab.Find(model, pair.Value)));
+            var across = bones.ToDictionary(pair => pair.Key, pair => Across(FeaturePrefab.Find(model, pair.Value), model.transform));
+
+            var fx = ControllerBuilder.Rebuild(LookFxPath(look.Key));
+            fx.Int("GestureLeft").Int("GestureRight").Bool(MaskParameter, true);
+            fx.Layer("Base").State("Idle");
+
+            // One state a mask: it widens in the second half of a turn,
+            // while the transition into it narrows the one before over the first.
+            AnimationClip Wearing(string worn) => fx.Clip("mask " + worn, clip =>
+            {
+                foreach (var mask in bones.Keys)
+                {
+                    var width = mask == worn
+                        ? new AnimationCurve(new Keyframe(0f, 0f, 0f, 0f), new Keyframe(turn / 2f, 0f, 0f, 0f), new Keyframe(turn, 1f, 0f, 0f))
+                        : AnimationCurve.Constant(0f, turn, 0f);
+                    // All three, the other two at their size: a scale is bound whole.
+                    foreach (var axis in new[] { "m_LocalScale.x", "m_LocalScale.y", "m_LocalScale.z" })
+                        clip.Curve(paths[mask], typeof(Transform), axis, axis == across[mask] ? width : AnimationCurve.Constant(0f, turn, 1f));
+                }
+            });
+
+            var masks = fx.Layer("Masks");
+            // The layer's default: the resting mask, whole from the first
+            // frame, as the build leaves the bones (WearMasks), so that
+            // someone with the avatar's animations blocked sees the same.
+            var rested = masks.State("Rested", fx.Clip("mask " + rests + " rested", clip =>
+            {
+                foreach (var mask in bones.Keys)
+                foreach (var axis in new[] { "m_LocalScale.x", "m_LocalScale.y", "m_LocalScale.z" })
+                    clip.Curve(paths[mask], typeof(Transform), axis, AnimationCurve.Constant(0f, 1f / 60f, axis != across[mask] || mask == rests ? 1f : 0f));
+            }));
+            var states = bones.Keys.ToDictionary(mask => mask, mask => masks.State(mask, Wearing(mask)));
+
+            var right = gestures.For(Hand.Right);
+            var left = gestures.For(Hand.Left);
+
+            // What shows a mask: a right-hand gesture for it, or a left-hand
+            // one while the right makes none; for the resting mask, also no
+            // gesture that shows anything.
+            void Conditions(TransitionBuilder into, string mask)
+            {
+                var first = true;
+                void Alternative()
+                {
+                    if (!first) into.Or();
+                    first = false;
+                }
+
+                foreach (var pair in right.Where(pair => map[pair.Value] == mask))
+                {
+                    Alternative();
+                    into.Equal("GestureRight", pair.Key);
+                }
+
+                foreach (var pair in left.Where(pair => map[pair.Value] == mask))
+                {
+                    Alternative();
+                    into.Equal("GestureLeft", pair.Key);
+                    foreach (var other in right.Keys) into.NotEqual("GestureRight", other);
+                }
+
+                if (mask != rests) return;
+                Alternative();
+                foreach (var other in right.Keys) into.NotEqual("GestureRight", other);
+                foreach (var other in left.Keys) into.NotEqual("GestureLeft", other);
+            }
+
+            // Any other mask, from wherever the layer is; back to the resting
+            // one only from another, so that Rested never swaps it for itself.
+            foreach (var mask in bones.Keys.Where(mask => mask != rests)) Conditions(masks.Any(states[mask]).Fade(turn / 2f), mask);
+            foreach (var mask in bones.Keys.Where(mask => mask != rests)) Conditions(states[mask].To(states[rests]).Fade(turn / 2f), rests);
+
+            // A mask with no gesture of its own still has its state, and an
+            // Any State transition with no condition would fire on every frame.
+            foreach (var mask in bones.Keys.Where(mask => mask != rests && !right.Values.Concat(left.Values).Any(expression => map[expression] == mask)))
+                throw new InvalidDataException("No gesture shows the mask \"" + mask + "\" (Spec/masks.json); every mask should have one.");
+
+            var worn = fx.Layer("Mask Worn");
+            var on = worn.State("Worn", fx.Clip("masks worn", clip => PopToggle.Scale(clip, holderPath, AnimationCurve.Constant(0f, 1f / 60f, 1f))));
+            var off = worn.State("Put Away", fx.Clip("masks put away", clip => PopToggle.Scale(clip, holderPath, AnimationCurve.Constant(0f, 1f / 60f, 0f))));
+            on.To(off).Fade(0.25f).IfFalse(MaskParameter);
+            off.To(on).Fade(0.25f).IfTrue(MaskParameter);
+            fx.Save();
+        }
+
+        /// <summary>
+        /// On the copy a build works on, for a variant that wears a look with
+        /// masks: the look's FX controller in place of the plain one, every
+        /// mask but the one it rests in turned edge on (so that a picture of
+        /// the avatar, or a client that has not run its animator yet, shows
+        /// one mask and not all of them), and a menu entry to put the mask
+        /// away, with its parameter.
+        /// </summary>
+        public static void WearMasks(GameObject avatar, string look)
+        {
+            if (!LooksWithMasks().TryGetValue(look, out var rests)) return;
+            var descriptor = avatar.GetComponent<VRCAvatarDescriptor>();
+            var controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(LookFxPath(look))
+                             ?? throw new FileNotFoundException("Rebuild the meta figure (Tools > Wirenook > Meta > Rebuild): the look's controller is missing.", LookFxPath(look));
+            var layers = descriptor.baseAnimationLayers;
+            for (var index = 0; index < layers.Length; index++)
+            {
+                if (layers[index].type != VRCAvatarDescriptor.AnimLayerType.FX) continue;
+                layers[index].animatorController = controller;
+                layers[index].isDefault = false;
+            }
+
+            descriptor.baseAnimationLayers = layers;
+
+            var (_, bones) = Masks();
+            foreach (var pair in bones.Where(pair => pair.Key != rests))
+            {
+                var bone = FeaturePrefab.Find(avatar, pair.Value);
+                var scale = bone.localScale;
+                switch (Across(bone, avatar.transform))
+                {
+                    case "m_LocalScale.x": scale.x = 0f; break;
+                    case "m_LocalScale.y": scale.y = 0f; break;
+                    default: scale.z = 0f; break;
+                }
+
+                bone.localScale = scale;
+            }
+
+            var menu = FeaturePrefab.Child(avatar, MaskMenuName);
+            FeaturePrefab.InstallMenu(menu);
+            FeaturePrefab.MenuToggle(menu, "Mask", "expressions", MaskParameter);
+            var item = menu.GetComponent<nadena.dev.modular_avatar.core.ModularAvatarMenuItem>();
+            item.isSaved = true;
+            item.isDefault = true;
+            FeaturePrefab.Parameters(menu, FeaturePrefab.SyncedBool(MaskParameter, true, saved: true));
         }
 
         /// <summary>An empty menu and parameter list: everything in them comes from features, through Modular Avatar.</summary>

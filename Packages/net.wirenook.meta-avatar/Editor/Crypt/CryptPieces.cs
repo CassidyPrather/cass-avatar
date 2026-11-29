@@ -80,6 +80,11 @@ namespace Wirenook.Meta.Crypt.Editor
     /// with the trait, so that anything that reacts to VRChat's standard
     /// <c>Hot</c>, <c>Cold</c> or <c>Wind</c> tag reacts to standing in one.
     ///
+    /// The ring and the tint are the zone's outline, there for whoever set
+    /// it down to see where it reaches; everyone else is shown the motes
+    /// alone, the weather and not the diagram of it
+    /// (<see cref="EffectZoneTool.RingLayer"/>).
+    ///
     /// VRChat allows a contact three metres of radius at most, so these
     /// zones go from 0.75 m to 3 m: one that looked bigger than it acts
     /// would be a lie. The size is the zone's value on the stage.
@@ -111,8 +116,8 @@ namespace Wirenook.Meta.Crypt.Editor
 
         public static string ThingName(Element element) => element.Name + " Zone";
 
-        private readonly Dictionary<Element, (Transform bone, Transform size, Transform[] motes, GameObject contacts)> _built =
-            new Dictionary<Element, (Transform, Transform, Transform[], GameObject)>();
+        private readonly Dictionary<Element, (Transform bone, Transform size, Transform ring, Transform[] motes, GameObject contacts)> _built =
+            new Dictionary<Element, (Transform, Transform, Transform, Transform[], GameObject)>();
 
         public void Things(StagePlan plan)
         {
@@ -128,7 +133,10 @@ namespace Wirenook.Meta.Crypt.Editor
                 var first = GameMasterBuild.Bone(size.gameObject, "Motes", Vector3.zero);
                 var second = GameMasterBuild.Bone(size.gameObject, "Motes 2", Vector3.zero);
 
-                var solid = crypt.Solid.On(size).Colour(element.Swatch);
+                // The zone itself, its ring and its tint, is for whoever set
+                // it down (Layers): what everyone else sees is the weather.
+                var ring = GameMasterBuild.Bone(size.gameObject, "Ring", Vector3.zero);
+                var solid = crypt.Solid.On(ring).Colour(element.Swatch);
                 const int dashes = 12;
                 for (var dash = 0; dash < dashes; dash++)
                     solid.Bend(1f - 0.02f, 1f, 0f, 0.02f, dash * 360f / dashes, 200f / dashes, 2);
@@ -138,12 +146,12 @@ namespace Wirenook.Meta.Crypt.Editor
                 crypt.Solid.At(Vector3.zero);
 
                 var tint = crypt.Effect(GameMasterBuild.Material(CryptBuild.TintMaterial(element.Name)));
-                crypt.Effects.On(size).Slot(tint).Colour("").Slice(0f, 1f, 0f, 360f, 8, 16);
+                crypt.Effects.On(ring).Slot(tint).Colour("").Slice(0f, 1f, 0f, 360f, 8, 16);
 
                 // The trait fills the zone: the sender is as big as the size bone's scale makes it.
                 var contacts = crypt.Contacts(size, new Vector3(0f, 0.5f, 0f));
                 CryptSet.Sender(contacts, 1f, element.Tag);
-                _built[element] = (bone, size, new[] { first, second }, contacts);
+                _built[element] = (bone, size, ring, new[] { first, second }, contacts);
             }
         }
 
@@ -185,10 +193,11 @@ namespace Wirenook.Meta.Crypt.Editor
             {
                 var name = ThingName(element);
                 var thing = crypt.Stage[name];
-                var (bone, size, motes, contacts) = _built[element];
+                var (bone, size, ring, motes, contacts) = _built[element];
                 var sizePath = crypt.Path(size);
                 fx.Layer(name + " Size").State("Size", fx.Clip(name.ToLowerInvariant() + " size", clip =>
                     PopToggle.Scale(clip, sizePath, AnimationCurve.Linear(0f, SmallestRadius, 1f, LargestRadius)))).MotionTime(thing.Value);
+                EffectZoneTool.RingLayer(fx, name, crypt.Path(ring));
 
                 crypt.Stage.Show(fx, name, new[] { crypt.Path(bone) }, thing.Shown, (clip, phase) =>
                 {

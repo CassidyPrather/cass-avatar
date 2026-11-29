@@ -3,7 +3,7 @@
 A low-polygon game master in a hooded robe, in the wirenook.net style of the
 robot (`blender/bot/`): flat faces, pixels painted on instead of detail
 modelled. The hood is deep and there is nothing in it: no face, no visemes,
-no shape keys. It also comes in two looks with a theatre mask in the hood
+no shape keys. It also comes in two looks with theatre masks in the hood, swapped by the hands
 (see [Looks](#looks)). Over the shoulders a short mantle with a sigil on the back;
 under it a long robe with a stole of runes down the front, a belt with a
 book and a pouch, wide sleeves, wrapped hands and boots. Every vertex and
@@ -14,9 +14,9 @@ the cass avatar's humanoid bone names.
 | | |
 | --- | --- |
 | Mesh | `Body`, one skinned mesh with one material, `meta` |
-| Triangles | 1,878 (limit 5,000); 2,134 in the look `comedy`, 2,010 in `tragedy` |
+| Triangles | 1,878 (limit 5,000); 4,036 in the look `comedy`, with its eight masks |
 | Vertices | 1,003 in Blender; 1,170 and 1,100 |
-| Bones | 56 (limit 60): 51 humanoid, `HeadVisual`, and 4 that only sway |
+| Bones | 65 (limit 75): 51 humanoid, `HeadVisual`, 4 that only sway, and 9 for the masks |
 | Shape keys | none |
 | Textures | `meta-atlas.png`, `meta-atlas-emission.png`, `meta-atlas-tint.png`, 256 x 256, for point filtering; 148 rows are used |
 | Height | 1.75 m to the top of the hood; the view position is at 1.59 m |
@@ -153,25 +153,51 @@ out the same. In Unity a variant names a look as its `wardrobe` in
 lists the looks. They are named for what is worn and not for who wears
 it: which avatar wears which is that file's to say.
 
-Both looks put a theatre mask in the hood, 5.5 pixels behind the plane of
-its rim and 4 in front of its black back, on `HeadVisual`. A mask is a thin
-bowed plate with the eyes and the mouth **cut out**, so that the dark of
-the hood shows through. Cut and not painted because a spectre is drawn in
-one colour (and on a phone as a flat glow), and there the holes are all
-that is left of a face. `meta_model.MASKS` gives each as its left half: an
-outline, the holes, and the heights and columns where the plate folds; the
-picture is one island, a texel to a pixel seen from in front.
+Both looks carry a theatre mask in the hood, 5.5 pixels behind the plane of
+its rim and 4 in front of its black back: in fact all eight masks of
+`meta_model.MASKS`, standing in the one place, each on a bone of its own
+(`Mask.<name>`) under one holder (`Masks`) under `HeadVisual`. Unity shows
+one at a time and swaps them as the wearer's hands make cass's gestures
+(`Packages/net.wirenook.meta-avatar/Spec/masks.json`), and the holder puts
+them all away; a look rests in the mask it is named for (`meta_model.RESTS`).
+The plain figure has the bones and nothing on them.
 
-| Look | Mask | Else |
+A mask is a thin bowed plate with the eyes and the mouth **cut out**, so
+that the dark of the hood shows through. Cut and not painted because a
+spectre is drawn in one colour (and on a phone as a flat glow), and there
+the holes are all that is left of a face. Each is given as its left half:
+an outline, the holes, and the heights and columns where the plate folds;
+the picture is one island, a texel to a pixel seen from in front. A mask
+whose halves differ (the wink) gives its right half's holes and picture
+as well, and the two halves share every height they turn a corner at, so
+the middle seam meets point for point. A hole may run out of the top of
+the plate (the notch between the fury's horns), and three holes can make
+a heart: its lower part, and a lobe either side with plate rising between.
+
+| Mask | Shown by | What it is |
 | --- | --- | --- |
-| `comedy` | The laughing one: round and wide, ivory, arched eyes lit round their edges in the signature colour, a broad open crescent of a mouth, brass brows and lips, a jewel on the forehead. 256 triangles. | The mantle, as on the plain figure. |
-| `tragedy` | The weeping one: long and narrow, pale and cold, eyes drooping to the outside, a tear in the signature colour under each, the mouth drawn down. 232 triangles. | No mantle (`meta_model.CAPED`): the robe and the cowl alone, so that it is told from the other by its shoulders before its face can be read. |
+| `comedy` | happy, excited, hungry | The laughing one: round and wide, ivory, arched eyes lit round their edges in the signature colour, a broad open crescent of a mouth, brass brows and lips, a jewel on the forehead. |
+| `tragedy` | sad, sleepy sad | The weeping one: long and narrow, pale and cold, eyes drooping to the outside, a tear in the signature colour under each, the mouth drawn down. |
+| `serene` | sleepy happy, sleepy content | Mint, a long calm oval, its eyes shut and drooping outward, a small closed smile, a crescent moon on the brow. |
+| `fury` | angry | Red and angular, horned, its eyes slanting down to the middle and lit warm, a snarl with fangs. |
+| `fright` | afraid, flummoxed | Yellow and round, its eyes wide and round, a round O of a mouth, brows wavering, a drop of sweat. |
+| `sly` | smug | Lavender with a pointed chin, its eyes half shut under level lids, a long thin smile. |
+| `adoring` | heart eyes | Pink, its eyes cut as hearts edged in the signature colour, a round of colour on each cheek. |
+| `wink` | wink, either | Sky blue, its left eye open and round, its right shut under a pressed brow, a star on that cheek. |
+
+The masks add 2,158 triangles to a look (4,036 in all for `comedy`).
+
+| Look | Rests in | Else |
+| --- | --- | --- |
+| `comedy` | `comedy` | The mantle, as on the plain figure. |
+| `tragedy` | `tragedy` | No mantle (`meta_model.CAPED`): the robe and the cowl alone, so that it is told from the other by its shoulders before its face can be read. |
 
 The two are the classical pair because their difference is the one thing
 that survives distance: a dark shape that turns up at its ends against one
 that turns down. At ten metres (`far`) each mask is about 23 pixels tall
 and the mouths still read; at twenty the masks are a pale round and a pale
-long patch, and the mantle is what tells the figures apart.
+long patch, and the mantle is what tells the figures apart. `render_meta.py
+-- --look comedy --only masks` draws every mask, worn in turn.
 
 ## Contract
 
@@ -212,10 +238,11 @@ long patch, and the mantle is what tells the figures apart.
   material never discards.
 - At most four bones to a vertex, weights summing to 1. Every finger bone
   and every sway bone is followed by something.
-- **A look wears its mask and no other**, on `HeadVisual` alone; the plain
-  figure wears none. A look has the mantle or has not, as
+- **A look wears every mask**, each on its own `Mask.<name>` bone alone;
+  the plain figure wears none. A look has the mantle or has not, as
   `meta_model.CAPED` says.
-- **No two faces lie in one plane over the same ground**, at rest or with
+- **No two faces lie in one plane over the same ground** (two masks
+  excepted: they are never shown together), at rest or with
   the joints bent: the fingers curled and fanned, the hand, forearm, shin,
   foot and toes turned, 51 poses (`blender/bot/bot_overlap.py`, which says
   what counts). Such faces flicker.

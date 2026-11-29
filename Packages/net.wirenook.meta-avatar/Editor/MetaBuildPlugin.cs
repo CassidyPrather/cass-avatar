@@ -16,6 +16,10 @@ namespace Wirenook.Meta.Editor
     /// and the build exchanges the mesh by name, as cass's does for its
     /// wardrobes (<see cref="CassWardrobe"/> is the mark both read). The
     /// prefabs always hold the plain figure, whose hood is empty.
+    ///
+    /// A look carries every mask, and the build gives it the look's FX
+    /// controller, which swaps them as the hands' gestures say, and a
+    /// "Mask" switch in the menu to put them away (<see cref="MetaBuild.WearMasks"/>).
     /// </summary>
     public sealed class MetaBuildPlugin : Plugin<MetaBuildPlugin>
     {
@@ -30,7 +34,10 @@ namespace Wirenook.Meta.Editor
                 var root = context.AvatarRootObject;
                 if (!MetaBuild.IsMeta(root)) return;
                 var worn = root.GetComponent<CassWardrobe>();
-                if (worn != null && !string.IsNullOrEmpty(worn.wardrobe)) MetaBuild.UseLook(root, worn.wardrobe);
+                if (worn == null || string.IsNullOrEmpty(worn.wardrobe)) return;
+                MetaBuild.UseLook(root, worn.wardrobe);
+                // The masks in the hood, swapped by the hands, and the switch that puts them away.
+                MetaBuild.WearMasks(root, worn.wardrobe);
             });
         }
     }

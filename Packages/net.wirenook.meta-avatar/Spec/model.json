@@ -1,5 +1,5 @@
 {
-  "$comment": "Facts about the meta figure that Unity needs, written by blender/meta/build_meta.py; do not edit. Lengths are metres. `unity` positions are in the avatar's frame as Unity imports it (x to its right, y up, z forward). The signature colour: every texel that is white in `atlas.tint` is painted in the hue `signature.hue` (0..1), at one of the strengths listed, and nothing else in the atlas is; turning the hue of those texels by (wanted - signature.hue) gives the wearer's colour. `atlas.emission` is white on the subset of them that glows. Each `sway` chain ends at `endUnity`, the far end of its last bone, which is what a physics chain of one bone needs to know to have anything to swing. `looks` are the same figure dressed otherwise, each a model of its own on the same skeleton with the same mesh name and atlas; a variant that names one is built with that model's mesh in place of this one's.",
+  "$comment": "Facts about the meta figure that Unity needs, written by blender/meta/build_meta.py; do not edit. Lengths are metres. `unity` positions are in the avatar's frame as Unity imports it (x to its right, y up, z forward). The signature colour: every texel that is white in `atlas.tint` is painted in the hue `signature.hue` (0..1), at one of the strengths listed, and nothing else in the atlas is; turning the hue of those texels by (wanted - signature.hue) gives the wearer's colour. `atlas.emission` is white on the subset of them that glows. Each `sway` chain ends at `endUnity`, the far end of its last bone, which is what a physics chain of one bone needs to know to have anything to swing. `looks` are the same figure dressed otherwise, each a model of its own on the same skeleton with the same mesh name and atlas; a variant that names one is built with that model's mesh in place of this one's. A look carries every mask of `masks`, each on its own bone under `masks.holder`, all in one place in the hood; one is to be shown at a time, the rest scaled to nothing, and the look rests in the one its `rests` names. Scaling the holder to nothing puts them all away. The plain figure has the bones and no masks.",
   "mesh": "Body",
   "material": "meta",
   "atlas": {
@@ -90,22 +90,35 @@
   "counts": {
     "triangles": 1878,
     "vertices": 1003,
-    "bones": 56
+    "bones": 65
   },
   "looks": {
     "comedy": {
       "model": "BlenderExports/meta-comedy.fbx",
-      "triangles": 2134,
-      "vertices": 1170,
-      "mask": "mask-comedy",
+      "triangles": 4036,
+      "vertices": 2390,
+      "rests": "comedy",
       "mantle": true
     },
     "tragedy": {
       "model": "BlenderExports/meta-tragedy.fbx",
-      "triangles": 2010,
-      "vertices": 1100,
-      "mask": "mask-tragedy",
+      "triangles": 3940,
+      "vertices": 2340,
+      "rests": "tragedy",
       "mantle": false
+    }
+  },
+  "masks": {
+    "holder": "Masks",
+    "bones": {
+      "comedy": "Mask.comedy",
+      "tragedy": "Mask.tragedy",
+      "serene": "Mask.serene",
+      "fury": "Mask.fury",
+      "fright": "Mask.fright",
+      "sly": "Mask.sly",
+      "adoring": "Mask.adoring",
+      "wink": "Mask.wink"
     }
   }
 }

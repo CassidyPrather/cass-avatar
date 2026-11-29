@@ -531,6 +531,51 @@ ModelImporter:
       position: {x: -0, y: 0.09375, z: 0}
       rotation: {x: -3.5527137e-15, y: 0, z: -0, w: 1}
       scale: {x: 1, y: 1, z: 1}
+    - name: Masks
+      parentName: 
+      position: {x: -0, y: 0.109375, z: 0.048798442}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Mask.adoring
+      parentName: 
+      position: {x: -0, y: -0.0000000020988946, z: -0.0007812541}
+      rotation: {x: 0.00000002173086, y: 0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Mask.comedy
+      parentName: 
+      position: {x: -0, y: -0.0027344248, z: -0.0017070373}
+      rotation: {x: 0.00000002110998, y: 0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Mask.fright
+      parentName: 
+      position: {x: -0, y: 0.0019531229, z: -0.000120316734}
+      rotation: {x: 0.00000002188608, y: 0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Mask.fury
+      parentName: 
+      position: {x: -0, y: -0.0046875495, z: -0.0023679747}
+      rotation: {x: 0.000000022351742, y: 0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Mask.serene
+      parentName: 
+      position: {x: -0, y: -0.00078129984, z: 0.0005164023}
+      rotation: {x: 0.000000022351742, y: 0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Mask.sly
+      parentName: 
+      position: {x: -0, y: -0.005859377, z: -0.00120235}
+      rotation: {x: 0.000000022351742, y: 0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Mask.tragedy
+      parentName: 
+      position: {x: -0, y: -0.0015624783, z: 0.0002523388}
+      rotation: {x: 0.00000002173086, y: 0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Mask.wink
+      parentName: 
+      position: {x: -0, y: -0.0007812998, z: -0.0010460999}
+      rotation: {x: 0.000000022351742, y: 0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
     - name: Sway.Hood
       parentName: 
       position: {x: -0, y: 0.1328125, z: -0.16406249}

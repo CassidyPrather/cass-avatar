@@ -38,7 +38,7 @@ def parse_args():
     parser.add_argument("--blend", default="")
     parser.add_argument("--look", default="", help="the look to draw: plain (the default), " + ", ".join(meta_spec.LOOKS)
                         + "; its pictures get its name as a suffix")
-    parser.add_argument("--only", default="", help="comma-separated picture groups (rest, idle, head, hands, fists, far, point, walk, sit, reach, arms, hues); default all")
+    parser.add_argument("--only", default="", help="comma-separated picture groups (rest, idle, head, masks, hands, fists, far, point, walk, sit, reach, arms, hues); default all")
     parser.add_argument("--tag", default="", help="a suffix for the pictures' names, to keep a sheet from before a change beside the one after")
     return parser.parse_args(argv)
 
@@ -214,7 +214,23 @@ def pose_reach(armature):
         turn(armature, bone, (0, 0, 1), 55)
 
 
+# The mask on show, of a look's: the others are scaled to nothing, as Unity has them.
+WORN = {"mask": None}
+
+
+def wear(armature):
+    """Scales every mask bone but the worn one's to nothing, on top of whatever pose is set."""
+    for mask in meta_spec.MASKS:
+        bone = armature.pose.bones.get(meta_spec.mask_bone(mask))
+        if bone is None:
+            continue
+        shown = mask == WORN["mask"]
+        bone.scale = (1.0, 1.0, 1.0) if shown else (0.0, 0.0, 0.0)
+    bpy.context.view_layer.update()
+
+
 def render(scene, path, size):
+    wear(bpy.data.objects[meta_spec.ARMATURE])
     scene.render.resolution_x, scene.render.resolution_y = size
     scene.render.resolution_percentage = 100
     scene.render.filepath = str(path)
@@ -261,6 +277,8 @@ def main():
     scene = bpy.context.scene
     armature, body = bpy.data.objects[meta_spec.ARMATURE], bpy.data.objects[meta_spec.MESH]
     dial = review_material(body)
+    import meta_model
+    WORN["mask"] = meta_model.RESTS.get(look)
     camera = setup(scene)
     size = (700, 700)
 
@@ -301,6 +319,20 @@ def main():
         close("head", {"front": ((0, 0, 1.56), (0, -1, 0.0), 0.75), "three-quarter": ((0, 0, 1.56), (-0.6, -1, 0.15), 0.75),
                        "side": ((0, 0, 1.56), (1, -0.05, 0.05), 0.75), "back": ((0, 0, 1.5), (0.5, 1, 0.3), 0.85),
                        "under": ((0, 0, 1.56), (-0.3, -1, -0.5), 0.75), "above": ((0, 0, 1.56), (0.3, -1, 0.8), 0.75)}, 3)
+    if wanted("masks") and look:
+        # Every mask the look carries, worn in turn: front and three-quarter, close.
+        pose_idle(armature)
+        paths = []
+        for mask in meta_spec.MASKS:
+            WORN["mask"] = mask
+            for view, (target, direction, width) in {"front": ((0, 0, 1.58), (0, -1, 0.05), 0.42),
+                                                     "three-quarter": ((0, 0, 1.58), (-0.55, -1, 0.12), 0.42)}.items():
+                aim(camera, target, direction, width)
+                path = out / "tiles" / f"masks{suffix}-{mask}-{view}.png"
+                render(scene, path, (420, 420))
+                paths.append(path)
+        WORN["mask"] = meta_model.RESTS.get(look)
+        sheet(paths, 4, out / f"masks{suffix}.png")
     if wanted("hands"):
         pose_rest(armature)
         close("hands", {"back": ((0.72, 0, 1.345), (0.5, -1, 1.1), 0.42), "palm": ((0.72, 0, 1.33), (0.4, -1, -0.9), 0.42),

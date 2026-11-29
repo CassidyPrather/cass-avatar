@@ -180,6 +180,7 @@ namespace Wirenook.Meta.Crypt.Editor
             Structure(prefab, declared, plan, text, problems);
             Table Seat() => new Table(prefab, controller, slots, synced);
             using (var table = Seat()) Rehearsal(table, text, problems);
+            using (var table = Seat()) Weather(table, text, problems);
             using (var table = Seat()) Barricade(table, text, problems);
             using (var table = Seat()) Chest(table, controller, text, problems);
             using (var table = Seat()) Danger(table, text, problems);
@@ -294,6 +295,27 @@ namespace Wirenook.Meta.Crypt.Editor
             Expect("Aimed, not yet set down", true, false, false, true, false);
             table.Wearer.Animator.SetInteger(StagePrefix + "/Aim", 0);
             text.AppendLine("Rehearsal: " + cases + " cases of who is shown the course, how, and where it can be touched");
+        }
+
+        /// <summary>A zone of each element, live: its motes for everyone, its ring and tint for the wearer alone.</summary>
+        private static void Weather(Table table, StringBuilder text, List<string> problems)
+        {
+            foreach (var element in ElementPiece.Elements) table.Stand(ElementPiece.ThingName(element), true);
+            table.GoLive(true);
+            table.Run(1.5f);
+            foreach (var element in ElementPiece.Elements)
+            {
+                var bone = "Stage/" + ElementPiece.ThingName(element);
+                foreach (var (client, name, wearer) in new[] { (table.Wearer, "the wearer", true), (table.Backstage, "someone backstage", false), (table.Stranger, "a stranger", false) })
+                {
+                    if (Size(client, bone + "/Size/Motes") < 0.01f) problems.Add(element.Name + ", live: " + name + " is not shown the motes.");
+                    var ring = Size(client, bone + "/Size/Ring");
+                    if (wearer ? ring < 0.01f : ring > 0.001f)
+                        problems.Add(element.Name + ", live: " + name + (wearer ? " is not shown the ring." : " is shown the ring, which is for whoever set the zone down."));
+                }
+            }
+
+            text.AppendLine("Weather: " + ElementPiece.Elements.Length + " elements, live, show their motes to everyone and their ring to the wearer alone");
         }
 
         /// <summary>The barricade under hands, let go of, under fire, down, and set out again.</summary>

@@ -228,7 +228,9 @@ def check_mesh(report, body, armature):
     bare = [name for name in fingers if name not in weighted]
     if bare:
         report.error(f"{body.name}: finger bones that nothing follows: {_few(bare)}")
-    idle = [name for name, _parent, role in meta_spec.EXTRA_BONES if "visual" not in role and name not in weighted]
+    # The masks' bones are check_look's: the plain figure has them and nothing on them.
+    idle = [name for name, _parent, role in meta_spec.EXTRA_BONES
+            if not ({"visual", "mask", "masks"} & set(role)) and name not in weighted]
     if idle:
         report.error(f"{body.name}: sway bones that nothing follows: {_few(idle)}")
 
@@ -305,7 +307,13 @@ def check_flicker(report, armature, body):
         return
     parts = np.empty(len(mesh.polygons), dtype=np.int32)
     attribute.data.foreach_get("value", parts)
-    found = bot_overlap.check(armature, body)
+    # The masks all stand in one place and are never shown two at a time: one against another is no fight.
+    def fight(i, j):
+        a, b = names[parts[i]], names[parts[j]]
+        return not (a.startswith("mask-") and b.startswith("mask-") and a != b)
+
+    found = [(pose, [pair for pair in pairs if fight(pair[0], pair[1])]) for pose, pairs in bot_overlap.check(armature, body)]
+    found = [(pose, pairs) for pose, pairs in found if pairs]
     poses = len(bot_overlap.hinges(armature))
     report.note(f"Faces in one plane over the same ground, in {poses} poses of the joints: "
                 + (", ".join(f"{pose} {len(pairs)}" for pose, pairs in found) if found else "none"))
@@ -315,26 +323,31 @@ def check_flicker(report, armature, body):
 
 
 def check_look(report, body):
-    """A look wears its mask, on the seen head, and nothing else's; the plain figure wears none."""
+    """A look wears every mask, each on its own bone, and the plain figure none; the masks of
+    meta_model are the ones meta_spec names, in its order."""
+    if list(meta_model.MASKS) != list(meta_spec.MASKS):
+        report.error(f"meta_model.MASKS ({', '.join(meta_model.MASKS)}) differs from meta_spec.MASKS ({', '.join(meta_spec.MASKS)})")
     mesh = body.data
     look = meta_spec.look_name(bpy.context.scene.get(meta_spec.LOOK_PROP, ""))
     names = json.loads(mesh.get(meta_spec.PART_NAMES, "[]"))
     masks = [name for name in names if name.startswith("mask-")]
-    wanted = [f"mask-{look}"] if look else []
-    if masks != wanted:
+    wanted = [f"mask-{mask}" for mask in meta_spec.MASKS] if look else []
+    if sorted(masks) != sorted(wanted):
         report.error(f"{body.name}: the look '{look or 'plain'}' must wear {wanted or 'no mask'}, wears {masks or 'none'}")
         return
-    report.note(f"Look: {look or 'plain'}" + (f", with {wanted[0]}" if wanted else ", the hood empty"))
+    report.note(f"Look: {look or 'plain'}" + (f", with {len(wanted)} masks, resting in {meta_model.RESTS[look]}" if wanted else ", the hood empty"))
     if not wanted:
         return
     attribute = mesh.attributes.get(meta_spec.PART_ATTRIBUTE)
     parts = np.empty(len(mesh.polygons), dtype=np.int32)
     attribute.data.foreach_get("value", parts)
     groups = [group.name for group in body.vertex_groups]
-    corners = {v for index in np.flatnonzero(parts == names.index(wanted[0])) for v in mesh.polygons[index].vertices}
-    astray = [v for v in corners if {groups[e.group] for e in mesh.vertices[v].groups if e.weight > 0.0} != {meta_spec.HEAD_VISUAL}]
-    if astray:
-        report.error(f"{body.name}: {len(astray)} vertex(es) of the mask do not follow {meta_spec.HEAD_VISUAL} alone")
+    for mask in meta_spec.MASKS:
+        corners = {v for index in np.flatnonzero(parts == names.index(f"mask-{mask}")) for v in mesh.polygons[index].vertices}
+        bone = meta_spec.mask_bone(mask)
+        astray = [v for v in corners if {groups[e.group] for e in mesh.vertices[v].groups if e.weight > 0.0} != {bone}]
+        if astray:
+            report.error(f"{body.name}: {len(astray)} vertex(es) of the mask {mask} do not follow {bone} alone")
 
 
 def check_textures(report):

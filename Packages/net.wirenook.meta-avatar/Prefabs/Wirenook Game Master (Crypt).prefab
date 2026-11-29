@@ -1204,13 +1204,13 @@ SkinnedMeshRenderer:
   m_SkinnedMotionVectors: 1
   m_Mesh: {fileID: 4300000, guid: defc3b51c3033ce43b147c405b013a86, type: 2}
   m_Bones:
-  - {fileID: 5987486314277954383}
+  - {fileID: 5751781708842200998}
   - {fileID: 4023147898564283548}
   - {fileID: 6259813662451272055}
-  - {fileID: 271114251053531052}
+  - {fileID: 1748304800257452162}
   - {fileID: 7483462558739390660}
   - {fileID: 8764250149468151331}
-  - {fileID: 7657154646308587855}
+  - {fileID: 3147794970137111447}
   - {fileID: 2060966481299753525}
   - {fileID: 2992636684957390418}
   - {fileID: 81752301677963061}
@@ -5614,9 +5614,9 @@ SkinnedMeshRenderer:
   m_SkinnedMotionVectors: 1
   m_Mesh: {fileID: 4300000, guid: 86afd8973b48a5b48b56ebf3880f86a4, type: 2}
   m_Bones:
-  - {fileID: 5987486314277954383}
-  - {fileID: 271114251053531052}
-  - {fileID: 7657154646308587855}
+  - {fileID: 5751781708842200998}
+  - {fileID: 1748304800257452162}
+  - {fileID: 3147794970137111447}
   - {fileID: 8988927882537090379}
   - {fileID: 362543111456397179}
   - {fileID: 90006092777078531}
@@ -6372,6 +6372,7 @@ Transform:
   - {fileID: 2060966481299753525}
   - {fileID: 2992636684957390418}
   - {fileID: 4841848837631328111}
+  - {fileID: 3147794970137111447}
   m_Father: {fileID: 1864451878974542301}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3277856379898383472
@@ -8061,6 +8062,37 @@ MonoBehaviour:
   isDefault: 0
   automaticValue: 0
   label: Aim
+--- !u!1 &3872853167510782495
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1748304800257452162}
+  m_Layer: 0
+  m_Name: Ring
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1748304800257452162
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3872853167510782495}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0, y: 0, z: 0}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 271114251053531052}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3896102875037514477
 GameObject:
   m_ObjectHideFlags: 0
@@ -9027,6 +9059,37 @@ MonoBehaviour:
   isDefault: 0
   automaticValue: 0
   label: Zone 3
+--- !u!1 &4475533459915415262
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3147794970137111447}
+  m_Layer: 0
+  m_Name: Ring
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3147794970137111447
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4475533459915415262}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0, y: 0, z: 0}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7657154646308587855}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4477380124797484506
 GameObject:
   m_ObjectHideFlags: 0
@@ -12301,6 +12364,7 @@ Transform:
   - {fileID: 7483462558739390660}
   - {fileID: 8764250149468151331}
   - {fileID: 1884130269492352158}
+  - {fileID: 1748304800257452162}
   m_Father: {fileID: 1874079450033420223}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6313519564647789097
@@ -15134,6 +15198,7 @@ Transform:
   - {fileID: 4023147898564283548}
   - {fileID: 6259813662451272055}
   - {fileID: 5878500240166112166}
+  - {fileID: 5751781708842200998}
   m_Father: {fileID: 6638540720363953391}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7831964216528422490
@@ -17401,6 +17466,37 @@ MonoBehaviour:
   isDefault: 0
   automaticValue: 0
   label: Aim
+--- !u!1 &8805766987527254804
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5751781708842200998}
+  m_Layer: 0
+  m_Name: Ring
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5751781708842200998
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8805766987527254804}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0, y: 0, z: 0}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5987486314277954383}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8851994327394008962
 GameObject:
   m_ObjectHideFlags: 0

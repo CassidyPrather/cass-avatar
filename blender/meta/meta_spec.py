@@ -37,6 +37,17 @@ REVIEW_DIR = REPO / "dist" / "meta-review"
 # named for what is worn, a theatre mask in the hood, and not for who wears it: which avatar wears
 # which is Spec/variants.json's to say. `None` is the plain figure, whose hood is empty.
 LOOKS = ("comedy", "tragedy")
+
+# The masks a look carries: every look has all of them in the hood, each on a bone of its own under
+# MASK_HOLDER, and Unity shows one at a time, swapped by the hands' gestures (net.wirenook.meta-avatar,
+# Spec/masks.json says which gesture shows which). A look rests in the mask it is named for. The
+# plain figure has the bones and no masks.
+MASKS = ("comedy", "tragedy", "serene", "fury", "fright", "sly", "adoring", "wink")
+MASK_HOLDER = "Masks"
+
+
+def mask_bone(mask):
+    return f"Mask.{mask}"
 # In the .blend only: the look the scene was built as ("" for the plain one).
 LOOK_PROP = "meta_look"
 
@@ -74,7 +85,8 @@ MANTLE_UNDER = (0.0, 0.0, 170.0)
 
 ATLAS_SIZE = 256
 MAX_TRIANGLES = 5000
-MAX_BONES = 60
+# VRChat's Excellent allows 75; the masks take nine.
+MAX_BONES = 75
 MAX_INFLUENCES = 4
 HEIGHT = 1.75
 
@@ -95,7 +107,9 @@ EXTRA_BONES = (
     ("Sway.Hood.001", "Sway.Hood", {}),
     ("Sway.Sleeve.L", "LowerArm.L", {"sway": "sleeve"}),
     ("Sway.Sleeve.R", "LowerArm.R", {"sway": "sleeve"}),
-)
+    # The masks: scaled to nothing, all of them together by the holder, or each but the one worn.
+    (MASK_HOLDER, HEAD_VISUAL, {"masks": True}),
+) + tuple((mask_bone(mask), MASK_HOLDER, {"mask": mask}) for mask in MASKS)
 
 # The signature colour as the atlas has it: one hue at four strengths. Everything in the tint mask
 # is one of these, so turning the hue of the masked texels gives any other signature colour.

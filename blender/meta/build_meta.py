@@ -195,7 +195,10 @@ def write_spec(atlas, triangles, vertices, bones, looks):
                     "that glows. Each `sway` chain ends at `endUnity`, the far end of its last bone, which is what a physics "
                     "chain of one bone needs to know to have anything to swing. `looks` are the same figure dressed otherwise, "
                     "each a model of its own on the same skeleton with the same mesh name and atlas; a variant that names one "
-                    "is built with that model's mesh in place of this one's.",
+                    "is built with that model's mesh in place of this one's. A look carries every mask of `masks`, each on its "
+                    "own bone under `masks.holder`, all in one place in the hood; one is to be shown at a time, the rest scaled "
+                    "to nothing, and the look rests in the one its `rests` names. Scaling the holder to nothing puts them all "
+                    "away. The plain figure has the bones and no masks.",
         "mesh": meta_spec.MESH,
         "material": meta_spec.MATERIAL,
         "atlas": {"texture": "Textures/" + meta_spec.ATLAS_PNG.name, "emission": "Textures/" + meta_spec.EMISSION_PNG.name,
@@ -214,6 +217,7 @@ def write_spec(atlas, triangles, vertices, bones, looks):
                   "endUnity": to_unity((-m.SLEEVE_SWAY_END[0], m.SLEEVE_SWAY_END[1], m.SLEEVE_SWAY_END[2]))}],
         "counts": {"triangles": triangles, "vertices": vertices, "bones": bones},
         "looks": looks,
+        "masks": {"holder": meta_spec.MASK_HOLDER, "bones": {name: meta_spec.mask_bone(name) for name in meta_spec.MASKS}},
     }
     meta_spec.SKELETON_JSON.parent.mkdir(parents=True, exist_ok=True)
     meta_spec.SKELETON_JSON.write_text(json.dumps(skeleton, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -258,7 +262,7 @@ def build_scene(look):
     scene[meta_spec.LOOK_PROP] = look or ""
     plain = builders[None]
     looks = {name: {"model": "BlenderExports/" + meta_spec.fbx_path(name).name, "triangles": builders[name].triangle_count(),
-                    "vertices": len(builders[name].collect()["vertices"]), "mask": "mask-" + name,
+                    "vertices": len(builders[name].collect()["vertices"]), "rests": meta_model.RESTS[name],
                     "mantle": meta_model.CAPED[name]} for name in meta_spec.LOOKS}
     write_spec(atlas, plain.triangle_count(), len(plain.collect()["vertices"]), len(armature.data.bones), looks)
     triangles = builder.triangle_count()

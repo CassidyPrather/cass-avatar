@@ -1,0 +1,20 @@
+{
+  "$comment": "Which mask in the hood each of the hands' expressions shows, on a look that carries masks (Spec/model.json, `masks`). The gestures and the expressions' names are cass's own (net.wirenook.cass, Spec/gestures.json): the same hand makes the same face on cass, the bot and the meta figure. Every expression either hand can make must be here. With no gesture, or one that maps to nothing, a look wears the mask it rests in (`rests` of its look). The right hand wins where both make one. `turnSeconds` is how long one mask takes to give way to the next: the one going narrows to nothing in the first half, as if turned edge on, and the one coming widens in the second.",
+  "turnSeconds": 0.3,
+  "expressions": {
+    "happy": "comedy",
+    "excited": "comedy",
+    "hungry": "comedy",
+    "sad": "tragedy",
+    "sleepy_sad": "tragedy",
+    "sleepy_happy": "serene",
+    "sleepy_content": "serene",
+    "angry": "fury",
+    "afraid": "fright",
+    "flummoxed": "fright",
+    "smug": "sly",
+    "heart_eyes": "adoring",
+    "wink_1": "wink",
+    "wink_2": "wink"
+  }
+}
