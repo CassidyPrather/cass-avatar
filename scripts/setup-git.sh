@@ -7,11 +7,12 @@
 #               a clean filter (see .gitattributes) that records
 #               ProjectSettings.asset's legacyClampBlendShapeWeights as 0
 #               whatever the editor last wrote. The VRChat SDK sets it after
-#               every script reload, Avatar Optimizer clears it again two
-#               frames later and on leaving play mode, and Unity saves
-#               whichever it holds at the moment; without the filter that is
-#               a change to a committed file every few saves. 0 is what the
-#               editor holds at rest.
+#               every script reload, and Avatar Optimizer, where it is
+#               installed, clears it again two frames later and on leaving
+#               play mode; Unity saves whichever it holds at the moment, so
+#               without the filter that is a change to a committed file
+#               every few saves. Recorded as 0 everywhere, a project without
+#               Avatar Optimizer (which keeps 1) shows no change either.
 set -eu
 cd "$(git rev-parse --show-toplevel)"
 
