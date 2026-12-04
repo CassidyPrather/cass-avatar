@@ -495,6 +495,17 @@ namespace Wirenook.Cass.Editor
         /// <summary>The invisible switch (net.wirenook.adventure-tools), which every variant is given.</summary>
         public const string UnseenPrefab = "Packages/net.wirenook.adventure-tools/Prefabs/Wirenook Unseen.prefab";
 
+        /// <summary>
+        /// Presence (net.wirenook.adventure-tools), as the tragedian and as
+        /// the audience. A variant that carries either has the invisible
+        /// switch's layer and not its menu entry (CassPrefabs.QuietUnseen).
+        /// </summary>
+        public static readonly string[] PresencePrefabs =
+        {
+            "Packages/net.wirenook.adventure-tools/Prefabs/Wirenook Presence.prefab",
+            "Packages/net.wirenook.adventure-tools/Prefabs/Wirenook Presence (Audience).prefab",
+        };
+
         /// <summary>The worst VRChat performance rank this variant may build to on PC.</summary>
         public string WorstRank;
 

@@ -169,6 +169,9 @@ namespace Wirenook.Cass.Editor
         /// <summary>The layer of the invisible switch (net.wirenook.adventure-tools, PresenceBuild.UnseenLayer).</summary>
         private const string UnseenLayer = "Unseen";
 
+        /// <summary>A layer only an avatar with presence has (net.wirenook.adventure-tools).</summary>
+        private const string PresenceLayer = "Presence Heard";
+
         private static AnimatorController Fx(GameObject built)
         {
             return built.GetComponent<VRCAvatarDescriptor>().baseAnimationLayers
@@ -183,7 +186,9 @@ namespace Wirenook.Cass.Editor
         }
 
         /// <summary>
-        /// Every avatar has the invisible switch, once, and its one layer
+        /// Every avatar has the invisible switch's layer, and every one
+        /// without presence its menu entry, once (with presence, that is how
+        /// the wearer hides). The layer
         /// reaches every renderer the build left: a renderer it missed
         /// would go on being drawn for people the wearer is hidden from.
         /// The ones a feature has said are not part of the wearer's figure
@@ -292,9 +297,13 @@ namespace Wirenook.Cass.Editor
                 problems.Add("No renderer of the figure stays on whatever the animator does (net.wirenook.assets, WirenookRenderers.StayOn): " +
                              "once the avatar was hidden from someone, their client would stop its animator and never show it again.");
 
+            // With presence, that is how the wearer hides, and the switch has no entry (CassPrefabs.QuietUnseen).
+            var presence = Fx(built).layers.Any(candidate => candidate.name == PresenceLayer);
             var switches = Switches(built.GetComponent<VRCAvatarDescriptor>().expressionsMenu, WirenookSignals.Unseen, new HashSet<UnityEngine.Object>());
-            if (switches != 1)
-                problems.Add("The menu has " + switches + " switches for " + WirenookSignals.Unseen + "; every avatar has the one \"Invisible\" switch.");
+            if (switches != (presence ? 0 : 1))
+                problems.Add("The menu has " + switches + " switches for " + WirenookSignals.Unseen + (presence
+                    ? "; an avatar with presence hides through presence and has no \"Invisible\" switch."
+                    : "; every avatar without presence has the one \"Invisible\" switch."));
         }
 
         /// <summary>
@@ -307,7 +316,7 @@ namespace Wirenook.Cass.Editor
         private static void Presence(GameObject built, List<string> problems)
         {
             var fx = Fx(built);
-            if (fx == null || fx.layers.All(layer => layer.name != "Presence Heard")) return;
+            if (fx == null || fx.layers.All(layer => layer.name != PresenceLayer)) return;
 
             var animator = built.GetComponent<Animator>();
             var head = animator != null && animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.Head) : null;

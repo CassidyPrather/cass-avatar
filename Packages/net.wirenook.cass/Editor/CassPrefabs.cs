@@ -789,10 +789,48 @@ namespace Wirenook.Cass.Editor
                 if (!wanted && mark != null && PrefabUtility.IsAddedComponentOverride(mark)) UnityEngine.Object.DestroyImmediate(mark, true);
             }
 
+            QuietUnseen(root);
+
             // Hand-held props ship without a pose, since rigs disagree on how
             // a hand bone is oriented; fit them to this avatar's hands.
             var skeleton = CassSpec.Skeleton();
             HandGrip.FitAll(root, bone => skeleton.Humanoid.TryGetValue(bone, out var name) ? Find(root, name) : null);
+        }
+
+        /// <summary>
+        /// On an avatar with presence, the invisible switch keeps its layer,
+        /// which presence draws the avatar through, and loses its entry in
+        /// the menu: presence is how its wearer hides there. The switch's
+        /// bit is synced and never saved, so it starts off on every load and
+        /// nobody can be left invisible without a way back. Presence may
+        /// come from a variant this one extends, so it is looked for among
+        /// what is placed, not in this variant's list. Only what was taken
+        /// off here is ever put back.
+        /// </summary>
+        private static void QuietUnseen(GameObject root)
+        {
+            var unseen = PlacedFeature(root, Variant.UnseenPrefab);
+            if (unseen == null) return;
+            if (Variant.PresencePrefabs.Any(path => PlacedFeature(root, path) != null))
+            {
+                foreach (var entry in new Component[] { unseen.GetComponent<ModularAvatarMenuInstaller>(), unseen.GetComponent<ModularAvatarMenuItem>() })
+                    if (entry != null) UnityEngine.Object.DestroyImmediate(entry, true);
+                return;
+            }
+
+            foreach (var removed in PrefabUtility.GetRemovedComponents(unseen))
+                if (removed.assetComponent is ModularAvatarMenuInstaller || removed.assetComponent is ModularAvatarMenuItem)
+                    removed.Revert();
+        }
+
+        /// <summary>The instance of a feature prefab among the root's children, placed here or by a variant this one extends.</summary>
+        private static GameObject PlacedFeature(GameObject root, string path)
+        {
+            var feature = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (feature == null) return null;
+            return root.transform.Cast<Transform>().Select(child => child.gameObject)
+                .FirstOrDefault(child => PrefabUtility.GetCorrespondingObjectFromOriginalSource(child) == feature ||
+                                         PrefabUtility.GetCorrespondingObjectFromSource(child) == feature);
         }
 
         private static T Ensure<T>(GameObject target) where T : Component

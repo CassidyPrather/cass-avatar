@@ -397,7 +397,9 @@ PrefabInstance:
       propertyPath: m_Name
       value: meta-tragedian-desktop
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 7777333691864510531, guid: a1c4a6b2ca73a5141ab79b38478af94a, type: 3}
+    - {fileID: 3648089306085007476, guid: a1c4a6b2ca73a5141ab79b38478af94a, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 7487301417413550596, guid: a1c4a6b2ca73a5141ab79b38478af94a,

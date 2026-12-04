@@ -2369,12 +2369,6 @@
         "entries": null
       },
       {
-        "name": "Invisible",
-        "type": "Toggle",
-        "icon": "unseen",
-        "entries": null
-      },
-      {
         "name": "Presence",
         "type": "SubMenu",
         "icon": "presence",
@@ -2432,12 +2426,6 @@
         "name": "AFK",
         "type": "Toggle",
         "icon": "away",
-        "entries": null
-      },
-      {
-        "name": "Invisible",
-        "type": "Toggle",
-        "icon": "unseen",
         "entries": null
       },
       {
@@ -3121,12 +3109,6 @@
         "name": "AFK",
         "type": "Toggle",
         "icon": "away",
-        "entries": null
-      },
-      {
-        "name": "Invisible",
-        "type": "Toggle",
-        "icon": "unseen",
         "entries": null
       },
       {
@@ -4030,12 +4012,6 @@
         "name": "AFK",
         "type": "Toggle",
         "icon": "away",
-        "entries": null
-      },
-      {
-        "name": "Invisible",
-        "type": "Toggle",
-        "icon": "unseen",
         "entries": null
       },
       {

@@ -369,7 +369,10 @@ which one to wear was a question with too many answers. The rule now:
   one synced bit and one animator layer, with no component, so it costs
   no variant its rank, `cass-lite` included. Neither is listed under a
   variant's `features`; the spec adds them, and `verify` fails a build
-  without them.
+  without them. A variant with presence keeps the invisible switch's
+  layer, which presence draws the avatar through, but not its entry in
+  the menu: presence is how its wearer hides, and a second way to vanish
+  beside it was one switch too many on a crowded top page.
 - **Features share what they can.** The build keeps one audio source for
   every feature whose sounds are short cues from the avatar itself
   (`WirenookSharedSound`), where each used to bring its own; signs (the
@@ -1302,7 +1305,8 @@ parameter and station budgets, that no material has a brightness floor,
 and that everything the FX layers scale or switch rests the way they start
 it (a prop that relies on the animator to hide it shows permanently for
 anyone who has the avatar's animations blocked). It checks that the
-"AFK" and "Invisible" switches are each there once, that the invisible
+"AFK" switch is there once and the "Invisible" one once (none on a
+variant with presence), that the invisible
 switch reaches every renderer the optimiser left, and, on a variant with
 presence, that the head's mover found the humanoid head bone, that
 nothing hangs under that bone, and that no animation swaps in a material
