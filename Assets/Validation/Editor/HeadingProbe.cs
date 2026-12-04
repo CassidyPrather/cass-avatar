@@ -34,15 +34,11 @@ namespace Wirenook.Validation.Editor
                 var text = new StringBuilder();
                 text.AppendLine("IsLocal is " + (types.TryGetValue("IsLocal", out var isLocal) ? isLocal.ToString() : "absent") +
                                 ", " + place + " is " + (types.TryGetValue(place, out var placeType) ? placeType.ToString() : "absent"));
-                // The client brings an animator of its own.
-                Object.DestroyImmediate(built.GetComponent<Animator>());
                 var grid = new WorldGrid(512f);
                 foreach (var yaw in new[] { 0f, 60f, 123f, -100f, 170f })
                 {
                     using (var wearer = new AnchorBusCheck.Client(built, fx, bus, true, false))
                     {
-                        if (isLocal == AnimatorControllerParameterType.Float) wearer.Animator.SetFloat("IsLocal", 1f);
-                        if (isLocal == AnimatorControllerParameterType.Int) wearer.Animator.SetInteger("IsLocal", 1);
                         wearer.Cursor = new Vector3(3.2f, 1.5f, -7.8f);
                         wearer.CursorYaw = yaw;
                         wearer.Run(0.5f, grid);

@@ -1906,7 +1906,7 @@ scripts/compile-check.py Packages/net.wirenook.cass   # type-check without the e
 scripts/unity-refresh.sh       # recompile the open editor once everything type-checks
 ```
 
-Pre-commit hook: `git config core.hooksPath .githooks`
+Once per clone: `scripts/setup-git.sh` (the pre-commit hook, and a filter that keeps one setting the editor flips on its own out of `ProjectSettings.asset` diffs).
 
 [`SKILL.md`](SKILL.md) has the rules that are easy to break and how to
 drive the open editor from scripts.

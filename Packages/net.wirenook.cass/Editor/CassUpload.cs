@@ -366,18 +366,10 @@ namespace Wirenook.Cass.Editor
             foreach (var leftover in leftovers) UnityEngine.Object.DestroyImmediate(leftover);
             if (!string.IsNullOrEmpty(scene.path))
             {
-                // The build framework keeps a hidden object of its own in every open
-                // scene. Saved, it is a change to a committed file after every upload,
-                // and putting the file back makes Unity stop and ask what to do about
-                // a scene changed behind its back. It is kept out of the file instead.
-                var passing = scene.GetRootGameObjects()
-                    .Where(root => root.name.StartsWith("nadena.dev.ndmf", StringComparison.Ordinal))
-                    .ToDictionary(root => root, root => root.hideFlags);
-                foreach (var root in passing.Keys) root.hideFlags |= HideFlags.DontSaveInEditor;
+                // The build framework's hidden object stays out of the file (SceneSaveTidy).
                 // Unity skips saving a scene it believes unchanged.
                 UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
                 UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
-                foreach (var root in passing) root.Key.hideFlags = root.Value;
             }
 
             return leftovers.Count;
