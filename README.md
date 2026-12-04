@@ -1538,6 +1538,7 @@ apart.
 | `cass-cyber` | `avtr_6e4d8fa5-248c-49c2-ab94-f95251452992` | PC, Android, iOS |
 | `cass-quickhack` (private) | `avtr_03ae9d5a-620a-4000-a0a0-8ad4dae77823` | PC |
 | `wirenook-bot` | `avtr_bf5b646b-a4a3-4ea7-85e4-e8985c7e8dd0` | PC, Android, iOS |
+| `wirenook-bot-priv` (private) | `avtr_076d1071-d8e9-44b1-8f4e-06cc024ab217` | PC |
 | `wirenook-contacts` | `avtr_9b9a2c67-0e43-4e29-b752-e10c5f7f6292` | PC |
 | `meta-audience` | `avtr_93dc487a-4fa4-4e4e-a672-95bfc3f15673` | PC, Android, iOS |
 | `meta-tragedian` | `avtr_94f7f812-36b3-4923-82be-c684d4e14d71` | PC, Android, iOS |

@@ -676,7 +676,7 @@ PrefabInstance:
     - target: {fileID: 8919375234547780931, guid: fe26fd2c5e473a54a911fafc1bb92438,
         type: 3}
       propertyPath: blueprintId
-      value: 
+      value: avtr_076d1071-d8e9-44b1-8f4e-06cc024ab217
       objectReference: {fileID: 0}
     - target: {fileID: 9207102898466396817, guid: fe26fd2c5e473a54a911fafc1bb92438,
         type: 3}
