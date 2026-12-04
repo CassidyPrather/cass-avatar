@@ -718,11 +718,11 @@ loads hidden from players.
 - **Tragedians** (`meta-tragedian` and its crypt and desktop variants)
   are everyone working behind the scenes, with the whole kit. They
   always see and hear each other, whatever anyone has chosen, and the
-  invisible switch does not hide them from each other either. They load
-  as Ghost: seen and heard by no player. Under Presence ▸ Settings, two
-  switches face the audience: **See the audience** (on at load) and
-  **Seen by the audience** (off at load).
-- **The audience** (`meta-audience`) is for watching. It loads seen and
+  invisible switch does not hide them from each other either. They first
+  load as Ghost: seen and heard by no player. Under Presence ▸ Settings,
+  two switches face the audience: **See the audience** (on at first) and
+  **Seen by the audience** (off at first).
+- **The audience** (`meta-audience`) is for watching. It first loads seen and
   heard by the rest of the audience and by the tragedians watching it,
   and by no player. Its only controls are Shown to everyone or to the
   audience, and Heard by everyone or by the audience: no selector, no
@@ -732,6 +732,9 @@ loads hidden from players.
   Ghost (no one for both), Narrate (heard by all, seen by no one),
   Whisper (heard by the chosen) and Appear (seen and heard by the
   chosen). The menu's switches stay lit for whichever is in force.
+- **Presence loads as it was left, unless that was shown to everyone**,
+  when it loads as it first did, so that changing into the avatar never
+  shows anyone to the players by surprise. Who was chosen is not kept.
 - **The chosen** are whoever the wearer points at and marks (aim with
   the head, hold Mark until the reticle shows a green disc). While the
   wearer is shown to or heard by the chosen only, the chosen see them as
