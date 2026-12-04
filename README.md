@@ -1191,7 +1191,7 @@ features has) and which of this repository's `materials` to draw it in,
 one for each of its material slots; the feature does everything else.
 
 `wirenook-bot-priv` carries the model of
-[Portable Onsen by Dinny's Emporium](https://dinesty30.gumroad.com/l/PortableOnsen),
+[Portable Onsen by Dinny's Emporium](https://jinxxy.com/DinnysEmporium/DinnyOnsen),
 whose readme forbids reselling or distributing it. Only its geometry is
 used: it goes into the slot of `Wirenook Onsen` (`BotOnsen`, net.wirenook.bot),
 which sets it down in the world with world-sync's aimed carry and synced
@@ -1481,9 +1481,10 @@ No atlasing happens at build time: the model is built with its one atlas.
 
 ## Status
 
-**Seventeen variants are uploaded**, each for every platform it is built
-for, as this page describes them. Sixteen are public. `cass-quickhack`,
-which carries a bought prop, is private. `meta` is a base the others are
+**Eighteen variants are uploaded**, each for every platform it is built
+for, as this page describes them. Sixteen are public. `cass-quickhack`
+and `wirenook-bot-priv`, which carry bought assets, are private
+(`wirenook-bot-priv` since 2026-12-04). `meta` is a base the others are
 built on and is not uploaded; its avatar was deleted by its owner on
 2026-11-28. Every variant went up twice on 2026-11-28: in the morning
 with the notes from the first evening in a client answered (hiding that
@@ -1926,6 +1927,15 @@ Known gaps:
 - The robot has no eye tracking (its eyes are pictures) and no outfit, and
   its hologram is solid on mobile. `wirenook-contacts` naps while away
   and still shows the crash's bluescreen on its face.
+- **TODO: a Quest-compatible `wirenook-bot-priv`** (or a mobile build of
+  it), someday. It is PC only because it was made for one evening's bit.
+  What stands in the way: the hot spring is drawn in Unity's lit particle
+  shader, which mobile does not allow (one of VRChat's mobile shaders
+  that takes vertex colour, or a baked texture, would do); mobile allows
+  no particle systems at Medium or better and two at Poor, so the steam,
+  sparks and smoke would go or be cut to two; and `local` has no way to leave an asset out of mobile builds
+  the way a feature's `pcOnly` does. Its synced bits (242) are the same
+  on every platform and fit.
 - A spectre still casts a shadow on PC, and is made by leaving out every
   other pixel, which may shimmer in a headset. On Android and iOS it is a
   flat shape of coloured light. The wearer has no list of whom they have
