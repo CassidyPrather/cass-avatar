@@ -67,6 +67,40 @@ namespace Wirenook.Validation.Editor
             });
         }
 
+        /// <returns>
+        /// Every VRChat constraint in the built variant on an object whose
+        /// path contains <paramref name="fragment"/>: its kind, settings and
+        /// sources, each source by path. For checking what a build left an
+        /// object following once it has moved and merged the hierarchy.
+        /// </returns>
+        public static string Constraints(string slug, string fragment)
+        {
+            return Probe(slug, (built, fx, text) =>
+            {
+                string PathOf(Transform transform) => transform == null ? "(none)"
+                    : transform == built.transform ? "(avatar root)"
+                    : transform.IsChildOf(built.transform) ? AnimationUtility.CalculateTransformPath(transform, built.transform)
+                    : "(outside) " + transform.name;
+
+                foreach (var constraint in built.GetComponentsInChildren<VRC.Dynamics.VRCConstraintBase>(true))
+                {
+                    var path = PathOf(constraint.transform);
+                    if (!path.Contains(fragment)) continue;
+                    var local = constraint.transform;
+                    text.AppendLine(path + "  [" + constraint.GetType().Name + "] local " + local.localPosition.ToString("0.###") + " " +
+                                    local.localEulerAngles.ToString("0.#") + " active " + constraint.IsActive + " locked " + constraint.Locked +
+                                    " frozen " + constraint.FreezeToWorld + " solveInLocal " + constraint.SolveInLocalSpace +
+                                    " target " + PathOf(constraint.TargetTransform));
+                    foreach (var source in constraint.Sources)
+                    {
+                        text.AppendLine("    " + PathOf(source.SourceTransform) + " weight " + source.Weight +
+                                        " parentPos " + source.ParentPositionOffset.ToString("0.###") + " parentRot " +
+                                        source.ParentRotationOffset.ToString("0.#"));
+                    }
+                }
+            });
+        }
+
         /// <summary>
         /// Builds a variant with one more feature prefab placed on it, for
         /// trying a feature before any variant carries it.
