@@ -79,3 +79,5 @@ ref/*.zip
 # to them by GUID alone. Each author's package chooses its own folder; list it here.
 /Assets/_DiNe_Shop_/
 /Assets/_DiNe_Shop_.meta
+/Assets/1 Dinny's Emporium/
+/Assets/1 Dinny's Emporium.meta

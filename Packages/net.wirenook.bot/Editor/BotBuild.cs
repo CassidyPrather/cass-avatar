@@ -73,11 +73,22 @@ namespace Wirenook.Bot.Editor
             Root();
             // The robot as a guest in cass's outfit shuffle (cass-shuffle).
             BotShuffle.Rebuild();
+            // Sparks and smoke in water, for the variants with room for them.
+            BotWater.RebuildSparks();
+            // A hot spring to set down, for a variant that carries a model for it.
+            BotOnsen.Rebuild();
             AssetDatabase.SaveAssets();
             Debug.Log("[bot] Rebuilt generated assets.");
         }
 
         private static JObject Face() => JObject.Parse(File.ReadAllText(Package + "/Spec/face.json"));
+
+        /// <summary>The middle of the face's screen, in the model's space at rest.</summary>
+        internal static Vector3 ScreenCentre()
+        {
+            var centre = Face()["screen"]["centreUnity"];
+            return new Vector3((float)centre[0], (float)centre[1], (float)centre[2]);
+        }
 
         private static void Materials()
         {
@@ -145,12 +156,9 @@ namespace Wirenook.Bot.Editor
 
             // Away, the whole screen is the error screen. The away feature
             // (net.wirenook.party-tricks) does the rest: this is the one
-            // part of being away that is the avatar's own to draw.
-            var away = fx.Layer("Away Face");
-            var here = away.State("Here", fx.Clip("face here", clip => clip.Blendshape(Mesh, "face.bluescreen", 0f)));
-            var gone = away.State("Away", fx.Clip("face away", clip => clip.Blendshape(Mesh, "face.bluescreen", 100f)));
-            here.To(gone).IfTrue(WirenookSignals.Afk).Or().IfTrue(WirenookSignals.Away);
-            gone.To(here).IfFalse(WirenookSignals.Afk).IfFalse(WirenookSignals.Away);
+            // part of being away that is the avatar's own to draw. In water
+            // the same screen flickers on and off (BotWater).
+            BotWater.FaceLayer(fx, Mesh);
 
             BotEars.Layer(fx, "Ears and Tail", "");
             fx.Save();
@@ -341,6 +349,9 @@ namespace Wirenook.Bot.Editor
                 // that props and signs can join the shell, and the optimiser
                 // that does the joining.
                 CassPrefabs.UnifyRenderers(root, CassSpec.Skeleton());
+
+                // What the face's layer reads to short the screen out in water.
+                BotWater.Sensor(root);
                 CassPrefabs.ConfigureOptimizer(root);
 
                 // Where the model's generator painted the palette swatches that props may ask for

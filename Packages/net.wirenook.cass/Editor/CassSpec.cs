@@ -245,6 +245,8 @@ namespace Wirenook.Cass.Editor
                         Author = (string)asset["author"],
                         Url = (string)asset["url"],
                         AtView = (bool?)asset["atView"] ?? false,
+                        Into = (string)asset["into"],
+                        Materials = asset["materials"]?.Select(path => (string)path).ToList() ?? new List<string>(),
                     }).ToList() ?? new List<LocalAsset>(),
                 });
             }
@@ -553,6 +555,21 @@ namespace Wirenook.Cass.Editor
 
         /// <summary>Placed at the avatar's view position instead of its feet (a visor, a HUD).</summary>
         public bool AtView;
+
+        /// <summary>
+        /// The name of an object in the variant (a feature's slot) to stand
+        /// it under, in place of the avatar's root: a model that a feature of
+        /// this repository carries about, such as a prop set down in the
+        /// world. Null for the root.
+        /// </summary>
+        public string Into;
+
+        /// <summary>
+        /// Materials of this repository to draw it with, by asset path, one
+        /// for each material slot of its renderers in order; empty to keep
+        /// its own. For an asset whose geometry is wanted and not its look.
+        /// </summary>
+        public List<string> Materials = new List<string>();
 
         /// <summary>How an avatar that carries it credits it.</summary>
         public string Credit => Name + " by " + Author + " (" + Url + ")";

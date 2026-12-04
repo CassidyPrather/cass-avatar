@@ -686,24 +686,47 @@ namespace Wirenook.Cass.Editor
         }
 
         /// <summary>
-        /// Puts a variant's local assets under its root, each once. They are
-        /// found by GUID, never by path, and are not Wirenook features: no
-        /// marker, no tag, and nothing here looks inside them.
+        /// Puts a variant's local assets under its root, or under the slot an
+        /// asset names (`into`), each once. They are found by GUID, never by
+        /// path, and are not Wirenook features: no marker, no tag, and nothing
+        /// here looks inside them, beyond handing their renderers this
+        /// repository's materials where the spec names some.
         /// </summary>
         private static void PlaceLocalAssets(GameObject root, Variant variant)
         {
             foreach (var asset in variant.Local)
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(asset.Guid));
-                if (prefab == null) throw new InvalidDataException("The asset with GUID " + asset.Guid + " (" + asset.Name + ") is not a prefab.");
-                var placed = root.transform.Cast<Transform>().FirstOrDefault(child =>
+                if (prefab == null) throw new InvalidDataException("The asset with GUID " + asset.Guid + " (" + asset.Name + ") is not a prefab or a model.");
+                var parent = root.transform;
+                if (!string.IsNullOrEmpty(asset.Into))
+                {
+                    var slots = root.GetComponentsInChildren<Transform>(true).Where(candidate => candidate.name == asset.Into).ToList();
+                    if (slots.Count != 1)
+                        throw new InvalidDataException(variant.Slug + " puts " + asset.Name + " into \"" + asset.Into + "\", and the variant has " + slots.Count +
+                                                       " objects of that name; it needs exactly one (a feature listed under `features` provides it).");
+                    parent = slots[0];
+                }
+                var placed = parent.Cast<Transform>().FirstOrDefault(child =>
                     PrefabUtility.GetCorrespondingObjectFromOriginalSource(child.gameObject) == prefab ||
                     PrefabUtility.GetCorrespondingObjectFromSource(child.gameObject) == prefab);
-                if (placed == null) placed = ((GameObject)PrefabUtility.InstantiatePrefab(prefab, root.transform)).transform;
+                if (placed == null) placed = ((GameObject)PrefabUtility.InstantiatePrefab(prefab, parent)).transform;
                 if (asset.AtView)
                 {
                     placed.localPosition = root.GetComponent<VRCAvatarDescriptor>().ViewPosition;
                     placed.localRotation = Quaternion.identity;
+                }
+                if (asset.Materials.Count > 0)
+                {
+                    var materials = asset.Materials.Select(path =>
+                        AssetDatabase.LoadAssetAtPath<Material>(path) ?? throw new FileNotFoundException("No material at " + path + " for " + asset.Name + ".", path)).ToArray();
+                    foreach (var renderer in placed.GetComponentsInChildren<Renderer>(true))
+                    {
+                        if (renderer.sharedMaterials.Length != materials.Length)
+                            throw new InvalidDataException(asset.Name + "'s renderer " + renderer.name + " has " + renderer.sharedMaterials.Length +
+                                                           " material slots and the spec names " + materials.Length + ".");
+                        renderer.sharedMaterials = materials;
+                    }
                 }
             }
         }
@@ -717,7 +740,6 @@ namespace Wirenook.Cass.Editor
             profile.description = variant.Description ?? spec.Description;
             profile.carries = variant.Local.Select(asset => asset.Credit).ToList();
             profile.unreleased = variant.Unreleased;
-            PlaceLocalAssets(root, variant);
 
             var lite = root.GetComponent<CassLiteModel>();
             if (variant.Lite) Ensure<CassLiteModel>(root);
@@ -788,6 +810,9 @@ namespace Wirenook.Cass.Editor
                 if (wanted && mark == null) placed.AddComponent<Wirenook.Assets.WirenookPcOnly>();
                 if (!wanted && mark != null && PrefabUtility.IsAddedComponentOverride(mark)) UnityEngine.Object.DestroyImmediate(mark, true);
             }
+
+            // After the features: a local asset may go into a slot one of them has.
+            PlaceLocalAssets(root, variant);
 
             QuietUnseen(root);
 

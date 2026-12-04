@@ -34,6 +34,7 @@ Spec/*.json ──────────────────────�
         Prefabs/Variants/cass-flashlight.prefab, cass-lantern.prefab   one real light each (extend cass)
         Prefabs/Variants/cass-contacts.prefab   the contact toys and the shape collector (extends cass)
         Prefabs/Variants/wirenook-bot.prefab    another avatar altogether, on a root of its own (net.wirenook.bot)
+        Prefabs/Variants/wirenook-bot-priv.prefab   the robot with a hot spring whose model is not in the repository (private)
         Prefabs/Variants/meta.prefab            a third, the hooded game master (net.wirenook.meta-avatar)
                     ▼  at build time, on a copy
         lite model where asked ▶ Modular Avatar ▶ wirenook-assets ▶ Avatar Optimizer ▶ measured, checked, uploaded
@@ -287,7 +288,7 @@ in `Spec/variants.json`:
 | `afk` | What the avatar does | Feature | Which variants |
 | --- | --- | --- | --- |
 | `nap` | Stands asleep, nodding off, eyes shut, ears hanging, Zs rising from the head. | `Wirenook Nap` (`net.wirenook.locomotion`) | The ones with nothing to spare: `cass-lite`, `cass-gaits`, `meta` and the variants on it, `wirenook-contacts`. And the Android and iOS builds of every variant that vanishes. |
-| `crash` | Locks where it stands, tears and glitches, its eyes small blue error screens, an error window reading AFK beside it, a device-unplugged cue and a buzz. | `Wirenook Away` (`net.wirenook.party-tricks`) | The machine and the cyber wardrobe: `wirenook-bot`, `cass-cyber`, `cass-quickhack`. |
+| `crash` | Locks where it stands, tears and glitches, its eyes small blue error screens, an error window reading AFK beside it, a device-unplugged cue and a buzz. | `Wirenook Away` (`net.wirenook.party-tricks`) | The machine and the cyber wardrobe: `wirenook-bot`, `wirenook-bot-priv`, `cass-cyber`, `cass-quickhack`. |
 | `vanish` | Goes up in a puff of smoke and leaves a log standing where it was; comes back in another puff. | `Wirenook Away (Vanish)`, which works the vanishing act of the party tricks | Everything else: `cass`, `cass-adv`, `cass-flashlight`, `cass-lantern`, `cass-contacts`. |
 
 The packages' READMEs have the whole of each. The avatar adds things of
@@ -338,6 +339,7 @@ children.
 | `cass-cyber` | Good | `cass` in the cyber wardrobe: a techwear jacket with lit seams, a utility vest, a pleated skirt with a lit hem, chunky boots and a headset in place of the hat. It crashes while away where `cass` vanishes. See [Wardrobes](#wardrobes). |
 | `cass-quickhack` | Very Poor | The cyber build carrying Quick Hack by DiNe Shop, a bought prop that is not in this repository. PC only, uploaded private, and only made where the prop has been imported. See [Assets that are not in the repository](#assets-that-are-not-in-the-repository). |
 | `wirenook-bot` | Good | Not cass at all: a low-poly robot with a sprite face, carrying the same drop-in features. See [The robot](#the-robot). |
+| `wirenook-bot-priv` | Medium | The robot with a hot spring to set down in the world, whose water gives off VRChat's standard Water tag, and the sparks and smoke the robot gives off in water; flight, the stepladder and the hand tools beside them. The spring's model is a bought asset that is not in this repository: PC only, uploaded private, and only made where it has been imported. See [Assets that are not in the repository](#assets-that-are-not-in-the-repository). |
 | `wirenook-contacts` | Medium | The robot as the build for playing with contacts, for whoever would sooner not wear cass to do it: the contact kit and the shape collector that `cass-contacts` carries, on the robot. It stands on the robot's root and leaves `wirenook-bot`'s party tricks and campfire behind to fit in 256 synced bits (it uses 161), and naps when its wearer is away. PC only. |
 | `meta` | Excellent | Not cass either: a low-poly game master in a hooded robe with nothing in the hood, and trim in a colour its wearer chooses. The base for the avatars that run a game or watch one, kept light enough to rank Excellent on every platform. A base only (`"base": true`): built and checked, never uploaded; its own avatar was deleted on 2026-11-28. See [The game master](#the-game-master). |
 | `meta-audience` | Good | `meta` in the tragedy mask, for watching a game (the hands change the mask, as they change cass's face, and Presence ▸ Mask puts it away): it loads seen and heard by the rest of the audience and by the tragedians who choose to watch it, and by no player. Its wearer can show themself to everyone and be heard by everyone instead; that is all it can do. No game-master kit. Flight on PC. Excellent on Android and iOS. See [Presence](#presence). |
@@ -557,6 +559,20 @@ act only on a material marked as an accent, so animating them leaves the
 body alone and costs no slot (`BotEars`). On Android and iOS the ears are
 drawn with the body's material and only take the pose. The robot guest of
 `cass-shuffle` has the same layer.
+
+**It shorts out in water** (since 2026-12-04). A contact receiver from its
+feet to its chin feels VRChat's standard `Water` tag, the wearer's own and
+everyone else's, and while it does the screen goes to the error screen for
+a fraction of a second at uneven intervals, mostly calm in between (a
+short every three seconds or so); out of the water it dries off for a few
+seconds with one last flicker (`BotWater`). The screen is the face's own
+layer, so this is on every variant of the robot and costs nothing. Sparks
+spat from the rim of the monitor, a little grey smoke off the top and a
+quiet crackle with each short are a feature of their own, `Bot Water
+Sparks`, timed by the same cycle: two particle systems are two material
+slots, which `wirenook-bot` does not have at Good, so `wirenook-bot-priv`
+carries them. Nothing is synced; every client feels the water and runs
+the cycle for itself.
 
 **How it joins the pipeline.** `BotBuild` generates the robot's own
 materials, FX controller, menu and root prefab, and is marked
@@ -1168,6 +1184,24 @@ scripts/unity-bridge.py invoke Wirenook.Validation.Editor.LocalAssets.Import <pa
 scripts/unity-bridge.py invoke Wirenook.Validation.Editor.LocalAssets.List     # what is needed, and whether it is here
 scripts/cass.sh rebuild && scripts/cass.sh verify cass-quickhack
 ```
+
+An asset can also be wanted for its geometry alone. The spec then says
+which object of the variant to put it `into` (a slot one of the variant's
+features has) and which of this repository's `materials` to draw it in,
+one for each of its material slots; the feature does everything else.
+
+`wirenook-bot-priv` carries the model of
+[Portable Onsen by Dinny's Emporium](https://dinesty30.gumroad.com/l/PortableOnsen),
+whose readme forbids reselling or distributing it. Only its geometry is
+used: it goes into the slot of `Wirenook Onsen` (`BotOnsen`, net.wirenook.bot),
+which sets it down in the world with world-sync's aimed carry and synced
+anchor, folds its canopy and its rock base away with the model's two shape
+keys, draws it in two materials of Unity's lit particle shader (which
+colours it by its vertex colours, as it is painted), puts faint steam over
+the water, and lays four capsules across the pool that send the standard
+`Water` contact tag once it is down. The author's prefab, animator, menu,
+world-sync setup and Poiyomi materials are not used. Its package imports
+to `Assets/1 Dinny's Emporium/`.
 
 `cass-quickhack` carries [Quick Hack by DiNe Shop](https://dineshop.booth.pm/items/9153292).
 Its terms license it to the purchaser alone, allow use on that person's own

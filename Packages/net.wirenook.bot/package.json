@@ -17,7 +17,8 @@
     "jp.lilxyzw.liltoon": "^2.4.1",
     "net.wirenook.assets": "^0.2.5",
     "net.wirenook.cass": "^0.3.9",
-    "net.wirenook.locomotion": "^0.2.1"
+    "net.wirenook.locomotion": "^0.2.1",
+    "net.wirenook.world-sync": "^0.2.2"
   },
   "documentationUrl": "https://github.com/CassidyPrather/cass-avatar#readme",
   "changelogUrl": "https://github.com/CassidyPrather/cass-avatar/releases"
