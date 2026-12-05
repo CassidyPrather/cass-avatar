@@ -101,6 +101,43 @@ namespace Wirenook.Validation.Editor
             });
         }
 
+        /// <returns>
+        /// Every contact in the built variant whose path contains
+        /// <paramref name="fragment"/>: its tags, radius, scale and facing,
+        /// and for a receiver the parameters it writes and whether the FX
+        /// controller has them. Pairs a receiver with the senders that share
+        /// a tag.
+        /// </returns>
+        public static string Contacts(string slug, string fragment)
+        {
+            return Probe(slug, (built, fx, text) =>
+            {
+                var names = fx.parameters.ToDictionary(parameter => parameter.name, parameter => parameter.type);
+                foreach (var contact in built.GetComponentsInChildren<VRC.Dynamics.ContactBase>(true))
+                {
+                    var path = AnimationUtility.CalculateTransformPath(contact.transform, built.transform);
+                    if (!path.Contains(fragment)) continue;
+                    var root = contact.rootTransform != null ? contact.rootTransform : contact.transform;
+                    text.AppendLine(path + "  [" + contact.GetType().Name + "] tags " + string.Join(",", contact.collisionTags) +
+                                    " radius " + contact.radius + " offset " + contact.position.ToString("0.###") +
+                                    " root " + (root == contact.transform ? "(self)" : root.name) +
+                                    " lossyScale " + root.lossyScale.ToString("0.###") + " rot " + root.rotation.eulerAngles.ToString("0.#") +
+                                    " active " + contact.gameObject.activeInHierarchy + " enabled " + contact.enabled +
+                                    " localOnly " + contact.localOnly);
+                    if (contact is VRC.Dynamics.ContactReceiver receiver)
+                    {
+                        text.AppendLine("    parameter '" + receiver.parameter + "' type " + receiver.receiverType +
+                                        " advanced " + receiver.advancedParameters + " self " + receiver.allowSelf + " others " + receiver.allowOthers);
+                        foreach (var suffix in new[] { "", "_SenderLocalPositionX", "_SenderLocalPositionY", "_SenderLocalPositionZ" })
+                        {
+                            var name = receiver.parameter + suffix;
+                            text.AppendLine("      " + name + ": " + (names.TryGetValue(name, out var type) ? type.ToString() : "NOT IN FX"));
+                        }
+                    }
+                }
+            });
+        }
+
         /// <summary>
         /// Builds a variant with one more feature prefab placed on it, for
         /// trying a feature before any variant carries it.

@@ -42,13 +42,13 @@ namespace Wirenook.Validation.Editor
                         wearer.Cursor = new Vector3(3.2f, 1.5f, -7.8f);
                         wearer.CursorYaw = yaw;
                         wearer.Run(0.5f, grid);
-                        var north = wearer.Animator.GetFloat(bus + "/YawNorth");
-                        var south = wearer.Animator.GetFloat(bus + "/YawSouth");
+                        var x = wearer.Animator.GetFloat(bus + "/Yaw_SenderLocalPositionX");
+                        var z = wearer.Animator.GetFloat(bus + "/Yaw_SenderLocalPositionZ");
                         wearer.Animator.SetInteger(place, index);
                         wearer.Run(0.2f, grid);
                         wearer.Animator.SetInteger(place, 0);
                         wearer.Run(2f * AnchorBus.SettleSeconds + 0.6f, grid);
-                        text.AppendLine("yaw " + yaw + ": north " + north.ToString("0.###") + " south " + south.ToString("0.###") +
+                        text.AppendLine("yaw " + yaw + ": reading " + x.ToString("0.###") + ", " + z.ToString("0.###") +
                                         " cursor heading " + wearer.Animator.GetFloat(bus + "/CursorTurn").ToString("0.###") +
                                         " slot heading " + wearer.Animator.GetFloat(bus + "/" + index + "/Turn").ToString("0.###") +
                                         " placed " + wearer.Animator.GetBool(bus + "/" + index + "/Set") +
