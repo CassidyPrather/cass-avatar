@@ -127,6 +127,7 @@ python tools/thumbnail/test_thumbnail.py
 - Every third-party asset gets a `CREDITS.md` line at intake — source, author, licence, URL. Model assets are also credited in the avatar description (`Spec/variants.json`) as "name by author". Nothing proprietary and nothing licence-incompatible enters the repository; draw, model or synthesise it instead.
 - Unity editor stays on 2022.3.22f1, the version VRChat supports.
 - Version lives in `package.json`; a release publishes every package whose version matches the tag.
+- `main` is the only long-lived branch. Commit to it; work that runs beside other work (a cloud session, a parallel task) goes on a short-lived branch of its own and comes back by pull request, and GitHub deletes the branch once it is merged.
 - The linking exception in `LICENSE_ADDENDUM` is load-bearing legal text. Don't reword it casually.
 - Never weaken the `Packages/.gitignore` allowlist.
 - Uploading asks the person uploading to confirm they hold the rights to the content. That confirmation is theirs; do not automate it.
