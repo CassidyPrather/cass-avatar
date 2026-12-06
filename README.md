@@ -1581,19 +1581,18 @@ up on purpose, and their owner has said they will be deleted later:
 **Everything is pushed and released.** Every repository's `main` holds
 what is described here. The packages are on the VPM listing at
 <https://wirenook.net/vpm/listing.json>, each with its `.zip` and
-`.unitypackage` on GitHub: `net.wirenook.adventure-tools` 0.3.2;
-`assets` 0.2.5; `world-sync` and `party-tricks` 0.2.2; `locomotion` 0.2.1;
-`avatar-stations` 0.2.0; `contacts` 0.1.3; `selective-animation` 0.1.2.
+`.unitypackage` on GitHub: `net.wirenook.adventure-tools` 0.3.5;
+`assets` 0.2.6; `world-sync` and `party-tricks` 0.2.3; `locomotion` 0.2.2;
+`avatar-stations` 0.2.1; `contacts` 0.1.5; `selective-animation` 0.1.3.
 This repository's three packages, `net.wirenook.cass`,
-`net.wirenook.meta-avatar` and `net.wirenook.bot`, are 0.3.4 (see
+`net.wirenook.meta-avatar` and `net.wirenook.bot`, are 0.3.10 (see
 [Releasing](#releasing)). Earlier versions stay listed beside them.
 
-**One thing is left for the listing.** A release asks the listing to
-rebuild, which takes a `VPM_DISPATCH_TOKEN` secret in each repository: a
-fine-grained token only the account's owner can make. Until it is issued
-(`issue-dispatch-token.sh` in [CassidyPrather/vpm](https://github.com/CassidyPrather/vpm)),
-a release publishes with a warning and the listing is rebuilt by hand
-from that repository's Actions tab, as it was for these.
+**A release rebuilds the listing.** Every package repository has the
+`VPM_DISPATCH_TOKEN` secret (since 2026-12-06), so its release job asks
+[CassidyPrather/vpm](https://github.com/CassidyPrather/vpm) to rebuild once
+its files are up; nothing is run by hand. `issue-dispatch-token.sh` there
+sets the secret again when the token is replaced or a repository added.
 
 **The world is uploaded and public** (Community Labs), for PC, Android
 and iOS, since 2026-11-27:
