@@ -1934,7 +1934,7 @@ Known gaps:
   that takes vertex colour, or a baked texture, would do); mobile allows
   no particle systems at Medium or better and two at Poor, so the steam,
   sparks and smoke would go or be cut to two; and `local` has no way to leave an asset out of mobile builds
-  the way a feature's `pcOnly` does. Its synced bits (242) are the same
+  the way a feature's `pcOnly` does. Its synced bits (241) are the same
   on every platform and fit.
 - A spectre still casts a shadow on PC, and is made by leaving out every
   other pixel, which may shimmer in a headset. On Android and iOS it is a

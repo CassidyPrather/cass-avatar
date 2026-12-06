@@ -53,6 +53,34 @@ namespace Wirenook.Validation.Editor
             });
         }
 
+        /// <returns>
+        /// Every renderer in the built variant: its materials, root bone and
+        /// bounds, and how many of its bones have a path containing
+        /// <paramref name="fragment"/>. For seeing what a build merged.
+        /// </returns>
+        public static string Renderers(string slug, string fragment)
+        {
+            return Probe(slug, (built, fx, text) =>
+            {
+                foreach (var renderer in built.GetComponentsInChildren<Renderer>(true))
+                {
+                    text.Append(AnimationUtility.CalculateTransformPath(renderer.transform, built.transform) + " [" + renderer.GetType().Name + "] " +
+                                string.Join(", ", renderer.sharedMaterials.Select(material => material == null ? "null" : material.name)));
+                    if (renderer is SkinnedMeshRenderer skin)
+                    {
+                        var matching = skin.bones.Where(bone => bone != null)
+                            .Select(bone => AnimationUtility.CalculateTransformPath(bone, built.transform))
+                            .Where(path => path.Contains(fragment)).ToList();
+                        text.Append("  root " + (skin.rootBone == null ? "none" : skin.rootBone.name) + "  bounds " + skin.localBounds.size +
+                                    "  bones " + skin.bones.Length + ", " + matching.Count + " matching" +
+                                    (matching.Count > 0 ? " (" + string.Join("; ", matching.Take(4)) + ")" : ""));
+                    }
+
+                    text.AppendLine();
+                }
+            });
+        }
+
         /// <returns>Every object in the built variant whose name contains <paramref name="fragment"/>, with its scale and components.</returns>
         public static string Objects(string slug, string fragment)
         {

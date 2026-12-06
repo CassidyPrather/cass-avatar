@@ -608,6 +608,7 @@ Material:
     - _WirenookAccent: 0
     - _WirenookAccentGlitch: 0
     - _WirenookGlitch: 0
+    - _WirenookHologram: 0
     - _WirenookPartsSway: 0
     - _WirenookScreen: 0
     - _WirenookScreenTile: -1
