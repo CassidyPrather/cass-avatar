@@ -1166,3 +1166,76 @@ notes, and what each turned out to be:
   pedestals could not be clicked. An Udon world's pedestal only shows
   its avatar; the SDK's sample adds a collider and a program that
   changes the player into it. Every pedestal has both now.
+
+### 2026-12-06: a night of notes, worked through unattended
+
+Twelve notes from an evening in a client, taken while their owner slept,
+with leave to commit, push and upload. What each turned out to be:
+
+- **A chest set down was not there for someone who loaded late.** Two
+  things had to hold for a late arrival to be shown anything and both
+  were wrong: the placer's bounds waited for the animator to grow them,
+  and a client does not run an animator none of whose renderers is in
+  view, so far from the world's origin it never ran; and the round read
+  out every slot in turn, so what was out could be a whole turn away.
+  The bounds are whole from the moment the avatar loads, and the round
+  reads out only what is on show. The cause is a reading of the symptom,
+  not a reproduction (`modules/world-sync`'s README says which half is
+  certain).
+- **"Gate left" stood off the spot it was aimed at, and the gate was
+  jagged.** The posts turned with the hand; the lattice between two of
+  them only lies straight while both are turned alike. Posts keep the
+  world's axes now (`Hold(..., upright: true)`).
+- **The stepladder** stands under the lower foot, and under the hips of
+  someone sitting with trackers on. The first build of it read fourteen
+  local contacts where it had read two, and the three variants that
+  carry it beside other contacts failed their Android and iOS checks
+  with twenty-six, where past sixteen every dynamic is taken off. That
+  was found by the full verification at the end of the night, hours
+  after the commit: the feature's own check had passed, and nothing ran
+  the avatars that carry it on the platforms it broke. A feature that
+  adds components is not checked until a variant that carries it has
+  been verified on every platform it is built for.
+- **"Block obnoxious effects" left a friend's avatar in colour.** The
+  cover spared any pixel carrying two stencil bits, for the pause's dark
+  and the cards; lilToon materials that write the stencil carried them
+  too. Reproduced in the editor (all of a red lilToon quad left, then
+  0.07 of it). The cover now tests no stencil and is drawn second to
+  last by sorting order, with the dark and the cards after it. That a
+  client keeps an avatar renderer's sorting order is reasoned from the
+  built avatar, not seen.
+- **Akane's head and short hair replaced the Henge face**, recoloured,
+  without the dog ears, credited. With her hair whole `cass-shuffle`
+  passed 70,000 triangles; the full level thins it to 88 in 100. All 124
+  shape keys are there; a few are weak (cheek puff, nose sneer, the jaw
+  forward and back).
+- **Masks** are whole plates with eyes and mouths painted in pixels, and
+  a spectre's mask keeps them (black paint takes no light).
+- **The robot has boosters** at its ankles, and **every avatar flies**
+  with flight on, the meta figure on VRChat's own locomotion.
+- **Calabi–Yau manifolds**: `CalabiYau` in `net.wirenook.assets`, and
+  `wirenook-manifolds` to set three down.
+- **"meta-" is gone from five slugs.** A slug is a file name and a name
+  on VRChat; the avatar is the id in the variant prefab, which `git mv`
+  keeps. No avatar was orphaned by it.
+- **Obsolete avatars**: `scripts/cass.sh obsolete` asks VRChat about
+  each deprecated variant. Three are still up.
+- **Running out of synced bits** has a rule (the README, "How much a
+  variant carries"): features take turns on the bus; places do not get
+  coarser.
+
+About the working of it:
+
+- **The SDK asks for the rights agreement once per avatar per editor
+  session, in a window that stops everything.** The owner certified in
+  writing beforehand, for that night's uploads, and the certification was
+  sent for each avatar id through the SDK's own call from a helper that
+  was deleted afterwards. It is not kept as a tool: without the owner's
+  word on the night, `CASS_UNATTENDED` passes a variant over, as before.
+- **A heredoc in this shell eats a doubled backslash** even with a quoted
+  delimiter: a C# `'\n'` written through one arrived as a line break in
+  the middle of a string. Text with escapes goes in with the editor's
+  own tool or from a script file.
+- **A background agent's worktree with submodules in it** is not removed
+  by `git worktree remove` without `--force`; look inside its submodules
+  for commits of their own first.
