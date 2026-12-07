@@ -1,5 +1,5 @@
 {
-  "$comment": "How big the figure is, in metres. The model build scales the assembled body and head so the top of the skull is at `height`, barefoot, and stands the figure `bootHeelHeight` above the ground, which is the thickness of the boots' soles. Limb lengths and every other proportion are the body base's own; the head is the face's own size times HEAD_SCALE in blender/scripts/build_cass.py.",
+  "$comment": "How big the figure is, in metres. The model build scales the assembled body and head so the top of the head as it is dressed, the skull that the hat, the ears and the long hair are fitted to and about where the top of the hair is, is at `height`, barefoot, and stands the figure `bootHeelHeight` above the ground, which is the thickness of the boots' soles. The face's own skull is smaller and ends lower, under the hair. Limb lengths and every other proportion are the body base's own; the head is the face's own size times HEAD_SCALE in blender/scripts/build_cass.py, and the dressed skull is WORN_SCALE and CROWN_RISE there.",
   "height": 1.778,
   "bootHeelHeight": 0.03
 }

@@ -8,9 +8,9 @@ handful of spec files, the optimising happens at build time on a throwaway
 copy, and uploads fill in their own metadata.
 
 The model is a kitbash, and is itself generated: a CC0 body base
-(SiroinoSotai) and a CC0 face (HENGE's Mizunashi Hiyori), with the hair,
-rabbit ears, tail and outfit modelled in code around them. See
-[Credits](#credits).
+(SiroinoSotai) and the face and hair of a CC0 avatar made on that base
+(Akayama Minto's Akane), recoloured, with the long hair, rabbit ears, tail
+and outfit modelled in code around them. See [Credits](#credits).
 
 ## How it fits together
 
@@ -204,9 +204,8 @@ that repeats every two centimetres, and each of the skirt's faces is laid on
 it at one scale.
 
 A second texture with the same layout, `Textures/cass-atlas-normal.png`,
-carries the face's and the body base's own normal maps and is flat
-elsewhere. Both sources are meant to be shaded through them: without the
-face's, toon shadow creases around the mouth.
+carries the body base's own normal map and is flat elsewhere. The face has
+none: its source ships no normal map, and its region of the atlas is flat.
 
 Detail that a texture would carry is geometry instead: stitching, seams,
 pockets, belt loops, lacing and trims are thin strips and patches laid a
@@ -1137,7 +1136,7 @@ it on 2026-11-28 (finding the differences subtle), and every variant of
 `scripts/cass.sh upload <slug>` builds the variant and sends it with:
 
 - the **name** and **description** from the variant's upload profile; the
-  description credits the body base and the face by name and author;
+  description credits the body base and the face and hair by name and author;
 - the tags **`ai`** and **`agplv3`**, plus a tag for each feature the
   variant actually contains, highest priority first, within VRChat's limit
   of ten (VRChat lower-cases tags and stores them as `author_tag_*`);
@@ -1314,7 +1313,7 @@ What that costs on Android and iOS:
 what the lite level shows at rest has to be paid for there; that is what
 keeps the vest off mobile. What rests hidden (the shorts, the long hair) or
 is marked as too much for mobile (the vest) is cut out of the mobile build
-and costs it nothing. The face is 8,500 of them, because
+and costs it nothing. The face is 3,800 of them, because
 it is the same mesh at both levels; the stitched details are left out of
 the lite level altogether, as are the folded edges of the waistband,
 hems and collar.
@@ -1869,10 +1868,11 @@ Not checked, because only the client can:
 Known gaps:
 
 - The model is a fourth pass, modelled by script and judged from renders
-  and one round of notes from wearing the first. The face is a stand-in
-  from another avatar, and its expressions are mild; a search for
-  licence-compatible alternatives found candidates and tried none (see the
-  post-mortem). There are no socks. Garment openings are hollow and rely on
+  and one round of notes from wearing the first. The face and the short hair
+  are another avatar's, recoloured, and the head is the size its author
+  drew it for this body base. The tracking shapes its author did not make
+  are put together from the ones it has; of those the cheek puff, the nose
+  sneer and the jaw's thrust are faint. There are no socks. Garment openings are hollow and rely on
   the double-sided material.
 - With the sweater off and neither the shorts nor the skirt on, the body
   is bare: the base is a smooth doll body with no underwear layer. The
@@ -1894,12 +1894,13 @@ Known gaps:
 - The sweater's collar stands a little, and a twist wrinkles its front.
 - The ears clip the hat's brim when a pose or physics bends them far;
   they have holes to stand in, not room to move.
-- Under the chin, the face texture's painted shadow is stretched where the
-  head's neck meets the body's, which was made a third thicker than the
-  body base's own.
+- The head has no neck of its own: the body's neck goes up into an opening
+  under the jaw. The face texture's shadow under the jaw ends there, and
+  the neck below it is the plain skin colour.
 - The hair is fitted under the hat, so with the hat switched off it is a
-  little flattened where the hat sits, and the top edge of its lengths
-  shows as a faint line round the head.
+  little flattened where the hat sits. With the long hair on, the cut
+  where the short hair's lengths were shows as a hem across the back of
+  the head.
 - Nothing fades or dithers out as a viewer comes close; lilToon's Clipping
   Canceller pushes near geometry back instead.
 - The nap is baked on a generic rig and retargeted, not fitted to this
@@ -1998,10 +1999,10 @@ respects. (This exception also in `LICENSE_ADDENDUM`.)
 ## Credits
 
 The body is [SiroinoSotai](https://siroinoworks.booth.pm/items/8268676) by
-しろいの (Siroino Works), and the face is from
-[水無ひより / Mizunashi Hiyori](https://booth.pm/en/items/6120660) by
-ひみこ / HENGE. Both are CC0. Neither author was involved in or endorses
-this avatar.
+しろいの (Siroino Works), and the face and the short hair are from
+[茜犬 -Akane-](https://minto-akayama.booth.pm/items/8861598) by
+赤山みんと (Akayama Minto), which is itself made on SiroinoSotai. Both are
+CC0. Neither author was involved in or endorses this avatar.
 
 The outfit shuffle notices when it is not being drawn by the method of VRLabs'
 [IsRendering Detection](https://github.com/VRLabs/IsRendering-Detection) (MIT), and the world frame of
