@@ -11,8 +11,8 @@ It is built at two fidelity levels from the same generator, on one skeleton:
 
 | Level | File | Export | Body mesh | Triangles |
 | --- | --- | --- | --- | --- |
-| `full` | `cass.blend` | `cass.fbx` | SiroinoSotai PC (16.7k) | about 58,700, of which 13,300 are on tiles hidden at rest |
-| `lite` | `cass-lite.blend` | `cass-lite.fbx` | SiroinoSotai Mobile (3.5k) | about 16,300 shown at rest and 2,500 hidden |
+| `full` | `cass.blend` | `cass.fbx` | SiroinoSotai PC (16.7k) | about 61,800, of which 9,300 are on tiles hidden at rest |
+| `lite` | `cass-lite.blend` | `cass-lite.fbx` | SiroinoSotai Mobile (3.5k) | about 13,900 shown at rest and 3,400 hidden |
 
 Both have the same objects, bones, shape keys and UV tiles, which is what
 lets Unity exchange one for the other at build time. The garments cut from
@@ -55,7 +55,7 @@ wardrobes; `Hair` differs by where its long lengths hang clear of the top.
 
 | Path | Purpose |
 | --- | --- |
-| `cass.blend`, `cass-lite.blend` | The model at each level. One collection, `Export`, holds what is exported; `Guides` holds the hair's guide curves for reference. |
+| `cass.blend`, `cass-lite.blend` | The model at each level. One collection, `Export`, holds what is exported. |
 | `sources/` | The trimmed third-party assets the build starts from (see below). |
 | `scripts/intake.py` | Trims the downloaded source archives into `sources/`. |
 | `scripts/build_cass.py` | Builds a level from `sources/` and the modules in `scripts/kitbash/`. |
@@ -69,13 +69,13 @@ wardrobes; `Hair` differs by where its long lengths hang clear of the top.
 | Module | What it makes |
 | --- | --- |
 | `kitbash/body.py` | The skin below the neck, with the size preset baked in and each face tagged with its body segment. |
-| `kitbash/face.py` | The head: fitted to the body's neck, re-keyed to the spec's shape key names. |
+| `kitbash/face.py` | The head: its parts told apart, set on the body's head joint, re-keyed to the spec's shape key names. |
 | `kitbash/decals.py` | Blush strokes, tears and the scribbled eyes, as geometry on the face. |
 | `kitbash/atlas.py` | The texture, `Textures/cass-atlas.png` (the painted face, the palette and a patch of gingham), and its normal map. |
 | `kitbash/rig.py` | The armature: the body base's skeleton under the spec's names, plus added bones. |
 | `kitbash/shell.py`, `garments.py` | Sweater, shorts and vest cut from the body's own mesh; boots lofted around the leg; the skirt lofted round the hips, with its dark lining and the bones it hangs on; the neckerchief. |
 | `kitbash/detail.py` | Stitching, seams, pockets and trims laid onto finished parts as geometry. |
-| `kitbash/sweep.py`, `hair.py`, `extras.py`, `hat.py` | Swept strands; the hair in two lengths; ears and tail; the hat. |
+| `kitbash/sweep.py`, `hair.py`, `extras.py`, `hat.py` | Swept strands; the hair, Akane's short and the long modelled under it; ears and tail; the hat. |
 | `kitbash/stamp.py` | Marks a `.blend` as generator output and detects hand edits. |
 
 ## Commands
@@ -137,17 +137,22 @@ in the model.
 Both are CC0 and credited in `CREDITS.md`. The downloads are kept out of
 the repository (`ref/*.zip` is ignored); `intake.py` extracts only what the
 build needs into `sources/`, which is committed, so a clone builds without
-them.
+them. Akane is taken from its FBX, which carries no scripts; of the
+character, only the head and the hair are taken: its dog ears and tail,
+its body (the same base as this one), its clothes and its other textures
+stay behind.
 
 | File | From | Used for |
 | --- | --- | --- |
 | `sources/siroino-body.blend` | SiroinoSotai 1.0, both FBX files | The body at both levels, its weights and its skeleton. |
-| `sources/henge-face.blend` | Mizunashi Hiyori, `CC0_FBX/mizunashi2024.fbx`, face mesh only | The head, its weights and its 122 shape keys. |
-| `sources/henge-face.png`, `henge-face-normal.png` | Mizunashi Hiyori, `CC0_Textures/` face albedo and normal map | The painted part of the atlas, and of its normal map. |
+| `sources/akane-face.blend` | Akane ver1.0, `FBX/PC_akane.fbx`, the head mesh only | The head, its weights and its 267 shape keys. |
+| `sources/akane-face.png` | Akane ver1.0, `TEX/EX3_Body1.png` | The painted part of the atlas. (Akane has no face normal map.) |
+| `sources/akane-hair.blend` | Akane ver1.0, `FBX/PC_akane.fbx`, the four hair meshes (front, side, back, the tuft on top) | The short hair, and which of it swings. |
 | `sources/siroino-normal-full.png`, `siroino-normal-lite.png` | SiroinoSotai 1.0, the 1k normal map of each level | The body's part of the normal atlas. |
 
 To take a new version of either, replace the archive in `ref/` and run
-`blender -b --factory-startup --python blender/scripts/intake.py`.
+`blender -b --factory-startup --python blender/scripts/intake.py`
+(`-- --only akane --akane FOLDER-OR-ZIP` takes one of them, from anywhere).
 
 What the build changes about them:
 
@@ -158,18 +163,28 @@ What the build changes about them:
   zones and the pieces garments are cut from. Its breast bones are folded
   into the chest. It keeps its own UVs, moved into a skin-coloured region
   of the atlas, so that its normal map applies.
-- **Head.** Scaled by 1.15 and seated just below the body's head joint. Its
-  neck is far thicker than the body's, so the stub is drawn in and the top
-  of the body's neck flared until they meet; the head's open loop is then
-  set down onto the body's neck vertex by vertex, and the body's neck
-  carries on up inside the head. The expression overlays that need a transparent
-  material (manga marks, tear and blush cards) are deleted, and the scalp
-  under the hair is removed. The source's pink eyes are recoloured blue and
-  its lashes and brows brown in the atlas; heart and star pupils are drawn
-  there rather than taken from the source.
-- **Figure.** Body and head together are scaled so the top of the skull is
-  at `height` in `Spec/proportions.json`, standing `bootHeelHeight` above
-  the ground for the boot soles.
+- **Head.** Akane was made on this body base at 1.1 times its size, so the
+  head is scaled by 1 / 1.1 (`HEAD_SCALE`) and set joint on joint: it is
+  the size and in the place its author drew it for this neck. It has no
+  neck of its own, only an opening under the jaw, and the top of the
+  body's neck is led straight up into that (`body.lead_neck`) after the
+  garments are cut. The parts of the mesh are told apart by which of the
+  source's shape keys move them (`PIECES` in `face.py`). The human ears,
+  the blush and pallor cards and the joke eyes nothing here uses are
+  deleted; the cap of scalp goes to the hair. The source's red eyes are
+  recoloured blue and its lashes and brows brown in the atlas; its heart
+  and star pupils, its highlights and its crossed eyes are flat-coloured
+  from the palette.
+- **Head-wear.** The face is small and Akane's hair stands well off it.
+  The hat, the rabbit ears and the long hair are fitted to a larger skull
+  that is not in the model: the same head at `WORN_SCALE`, its top
+  `CROWN_RISE` above the head joint. That is where the head they were
+  made for was.
+- **Figure.** Body and head together are scaled so that the top of that
+  larger skull, which is about where the top of the hair is, is at
+  `height` in `Spec/proportions.json`, standing `bootHeelHeight` above
+  the ground for the boot soles. The face's own skull ends about 8 cm
+  lower, under the hair.
 
 The other body-size and nail shape keys of the base are not carried over.
 A garment made here fits the baked shape only.
@@ -188,7 +203,7 @@ The generator is deterministic: it uses no randomness, so the same sources
 and Spec files give the same model.
 
 To change how something looks, the numbers are at the top of its module:
-the hairstyle is the `FRINGE` guides and the `LENGTHS` table in `hair.py`,
+the long hair is the `LENGTHS` table in `hair.py` and how the short hair is coloured, thinned and cut is the `SOURCE_` constants there,
 the ears and tail are the guides and profiles in `extras.py`, the hat's
 dimensions are in `hat.py`, and each garment's cut and its stitched details
 are its function in `garments.py`, under the constants named for it
@@ -239,10 +254,12 @@ the skirt and the vest (`PARTS` in `build_cass.py`).
   - `Ear1` to `Ear3` (both sides), `Tail1`, `Tail2`: physics chains that
     the gesture poses also turn.
   - `HairRoot` and four chains under it, `HairSide1` to `3` and `HairBack1`
-    to `4` on each side: one PhysBone on the root swings all four. The short
-    hair ends on the second bone of each chain; the long hair uses them
-    all, the side chains for what falls forward over the chest and the back
-    chains for what hangs down the back.
+    to `4` on each side: one PhysBone on the root swings all four. Of the
+    short hair, what its own skeleton lets swing (the back and the long
+    locks beside the face) ends on the third bone of each chain, and the
+    fringe, the crown and the tuft follow the head; the long hair uses
+    them all, the side chains for what falls forward over the chest and
+    the back chains for what hangs down the back.
   - `SkirtRoot` under the hips, and five chains of three under it on each
     side: `SkirtFront` and `SkirtThigh` in front of the leg, then
     `SkirtSide`, `SkirtRear` and `SkirtBack` round to behind it
@@ -258,9 +275,10 @@ the skirt and the vest (`PARTS` in `build_cass.py`).
 - The `Eye.L` / `Eye.R` bones sit deep inside the head, not behind the eyes:
   the irises are shells that slide across the eye whites when the bone
   turns. They point up with Z forward, so in Unity a turn about X is the
-  gaze going up or down and about Y sideways. The irises stay inside the
-  eye opening out to about 11 degrees sideways; Unity uses 10 sideways,
-  8 up and 10 down.
+  gaze going up or down and about Y sideways. They are behind the
+  middle of each iris (`EYE_DEPTH` in `face.py`), not where the source has
+  its eye bones, which are at the front of the eyes. The irises stay inside the eye opening at the
+  angles Unity uses: 10 sideways, 8 up and 10 down.
 
 ### Meshes
 
@@ -310,17 +328,17 @@ checked):
 
 | Faces | Tile |
 | --- | --- |
-| Head, neck, collarbones and shoulder tops (`Chest_01`, `Shoulder`), wrists, hands, the hair's cap, fringe and the locks in front of the ears, ears, tail, blush and tear marks | `always` |
+| Head, neck, collarbones and shoulder tops (`Chest_01`, `Shoulder`), wrists, hands, the short hair's scalp, fringe, crown, tuft and the locks beside the face, ears, tail, blush and tear marks | `always` |
 | Skin of the chest and waist (segments `Chest_02`, `Spine`) | `body.torso` |
 | Skin from the upper arms to the forearms (`UpperArm` to `LowerArm`) | `body.arms` |
 | Skin of the pelvis (`Hips`) | `body.hips` |
 | Skin from the top of the thigh to mid-calf (`UpperLeg_01` to `LowerLeg_01`) | `body.legs` |
 | Skin from mid-calf down (`LowerLeg_02`, `Foot`, `Toe`) | `body.feet` |
-| Irises, highlights, heart and star pupils | `face.eyes` |
+| Irises, highlights, heart and star pupils, the round and the crossed eyes | `face.eyes` |
 | Scribbled eyes | `face.eyes_scribble` |
 | Sweater, shorts, boots, hat | `outfit.default.top`, `.bottom`, `.shoes`, `.hat` |
-| The hair's lengths to the shoulders | `hair.short` |
-| The hair's lengths to the middle of the back (hidden at rest; instead of `hair.short`) | `hair.long` |
+| The lengths of the short hair: its back, below the mouth | `hair.short` |
+| The long hair, which comes out from under the short hair to the middle of the back (hidden at rest; instead of `hair.short`) | `hair.long` |
 | Tiered gingham skirt and its dark lining (hidden at rest; instead of `outfit.default.bottom`) | `outfit.skirt.bottom` |
 | Suede vest and neckerchief (hidden at rest; over `outfit.default.top`) | `outfit.vest.layer` |
 
@@ -356,12 +374,13 @@ renders.
 - `Left` and `Right` in a key name are the character's left (+X) and right.
 - None of the source face's key names are exported. `RECIPES` in
   `kitbash/face.py` rebuilds each spec name as a weighted sum of source
-  keys, optionally limited to one side of the face or to one lip. Most
-  tracking keys are the source's ARKit shape of the same meaning; the
-  split ones (`LipFunnelUpperLeft` and the like) are one source shape
-  masked four ways, and the nose sneers are approximated from the upper lip
-  and cheek, because the source has no nose shapes. To swap the face,
-  write a new table.
+  keys, optionally limited to one side of the face or to one lip. The
+  visemes and nearly all the MMD keys are the source's own shapes of the
+  same meaning. The source has no tracking shapes: those are put together
+  from its expression keys and its mouth and eyebrow sliders, the split
+  ones (`LipFunnelUpperLeft` and the like) being one source shape masked
+  four ways, and a few are computed (the pupil sizes, the cheek puff, the
+  jaw's thrust). To swap the face, write a new table.
 - `MouthClosed` follows the ARKit convention: it is the difference between
   "jaw open" and "jaw open with sealed lips", so on its own it pushes the
   lower lip through the upper one.
