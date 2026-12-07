@@ -350,6 +350,21 @@ def main():
         views = {"front": (FULL, (0, -1, 0.03), 2.0), "three-quarter": (FULL, (-0.62, -1, 0.22), 2.0)}
         close("far", views, 2, tile=(200, 200), enlarge=4)
         close("farther", views, 2, tile=(100, 100), enlarge=8)
+        if look:
+            # Every mask the look carries at those two distances, the hood alone: the same pixels to
+            # the metre as the two sheets above. What is left of a painted face at ten metres, and at twenty.
+            paths = []
+            for mask in meta_spec.MASKS:
+                WORN["mask"] = mask
+                for name, pixels, enlarge in (("far", 42, 8), ("farther", 21, 16)):
+                    aim(camera, (0, 0, 1.58), (0, -1, 0.03), 0.42)
+                    path = out / "tiles" / f"masks-{name}{suffix}-{mask}.png"
+                    render(scene, path, (pixels, pixels))
+                    small = read_png(path)
+                    bot_geo.write_png(path, np.repeat(np.repeat(small, enlarge, axis=0), enlarge, axis=1))
+                    paths.append(path)
+            WORN["mask"] = meta_model.RESTS.get(look)
+            sheet(paths, 4, out / f"masks-far{suffix}.png")
     if wanted("point"):
         pose_point(armature)
         close("point", {"outside": (FULL, (-1, -0.75, 0.25), 2.0), "side": (FULL, (-1, -0.1, 0.03), 2.0),

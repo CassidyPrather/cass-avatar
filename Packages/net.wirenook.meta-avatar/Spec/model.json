@@ -95,15 +95,15 @@
   "looks": {
     "comedy": {
       "model": "BlenderExports/meta-comedy.fbx",
-      "triangles": 4036,
-      "vertices": 2390,
+      "triangles": 2168,
+      "vertices": 1269,
       "rests": "comedy",
       "mantle": true
     },
     "tragedy": {
       "model": "BlenderExports/meta-tragedy.fbx",
-      "triangles": 3940,
-      "vertices": 2340,
+      "triangles": 2072,
+      "vertices": 1219,
       "rests": "tragedy",
       "mantle": false
     }

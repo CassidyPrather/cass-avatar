@@ -14,11 +14,11 @@ the cass avatar's humanoid bone names.
 | | |
 | --- | --- |
 | Mesh | `Body`, one skinned mesh with one material, `meta` |
-| Triangles | 1,878 (limit 5,000); 4,036 in the look `comedy`, with its eight masks |
-| Vertices | 1,003 in Blender; 1,170 and 1,100 |
+| Triangles | 1,878 (limit 5,000); 2,168 in the look `comedy`, with its eight masks, and 2,072 in `tragedy` |
+| Vertices | 1,003 in Blender; 1,269 and 1,219 in the looks |
 | Bones | 65 (limit 75): 51 humanoid, `HeadVisual`, 4 that only sway, and 9 for the masks |
 | Shape keys | none |
-| Textures | `meta-atlas.png`, `meta-atlas-emission.png`, `meta-atlas-tint.png`, 256 x 256, for point filtering; 148 rows are used |
+| Textures | `meta-atlas.png`, `meta-atlas-emission.png`, `meta-atlas-tint.png`, 256 x 256, for point filtering; 162 rows are used |
 | Height | 1.75 m to the top of the hood; the view position is at 1.59 m |
 
 ## Commands
@@ -41,7 +41,9 @@ Each exits non-zero on any error. `build_meta.py --force` overwrites a
 `arms`, `hues`); `--tag=-before` adds a suffix to their names, to keep a
 sheet from before a change, and `--look` adds the look's name. `far` is the
 figure as tall on the screen as it is at ten metres and at twenty, each
-pixel drawn large: what a look has to be told apart by. `META_PACKAGE=dist/staging` in the environment sends everything
+pixel drawn large: what a look has to be told apart by; for a look it
+also draws `masks-far`, every mask in the hood at those two sizes, side
+by side. `META_PACKAGE=dist/staging` in the environment sends everything
 the build and the export write under the package to that folder instead,
 for work in progress while Unity is busy or must not see it; a `.blend`
 built that way refers to the textures there (`--output` and `--blend`
@@ -162,30 +164,49 @@ one at a time and swaps them as the wearer's hands make cass's gestures
 them all away (Presence ▸ Mask in the menu); a look rests in the mask it is named for (`meta_model.RESTS`).
 The plain figure has the bones and nothing on them.
 
-A mask is a thin bowed plate with the eyes and the mouth **cut out**, so
-that the dark of the hood shows through. Cut and not painted because a
-spectre is drawn in one colour (and on a phone as a flat glow), and there
-the holes are all that is left of a face. Each is given as its left half:
-an outline, the holes, and the heights and columns where the plate folds;
-the picture is one island, a texel to a pixel seen from in front. A mask
-whose halves differ (the wink) gives its right half's holes and picture
-as well, and the two halves share every height they turn a corner at, so
-the middle seam meets point for point. A hole may run out of the top of
-the plate (the notch between the fury's horns), and three holes can make
-a heart: its lower part, and a lobe either side with plate rising between.
+A mask is a thin bowed plate, and whole: nothing is cut out of it. Its
+eyes and its mouth are **painted on it as holes**, in pixels, as
+everything small on this figure is painted and not modelled. A hole is
+the black of the hood's back, which is what showed through one that was
+cut. Along the lower edge of a hole that has room for it (an open mouth,
+a round eye) a pixel is the hood's cloth in the dark instead, as if a
+little light fell in from above; a small or thin hole (an arched eye, a
+heart, a slit) is left black, because the shade would eat its shape. An
+eye that is lit round its edge has that edge painted in the signature
+colour, glowing, so it turns with the wearer's hue like the trim.
+
+Each mask is given as its left half: an outline, the columns where the
+plate folds so that it bows, and its picture, rows of characters with a
+texel to each, a pixel seen from in front (`meta_model.PICTURE` has the
+characters every mask shares; a mask adds its own colours). The picture
+is one island. A mask whose halves differ (the wink) gives a second
+picture for its right half, on an island of its own; the plate is the
+same on both sides. The top edge of an outline may come back down to the
+middle (`crown`: the notch between the fury's horns), which is the
+plate's edge and not a hole. The plate is one flat quad to a strip
+between two folds, triangles from there out to the corners of the
+outline, and four faces for the nose: 34 to 40 triangles a mask.
+
+Until 2026-12-06 the eyes and the mouths were cut through the plate, at
+about 270 triangles a mask. What the cuts were for is lost with them: a
+spectre is drawn in one colour without its texture (and on a phone as a
+flat glow), so a spectre's mask is now a blank plate in its outline, and
+which mask it is can be told only as far as the outlines differ (round,
+long, horned, pointed). Giving a spectre its face back would be the
+spectre's shader's to do, from the texture.
 
 | Mask | Shown by | What it is |
 | --- | --- | --- |
 | `comedy` | happy, excited, hungry | The laughing one: round and wide, ivory, arched eyes lit round their edges in the signature colour, a broad open crescent of a mouth, brass brows and lips, a jewel on the forehead. |
 | `tragedy` | sad, sleepy sad | The weeping one: long and narrow, pale and cold, eyes drooping to the outside, a tear in the signature colour under each, the mouth drawn down. |
 | `serene` | sleepy happy, sleepy content | Mint, a long calm oval, its eyes shut and drooping outward, a small closed smile, a crescent moon on the brow. |
-| `fury` | angry | Red and angular, horned, its eyes slanting down to the middle and lit warm, a snarl with fangs. |
+| `fury` | angry | Red and angular, horned, its eyes slanting down to the middle and lit warm, a snarl with a white fang either side. |
 | `fright` | afraid, flummoxed | Yellow and round, its eyes wide and round, a round O of a mouth, brows wavering, a drop of sweat. |
 | `sly` | smug | Lavender with a pointed chin, its eyes half shut under level lids, a long thin smile. |
-| `adoring` | heart eyes | Pink, its eyes cut as hearts edged in the signature colour, a round of colour on each cheek. |
+| `adoring` | heart eyes | Pink, its eyes hearts edged in the signature colour, a round of colour on each cheek. |
 | `wink` | wink, either | Sky blue, its left eye open and round, its right shut under a pressed brow, a star on that cheek. |
 
-The masks add 2,158 triangles to a look (4,036 in all for `comedy`).
+The masks add 290 triangles to a look (2,168 in all for `comedy`).
 
 | Look | Rests in | Else |
 | --- | --- | --- |
