@@ -1,31 +1,34 @@
 """The cowboy hat: a crown pinched at the front and creased along the top, and a wide brim rolled up at the sides.
 
-It is drawn a size too big, as head-wear on this kind of character is. The
-ears root outside the crown and pass up through the brim, which has a hole
-cut for each one. At the full level the brim has an underside of its own, a
-bound edge and a line of stitching, and the band carries a buckle; at lite
-the brim is a single sheet. The hat follows the head rigidly.
+It is drawn a size too big, as head-wear on this kind of character is, and
+sits down over the top of the hair: the band is about where the hair starts
+to round over, and the crown is wide enough to hold what is above that. It
+has no holes for the ears. They root under the crown, and while the hat is
+worn they are held out of its way by poses of their own (Spec/gestures.json,
+`posesWhile`); nobody looks for the hole an ear came through. At the full
+level the brim has an underside of its own, a bound edge and a line of
+stitching, and the band carries a buckle; at lite the brim is a single
+sheet. The hat follows the head rigidly.
 """
 
 import math
 
 import numpy as np
 
-from . import common, extras, hair
+from . import common, hair
 
 # Where the brim meets the crown, from the skull's centre, and how far the hat tips back.
-SEAT = np.array((0.0, 0.020, 0.112))
+SEAT = np.array((0.0, 0.004, 0.062))
 TILT = math.radians(11.0)
-CROWN = (0.104, 0.124)          # half-width, half-depth at the band
-CROWN_HEIGHT = 0.156
+CROWN = (0.128, 0.134)          # half-width, half-depth at the band
+CROWN_HEIGHT = 0.186
 CROWN_PINCH = 0.44              # how much narrower the top of the crown is at the front
-CROWN_DIP = 0.026               # how far the ends of the crease sit below the ridges beside it
+CROWN_DIP = 0.018               # how far the ends of the crease sit below the ridges beside it
 BAND_HEIGHT = 0.026
-BRIM = (0.285, 0.262)           # half-width, half-depth at the edge
+BRIM = (0.305, 0.280)           # half-width, half-depth at the edge
 BRIM_CURL = 0.096               # how high the sides of the brim roll up
 BRIM_DROOP = 0.020              # how far the front and back dip
 BRIM_THICKNESS = 0.006
-EAR_HOLE = 0.036
 
 
 def _place(local, centre):
@@ -61,11 +64,14 @@ def tuck(points, centre):
         angle = math.atan2(x, -y)
         crown = math.hypot(x / w, y / d)
         if crown < 1.0:
-            # Inside the crown's footprint: fine below the band, drawn in above it.
-            limit = 0.80 - 0.16 * max(0.0, math.cos(angle)) * min(1.0, max(0.0, z) / (CROWN_HEIGHT * 0.6))
+            # Inside the crown's footprint: fine below the band, drawn in above it to just inside
+            # the crown's wall, which leans in as it rises and is pinched at the front.
+            rise = min(1.0, max(0.0, z) / CROWN_HEIGHT)
+            limit = 0.93 - 0.16 * rise - 0.16 * max(0.0, math.cos(angle)) * min(1.0, rise / 0.6)
             if z > -0.004 and crown > limit:
                 x, y = x * limit / crown, y * limit / crown
-            z = min(z, CROWN_HEIGHT * 0.70)
+            # The crease along the top is the lowest the crown's lid comes.
+            z = min(z, CROWN_HEIGHT * 0.72)
         elif math.hypot(x / BRIM[0], y / BRIM[1]) < 1.03:
             low, high = 0.0, 1.0
             for _ in range(14):
@@ -123,7 +129,6 @@ def build_hat(ctx):
     def lift(q):
         return lambda angle: _brim_lift(q, angle)
 
-    first_face = len(part.faces)
     top = [crown[0][0]]
     for step in range(1, steps + 1):
         q = step / steps
@@ -140,34 +145,6 @@ def build_hat(ctx):
                               lambda angle, q=q: lift(q)(angle) - BRIM_THICKNESS))
         part.loft(under, "hat-shade", flip=True)
         part.loft([top[-1], under[-1]], "hat-band")
-    last_face = len(part.faces)
-
-    # Holes for the ears: drop the brim faces an ear passes through, then round the opening.
-    co = np.array(part.co)
-    doomed = set()
-    for point, direction in extras.ear_axes(armature):
-        def off_axis(positions):
-            relative = positions - point
-            return np.linalg.norm(relative - np.outer(relative @ direction, direction), axis=1)
-        rim = set()
-        for index in range(first_face, last_face):
-            corners = list(part.faces[index])
-            centre_of_face = co[corners].mean(axis=0)
-            # Only where the ear actually is: the axis is a line, and it has an other end.
-            if abs((centre_of_face - point) @ direction) > 0.12:
-                continue
-            if off_axis(centre_of_face[None, :])[0] < EAR_HOLE:
-                doomed.add(index)
-                rim.update(corners)
-        for vertex in rim:
-            relative = co[vertex] - point
-            radial = relative - (relative @ direction) * direction
-            distance = np.linalg.norm(radial)
-            if 1e-6 < distance < EAR_HOLE:
-                co[vertex] = co[vertex] + radial / distance * (EAR_HOLE - distance)
-    part.co = [tuple(position) for position in co]
-    for attribute in ("faces", "swatches", "tiles"):
-        setattr(part, attribute, [value for index, value in enumerate(getattr(part, attribute)) if index not in doomed])
 
     if detail >= 1.0:
         # A buckle on the band, front left: a brass frame with the band showing through it.

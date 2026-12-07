@@ -562,6 +562,57 @@ namespace Wirenook.Cass.Tests
         }
 
         [Test]
+        public void RestIsAPoseOfItsOwnUnderAGarmentThatSaysSo()
+        {
+            var layout = Posed();
+            var bones = new[] { "Ear1.L", "Ear1.R", "Ear2.L", "Ear2.R", "Tail1" };
+            layout.PosesWhile["hat"] = new Dictionary<string, Dictionary<string, BoneTurn>>
+            {
+                { "back", new Dictionary<string, BoneTurn>() },
+            };
+            Assert.IsFalse(layout.RestsAnotherWay("hat"));
+            Assert.IsFalse(layout.RestsAnotherWay("scarf"), "a garment the layout says nothing about");
+
+            layout.PosesWhile["hat"][GestureLayout.RestPose] = new Dictionary<string, BoneTurn> { { "Ear1", new BoneTurn { Out = 16 } } };
+            Assert.IsTrue(layout.RestsAnotherWay("hat"));
+            Assert.AreEqual(0, layout.ExpandPose(GestureLayout.RestPose, name => bones.Contains(name)).Count, "nothing is turned at rest without it");
+            var under = layout.ExpandPose(GestureLayout.RestPose, name => bones.Contains(name), "hat");
+            CollectionAssert.AreEquivalent(new[] { "Ear1.L", "Ear1.R" }, under.Keys.ToList());
+            Assert.AreEqual(16f, under["Ear1.R"].Out);
+
+            // Rest under a garment is not a pose that has to exist on its own; a pose may not take its name.
+            var known = new[] { "EyeClosedLeft", "EyeClosedRight", "MouthSmile", "Blush", "BrowDown", "MouthFrown" };
+            Assert.AreEqual(0, layout.Validate(known, new[] { "hat" }).Count);
+            layout.Poses[GestureLayout.RestPose] = new Dictionary<string, BoneTurn>();
+            Assert.AreEqual(1, layout.Validate(known, new[] { "hat" }).Count);
+        }
+
+        [Test]
+        public void AGarmentThatMovesBonesGivesEveryPoseAgain()
+        {
+            var layout = Posed();
+            var bones = new[] { "Ear1.L", "Ear1.R", "Tail1" };
+            var known = new[] { "EyeClosedLeft", "EyeClosedRight", "MouthSmile", "Blush", "BrowDown", "MouthFrown" };
+            layout.MovesWhile["hat"] = new Dictionary<string, BoneShift> { { "Ear1", new BoneShift { Out = 0.06f, Up = -0.04f } } };
+            Assert.IsTrue(layout.RestsAnotherWay("hat"));
+
+            var moves = layout.ExpandMoves("hat", name => bones.Contains(name));
+            CollectionAssert.AreEquivalent(new[] { "Ear1.L", "Ear1.R" }, moves.Keys.ToList());
+            Assert.AreEqual(0.06f, moves["Ear1.L"].Out);
+            Assert.AreEqual(0, layout.ExpandMoves("scarf", name => bones.Contains(name)).Count);
+
+            // "droop" and "back" were made for ears where they grow.
+            Assert.AreEqual(2, layout.Validate(known, new[] { "hat" }).Count);
+            layout.PosesWhile["hat"] = new Dictionary<string, Dictionary<string, BoneTurn>>
+            {
+                { "droop", new Dictionary<string, BoneTurn>() },
+                { "back", new Dictionary<string, BoneTurn>() },
+            };
+            Assert.AreEqual(0, layout.Validate(known, new[] { "hat" }).Count);
+            Assert.AreEqual(1, layout.Validate(known, new string[0]).Count(problem => problem.Contains("moved")), "the tile is not in the layout");
+        }
+
+        [Test]
         public void ValidatesThatAnExpressionsPoseExists()
         {
             var layout = Posed();

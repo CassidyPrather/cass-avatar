@@ -261,12 +261,31 @@ wink. A pose turns the ear and tail bones, given per bone as degrees
 forward, outward and of twist about the avatar's own axes. A layer of its
 own reads both hands (the right hand wins when its expression has a pose),
 so it keeps working in MMD worlds and with a face tracker. The ears bend
-from the base: the first bone takes most of each turn. They pass through
-holes in the hat's brim just above their roots, though, so `posesWhile`
-gives a second set for while the hat is worn, which bends them higher up
-and barely moves the base; the layer follows the hat's switch. Their
-PhysBones swing around whatever pose is held, and may swing furthest at
-the base too.
+from the base: the first bone takes most of each turn. Their PhysBones
+swing around whatever pose is held, and may swing furthest at the base
+too.
+
+**The ears and the hat** (since 2026-12-07). The ears grow on top of the
+head, 9 cm either side of the middle, which is under the hat's crown, and
+the hat has no holes. While it is worn the ears' roots are moved out to
+where the crown meets the brim at the sides (`movesWhile`), as if they had
+been pulled through there, and every pose, rest included, is given a
+second time for ears that stand in that place (`posesWhile`): leaning out
+clear of the crown and held above the brim. A capsule the size of the
+crown (`colliders` in `Spec/skeleton.json`, with a `tile`) is switched on
+with the hat and keeps their physics off it.
+
+The layer does not follow the hat's switch. It follows an animator
+parameter that the clips showing and hiding the hat's tile animate
+(`CassFx.Worn`), so it is true of what each viewer sees: the outfit
+shuffle puts the hat on for one viewer and not the next, over the wearer's
+own switches, and its clips animate the same parameter and the same
+capsule. The cyber wardrobe wears a headset on the hat's tile, which the
+ears are clear of where they grow; its builds lay one more layer over the
+rest that holds the parameter at "not worn" (`plainWardrobes`,
+`CassBuildPlugin.WearPlainly`). `HatCheck.Run` (in `Assets/Validation`)
+runs a built variant's animator in the editor, without play mode, and
+says where the ears' roots are with the hat off, on, and shuffled.
 
 **A hand that is busy makes no face.** A feature that uses a hand's
 gesture as a button says so with a `WirenookHandClaim`
@@ -505,7 +524,7 @@ What it costs, `cass-shuffle` against `cass`, both built for PC:
 | Performance rank | Good | Medium | |
 | Skinned meshes | 2 | 5 | 2 |
 | Material slots | 7 | 11 | 8 |
-| Triangles | 61,710 | 69,639 | 70,000 |
+| Triangles | 61,776 | 69,707 | 70,000 |
 | Bones | 113 | 119 | 150 |
 | Texture memory | 8.3 MB | 8.8 MB | 75 MB |
 | Download (packed here, see below) | 2.91 MB | 3.34 MB | |
@@ -1641,9 +1660,16 @@ in writing beforehand, for that run.
 
 **Their pictures were sent again later that day**, each variant posed
 (see [Variants and uploads](#variants-and-uploads)): the pictures alone, with no build.
-The owner has also asked whether cass's ears should root closer together
-and be fatter; candidates are drawn and nothing is changed
-(`docs/POSTMORTEM.md`, 2026-12-07).
+
+**The ears and the hat were remade on 2026-12-07 and are not uploaded.**
+The ears root closer together and are wider, deeper and rounder, pink all
+the way up the hollow, with a modelled tuft of pale fur at its foot; the
+hat sits down on the hair and has no holes, and the ears are held out of
+its way while it is worn (see "The ears and the hat" under
+[Gestures and face tracking](#gestures-and-face-tracking)). The owner is looking at pictures of it first. Until the cass
+variants go up again, VRChat has the old ears, and so do the pictures
+there. The tables of triangles and ranks below are as of the last upload,
+except the shuffle's.
 
 Before that, every variant went up twice on 2026-11-28: in the morning
 with the notes from the first evening in a client answered (hiding that
@@ -2061,8 +2087,11 @@ Known gaps:
 - Long hair turns rigidly with the head until physics moves it, and has no
   collider to keep it out of the shoulders.
 - The sweater's collar stands a little, and a twist wrinkles its front.
-- The ears clip the hat's brim when a pose or physics bends them far;
-  they have holes to stand in, not room to move.
+- With the hat on, the ears come out of the seam between crown and brim
+  with no hole drawn; from below, the foot of each ear shows under the
+  brim against the hair. The poses under the hat were set from renders
+  and have not been seen in a client, nor has the capsule that keeps the
+  ears' physics off the crown.
 - The head has no neck of its own: the body's neck goes up into an opening
   under the jaw. The face texture's shadow under the jaw ends there, and
   the neck below it is the plain skin colour.

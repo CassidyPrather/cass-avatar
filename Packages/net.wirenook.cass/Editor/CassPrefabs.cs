@@ -194,9 +194,13 @@ namespace Wirenook.Cass.Editor
             var tiles = CassSpec.Tiles();
             foreach (var chain in skeleton.ChainRoots())
             {
-                var colliders = skeleton.CollidersFor(chain.Physics)
-                    .Select(collider => ConfigureCollider(Find(root, collider.Bone), Find(root, collider.To), collider.Radius))
-                    .ToList();
+                var colliders = skeleton.CollidersFor(chain.Physics).Select(collider =>
+                {
+                    var built = ConfigureCollider(root, collider);
+                    // One that stands for a garment rests as the garment does (CassFx.OutfitLayers switches it).
+                    built.enabled = collider.Tile == null || tiles.Get(collider.Tile).Shown;
+                    return built;
+                }).ToList();
                 var bone = ConfigurePhysBone(Find(root, chain.Name), chain.Physics, colliders);
                 // A chain that carries one garment rests as that garment does, and the
                 // FX layer that shows the garment switches it on (CassFx.OutfitLayers).
@@ -572,23 +576,42 @@ namespace Wirenook.Cass.Editor
         }
 
         /// <summary>
-        /// A capsule along a bone, from its joint to the next one, that the
-        /// chains listing it are kept outside of. It pushes nothing else: not
-        /// the avatar's other chains, and not other people's.
+        /// A capsule on a bone that the chains listing it are kept outside
+        /// of: along the bone from its joint to the next one, or between two
+        /// points given from its joint (skeleton.json, `span`). It pushes
+        /// nothing else: not the avatar's other chains, and not other
+        /// people's. A bone carries one.
         /// </summary>
-        private static VRCPhysBoneColliderBase ConfigureCollider(Transform bone, Transform next, float radius)
+        private static VRCPhysBoneColliderBase ConfigureCollider(GameObject avatar, BoneCollider spec)
         {
+            var root = avatar.transform;
+            var bone = Find(avatar, spec.Bone);
+            Vector3 from, until;
+            if (spec.Span == null)
+            {
+                from = Vector3.zero;
+                until = bone.InverseTransformPoint(Find(avatar, spec.To).position);
+            }
+            else
+            {
+                // Unity avatars face +Z with their left at -X.
+                var joint = root.InverseTransformPoint(bone.position);
+                Vector3 Point(float[] p) => bone.InverseTransformPoint(root.TransformPoint(joint + new Vector3(-p[0], p[2], p[1])));
+                from = Point(spec.Span[0]);
+                until = Point(spec.Span[1]);
+            }
+
             var collider = Ensure<VRCPhysBoneCollider>(bone.gameObject);
-            var along = bone.InverseTransformPoint(next.position);
+            var along = until - from;
             collider.rootTransform = bone;
             collider.shapeType = VRCPhysBoneColliderBase.ShapeType.Capsule;
             collider.insideBounds = false;
             collider.bonesAsSpheres = false;
             collider.globalCollision = VRCPhysBoneBase.AdvancedBool.False;
-            collider.radius = radius;
-            // The height counts the round ends, which are centred on the two joints.
-            collider.height = along.magnitude + 2f * radius;
-            collider.position = along * 0.5f;
+            collider.radius = spec.Radius;
+            // The height counts the round ends, which are centred on the two ends.
+            collider.height = along.magnitude + 2f * spec.Radius;
+            collider.position = from + along * 0.5f;
             collider.rotation = Quaternion.FromToRotation(Vector3.up, along);
             return collider;
         }

@@ -179,10 +179,17 @@ What the build changes about them:
   and star pupils, its highlights and its crossed eyes are flat-coloured
   from the palette.
 - **Head-wear.** The face is small and Akane's hair stands well off it.
-  The hat, the rabbit ears and the long hair are fitted to a larger skull
-  that is not in the model: the same head at `WORN_SCALE`, its top
-  `CROWN_RISE` above the head joint. That is where the head they were
-  made for was.
+  The rabbit ears and the long hair are fitted to a larger skull that is
+  not in the model: the same head at `WORN_SCALE`, its top `CROWN_RISE`
+  above the head joint. That is where the head they were made for was.
+  The hat was fitted to it too and floated above Akane's hair; since
+  2026-12-07 it is seated on the hair itself (`SEAT` and `CROWN` in
+  `hat.py`, measured against the hair), with a crown tall enough to hold
+  the curl on top. The ears root under that crown. The hat has no holes
+  for them: Unity moves their roots while it is worn
+  (`Spec/gestures.json`, `movesWhile`), and those numbers, and the
+  capsule in `Spec/skeleton.json` that stands for the crown, follow
+  `SEAT`, `TILT` and `CROWN` by hand.
 - **Figure.** Body and head together are scaled so that the top of that
   larger skull, which is about where the top of the hair is, is at
   `height` in `Spec/proportions.json`, standing `bootHeelHeight` above

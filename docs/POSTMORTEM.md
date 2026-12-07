@@ -1268,4 +1268,43 @@ for poses and expressions. Three things came of it:
   are in `dist/model-review/ears/` (not kept in git) with the wrapper
   that built them. Brought in, they cut through the crown: closer ears
   mean a hat with holes for them in its crown, or a smaller hat between
-  them. Not changed yet; the owner picks.
+  them.
+
+### 2026-12-07: the ears, and a hat with no holes
+
+The owner picked the candidate with the roots at 9 cm, and asked for more
+depth, a hollow that is pink to the tip (the patch that stopped short
+read as a fingernail), the pale fur as geometry, and the hat lower: it
+was floating above the hair. No holes in the hat at all: the ears move
+out of the crown's way while it is worn, by animation and a constraint,
+and nobody looks for the hole.
+
+- **The hat floated because it was fitted to a head that is gone.** Its
+  seat was measured from the larger skull the head-wear was made for.
+  Lowered onto Akane's hair, the first try flattened the curl on top with
+  the hat off: the hair is one mesh, fitted under the hat for good, and
+  the fit caps its height. The crown was made taller instead.
+- **What is worn is not what the switch says.** The ear poses under the
+  hat used to follow the hat's switch. That was wrong all along for the
+  outfit shuffle, which shows the hat to one viewer and not the next
+  without touching the switch, and it did not matter while the ears stood
+  outside the crown either way. Now it would put ears through the crown.
+  The poses follow an animator parameter that the tile's own clips
+  animate (`CassFx.Worn`), which is right by construction for anything
+  that shows or hides the tile by animating it.
+- **The cyber wardrobe shares the animator and wears a headset on the
+  hat's tile.** Its builds add a last layer holding that parameter at
+  "not worn". Found by asking what else is drawn on the tile, not by a
+  check.
+- **An animator can be run in the editor without play mode**
+  (`HatCheck`): `Animator.Update` on the built avatar. Two things it
+  needs: culling set to always animate, or the parameters change and the
+  bones do not; and switches set in the type the build left them in
+  (Avatar Optimizer turns some booleans into numbers).
+- **`cass-shuffle` went over 70,000 triangles** by 87 with the fur, and
+  `verify` said so. The short tufts lost a segment each; it has 293 to
+  spare.
+- Not seen in a client: any of it. Two ways of wearing the ears with the
+  hat were drawn for the owner (up from the seam, which is what is built;
+  hanging under the brim), in `dist/model-review/ears/`. Nothing is
+  uploaded until the owner has looked.

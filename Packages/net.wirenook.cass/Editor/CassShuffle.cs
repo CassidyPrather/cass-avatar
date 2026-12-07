@@ -7,6 +7,7 @@ using UnityEngine;
 using VRC.Dynamics;
 using VRC.SDK3.Avatars.Components;
 using VRC.SDK3.Dynamics.Contact.Components;
+using VRC.SDK3.Dynamics.PhysBone.Components;
 using VRC.SDKBase;
 using Wirenook.Assets.Editor;
 using Wirenook.Cass.Core;
@@ -247,14 +248,19 @@ namespace Wirenook.Cass.Editor
         /// <summary>
         /// The layer that wears: one state per outfit, each writing every
         /// tile a switch or a garment can change (<see cref="Changing"/>), on
-        /// every renderer that wears the body material. It starts with no
-        /// weight; <see cref="Switching"/> gives it some.
+        /// every renderer that wears the body material, and with it whether
+        /// a garment the ears make way for is on (<see cref="CassFx.Worn"/>).
+        /// It starts with no weight; <see cref="Switching"/> gives it some.
         /// </summary>
         /// <param name="outfits">Each outfit's name, which tiles show in it (by id; a tile left out is hidden), and the picks that wear it.</param>
         public static void Wear(ControllerBuilder fx, IList<(string name, Dictionary<string, bool> shown, int[] picks)> outfits)
         {
             var renderers = BodyRenderers();
             var changing = Changing();
+            // The ears go by what is on the figure, and here that is this layer's doing (CassFx.Worn).
+            var garments = CassFx.Garments(CassSpec.Gestures());
+            foreach (var garment in garments) fx.Float(CassFx.Worn(garment));
+            var colliders = CassFx.GarmentColliders();
             var wear = fx.Layer("Shuffle Wear", weight: 0f);
             foreach (var (name, shown, picks) in outfits)
             {
@@ -265,6 +271,15 @@ namespace Wirenook.Cass.Editor
                         var hidden = !(shown.TryGetValue(tile.Id, out var on) && on);
                         foreach (var path in renderers)
                             clip.Material<SkinnedMeshRenderer>(path, ToonMaterial.TileProperty(tile.Column, tile.Row), hidden ? 1f : 0f);
+                    }
+
+                    foreach (var garment in garments)
+                        clip.Parameter(CassFx.Worn(garment), shown.TryGetValue(garment, out var worn) && worn ? 1f : 0f);
+                    // What keeps the ears off a garment is there when the garment is: physics is each viewer's own.
+                    foreach (var group in colliders)
+                    {
+                        foreach (var path in group)
+                            clip.Constant(path, typeof(VRCPhysBoneCollider), "m_Enabled", shown.TryGetValue(group.Key, out var there) && there ? 1f : 0f);
                     }
                 }));
                 var when = wear.Any(state);

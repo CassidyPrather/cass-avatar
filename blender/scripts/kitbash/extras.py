@@ -1,11 +1,13 @@
 """Rabbit ears and tail.
 
-The ears are long, upright and cupped: a thick rounded back in the hair's
-colour, a rolled rim, and a hollow pink inside that ends in a rounded point
-short of the tip. A ring of fur tufts hides where each one roots. They sit
-on three-bone chains that physics and the gesture expressions both move,
-wide enough apart to pass the hat's crown and come up through its brim
-(hat.py cuts the holes from `ear_axes`).
+The ears are long, upright and cupped, with a broad rounded tip: a thick
+rounded back in the hair's colour, a rolled rim, and a hollow that is pink
+from the root to the tip. A tuft of pale fur stands in the hollow at its
+foot, and a ring of tufts in the hair's colour hides where each ear roots.
+They sit on three-bone chains that physics and the gesture expressions both
+move, and root on top of the head, nearer each other than the hat's crown
+is wide: with the hat on they are held out of its way by poses of their own
+(Spec/gestures.json, `posesWhile`), and the hat has no holes for them.
 
 The tail is a scut: short, tapered and turned up, darker on top and pale
 underneath, with tufts breaking its outline. Not a pom-pom.
@@ -20,10 +22,10 @@ from . import common, hair, rig, sweep
 from .common import smoothstep
 
 # Left ear, in metres from the skull's centre: where it roots, and the path to its tip.
-EAR_ROOT = np.array((0.128, 0.012, 0.086))
-EAR_GUIDE = np.array(((-0.012, -0.002, -0.030), (0.0, 0.0, 0.0), (0.014, 0.006, 0.115), (0.040, 0.020, 0.245), (0.070, 0.040, 0.360)))
-EAR_HALF_WIDTH = 0.052
-EAR_DEPTH = 0.50            # how thick the ear is front to back, as a fraction of its half-width
+EAR_ROOT = np.array((0.090, 0.012, 0.108))
+EAR_GUIDE = np.array(((-0.012, -0.002, -0.030), (0.0, 0.0, 0.0), (0.014, 0.006, 0.105), (0.040, 0.020, 0.222), (0.070, 0.040, 0.325)))
+EAR_HALF_WIDTH = 0.064
+EAR_DEPTH = 0.74            # how thick the ear is front to back, as a fraction of its half-width
 # The ear's open side faces this way (left ear); the right ear mirrors it.
 EAR_FRONT = np.array((0.30, -0.95, 0.0))
 EAR_JOINTS = (0.085, 0.36, 0.66, 1.0)     # fractions of the path where Ear1, Ear2, Ear3 start, and the tip
@@ -34,12 +36,18 @@ EAR_PROFILES = {
     # The rim rolls forward past the edge, then steps down a wall into the hollow: that step is
     # the crease that keeps the front from reading as a flat card.
     "full": [(-1.0, 0.10), (-0.80, 0.62), (-0.36, 0.94), (0.36, 0.94), (0.80, 0.62), (1.0, 0.10),
-             (0.93, -0.20), (0.70, -0.16), (0.56, 0.26), (0.0, 0.58), (-0.56, 0.26), (-0.70, -0.16), (-0.93, -0.20)],
+             (0.93, -0.20), (0.70, -0.16), (0.56, 0.26), (0.0, 0.48), (-0.56, 0.26), (-0.70, -0.16), (-0.93, -0.20)],
     "lite": [(-1.0, 0.10), (-0.55, 0.85), (0.55, 0.85), (1.0, 0.10), (0.80, -0.14), (0.0, 0.50), (-0.80, -0.14)],
 }
 # Sides of each profile (by the index of their first point): the hollow inside, and the walls down into it.
 EAR_INSIDE = {"full": (8, 9), "lite": (4, 5)}
 EAR_WALLS = {"full": (7, 10), "lite": ()}
+# The pale fur in the hollow at the ear's foot: (fraction along the ear where a lock roots, how far across
+# the hollow from -1 to 1, its length as a fraction of the ear's, its half-width in metres).
+EAR_FUR = {
+    "full": ((0.05, -0.34, 0.20, 0.011), (0.04, 0.0, 0.26, 0.013), (0.05, 0.34, 0.19, 0.011), (0.10, -0.16, 0.15, 0.009), (0.10, 0.18, 0.16, 0.009)),
+    "lite": ((0.04, -0.2, 0.22, 0.015), (0.05, 0.22, 0.20, 0.014)),
+}
 
 # The tail's centre line from where it roots on the back (x left, y back, z up), and its radius along it.
 TAIL_GUIDE = np.array(((0.0, -0.024, -0.010), (0.0, 0.040, 0.000), (0.0, 0.088, 0.026), (0.0, 0.122, 0.066), (0.0, 0.138, 0.110)))
@@ -57,19 +65,10 @@ def ear_guide(armature, sign):
     return hair.skull_centre(armature) + _mirror(EAR_ROOT, sign) + _mirror(EAR_GUIDE, sign)
 
 
-def ear_axes(armature):
-    """(point, unit direction) of each ear near its root, for whatever has to make room for it."""
-    axes = []
-    for sign in (1.0, -1.0):
-        guide = ear_guide(armature, sign)
-        axes.append((guide[1], (guide[2] - guide[1]) / np.linalg.norm(guide[2] - guide[1])))
-    return axes
-
-
 def _ear_width(fraction):
     """Half-width along the ear, as a fraction of its widest: narrow at the root, a rounded tip."""
     rise = 0.52 + 0.48 * smoothstep(0.0, 0.40, fraction)
-    fall = np.sqrt(np.clip(1.0 - (np.clip(fraction - 0.45, 0.0, None) / 0.55) ** 2.2, 0.0, 1.0))
+    fall = np.sqrt(np.clip(1.0 - (np.clip(fraction - 0.55, 0.0, None) / 0.45) ** 2.6, 0.0, 1.0))
     return rise * fall
 
 
@@ -110,22 +109,38 @@ def build_ears(ctx):
             rings.append(part.verts([centre + a * (x * half * sign) + o * (y * half * EAR_DEPTH) for x, y in profile]))
             fractions.append([(side, t)] * n)
 
-        def swatch(r, s):
-            t = stations[r]
-            # The pink starts above the root and stops short of the tip; the ear narrows there, so it ends in a point.
-            if 0.12 < t < 0.88:
-                if s in inside:
-                    return "ear-inner"
-                if s in EAR_WALLS[level]:
-                    return "hair-shade"
-            return "hair"
+        def swatch(_r, s):
+            # The whole hollow is pink, from the root to the tip: a patch of it that stopped short would
+            # read as paint on the ear and not as its inside.
+            if s in inside:
+                return "ear-inner"
+            return "hair-shade" if s in EAR_WALLS[level] else "hair"
 
         part.loft(rings, swatch, flip=sign < 0)
         tip = part.vert(path[-1])
         fractions.append([(side, 1.0)])
         for s in range(n):
             triangle = (rings[-1][s], rings[-1][(s + 1) % n], tip)
-            part.face(triangle[::-1] if sign < 0 else triangle, "hair")
+            part.face(triangle[::-1] if sign < 0 else triangle, swatch(0, s))
+
+        # Fur in the hollow at the foot of the ear: pale locks that root on its floor and lie up it,
+        # modelled and not painted, so that they catch the light and the eye as fur does.
+        floor = EAR_DEPTH * 0.40        # the hollow's floor in the profile, short of its deepest
+        for at, aside, length, width in EAR_FUR[level]:
+            points = []
+            for step, proud in ((0.0, 0.0), (0.45, 0.012), (1.0, 0.020)):
+                t = at + length * step
+                position = t * segments
+                i, f = min(int(position), segments - 1), position - min(int(position), segments - 1)
+                centre = path[i] * (1 - f) + path[i + 1] * f
+                a = across[i] * (1 - f) + across[i + 1] * f
+                o = outward[i] * (1 - f) + outward[i + 1] * f
+                half = EAR_HALF_WIDTH * float(_ear_width(t))
+                # Locks fan a little as they rise, and their tips stand off the floor towards the front.
+                points.append(centre + a * (aside * (1.0 + 0.35 * step) * half * 0.56 * sign) + o * (half * floor - proud))
+            before = len(part.co)
+            sweep.strand(part, points, [width, width * 0.8, 0.002], 0.6, 2, level, "ear-fur", "ear-fur", facing=-outward[0])
+            fractions.append([(side, at + length * 0.5)] * (len(part.co) - before))
 
         # Fur at the root: a ring of short tufts leaning out from the base of the ear.
         root, lean = path[0], path[2] - path[0]
@@ -134,12 +149,13 @@ def build_ears(ctx):
         for k in range(tufts):
             angle = 2.0 * math.pi * (k + 0.5) / tufts
             out = across[0] * math.cos(angle) + outward[0] * math.sin(angle)
-            # Kept short and leaning out, so the tufts stay under the hat's brim.
+            # Kept short and leaning out: a collar round the foot of the ear, not a mane.
             start = root + lean * 0.004 + out * 0.016
             end = start + lean * (0.018 + 0.006 * math.sin(k * 2.4)) + out * 0.026
             before = len(part.co)
+            # Two segments at either level: a tuft this short has no curve to spend triangles on.
             sweep.strand(part, [start, (start + end) / 2 + out * 0.006, end], [0.011, 0.010, 0.002], 0.7,
-                         3 if level == "full" else 2, level, "hair", "hair-shade", facing=out)
+                         2, level, "hair", "hair-shade", facing=out)
             fractions.append([(side, 0.0)] * (len(part.co) - before))
     obj = part.to_object(ctx["collection"], armature, ctx["material"], ctx["palette"], ctx["tiles"], sharp_angle=42.0)
 

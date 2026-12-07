@@ -163,6 +163,24 @@ namespace Wirenook.Cass.Editor
             layout.Poses = PosesIn((JObject)json["poses"]);
             foreach (var worn in (JObject)json["posesWhile"] ?? new JObject())
                 layout.PosesWhile[worn.Key] = PosesIn((JObject)worn.Value);
+            foreach (var worn in (JObject)json["movesWhile"] ?? new JObject())
+            {
+                var moves = new Dictionary<string, BoneShift>();
+                foreach (var bone in (JObject)worn.Value)
+                {
+                    var metres = bone.Value.Select(value => (float)value).ToList();
+                    if (metres.Count != 3)
+                        throw new InvalidDataException("gestures.json: " + worn.Key + " needs [out, forward, up] to move " + bone.Key + " by.");
+                    if (!skeleton.IsExtra(bone.Key) && !(skeleton.IsExtra(bone.Key + ".L") && skeleton.IsExtra(bone.Key + ".R")))
+                        throw new InvalidDataException("gestures.json: " + worn.Key + " moves \"" + bone.Key +
+                                                       "\", which is not an extra bone in skeleton.json.");
+                    moves[bone.Key] = new BoneShift { Out = metres[0], Forward = metres[1], Up = metres[2] };
+                }
+
+                layout.MovesWhile[worn.Key] = moves;
+            }
+
+            layout.PlainWardrobes = (json["plainWardrobes"] ?? new JArray()).Select(name => (string)name).ToList();
 
             var shapes = Blendshapes();
             Require(layout.Validate(shapes.All().ToList(), Tiles().Tiles.Select(tile => tile.Id).ToList()), "gestures.json");
@@ -201,13 +219,20 @@ namespace Wirenook.Cass.Editor
 
             foreach (var token in json["colliders"] ?? new JArray())
             {
-                spec.Colliders.Add(new BoneCollider
+                var collider = new BoneCollider
                 {
                     Bone = (string)token["bone"],
                     To = (string)token["to"],
+                    Span = token["span"]?.Select(point => point.Select(value => (float)value).ToArray()).ToList(),
                     Radius = (float)token["radius"],
                     Physics = (token["physics"] ?? new JArray()).Select(name => (string)name).ToList(),
-                });
+                    Tile = (string)token["tile"],
+                };
+                if ((collider.To == null) == (collider.Span == null) ||
+                    (collider.Span != null && (collider.Span.Count != 2 || collider.Span.Any(point => point.Length != 3))))
+                    throw new InvalidDataException("skeleton.json: the collider on " + collider.Bone +
+                                                   " needs either `to`, a bone, or `span`, two points of [left, forward, up].");
+                spec.Colliders.Add(collider);
             }
 
             return spec;
@@ -390,13 +415,30 @@ namespace Wirenook.Cass.Editor
         public float TwistWeight;
     }
 
-    /// <summary>A capsule along a bone, from its joint to the joint of the next.</summary>
+    /// <summary>
+    /// A capsule that follows a bone: along it, from its joint to the joint
+    /// of the next, or between two points given from its joint.
+    /// </summary>
     public sealed class BoneCollider
     {
         public string Bone;
 
-        /// <summary>The bone whose joint the capsule ends at.</summary>
+        /// <summary>The bone whose joint the capsule ends at; null for a capsule with a <see cref="Span"/>.</summary>
         public string To;
+
+        /// <summary>
+        /// The capsule's two ends, each in metres from the bone's joint along
+        /// the avatar's axes: to its left, the way it faces, up. Null for a
+        /// capsule that ends at <see cref="To"/>.
+        /// </summary>
+        public List<float[]> Span;
+
+        /// <summary>
+        /// The tile of the garment the capsule stands for, or null for one
+        /// that is part of the body. It pushes only while that tile is
+        /// shown, and a build without the garment leaves it out.
+        /// </summary>
+        public string Tile;
 
         /// <summary>The capsule's thickness, in metres.</summary>
         public float Radius;
