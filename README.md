@@ -181,8 +181,8 @@ is written down once, in `Packages/net.wirenook.cass/Spec/`.
   placeholder; the body base's own proportions now stand in for them.
 
 The model exists at two fidelity levels with the same objects, bones,
-blendshapes and UV tiles: `cass.fbx` (about 58,700 triangles) and
-`cass-lite.fbx` (about 18,900, of which 16,300 are shown at rest), which
+blendshapes and UV tiles: `cass.fbx` (about 60,600 triangles) and
+`cass-lite.fbx` (about 17,300, of which 13,900 are shown at rest), which
 uses the body base's low-polygon mesh and coarser modelled parts. The prefabs hold the full one; a build takes the
 lite meshes instead for Android and iOS, and for any variant that asks.
 
@@ -475,23 +475,30 @@ What it costs, `cass-shuffle` against `cass`, both built for PC:
 | | `cass` | `cass-shuffle` | Limit for Good |
 | --- | --- | --- | --- |
 | Performance rank | Good | Medium | |
-| Skinned meshes | 2 | 4 | 2 |
-| Material slots | 7 | 10 | 8 |
-| Triangles | 61,662 | 69,363 | 70,000 |
-| Bones | 113 | 114 | 150 |
+| Skinned meshes | 2 | 5 | 2 |
+| Material slots | 7 | 11 | 8 |
+| Triangles | 61,710 | 69,639 | 70,000 |
+| Bones | 113 | 119 | 150 |
 | Texture memory | 8.3 MB | 8.8 MB | 75 MB |
-| Download (packed here, see below) | 3.54 MB | 3.68 MB | |
-| Synced bits | 85 | 85 | 256 |
+| Download (packed here, see below) | 2.91 MB | 3.34 MB | |
+| Synced bits | 86 | 86 | 256 |
 
+As measured on 2026-12-07, with Akane's head and hair and the robot's
+boosters (the texture memory is the earlier figure, not measured again).
 Nothing else that is ranked moves (phys bones, colliders, contacts,
-animators). Two things make it Medium: two more skinned meshes (the robot's face, and
-its shell together with the cyber garments) and three more material slots
-(the three copies). Neither can be had for less while the guests are
+animators). Two things make it Medium: three more skinned meshes (the
+cyber garments, the robot's face, and its shell, which since it carries
+booster flames in the hologram's material no longer joins the garments)
+and four more material slots (one on each of the first two and two on the
+shell). Neither can be had for less while the guests are
 meshes of their own, which is why this is a variant and not a part of
-`cass`. The triangles are the tight one: 637 are left before Very Poor,
+`cass`. The triangles are the tight one: 361 are left before Very Poor,
 so nothing with geometry can be added to this variant, and the party
-tricks it inherits from `cass` are counted in that. The download grows by
-0.14 MB; the sizes are from packing each build into an asset bundle here
+tricks it inherits from `cass` are counted in that. Akane's short hair is
+why the full model keeps 88 in 100 of its triangles (`SOURCE_KEEP` in
+`blender/scripts/kitbash/hair.py`): whole, this variant built to 70,823.
+The download grows by
+0.43 MB; the sizes are from packing each build into an asset bundle here
 (`BundleSize` in the harness: Unity's packing, not the SDK's), so they
 are for comparing, and the upload's own may differ.
 

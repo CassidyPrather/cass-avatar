@@ -60,6 +60,28 @@ namespace Wirenook.Validation.Editor
             }
         }
 
+        /// <summary>Every renderer a built variant has: its kind, its triangles and its materials.</summary>
+        public static string Renderers(string slug)
+        {
+            CassBuild.Measure(slug, out var built);
+            try
+            {
+                var text = new StringBuilder();
+                foreach (var renderer in built.GetComponentsInChildren<Renderer>(true))
+                {
+                    var mesh = renderer is SkinnedMeshRenderer skin ? skin.sharedMesh : renderer.GetComponent<MeshFilter>()?.sharedMesh;
+                    text.AppendLine(renderer.name + " (" + renderer.GetType().Name + "): " + (mesh == null ? 0 : mesh.triangles.Length / 3) + " triangles; " +
+                                    string.Join(", ", renderer.sharedMaterials.Select(material => material == null ? "none" : material.name)));
+                }
+
+                return text.ToString();
+            }
+            finally
+            {
+                Object.DestroyImmediate(built);
+            }
+        }
+
         private static string Last(int redQueue, int redOrder, int greenQueue, int greenOrder)
         {
             const int layer = 31;

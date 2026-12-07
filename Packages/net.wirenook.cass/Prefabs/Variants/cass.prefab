@@ -495,7 +495,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   avatarName: cass
   description: 'Cassidy''s avatar. AGPLv3. github.com/CassidyPrather/cass-avatar
-    Body: SiroinoSotai by Siroino. Face: Mizunashi Hiyori by HENGE.'
+    Body: SiroinoSotai by Siroino. Face and hair: Akane by Akayama Minto.'
   extraTags: []
   carries: []
   unreleased: 0
@@ -530,37 +530,37 @@ PrefabInstance:
     - target: {fileID: 3748722679811834878, guid: 58342a6682f80284fb2817699b7322c9,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.0009624171
+      value: 0.00096247124
       objectReference: {fileID: 0}
     - target: {fileID: 3748722679811834878, guid: 58342a6682f80284fb2817699b7322c9,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.05213508
+      value: 0.05213523
       objectReference: {fileID: 0}
     - target: {fileID: 3748722679811834878, guid: 58342a6682f80284fb2817699b7322c9,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.02609599
+      value: -0.026096068
       objectReference: {fileID: 0}
     - target: {fileID: 3748722679811834878, guid: 58342a6682f80284fb2817699b7322c9,
         type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.00021693733
+      value: 0.00021690188
       objectReference: {fileID: 0}
     - target: {fileID: 3748722679811834878, guid: 58342a6682f80284fb2817699b7322c9,
         type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.028784556
+      value: 0.028784791
       objectReference: {fileID: 0}
     - target: {fileID: 3748722679811834878, guid: 58342a6682f80284fb2817699b7322c9,
         type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.67916155
+      value: 0.6791611
       objectReference: {fileID: 0}
     - target: {fileID: 3748722679811834878, guid: 58342a6682f80284fb2817699b7322c9,
         type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.73342425
+      value: 0.7334247
       objectReference: {fileID: 0}
     - target: {fileID: 4264840173705527806, guid: 58342a6682f80284fb2817699b7322c9,
         type: 3}

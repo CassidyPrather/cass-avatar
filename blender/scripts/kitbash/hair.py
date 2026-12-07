@@ -88,8 +88,10 @@ SOURCE_UNDERSIDE_BELOW = 0.05
 # underside is seen from behind: it takes the hair's shade there, not the inner layer's blue.
 SOURCE_SWATCHES = ("hair", "hair-inner", "hair-shade")
 SOURCE_TUFT_UNDERSIDE = "hair-shade"
-# How much of the short hair's triangles each level keeps.
-SOURCE_KEEP = {"full": 1.0, "lite": 0.32}
+# How much of the short hair's triangles each level keeps. The full level gives up an eighth
+# (about 1,200 of 9,900) because cass-shuffle, which carries two guests besides, must stay
+# under VRChat's 70,000 for Medium on PC: with the hair whole it built to 70,823.
+SOURCE_KEEP = {"full": 0.88, "lite": 0.32}
 # Below this height from the skull centre the short hair is kept clear of the body and the clothes.
 SOURCE_CLEAR_BELOW = -0.13
 # Below this height from the skull centre the back of the short hair is its lengths, which the long hair replaces.

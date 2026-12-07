@@ -11,7 +11,7 @@ It is built at two fidelity levels from the same generator, on one skeleton:
 
 | Level | File | Export | Body mesh | Triangles |
 | --- | --- | --- | --- | --- |
-| `full` | `cass.blend` | `cass.fbx` | SiroinoSotai PC (16.7k) | about 61,800, of which 9,300 are on tiles hidden at rest |
+| `full` | `cass.blend` | `cass.fbx` | SiroinoSotai PC (16.7k) | about 60,600, of which 9,300 are on tiles hidden at rest |
 | `lite` | `cass-lite.blend` | `cass-lite.fbx` | SiroinoSotai Mobile (3.5k) | about 13,900 shown at rest and 3,400 hidden |
 
 Both have the same objects, bones, shape keys and UV tiles, which is what
@@ -19,7 +19,10 @@ lets Unity exchange one for the other at build time. The garments cut from
 the body follow its level; hair, ears, tail, boots, skirt and hat are divided
 more coarsely in `lite`, which also leaves out the stitched details, the
 knit lines of the sweater's ribbing and the folds of the skirt's gathers.
-The face is the same mesh in both.
+The face is the same mesh in both. Akane's short hair is thinned in both
+(`SOURCE_KEEP` in `kitbash/hair.py`): `full` keeps 88 in 100 of its 9,900
+triangles, which is what holds `cass-shuffle` under 70,000 in Unity, and
+`lite` 32.
 
 ## Wardrobes
 
