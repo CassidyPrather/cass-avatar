@@ -1569,12 +1569,28 @@ No atlasing happens at build time: the model is built with its one atlas.
 
 ## Status
 
-**Eighteen variants are uploaded**, each for every platform it is built
+**Nineteen variants are uploaded**, each for every platform it is built
 for, as this page describes them. Sixteen are public. `cass-quickhack`
 and `wirenook-bot-priv`, which carry bought assets, are private
-(`wirenook-bot-priv` since 2026-12-04). `meta` is a base the others are
+(`wirenook-bot-priv` since 2026-12-04), and so is `wirenook-manifolds`
+until it has been seen in a client. `meta` is a base the others are
 built on and is not uploaded; its avatar was deleted by its owner on
-2026-11-28. Every variant went up twice on 2026-11-28: in the morning
+2026-11-28.
+
+**Every variant went up again in the small hours of 2026-12-07**, for PC,
+Android and iOS, with the notes of the evening before answered and
+**none of it seen in a client yet**: Akane's head and short hair on cass,
+masks with painted eyes and mouths, the robot's boosters, flight on
+every avatar, the stepladder under the lower foot or a sitter's hips,
+things set down that are there for a late arrival, the gate's straight
+lattice, an effect blocker no stencil escapes, the names without
+"meta-", and `wirenook-manifolds`. What to look at first is in
+`docs/POSTMORTEM.md` under that date; what each change could not have
+checked without a client is in its own section here and in its module's
+README. The owner was asleep and had certified the rights to the content
+in writing beforehand, for that run.
+
+Before that, every variant went up twice on 2026-11-28: in the morning
 with the notes from the first evening in a client answered (hiding that
 switches nothing off, two-handed placing and the dark pause, the masks,
 the fingers that no longer flicker, the toys and the censor), and later
@@ -1587,11 +1603,14 @@ Dainty walk.
 The game master's variants were renamed twice that day, each time under
 the same avatar ids. In the morning `meta-dm` became `meta-director`,
 `meta-dm-crypt` `meta-director-crypt` and `meta-spectator`
-`tragedian`. In the afternoon the owner settled the names: the full
-kit is for anyone behind the scenes and is `tragedian`
-(`avtr_94f7…`, once `meta-dm`), with `tragedian-crypt` and
-`tragedian-desktop`; the watcher is `audience` (`avtr_93dc…`,
-once `meta-spectator`). "Director" is gone.
+`meta-tragedian`. In the afternoon the owner settled the names: the full
+kit is for anyone behind the scenes and is `meta-tragedian`
+(`avtr_94f7…`, once `meta-dm`), with `meta-tragedian-crypt` and
+`meta-tragedian-desktop`; the watcher is `meta-audience` (`avtr_93dc…`,
+once `meta-spectator`). "Director" is gone. On 2026-12-06 all five lost
+the prefix, again under the same ids: `tragedian`, `tragedian-crypt`,
+`tragedian-desktop`, `audience`, and `tragedian-probe`, which was
+`meta-probe`. The base they extend is still `meta`.
 
 **The invisible switch stranded people, and the first evening found it.**
 VRChat does not run the animator of somebody else's avatar while none of
@@ -1667,8 +1686,13 @@ uploaded on 2026-11-20. What they carried is in the variants above (see
 up on purpose, and their owner has said they will be deleted later:
 `scripts/cass.sh retire <slug>` deletes one, for good.
 
-**Everything is pushed and released.** Every repository's `main` holds
-what is described here. The packages are on the VPM listing at
+**Everything is pushed; the last night's work is not released.** Every
+repository's `main` holds what is described here. Five modules are ahead
+of their last version (adventure-tools past 0.3.5, assets past 0.2.6,
+world-sync and party-tricks past 0.2.3, locomotion past 0.2.2), and so
+are this repository's three packages: the avatars above were built from
+`main`, and the listing still serves the versions named below until
+someone ships. The packages are on the VPM listing at
 <https://wirenook.net/vpm/listing.json>, each with its `.zip` and
 `.unitypackage` on GitHub: `net.wirenook.adventure-tools` 0.3.5;
 `assets` 0.2.6; `world-sync` and `party-tricks` 0.2.3; `locomotion` 0.2.2;
