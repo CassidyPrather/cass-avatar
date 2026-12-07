@@ -54,9 +54,15 @@ MAX_TRIANGLES = 5000
 MAX_INFLUENCES = 4
 HEIGHT = 1.5
 
-# Bones beyond the humanoid ones, with their parents: the hologram ears and tail, for physics.
+# Bones beyond the humanoid ones, with their parents: the hologram ears and tail, for physics, and
+# one for the flame of each ankle's booster, which Unity scales to light it, put it out and make it
+# flicker.
 EXTRA_BONES = (("Ear.L", "Head"), ("Ear.L.001", "Ear.L"), ("Ear.R", "Head"), ("Ear.R.001", "Ear.R"),
-               ("Tail", "Hips"), ("Tail.001", "Tail"))
+               ("Tail", "Hips"), ("Tail.001", "Tail"),
+               ("Booster.L", "LowerLeg.L"), ("Booster.R", "LowerLeg.R"))
+# The flame bones. Everything weighted to one is its flame and follows nothing else; the bone's
+# head is where the flame begins, inside the nozzle, and its tail is the flame's tip.
+FLAME_BONES = ("Booster.L", "Booster.R")
 
 
 def load_palette():
