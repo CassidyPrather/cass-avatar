@@ -166,7 +166,8 @@ namespace Wirenook.Meta.Crypt.Editor
             var slots = plan.Things.Select((thing, index) => (thing.name, slot: index + 1)).ToDictionary(pair => pair.name, pair => pair.slot);
 
             var bus = AnchorBusCheck.Run(CryptBuild.KitPrefab, CryptBuild.KitController, BusPrefix, slots.Count,
-                StagePrefix + "/Place", StagePrefix + "/Clear", StagePrefix + "/Air");
+                StagePrefix + "/Place", StagePrefix + "/Clear", StagePrefix + "/Air",
+                wanted: plan.Things.Select(thing => StagePrefix + "/" + thing.name.Replace(" ", "")).ToArray());
             text.AppendLine("The bus, with a value for each of its " + slots.Count + " slots:");
             foreach (var line in bus.TrimEnd().Split('\n')) text.AppendLine("  " + line.TrimEnd());
             if (!bus.TrimEnd().EndsWith("ok", StringComparison.Ordinal)) problems.Add("The bus fails its own check.");
