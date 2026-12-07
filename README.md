@@ -271,9 +271,16 @@ the hat has no holes. While it is worn the ears' roots are moved out to
 where the crown meets the brim at the sides (`movesWhile`), as if they had
 been pulled through there, and every pose, rest included, is given a
 second time for ears that stand in that place (`posesWhile`): leaning out
-clear of the crown and held above the brim. A capsule the size of the
-crown (`colliders` in `Spec/skeleton.json`, with a `tile`) is switched on
-with the hat and keeps their physics off it.
+clear of the crown and held above the brim. Two blendshapes are held with
+them (`shapesWhile`). One pinches each ear to a narrow neck where it comes
+through and gathers what is below its root, and its collar of tufts, into
+that point, so that nothing of an ear is under the brim. The other
+presses the hair down under the hat: the hair is modelled as it grows,
+curl on top and all, and is no longer flattened for a hat that is mostly
+off. A capsule the size of the crown (`colliders` in
+`Spec/skeleton.json`, with a `tile`) is switched on with the hat and
+keeps their physics off it. Blender checks the ears' move against the hat
+it built, and stops if `gestures.json` has other numbers.
 
 The layer does not follow the hat's switch. It follows an animator
 parameter that the clips showing and hiding the hat's tile animate
@@ -524,7 +531,7 @@ What it costs, `cass-shuffle` against `cass`, both built for PC:
 | Performance rank | Good | Medium | |
 | Skinned meshes | 2 | 5 | 2 |
 | Material slots | 7 | 11 | 8 |
-| Triangles | 61,776 | 69,707 | 70,000 |
+| Triangles | 63,512 | 68,773 | 70,000 |
 | Bones | 113 | 119 | 150 |
 | Texture memory | 8.3 MB | 8.8 MB | 75 MB |
 | Download (packed here, see below) | 2.91 MB | 3.34 MB | |
@@ -539,11 +546,18 @@ booster flames in the hologram's material no longer joins the garments)
 and four more material slots (one on each of the first two and two on the
 shell). Neither can be had for less while the guests are
 meshes of their own, which is why this is a variant and not a part of
-`cass`. The triangles are the tight one: 361 are left before Very Poor,
-so nothing with geometry can be added to this variant, and the party
-tricks it inherits from `cass` are counted in that. Akane's short hair is
-why the full model keeps 88 in 100 of its triangles (`SOURCE_KEEP` in
-`blender/scripts/kitbash/hair.py`): whole, this variant built to 70,823.
+`cass`. The triangles are the tight one: 1,227 are left before Very Poor,
+and the party tricks it inherits from `cass` are counted in that.
+
+**It makes room at its own expense.** The shuffle is a joke, and nothing
+else is to be thinned so that it fits. For a while Akane's short hair kept
+88 in 100 of its triangles on every full build, because with the hair
+whole this variant built to 70,823; since 2026-12-07 the hair is whole
+again, and this variant alone takes its shorts from the low-polygon model
+(`liteParts` in `Spec/variants.json`, 972 triangles for 3,640). They fit
+the full body, without the stitching. The next thing it needs room for
+comes out of this variant the same way.
+
 The download grows by
 0.43 MB; the sizes are from packing each build into an asset bundle here
 (`BundleSize` in the harness: Unity's packing, not the SDK's), so they
@@ -1663,13 +1677,13 @@ in writing beforehand, for that run.
 
 **The ears and the hat were remade on 2026-12-07 and are not uploaded.**
 The ears root closer together and are wider, deeper and rounder, pink all
-the way up the hollow, with a modelled tuft of pale fur at its foot; the
-hat sits down on the hair and has no holes, and the ears are held out of
-its way while it is worn (see "The ears and the hat" under
+the way up the hollow, with a large modelled tuft of pale fur at its foot;
+the hat is bigger, sits down over the hair and has no holes, and the ears
+are held out of its way while it is worn (see "The ears and the hat" under
 [Gestures and face tracking](#gestures-and-face-tracking)). The owner is looking at pictures of it first. Until the cass
 variants go up again, VRChat has the old ears, and so do the pictures
-there. The tables of triangles and ranks below are as of the last upload,
-except the shuffle's.
+there. The short hair has all its triangles again. The tables of
+triangles and ranks below are as of the last upload, except the shuffle's.
 
 Before that, every variant went up twice on 2026-11-28: in the morning
 with the notes from the first evening in a client answered (hiding that
@@ -2088,15 +2102,16 @@ Known gaps:
   collider to keep it out of the shoulders.
 - The sweater's collar stands a little, and a twist wrinkles its front.
 - With the hat on, the ears come out of the seam between crown and brim
-  with no hole drawn; from below, the foot of each ear shows under the
-  brim against the hair. The poses under the hat were set from renders
-  and have not been seen in a client, nor has the capsule that keeps the
-  ears' physics off the crown.
+  with no hole drawn. The poses under the hat were set from renders and
+  have not been seen in a client, nor has the capsule that keeps the
+  ears' physics off the crown. The drooping pose lays the ears over the
+  brim's rolled edge with little to spare.
+- `cass-shuffle` wears the low-polygon shorts, and two specks of thigh
+  show through their front.
 - The head has no neck of its own: the body's neck goes up into an opening
   under the jaw. The face texture's shadow under the jaw ends there, and
   the neck below it is the plain skin colour.
-- The hair is fitted under the hat, so with the hat switched off it is a
-  little flattened where the hat sits. With the long hair on, the cut
+- With the long hair on, the cut
   where the short hair's lengths were shows as a hem across the back of
   the head.
 - Nothing fades or dithers out as a viewer comes close; lilToon's Clipping

@@ -318,6 +318,19 @@ def attach(obj, armature):
     modifier.object = armature
 
 
+def add_shape(obj, name, positions):
+    """Gives a mesh object a shape key with these vertex positions; the mesh as it stands is the basis."""
+    if len(positions) != len(obj.data.vertices):
+        raise RuntimeError(f"{obj.name}: {len(obj.data.vertices)} vertices but {len(positions)} positions for the shape {name}")
+    if obj.data.shape_keys is None:
+        obj.shape_key_add(name="Basis", from_mix=False)
+    key = obj.shape_key_add(name=name, from_mix=False)
+    key.data.foreach_set("co", np.asarray(positions, dtype=np.float64).ravel())
+    # Blender makes a new key fully on; the model rests with it off.
+    key.value = 0.0
+    return key
+
+
 def join(target, source):
     """Joins `source`'s mesh into `target`'s. Vertex groups and UV layers are matched by name."""
     data = source.data

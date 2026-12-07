@@ -1302,8 +1302,22 @@ and nobody looks for the hole.
   bones do not; and switches set in the type the build left them in
   (Avatar Optimizer turns some booleans into numbers).
 - **`cass-shuffle` went over 70,000 triangles** by 87 with the fur, and
-  `verify` said so. The short tufts lost a segment each; it has 293 to
-  spare.
+  `verify` said so. The first answer was to take a segment off every
+  short tuft, on every build. The owner's answer to that: the shuffle is
+  a joke, and what has to be crammed to fit it is crammed for it alone.
+  It had been done once before, too: the short hair had been thinned by
+  an eighth on the full model for this variant's sake. Both are undone.
+  The variant takes its shorts from the low-polygon model instead
+  (`liteParts`), and has 1,227 triangles to spare with the hair whole and
+  the fur three times the size.
+- **The second look** asked for the hat lower and bigger, the ears
+  pinched where they come through, and nothing of them under the brim.
+  Lower meant the curl on top again: the hat's fit was baked into the
+  hair, so every centimetre down flattened hair that is seen without the
+  hat far more often than with it. The fit is a shape key now, held with
+  the ear poses, and the hat goes where it looks right. The pinch is a
+  shape key of the ears, held the same way. A new shape key in Blender
+  5.0 starts at 1, not 0: the first renders had pinched ears with no hat.
 - Not seen in a client: any of it. Two ways of wearing the ears with the
   hat were drawn for the owner (up from the seam, which is what is built;
   hanging under the brim), in `dist/model-review/ears/`. Nothing is

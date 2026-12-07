@@ -1,5 +1,5 @@
 {
-  "$comment": "Cassidy's learned gesture layout. Each hand picks one expression; the right hand's layer sits above the left's, so where both touch the same blendshape the right hand wins. `shapes` are blendshape weights (0-100) from blendshapes.json; a trailing * expands to the Left and Right pair. `owns` lists the face regions the expression takes away from face tracking while it is held: with tracking live, shapes in regions it does not own are left to the tracker, so a tracked mouth keeps talking under closed gesture eyes. `tiles` flips UV discard tiles from uv-tiles.json (true = shown). `pose` names an entry of `poses`, held by the ears (and any other extra bone) with the expression. A pose lists, per bone, [forward, out, twist] in degrees about the avatar's own axes: tipped towards the way it faces, leant away from the middle of the body, turned about the vertical. A bone name without .L or .R stands for both sides, mirrored. The ears bend from the base: Ear1 takes most of each turn and the bones above it follow. `posesWhile` gives, by tile, the turns a pose has instead while that garment is worn; `rest` there is how the bones are held under it when no expression asks for a pose. `movesWhile` gives, by tile and bone, how far the bone's joint is moved while the garment is worn, as [out, forward, up] in metres along the same axes. The ears grow on top of the head, where the hat's crown sits, and the hat has no holes: with it on, their roots are moved out to where the crown meets the brim, at the sides, and every pose is given again to keep them clear of the crown and above the brim (the numbers follow SEAT, CROWN and BRIM in blender/scripts/kitbash/hat.py). A garment that moves bones has to give every pose. `plainWardrobes` names the wardrobes in which none of this is used: the cyber one wears a headset on the hat's tile, which the ears are clear of where they grow.",
+  "$comment": "Cassidy's learned gesture layout. Each hand picks one expression; the right hand's layer sits above the left's, so where both touch the same blendshape the right hand wins. `shapes` are blendshape weights (0-100) from blendshapes.json; a trailing * expands to the Left and Right pair. `owns` lists the face regions the expression takes away from face tracking while it is held: with tracking live, shapes in regions it does not own are left to the tracker, so a tracked mouth keeps talking under closed gesture eyes. `tiles` flips UV discard tiles from uv-tiles.json (true = shown). `pose` names an entry of `poses`, held by the ears (and any other extra bone) with the expression. A pose lists, per bone, [forward, out, twist] in degrees about the avatar's own axes: tipped towards the way it faces, leant away from the middle of the body, turned about the vertical. A bone name without .L or .R stands for both sides, mirrored. The ears bend from the base: Ear1 takes most of each turn and the bones above it follow. `posesWhile` gives, by tile, the turns a pose has instead while that garment is worn; `rest` there is how the bones are held under it when no expression asks for a pose. `movesWhile` gives, by tile and bone, how far the bone's joint is moved while the garment is worn, as [out, forward, up] in metres along the same axes. The ears grow on top of the head, where the hat's crown sits, and the hat has no holes: with it on, their roots are moved out to where the crown meets the brim, at the sides, and every pose is given again to keep them clear of the crown and above the brim. A garment that moves bones has to give every pose. `shapesWhile` gives, by tile, mesh and shape, blendshape weights held while the garment is worn and at 0 otherwise: under the hat the hair is pressed down (it is modelled as it grows) and each ear is pinched to a neck where it comes through, with nothing of it left under the brim. Blender makes both shapes and checks the ears' move against the hat it built (extras.py, `_check_move`). `plainWardrobes` names the wardrobes in which none of this is used: the cyber one wears a headset on the hat's tile, which the ears are clear of where they grow.",
   "gestureValues": {
     "neutral": 0,
     "fist": 1,
@@ -126,18 +126,21 @@
   },
   "posesWhile": {
     "outfit.default.hat": {
-      "rest": { "Ear1": [0, 16, 0] },
-      "perked": { "Ear1": [4, 10, 0], "Ear2": [4, -6, 0], "Ear3": [2, -2, 0] },
-      "spread": { "Ear1": [4, 26, 0], "Ear2": [4, 10, 0], "Ear3": [3, 4, 0], "Tail1": [14, 0, 0] },
-      "relaxed": { "Ear1": [0, 24, 0], "Ear2": [-4, 24, 0], "Ear3": [0, 14, 0] },
-      "droop": { "Ear1": [0, 24, 0], "Ear2": [-6, 52, 0], "Ear3": [-4, 30, 0], "Tail1": [-18, 0, 0] },
-      "back": { "Ear1": [-6, 22, 0], "Ear2": [-28, 8, 0], "Ear3": [-14, 2, 0], "Tail1": [-10, 0, 0] },
-      "cocked-left": { "Ear1": [3, 14, 0], "Ear2": [4, -3, 0], "Ear2.L": [66, 6, 0], "Ear3.L": [42, 0, 0] },
-      "cocked-right": { "Ear1": [3, 14, 0], "Ear2": [4, -3, 0], "Ear2.R": [66, 6, 0], "Ear3.R": [42, 0, 0] }
+      "rest": { "Ear1": [0, 20, 0] },
+      "perked": { "Ear1": [4, 14, 0], "Ear2": [4, -6, 0], "Ear3": [2, -2, 0] },
+      "spread": { "Ear1": [4, 30, 0], "Ear2": [4, 10, 0], "Ear3": [3, 4, 0], "Tail1": [14, 0, 0] },
+      "relaxed": { "Ear1": [0, 28, 0], "Ear2": [-4, 22, 0], "Ear3": [0, 14, 0] },
+      "droop": { "Ear1": [0, 24, 0], "Ear2": [-6, 30, 0], "Ear3": [-4, 40, 0], "Tail1": [-18, 0, 0] },
+      "back": { "Ear1": [-6, 24, 0], "Ear2": [-28, 8, 0], "Ear3": [-14, 2, 0], "Tail1": [-10, 0, 0] },
+      "cocked-left": { "Ear1": [3, 18, 0], "Ear2": [4, -3, 0], "Ear2.L": [66, 6, 0], "Ear3.L": [42, 0, 0] },
+      "cocked-right": { "Ear1": [3, 18, 0], "Ear2": [4, -3, 0], "Ear2.R": [66, 6, 0], "Ear3.R": [42, 0, 0] }
     }
   },
   "movesWhile": {
-    "outfit.default.hat": { "Ear1": [0.060, -0.018, -0.042] }
+    "outfit.default.hat": { "Ear1": [0.058, -0.017, -0.063] }
+  },
+  "shapesWhile": {
+    "outfit.default.hat": { "Ears": { "EarsUnderHat": 100 }, "Hair": { "HairUnderHat": 100 } }
   },
   "plainWardrobes": ["cyber"]
 }

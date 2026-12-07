@@ -765,7 +765,7 @@ namespace Wirenook.Cass.Editor
             profile.unreleased = variant.Unreleased;
 
             var lite = root.GetComponent<CassLiteModel>();
-            if (variant.Lite) Ensure<CassLiteModel>(root);
+            if (variant.Lite || variant.LiteParts.Count > 0) Ensure<CassLiteModel>(root).only = variant.Lite ? new string[0] : variant.LiteParts.ToArray();
             else if (lite != null) UnityEngine.Object.DestroyImmediate(lite, true);
 
             var wardrobe = root.GetComponent<CassWardrobe>();

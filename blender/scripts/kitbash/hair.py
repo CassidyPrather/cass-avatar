@@ -88,10 +88,11 @@ SOURCE_UNDERSIDE_BELOW = 0.05
 # underside is seen from behind: it takes the hair's shade there, not the inner layer's blue.
 SOURCE_SWATCHES = ("hair", "hair-inner", "hair-shade")
 SOURCE_TUFT_UNDERSIDE = "hair-shade"
-# How much of the short hair's triangles each level keeps. The full level gives up an eighth
-# (about 1,200 of 9,900) because cass-shuffle, which carries two guests besides, must stay
-# under VRChat's 70,000 for Medium on PC: with the hair whole it built to 70,823.
-SOURCE_KEEP = {"full": 0.88, "lite": 0.32}
+# How much of the short hair's triangles each level keeps. The full level keeps them all. (It
+# gave up an eighth for a while so that cass-shuffle, which carries two guests besides, stayed
+# under VRChat's 70,000 for Medium on PC. That variant makes room at its own expense now:
+# `liteParts` in Spec/variants.json.)
+SOURCE_KEEP = {"full": 1.0, "lite": 0.32}
 # Below this height from the skull centre the short hair is kept clear of the body and the clothes.
 SOURCE_CLEAR_BELOW = -0.13
 # Below this height from the skull centre the back of the short hair is its lengths, which the long hair replaces.
@@ -388,9 +389,10 @@ def _source_hair(ctx, centre, body):
     obj.vertex_groups.clear()
     bpy.data.objects.remove(obj)
 
-    # Fitted like the rest of the hair: under the hat, and clear of the body and the clothes.
+    # Fitted like the rest of the hair: clear of the body and the clothes. How the hat presses
+    # it down is a shape key, added once the mesh is an object.
     from . import hat
-    fitted = np.array(hat.tuck(common.coords(mesh), centre))
+    fitted = np.array(common.coords(mesh))
     for index in np.flatnonzero(fitted[:, 2] - centre[2] < SOURCE_CLEAR_BELOW):
         fitted[index] = _clear_body(fitted[index] - centre, centre, body, BODY_CLEARANCE * 0.5) + centre
     common.set_coords(mesh, fitted)
@@ -403,6 +405,7 @@ def _source_hair(ctx, centre, body):
     obj = common.finish_object(mesh, "HairShort", ctx["collection"], ctx["armature"], ctx["material"], ctx["palette"], ctx["tiles"],
                                swatches, tile_ids, sharp_angle=40.0)
     common.set_weights(obj, _weights(fitted, centre, owners, swinging))
+    common.add_shape(obj, hat.HAIR_SHAPE, hat.tuck(fitted, centre))
     print(f"hair: Akane's hair, {common.triangle_count(mesh)} triangles of {before}, {tile_ids.count('hair.short')} faces of them its lengths")
     return obj
 
@@ -424,13 +427,12 @@ def build_hair(ctx):
         for start, end, teeth, course in spec["curtains"]:
             owners.extend(_curtain(part, skull, level, spec, start, end, teeth, course, body, cover))
 
-    # Fit the hair to the hat: nothing may stand through the crown or the brim.
-    from . import hat
-    part.co = [tuple(position) for position in hat.tuck(part.co, centre)]
-
     obj = part.to_object(ctx["collection"], armature, ctx["material"], ctx["palette"], ctx["tiles"], sharp_angle=40.0)
     if len(owners) != len(obj.data.vertices):
         raise RuntimeError(f"hair: {len(obj.data.vertices)} vertices but {len(owners)} weights")
     common.set_weights(obj, _weights(common.coords(obj.data), centre, owners))
+    # Under the hat nothing may stand through the crown or the brim: a shape key, as for the short hair.
+    from . import hat
+    common.add_shape(obj, hat.HAIR_SHAPE, hat.tuck(common.coords(obj.data), centre))
     common.join(obj, short)
     return obj

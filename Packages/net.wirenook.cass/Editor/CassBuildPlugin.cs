@@ -49,8 +49,12 @@ namespace Wirenook.Cass.Editor
                 if (!IsCass(root)) return;
                 var worn = root.GetComponent<CassWardrobe>();
                 var wardrobe = worn != null ? worn.wardrobe : null;
-                var lite = WirenookPlatform.IsMobile || root.GetComponent<CassLiteModel>() != null;
+                var marker = root.GetComponent<CassLiteModel>();
+                var parts = marker == null ? new string[0] : marker.only ?? new string[0];
+                var lite = WirenookPlatform.IsMobile || (marker != null && parts.Length == 0);
                 if (lite || !string.IsNullOrEmpty(wardrobe)) UseModel(root, CassSpec.ModelFor(wardrobe, lite));
+                // A variant that makes room for what it carries by taking some meshes from the low-polygon model.
+                if (!lite && parts.Length > 0) UseModel(root, CassSpec.ModelFor(wardrobe, true), parts.Contains, CassSpec.ModelFor(wardrobe, false));
                 if (CassSpec.Gestures().PlainWardrobes.Contains(wardrobe ?? "")) WearPlainly(root);
                 if (WirenookPlatform.IsMobile)
                 {
@@ -204,9 +208,11 @@ namespace Wirenook.Cass.Editor
         /// for its namesake in another: the low-polygon level, another
         /// wardrobe, or both.
         /// </summary>
-        public static void UseModel(GameObject avatar, string modelPath)
+        /// <param name="which">Which meshes, by name; null is all of them.</param>
+        /// <param name="from">The export the avatar holds now, when an earlier exchange has changed it from the prefabs' own.</param>
+        public static void UseModel(GameObject avatar, string modelPath, Func<string, bool> which = null, string from = null)
         {
-            var full = new HashSet<Mesh>(AssetDatabase.LoadAllAssetsAtPath(CassSpec.ModelPath).OfType<Mesh>());
+            var full = new HashSet<Mesh>(AssetDatabase.LoadAllAssetsAtPath(from ?? CassSpec.ModelPath).OfType<Mesh>());
             var lite = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
             if (lite == null)
                 throw new InvalidOperationException("The model this build is made from is missing; export it from Blender (scripts/cass.sh export): " + modelPath);
@@ -222,6 +228,7 @@ namespace Wirenook.Cass.Editor
             foreach (var renderer in avatar.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 if (renderer.sharedMesh == null || !full.Contains(renderer.sharedMesh)) continue;
+                if (which != null && !which(renderer.name)) continue;
                 if (!sources.TryGetValue(renderer.name, out var source))
                     throw new InvalidOperationException(modelPath + " has no mesh named \"" + renderer.name + "\"; every export must have the same objects.");
                 if (source.sharedMesh.blendShapeCount != renderer.sharedMesh.blendShapeCount)

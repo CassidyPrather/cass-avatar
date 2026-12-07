@@ -30,6 +30,35 @@ namespace Wirenook.Validation.Editor
             }
         }
 
+        /// <summary>
+        /// A picture of a variant with FX states held that no look in the spec
+        /// names: for looking at one outfit or one pose from a build.
+        /// </summary>
+        /// <param name="states">"Layer=State;Layer=State".</param>
+        /// <param name="view">"yaw,pitch,height", or empty for the look's own.</param>
+        public static string RenderStates(string slug, string name, string states, string view)
+        {
+            var look = new CassLook { Name = name };
+            foreach (var pair in states.Split(';').Where(pair => pair.Contains('=')))
+                look.States[pair.Substring(0, pair.IndexOf('=')).Trim()] = pair.Substring(pair.IndexOf('=') + 1).Trim();
+            var numbers = view.Split(',').Where(part => part.Trim().Length > 0)
+                .Select(part => float.Parse(part, System.Globalization.CultureInfo.InvariantCulture)).ToList();
+            if (numbers.Count > 0) look.Yaw = numbers[0];
+            if (numbers.Count > 1) look.Pitch = numbers[1];
+            if (numbers.Count > 2) look.Height = numbers[2];
+
+            CassBuild.Measure(slug, out var built);
+            try
+            {
+                return Path.GetFullPath(CassThumbnail.RenderCutout(built, Path.Combine(Folder, slug, name + ".png"), look));
+            }
+            finally
+            {
+                Object.DestroyImmediate(built);
+                nadena.dev.ndmf.AvatarProcessor.CleanTemporaryAssets();
+            }
+        }
+
         /// <param name="slug">The variant to build.</param>
         /// <param name="looks">Look names separated by commas; empty is every look in the spec.</param>
         /// <returns>The pictures' paths, one to a line.</returns>

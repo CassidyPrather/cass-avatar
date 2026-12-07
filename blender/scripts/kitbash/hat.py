@@ -1,11 +1,16 @@
 """The cowboy hat: a crown pinched at the front and creased along the top, and a wide brim rolled up at the sides.
 
 It is drawn a size too big, as head-wear on this kind of character is, and
-sits down over the top of the hair: the band is about where the hair starts
-to round over, and the crown is wide enough to hold what is above that. It
-has no holes for the ears. They root under the crown, and while the hat is
-worn they are held out of its way by poses of their own (Spec/gestures.json,
-`posesWhile`); nobody looks for the hole an ear came through. At the full
+sits down over the top of the hair: the band is below where the hair starts
+to round over, and the crown is wide enough to go over it. The hair is
+modelled as it grows; what the hat presses down is a shape key of the hair
+(`HAIR_SHAPE`), which Unity turns up while the hat is worn.
+
+It has no holes for the ears. They root under the crown, and while the hat
+is worn Unity moves their roots to where the crown meets the brim
+(`ear_seat`; Spec/gestures.json, `movesWhile`), holds them in poses of
+their own, and turns up a shape key of the ears that pinches them where
+they come through (extras.py). Nobody looks for the hole. At the full
 level the brim has an underside of its own, a bound edge and a line of
 stitching, and the band carries a buckle; at lite the brim is a single
 sheet. The hat follows the head rigidly.
@@ -18,17 +23,22 @@ import numpy as np
 from . import common, hair
 
 # Where the brim meets the crown, from the skull's centre, and how far the hat tips back.
-SEAT = np.array((0.0, 0.004, 0.062))
+SEAT = np.array((0.0, 0.002, 0.044))
 TILT = math.radians(11.0)
-CROWN = (0.128, 0.134)          # half-width, half-depth at the band
-CROWN_HEIGHT = 0.186
+CROWN = (0.140, 0.146)          # half-width, half-depth at the band
+CROWN_HEIGHT = 0.168
 CROWN_PINCH = 0.44              # how much narrower the top of the crown is at the front
-CROWN_DIP = 0.018               # how far the ends of the crease sit below the ridges beside it
-BAND_HEIGHT = 0.026
-BRIM = (0.305, 0.280)           # half-width, half-depth at the edge
-BRIM_CURL = 0.096               # how high the sides of the brim roll up
+CROWN_DIP = 0.024               # how far the ends of the crease sit below the ridges beside it
+BAND_HEIGHT = 0.028
+BRIM = (0.335, 0.306)           # half-width, half-depth at the edge
+BRIM_CURL = 0.104               # how high the sides of the brim roll up
 BRIM_DROOP = 0.020              # how far the front and back dip
 BRIM_THICKNESS = 0.006
+# The hair's shape key for while the hat is worn.
+HAIR_SHAPE = "HairUnderHat"
+# Where an ear comes out while the hat is worn: at the seam of crown and brim, this far round from
+# the front, this far out from the crown's wall and this far above the brim.
+EAR_SEAT = (math.radians(100.0), 0.010, 0.004)
 
 
 def _place(local, centre):
@@ -48,14 +58,19 @@ def _brim_lift(q, angle):
     return BRIM_CURL * q ** 1.7 * math.sin(angle) ** 2 - BRIM_DROOP * q * math.cos(angle) ** 2
 
 
-def tuck(points, centre):
-    """Moves points that would poke through the hat to just inside it.
+def ear_seat(centre, sign):
+    """Where the ear of one side (1 left, -1 right) roots while the hat is worn."""
+    angle, out, up = EAR_SEAT
+    return _place((sign * (CROWN[0] + out) * math.sin(angle), -(CROWN[1] + out) * math.cos(angle), up), centre)
 
-    Hair is modelled as it grows and then fitted to the hat, the way hair
-    is: whatever stands above the brim outside the crown is laid down under
-    the brim, and whatever is inside the crown is drawn in clear of its
-    wall. With the hat switched off this leaves the hair a little flattened
-    where the hat sits.
+
+def tuck(points, centre):
+    """Where points that would poke through the hat go while it is worn: just inside it.
+
+    Hair is modelled as it grows; this is how the hat presses it down, the
+    way a hat does: whatever stands above the brim outside the crown is
+    laid down under the brim, and whatever is inside the crown is drawn in
+    clear of its wall and its lid.
     """
     w, d = CROWN
     out = np.array(points, dtype=np.float64)

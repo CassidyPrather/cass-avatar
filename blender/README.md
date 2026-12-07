@@ -183,13 +183,16 @@ What the build changes about them:
   not in the model: the same head at `WORN_SCALE`, its top `CROWN_RISE`
   above the head joint. That is where the head they were made for was.
   The hat was fitted to it too and floated above Akane's hair; since
-  2026-12-07 it is seated on the hair itself (`SEAT` and `CROWN` in
-  `hat.py`, measured against the hair), with a crown tall enough to hold
-  the curl on top. The ears root under that crown. The hat has no holes
-  for them: Unity moves their roots while it is worn
-  (`Spec/gestures.json`, `movesWhile`), and those numbers, and the
-  capsule in `Spec/skeleton.json` that stands for the crown, follow
-  `SEAT`, `TILT` and `CROWN` by hand.
+  2026-12-07 it is seated down over the hair itself (`SEAT` and `CROWN`
+  in `hat.py`, measured against the hair). The hair is modelled as it
+  grows, and how the hat presses it down is a shape key of `Hair`
+  (`HairUnderHat`, from `hat.tuck`). The ears root under the crown. The
+  hat has no holes for them: Unity moves their roots to `hat.ear_seat`
+  while it is worn (`Spec/gestures.json`, `movesWhile`; `build_ears`
+  stops if those numbers are not the hat's), and a shape key of `Ears`
+  (`EarsUnderHat`) pinches each to a neck there. Both keys rest at 0 and
+  are in every wardrobe and level. The capsule in `Spec/skeleton.json`
+  that stands for the crown follows `SEAT`, `TILT` and `CROWN` by hand.
 - **Figure.** Body and head together are scaled so that the top of that
   larger skull, which is about where the top of the hair is, is at
   `height` in `Spec/proportions.json`, standing `bootHeelHeight` above

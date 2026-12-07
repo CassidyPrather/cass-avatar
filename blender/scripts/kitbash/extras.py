@@ -6,8 +6,13 @@ from the root to the tip. A tuft of pale fur stands in the hollow at its
 foot, and a ring of tufts in the hair's colour hides where each ear roots.
 They sit on three-bone chains that physics and the gesture expressions both
 move, and root on top of the head, nearer each other than the hat's crown
-is wide: with the hat on they are held out of its way by poses of their own
-(Spec/gestures.json, `posesWhile`), and the hat has no holes for them.
+is wide. The hat has no holes for them. While it is worn Unity moves each
+ear's first bone to where the crown meets the brim (hat.py, `ear_seat`;
+Spec/gestures.json, `movesWhile`), holds the ears in poses of their own
+(`posesWhile`) and turns up the shape key `EAR_SHAPE`, which pinches the
+foot of the ear to a narrow neck where it comes through and gathers what is
+below the root, and the collar of tufts, into that point: an ear squeezed
+through a gap too small for it, with nothing of it under the brim.
 
 The tail is a scut: short, tapered and turned up, darker on top and pale
 underneath, with tufts breaking its outline. Not a pom-pom.
@@ -29,6 +34,11 @@ EAR_DEPTH = 0.74            # how thick the ear is front to back, as a fraction 
 # The ear's open side faces this way (left ear); the right ear mirrors it.
 EAR_FRONT = np.array((0.30, -0.95, 0.0))
 EAR_JOINTS = (0.085, 0.36, 0.66, 1.0)     # fractions of the path where Ear1, Ear2, Ear3 start, and the tip
+# The ears' shape key for while the hat is worn, and its pinch: how much of its width and of its depth
+# the ear keeps at the root, and how far along the ear (as a fraction) it is before it has all of both.
+EAR_SHAPE = "EarsUnderHat"
+EAR_PINCH = (0.24, 0.50, 0.24)
+HAT_TILE = "outfit.default.hat"
 
 # Cross-sections as (across, towards the back) on a unit half-width. The back is a dome,
 # the front has a rolled rim at each edge and is hollow between them.
@@ -45,8 +55,9 @@ EAR_WALLS = {"full": (7, 10), "lite": ()}
 # The pale fur in the hollow at the ear's foot: (fraction along the ear where a lock roots, how far across
 # the hollow from -1 to 1, its length as a fraction of the ear's, its half-width in metres).
 EAR_FUR = {
-    "full": ((0.05, -0.34, 0.20, 0.011), (0.04, 0.0, 0.26, 0.013), (0.05, 0.34, 0.19, 0.011), (0.10, -0.16, 0.15, 0.009), (0.10, 0.18, 0.16, 0.009)),
-    "lite": ((0.04, -0.2, 0.22, 0.015), (0.05, 0.22, 0.20, 0.014)),
+    "full": ((0.07, -0.52, 0.30, 0.016), (0.06, -0.19, 0.40, 0.020), (0.06, 0.17, 0.43, 0.021), (0.07, 0.50, 0.32, 0.016),
+             (0.13, -0.36, 0.25, 0.013), (0.13, 0.0, 0.31, 0.015), (0.13, 0.36, 0.26, 0.013)),
+    "lite": ((0.06, -0.30, 0.37, 0.023), (0.06, 0.30, 0.40, 0.023), (0.12, 0.0, 0.29, 0.017)),
 }
 
 # The tail's centre line from where it roots on the back (x left, y back, z up), and its radius along it.
@@ -128,7 +139,7 @@ def build_ears(ctx):
         floor = EAR_DEPTH * 0.40        # the hollow's floor in the profile, short of its deepest
         for at, aside, length, width in EAR_FUR[level]:
             points = []
-            for step, proud in ((0.0, 0.0), (0.45, 0.012), (1.0, 0.020)):
+            for step, proud in ((0.0, 0.0), (0.45, 0.016), (1.0, 0.030)):
                 t = at + length * step
                 position = t * segments
                 i, f = min(int(position), segments - 1), position - min(int(position), segments - 1)
@@ -139,7 +150,8 @@ def build_ears(ctx):
                 # Locks fan a little as they rise, and their tips stand off the floor towards the front.
                 points.append(centre + a * (aside * (1.0 + 0.35 * step) * half * 0.56 * sign) + o * (half * floor - proud))
             before = len(part.co)
-            sweep.strand(part, points, [width, width * 0.8, 0.002], 0.6, 2, level, "ear-fur", "ear-fur", facing=-outward[0])
+            sweep.strand(part, points, [width, width * 0.85, 0.002], 0.6, 3 if level == "full" else 2, level,
+                         "ear-fur", "ear-fur", facing=-outward[0])
             fractions.append([(side, at + length * 0.5)] * (len(part.co) - before))
 
         # Fur at the root: a ring of short tufts leaning out from the base of the ear.
@@ -153,9 +165,8 @@ def build_ears(ctx):
             start = root + lean * 0.004 + out * 0.016
             end = start + lean * (0.018 + 0.006 * math.sin(k * 2.4)) + out * 0.026
             before = len(part.co)
-            # Two segments at either level: a tuft this short has no curve to spend triangles on.
             sweep.strand(part, [start, (start + end) / 2 + out * 0.006, end], [0.011, 0.010, 0.002], 0.7,
-                         2, level, "hair", "hair-shade", facing=out)
+                         3 if level == "full" else 2, level, "hair", "hair-shade", facing=out)
             fractions.append([(side, 0.0)] * (len(part.co) - before))
     obj = part.to_object(ctx["collection"], armature, ctx["material"], ctx["palette"], ctx["tiles"], sharp_angle=42.0)
 
@@ -168,14 +179,66 @@ def build_ears(ctx):
         for i in range(3):
             table[f"Ear{i + 1}.{side}"] = np.zeros(count)
     for index, (side, fraction) in enumerate(flat):
-        # Each bone takes over from the one below it across a short blend around its joint.
-        take = [float(smoothstep(joint - 0.07, joint + 0.07, fraction)) for joint in EAR_JOINTS[:3]]
+        # Each bone takes over from the one below it across a short blend around its joint. The
+        # first has taken over by the root: from there up the ear is its bones' alone, so that it
+        # can be moved whole (the hat does), and the blend is in the foot that is inside the head.
+        take = [float(smoothstep(joint - 0.07, joint + (0.0 if number == 0 else 0.07), fraction))
+                for number, joint in enumerate(EAR_JOINTS[:3])]
         table["Head"][index] = 1.0 - take[0]
         table[f"Ear1.{side}"][index] = take[0] * (1.0 - take[1])
         table[f"Ear2.{side}"][index] = take[1] * (1.0 - take[2])
         table[f"Ear3.{side}"][index] = take[2]
     common.set_weights(obj, table)
+    common.add_shape(obj, EAR_SHAPE, _ears_under_hat(armature, common.coords(obj.data), flat, table["Head"]))
     return obj
+
+
+def _ears_under_hat(armature, positions, flat, of_head):
+    """Where the ears' vertices are while the hat is worn, before the bones move them.
+
+    From the root up the ear is pinched about its centre line, most at the
+    root. Whatever is below the root, and the collar of tufts round it, is
+    gathered into the root: the head's share of each vertex stays where the
+    head is while the ear's first bone goes to its seat on the hat, so each
+    is put where the two shares will meet at that seat.
+    """
+    from . import hat
+    centre = hair.skull_centre(armature)
+    keep_width, keep_depth, reach = EAR_PINCH
+    worn = np.array(positions, dtype=np.float64)
+    count = 240
+    for side, sign in (("L", 1.0), ("R", -1.0)):
+        dense = sweep.spline(ear_guide(armature, sign), count)
+        _tangent, across, outward = sweep.frames(dense, facing=-_mirror(EAR_FRONT, sign))
+        root = dense[int(round(EAR_JOINTS[0] * count))]
+        move = hat.ear_seat(centre, sign) - root
+        if side == "L":
+            _check_move(move)
+        for index, (owner, fraction) in enumerate(flat):
+            if owner != side:
+                continue
+            nearest = int(np.argmin(np.linalg.norm(dense - worn[index], axis=1)))
+            along = nearest / count
+            if fraction == 0.0 or along <= EAR_JOINTS[0]:
+                worn[index] = root + of_head[index] * move
+                continue
+            eased = float(smoothstep(EAR_JOINTS[0], EAR_JOINTS[0] + reach, along))
+            offset = worn[index] - dense[nearest]
+            wide, deep = offset @ across[nearest], offset @ outward[nearest]
+            worn[index] = (worn[index] - across[nearest] * wide * (1.0 - keep_width) * (1.0 - eased)
+                           - outward[nearest] * deep * (1.0 - keep_depth) * (1.0 - eased))
+    return worn
+
+
+def _check_move(move):
+    """Unity moves the ear's root by the numbers in gestures.json; they have to be the ones the hat was made with."""
+    import cass_spec
+    given = cass_spec.load_gestures().get("movesWhile", {}).get(HAT_TILE, {}).get("Ear1")
+    # [out, forward, up] of the left ear: +x is its out, -y the way the avatar faces.
+    made = [round(float(move[0]), 3), round(float(-move[1]), 3), round(float(move[2]), 3)]
+    if given is None or any(abs(a - b) > 0.0006 for a, b in zip(given, made)):
+        raise RuntimeError(f"ears: the hat seats the ears at {made} from their roots, but Spec/gestures.json moves them by {given}; "
+                           f"set movesWhile.\"{HAT_TILE}\".Ear1 to {made}")
 
 
 def build_tail(ctx):

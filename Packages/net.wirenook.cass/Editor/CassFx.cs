@@ -61,10 +61,11 @@ namespace Wirenook.Cass.Editor
                     throw new InvalidOperationException("The model has no bone named \"" + collider.Bone + "\"."), model.transform));
         }
 
-        /// <summary>The garments the poses follow: every tile gestures.json gives poses or moves for.</summary>
+        /// <summary>The garments the poses follow: every tile gestures.json gives poses, moves or shapes for.</summary>
         public static List<string> Garments(GestureLayout gestures)
         {
-            return gestures.PosesWhile.Keys.Union(gestures.MovesWhile.Keys).OrderBy(tile => tile, StringComparer.Ordinal).ToList();
+            return gestures.PosesWhile.Keys.Union(gestures.MovesWhile.Keys).Union(gestures.ShapesWhile.Keys)
+                .OrderBy(tile => tile, StringComparer.Ordinal).ToList();
         }
 
         /// <summary>The menu switch: let a face tracker drive the face, or animate it.</summary>
@@ -508,8 +509,9 @@ namespace Wirenook.Cass.Editor
             var skeleton = CassSpec.Skeleton();
 
             // A garment can ask for the poses to be held another way while it
-            // is worn, and for bones to be somewhere else: the hat, whose
-            // crown is where the ears grow. Each pose is then two states,
+            // is worn, for bones to be somewhere else and for shapes to be
+            // held: the hat, whose crown is where the ears grow and which
+            // presses the hair down. Each pose is then two states,
             // rest among them, and which one is entered goes by whether the
             // garment is on the figure (Worn).
             var garments = Garments(gestures);
@@ -535,6 +537,22 @@ namespace Wirenook.Cass.Editor
             var bones = free.Values.Concat(under.Values).Append(restUnder ?? new Dictionary<string, BoneTurn>())
                 .SelectMany(pose => pose.Keys).Concat(moves.Keys).Distinct().OrderBy(name => name).Select(Bone).ToList();
             var moved = moves.Keys.OrderBy(name => name).Select(Bone).ToList();
+            // Shapes the garment holds (the hair pressed down, the ears pinched): off in every other clip.
+            var shaped = new List<(string path, string shape, float weight)>();
+            if (garment != null && gestures.ShapesWhile.TryGetValue(garment, out var byMesh))
+            {
+                foreach (var mesh in byMesh.OrderBy(entry => entry.Key, StringComparer.Ordinal))
+                {
+                    var renderer = model.GetComponentsInChildren<SkinnedMeshRenderer>(true).FirstOrDefault(candidate => candidate.name == mesh.Key) ??
+                                   throw new InvalidOperationException("gestures.json holds shapes of \"" + mesh.Key + "\" while " + garment + " is worn, and the model has no such mesh.");
+                    foreach (var shape in mesh.Value.OrderBy(entry => entry.Key, StringComparer.Ordinal))
+                    {
+                        if (renderer.sharedMesh.GetBlendShapeIndex(shape.Key) < 0)
+                            throw new InvalidOperationException("\"" + mesh.Key + "\" has no shape named \"" + shape.Key + "\"; export the model from Blender again.");
+                        shaped.Add((AnimationUtility.CalculateTransformPath(renderer.transform, model.transform), shape.Key, shape.Value));
+                    }
+                }
+            }
 
             AnimationClip Clip(string name, Dictionary<string, BoneTurn> turns, bool wearing = false) => fx.Clip("pose " + name, clip =>
             {
@@ -558,6 +576,8 @@ namespace Wirenook.Cass.Editor
                         .Constant(path, typeof(Transform), "m_LocalPosition.y", position.y)
                         .Constant(path, typeof(Transform), "m_LocalPosition.z", position.z);
                 }
+
+                foreach (var (path, shape, weight) in shaped) clip.Blendshape(path, shape, wearing ? weight : 0f);
             });
 
             var layer = fx.Layer("Poses");

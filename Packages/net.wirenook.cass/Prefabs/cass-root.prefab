@@ -3399,10 +3399,10 @@ MonoBehaviour:
   rootTransform: {fileID: 498863452591870341}
   shapeType: 1
   insideBounds: 0
-  radius: 0.15
-  height: 0.3660985
-  position: {x: 5.7731597e-15, y: 0.2965001, z: -0.0059999013}
-  rotation: {x: -0.091152884, y: 0, z: -3.3733426e-14, w: 0.9958369}
+  radius: 0.158
+  height: 0.35581198
+  position: {x: 4.440892e-15, y: 0.2755, z: -0.0029998966}
+  rotation: {x: -0.10098838, y: 0, z: -6.7271906e-14, w: 0.9948876}
   bonesAsSpheres: 0
   globalCollision: 0
   globalCollisionAllowSelf: 1

@@ -51,7 +51,14 @@ namespace Wirenook.Validation.Editor
                     for (var i = 0; i < 40; i++) animator.Update(0.05f);
                     var at = built.transform.InverseTransformPoint(ear.position);
                     var state = animator.GetCurrentAnimatorClipInfo(poses).Select(info => info.clip.name).FirstOrDefault();
+                    // The shapes the hat holds, on whichever mesh the build has left them and under whatever name:
+                    // Avatar Optimizer joins shapes that only ever move together into one.
+                    var shapes = built.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+                        .SelectMany(renderer => Enumerable.Range(0, renderer.sharedMesh == null ? 0 : renderer.sharedMesh.blendShapeCount)
+                            .Where(index => renderer.sharedMesh.GetBlendShapeName(index).Contains("UnderHat"))
+                            .Select(index => renderer.sharedMesh.GetBlendShapeName(index) + " " + renderer.GetBlendShapeWeight(index).ToString("0")));
                     text.AppendLine(label + ": " + string.Join(", ", worn.Select(name => name + " " + animator.GetFloat(name).ToString("0.00"))) +
+                                    "; " + string.Join(", ", shapes) +
                                     "; Ear1.L at " + at.ToString("0.000") + "; pose clip " + state +
                                     "; crown collider " + (collider == null ? "absent" : collider.enabled ? "on" : "off"));
                 }

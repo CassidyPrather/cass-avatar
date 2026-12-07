@@ -136,6 +136,10 @@ def load_proportions():
     return _load(SPEC_DIR / "proportions.json")
 
 
+def load_gestures():
+    return _load(SPEC_DIR / "gestures.json")
+
+
 def load_skeleton():
     return _load(SPEC_DIR / "skeleton.json")
 

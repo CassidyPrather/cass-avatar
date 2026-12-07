@@ -588,6 +588,21 @@ namespace Wirenook.Cass.Tests
         }
 
         [Test]
+        public void ShapesHeldUnderAGarmentMakeRestAPoseOfItsOwn()
+        {
+            var layout = Posed();
+            var known = new[] { "EyeClosedLeft", "EyeClosedRight", "MouthSmile", "Blush", "BrowDown", "MouthFrown" };
+            layout.ShapesWhile["hat"] = new Dictionary<string, Dictionary<string, float>>
+            {
+                { "Hair", new Dictionary<string, float> { { "HairUnderHat", 100f } } },
+            };
+            Assert.IsTrue(layout.RestsAnotherWay("hat"));
+            // Shapes do not move bones: the poses can stay as they are.
+            Assert.AreEqual(0, layout.Validate(known, new[] { "hat" }).Count);
+            Assert.AreEqual(1, layout.Validate(known, new string[0]).Count, "the tile is not in the layout");
+        }
+
+        [Test]
         public void AGarmentThatMovesBonesGivesEveryPoseAgain()
         {
             var layout = Posed();

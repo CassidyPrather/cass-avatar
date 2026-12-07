@@ -102,9 +102,20 @@ namespace Wirenook.Cass.Core
         public Dictionary<string, Dictionary<string, BoneShift>> MovesWhile = new Dictionary<string, Dictionary<string, BoneShift>>();
 
         /// <summary>
-        /// Wardrobes in which <see cref="PosesWhile"/> and
-        /// <see cref="MovesWhile"/> are not used, because what they wear on
-        /// those tiles is nothing the bones have to make way for.
+        /// Blendshapes held while a garment is worn, whatever pose is held:
+        /// by the id of the garment's tile, then by mesh, then by shape, as
+        /// weights from 0 to 100. Without the garment they rest at 0. Under
+        /// the hat the hair is pressed down and the ears are pinched where
+        /// they come through.
+        /// </summary>
+        public Dictionary<string, Dictionary<string, Dictionary<string, float>>> ShapesWhile =
+            new Dictionary<string, Dictionary<string, Dictionary<string, float>>>();
+
+        /// <summary>
+        /// Wardrobes in which <see cref="PosesWhile"/>,
+        /// <see cref="MovesWhile"/> and <see cref="ShapesWhile"/> are not
+        /// used, because what they wear on those tiles is nothing the bones
+        /// have to make way for.
         /// </summary>
         public List<string> PlainWardrobes = new List<string>();
 
@@ -190,6 +201,7 @@ namespace Wirenook.Cass.Core
         public bool RestsAnotherWay(string wearing)
         {
             return (MovesWhile.TryGetValue(wearing, out var moves) && moves.Count > 0) ||
+                   (ShapesWhile.TryGetValue(wearing, out var shapes) && shapes.Count > 0) ||
                    (PosesWhile.TryGetValue(wearing, out var poses) && poses.ContainsKey(RestPose));
         }
 
@@ -255,6 +267,9 @@ namespace Wirenook.Cass.Core
                 foreach (var pose in worn.Value.Keys.Where(pose => pose != RestPose && !Poses.ContainsKey(pose)))
                     problems.Add("The pose \"" + pose + "\" is given for while " + worn.Key + " is worn, but not on its own.");
             }
+
+            foreach (var worn in ShapesWhile.Keys.Where(tile => !knownTiles.Contains(tile)))
+                problems.Add("Shapes are held while the tile \"" + worn + "\" is worn, which uv-tiles.json does not define.");
 
             foreach (var worn in MovesWhile)
             {

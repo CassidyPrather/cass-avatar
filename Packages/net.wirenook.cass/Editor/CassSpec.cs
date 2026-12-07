@@ -180,6 +180,13 @@ namespace Wirenook.Cass.Editor
                 layout.MovesWhile[worn.Key] = moves;
             }
 
+            foreach (var worn in (JObject)json["shapesWhile"] ?? new JObject())
+            {
+                layout.ShapesWhile[worn.Key] = ((JObject)worn.Value).Properties().ToDictionary(
+                    mesh => mesh.Name,
+                    mesh => ((JObject)mesh.Value).Properties().ToDictionary(shape => shape.Name, shape => (float)shape.Value));
+            }
+
             layout.PlainWardrobes = (json["plainWardrobes"] ?? new JArray()).Select(name => (string)name).ToList();
 
             var shapes = Blendshapes();
@@ -253,6 +260,7 @@ namespace Wirenook.Cass.Editor
                     Unreleased = (bool?)token["unreleased"] ?? false,
                     Base = (bool?)token["base"] ?? false,
                     Lite = (string)token["model"] == "lite",
+                    LiteParts = (token["liteParts"] ?? new JArray()).Select(name => (string)name).ToList(),
                     Wardrobe = (string)token["wardrobe"],
                     Afk = (string)token["afk"],
                     WorstRank = (string)token["worstRank"] ?? "Good",
@@ -504,6 +512,13 @@ namespace Wirenook.Cass.Editor
 
         /// <summary>Builds from the low-polygon model on every platform, not only on mobile.</summary>
         public bool Lite;
+
+        /// <summary>
+        /// Meshes this variant takes from the low-polygon model while the
+        /// rest of it is the full one: how a variant that carries more than
+        /// the others makes room at its own expense, and not at theirs.
+        /// </summary>
+        public List<string> LiteParts = new List<string>();
 
         /// <summary>The wardrobe the variant is built wearing; null is the first one, which the prefabs hold.</summary>
         public string Wardrobe;
