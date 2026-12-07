@@ -49,7 +49,9 @@ at the top of `manifest.py`.
 The cut-out is an RGBA PNG of the avatar from the chest up on a transparent
 background. Its transparent margin is trimmed, then it is scaled, up or
 down, to fit the picture whole and stood on the bottom edge. It is never
-cropped. A `cutout` that names a missing or unreadable file is an error;
+cropped. A render that runs off its own top edge (a bust framed closer
+than its ears are tall) is stood against the picture's top edge as well,
+so that the cut is the picture's own. A `cutout` that names a missing or unreadable file is an error;
 null leaves the avatar out.
 
 ## Options

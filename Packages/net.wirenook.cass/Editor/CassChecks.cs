@@ -54,6 +54,10 @@ namespace Wirenook.Cass.Editor
                     problems.Add("It holds the same avatar id as " + sharing + ", so uploading one would replace the other. " +
                                  "Run a rebuild, which clears ids a variant inherited from the one it extends.");
                 Rank(slug, report, problems);
+                // An upload poses the variant for its picture before anything is sent, and a look that asks
+                // for what the build cannot give would stop it there.
+                var look = CassLook.For(slug);
+                if (look != null) problems.AddRange(look.Problems(built));
                 // What cass's own model has to keep. Another avatar's root says
                 // what its model needs when it is generated.
                 if (OnCass(variant))

@@ -83,6 +83,17 @@ class ThumbnailTest(unittest.TestCase):
         box = next(placement.box for placement in self.compose().placements if placement.stamp == "cutout")
         self.assertAlmostEqual(box.bottom, make_thumbnail.CANVAS[1])
 
+    def test_a_bust_cut_along_its_top_goes_up_to_the_canvas_edge(self):
+        whole = next(placement.box for placement in self.compose().placements if placement.stamp == "cutout")
+        self.assertGreater(whole.top, 0)
+        # Framed closer than its ears are tall: they run off the top of the cut-out.
+        cutout = Image.open(self.cutout)
+        ImageDraw.Draw(cutout).rectangle([100, 0, 140, 90], fill=(200, 160, 120, 255))
+        cutout.save(self.cutout)
+        cut = next(placement.box for placement in self.compose().placements if placement.stamp == "cutout")
+        self.assertAlmostEqual(cut.top, 0)
+        self.assertAlmostEqual(cut.bottom, make_thumbnail.CANVAS[1])
+
     def test_icons_are_large_enough_to_read_small(self):
         # VRChat lists avatars at roughly a sixth of this size; a tile under a
         # tenth of the width would be a dozen pixels there.

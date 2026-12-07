@@ -1239,3 +1239,33 @@ About the working of it:
 - **A background agent's worktree with submodules in it** is not removed
   by `git worktree remove` without `--force`; look inside its submodules
   for commits of their own first.
+
+### 2026-12-07: the pictures pose
+
+The owner looked at the thumbnails after the night's uploads and asked
+for poses and expressions. Three things came of it:
+
+- **The pictures on VRChat were of the mobile builds**, for every
+  variant that has one. Each platform's upload composed a picture from
+  its own build and sent it when it differed from the one held, so the
+  platform uploaded last won, and that is Android or iOS: the low-polygon
+  model, in the list everyone sees. Nobody had looked at a thumbnail
+  closely enough to notice since the lite model went in. The picture is the PC build's now, and
+  `scripts/cass.sh picture` sends one without an upload.
+- **A look is made of the avatar's own clips** (`CassLook`,
+  `Spec/thumbnails.json`): a state per FX layer, a prop's toggle, a hand
+  shape, muscles. Two things about sampling them here that were not
+  obvious: a state's clip is read at its end, not its start (a mask's
+  clip begins with the mask still folded away); and what a parent
+  constraint carries lies at the avatar's feet in the editor, since
+  constraints only solve in a client, so the lantern of the real-light
+  variants has to be put in the hand for the picture.
+- **The ears.** The owner finds them too far apart for Akane's face and
+  wants them fatter and rounder. They root 12.8 cm either side of the
+  skull's centre because the hat's crown is 10.4 cm either side and they
+  were made to pass outside it; the head they were spaced for was the
+  larger one before Akane's. Candidates with the roots at 9 cm and 7.6 cm
+  are in `dist/model-review/ears/` (not kept in git) with the wrapper
+  that built them. Brought in, they cut through the crown: closer ears
+  mean a hat with holes for them in its crown, or a smaller hat between
+  them. Not changed yet; the owner picks.

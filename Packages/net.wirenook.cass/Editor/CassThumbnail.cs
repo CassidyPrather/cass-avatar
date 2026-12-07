@@ -23,14 +23,17 @@ namespace Wirenook.Cass.Editor
 
         /// <summary>
         /// Renders <paramref name="avatar"/> from the chest up, alone on a
-        /// transparent background, as it looks when it first loads in. VRChat
-        /// shows thumbnails small, and a whole standing figure leaves the face
-        /// a few pixels. The avatar is a throwaway build copy; this moves it
-        /// to its own layer.
+        /// transparent background, in the look Spec/thumbnails.json gives its
+        /// variant (<see cref="CassLook"/>), or as it first loads in when it
+        /// has none. VRChat shows thumbnails small, and a whole standing
+        /// figure leaves the face a few pixels. The avatar is a throwaway
+        /// build copy; this moves it to its own layer.
         /// </summary>
-        public static string RenderCutout(GameObject avatar, string path)
+        public static string RenderCutout(GameObject avatar, string path, CassLook look = null)
         {
-            CassPreview.StandAtRest(avatar);
+            if (look != null) look.Apply(avatar);
+            else CassPreview.StandAtRest(avatar);
+            look = look ?? new CassLook();
             // Whatever else is in the open scene must stay out of the picture.
             foreach (var transform in avatar.GetComponentsInChildren<Transform>(true))
                 transform.gameObject.layer = CutoutLayer;
@@ -74,8 +77,10 @@ namespace Wirenook.Cass.Editor
 
             // From the chest bone to the top of whatever the head carries
             // (ears, a hat), centred on the head.
-            var top = bounds.max.y;
+            // The bounds are the meshes' as they rest; a look that lays the ears down or comes in closer says so
+            // with its height.
             var bottom = chest.position.y;
+            var top = bottom + (bounds.max.y - bottom) * look.Height;
             var centre = new Vector3(head.position.x, (top + bottom) * 0.5f, head.position.z);
             var reach = (top - bottom) * 0.5f;
 
@@ -103,10 +108,11 @@ namespace Wirenook.Cass.Editor
 
                 // From the front and slightly to the side, far enough back
                 // that the frame runs from the chest to just above the top.
-                var direction = avatar.transform.rotation * Quaternion.Euler(4f, 200f, 0f) * Vector3.back;
+                var direction = avatar.transform.rotation * Quaternion.Euler(look.Pitch, 180f + look.Yaw, 0f) * Vector3.back;
                 var distance = reach * 1.04f / Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
                 camera.transform.position = centre + direction * distance;
                 camera.transform.LookAt(centre);
+                camera.transform.position += camera.transform.right * (look.Aside * 2f * reach);
                 camera.Render();
 
                 RenderTexture.active = target;

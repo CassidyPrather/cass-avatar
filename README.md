@@ -132,6 +132,7 @@ scripts/cass.sh upload cass       # build and upload for the editor's platform
 scripts/cass.sh upload '.*' all   # every variant (a regex over slugs) for every platform
 scripts/cass.sh live cass         # what VRChat holds for the uploaded variant
 scripts/cass.sh publish cass      # send name, description, tags, visibility only
+scripts/cass.sh picture 'cass.*'  # send the thumbnail only (a regex over slugs); no build goes up
 scripts/cass.sh obsolete          # the deprecated variants, and whether VRChat still holds each
 scripts/cass.sh retire cass-party # delete a deprecated variant's avatar from VRChat, for good
 scripts/cass.sh bundle            # inspect the bundle the SDK built last
@@ -1237,6 +1238,54 @@ it on 2026-11-28 (finding the differences subtle), and every variant of
   switch, the outfit menu and the colour dial. The contact tester and
   the shield share one icon (since 2026-11-28).
 
+**Each variant poses for its picture** (since 2026-12-07), so that a row
+of them in the avatar list can be told apart at a glance and none stands
+at attention with a blank face. `Spec/thumbnails.json` names the looks
+and says which variant wears which:
+
+| Variant | Look |
+| --- | --- |
+| `cass` | a wink, one ear cocked, a peace sign beside the cheek |
+| `cass-lite` | dozing, ears relaxed |
+| `cass-adv` | excited, ears spread, both fists up |
+| `cass-flashlight` | tongue out, the flashlight held up beside the face |
+| `cass-lantern` | happy, the lantern held up beside the face |
+| `cass-contacts` | flummoxed, hands up, ears back |
+| `cass-shuffle` | the hat on, tongue out |
+| `cass-gaits` | happy, ears perked |
+| `cass-cyber` | smug, one ear cocked |
+| `cass-quickhack` | smug, pointing |
+| `wirenook-bot` | a wink and a wave |
+| `wirenook-bot-priv` | smug |
+| `wirenook-contacts` | flummoxed, hands at its head |
+| `wirenook-manifolds` | stars for eyes |
+| `tragedian` | the comedy mask and a raised hand |
+| `tragedian-crypt` | the fury mask |
+| `tragedian-desktop` | the sly mask |
+| `audience` | the adoring mask |
+| `tragedian-probe` | a peace sign from an empty hood (it has no masks) |
+
+A look is made only of what the built avatar can do in a client
+(`CassLook`): states of its own FX layers by name (a gesture's expression,
+the ear pose that goes with it, a mask, an outfit the shuffle deals),
+props taken out by their toggle, a hand shape from the SDK's sample
+clips, and humanoid muscles for the head and arms. Something a parent
+constraint holds wholly in one place (the lantern that goes with the hand
+until it is set down) is put there for the picture, since constraints only
+solve in a client. `LookPreview.Render <slug> "<look>,<look>"` in the
+validation harness draws looks side by side into `dist/thumbnail/looks/`
+without composing or sending anything. A look whose `height` is under 1
+comes in closer than tall ears allow; the ears then run off the top of
+the picture.
+
+**The picture is of the PC build** wherever a variant has one. Until
+2026-12-07 every platform's upload sent a picture of its own build, so the
+platform uploaded last decided what everyone saw, and that was a mobile
+one: the low-polygon model. An upload for Android or iOS now leaves the picture
+alone. `scripts/cass.sh picture <slugs>` sends the picture and nothing
+else (the editor on PC, signed in), which is how a new look goes out
+without an upload.
+
 It refuses to upload if the description does not mention
 `github.com/CassidyPrather/cass-avatar`, if a required tag is missing, or if
 the avatar would not be public. A hook applies the same check to uploads
@@ -1589,6 +1638,12 @@ lattice, an effect blocker no stencil escapes, the names without
 checked without a client is in its own section here and in its module's
 README. The owner was asleep and had certified the rights to the content
 in writing beforehand, for that run.
+
+**Their pictures were sent again later that day**, each variant posed
+(see [Variants and uploads](#variants-and-uploads)): the pictures alone, with no build.
+The owner has also asked whether cass's ears should root closer together
+and be fatter; candidates are drawn and nothing is changed
+(`docs/POSTMORTEM.md`, 2026-12-07).
 
 Before that, every variant went up twice on 2026-11-28: in the morning
 with the notes from the first evening in a client answered (hiding that

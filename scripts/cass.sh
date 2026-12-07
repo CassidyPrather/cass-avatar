@@ -15,6 +15,7 @@
 #   scripts/cass.sh upload [slugs] [platforms]   build and upload (signed in through the SDK panel)
 #   scripts/cass.sh live [slug]       what VRChat holds for an uploaded variant
 #   scripts/cass.sh publish [slug]    send name, description, tags and visibility only
+#   scripts/cass.sh picture [slugs]   send the thumbnail only, as Spec/thumbnails.json poses it (no build goes up)
 #   scripts/cass.sh obsolete          the deprecated variants, and whether VRChat still holds each
 #   scripts/cass.sh retire <slug>     delete a deprecated variant's avatar from VRChat, for good
 #   scripts/cass.sh bundle            inspect the bundle the SDK built last (what VRChat got)
@@ -192,6 +193,16 @@ case "$command" in
     publish)
         unity invoke Wirenook.Cass.Editor.CassUpload.Publish "$slug"
         ;;
+    picture)
+        # A regular expression over slugs, as upload takes. The picture is of the PC build.
+        found=$(matching "$slug")
+        [ -n "$found" ] || { echo "cass.sh: no variant matches \"$slug\"; there are: $(variants)" >&2; exit 2; }
+        status=0
+        for variant in $found; do
+            unity --timeout 1800 invoke Wirenook.Cass.Editor.CassUpload.Picture "$variant" || status=1
+        done
+        exit $status
+        ;;
     obsolete)
         unity invoke Wirenook.Cass.Editor.CassUpload.Obsolete
         ;;
@@ -213,7 +224,7 @@ case "$command" in
         done
         ;;
     *)
-        sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//'
+        sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'
         exit 2
         ;;
 esac

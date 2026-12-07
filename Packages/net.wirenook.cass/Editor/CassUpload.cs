@@ -244,10 +244,8 @@ namespace Wirenook.Cass.Editor
         {
             if (string.IsNullOrEmpty(existing.ID) || string.IsNullOrEmpty(existing.ImageUrl)) return false;
 
-            var crop = typeof(VRC.SDKBase.VRC_EditorTools).GetMethod("CropImage", BindingFlags.Static | BindingFlags.NonPublic);
-            if (crop == null || crop.GetParameters().Length != 6) return false;
-            var sent = crop.Invoke(null, new object[] { thumbnail, 800f, 600f, true, false, false }) as string;
-            if (string.IsNullOrEmpty(sent) || !File.Exists(sent)) return false;
+            var sent = Cropped(thumbnail);
+            if (sent == null) return false;
 
             string hash;
             using (var md5 = System.Security.Cryptography.MD5.Create())
@@ -256,6 +254,56 @@ namespace Wirenook.Cass.Editor
             var file = await VRCApi.Get<VRCFile>("file/" + ApiFile.ParseFileIdFromFileAPIUrl(existing.ImageUrl), forceRefresh: true);
             var latest = file.GetLatestVersion();
             return latest >= 0 && file.Versions[latest]?.File?.MD5 == hash;
+        }
+
+        /// <summary>The picture as the SDK would send it, cropped its way; null when its cropping cannot be reached.</summary>
+        private static string Cropped(string thumbnail)
+        {
+            var crop = typeof(VRC.SDKBase.VRC_EditorTools).GetMethod("CropImage", BindingFlags.Static | BindingFlags.NonPublic);
+            if (crop == null || crop.GetParameters().Length != 6) return null;
+            var sent = crop.Invoke(null, new object[] { thumbnail, 800f, 600f, true, false, false }) as string;
+            return string.IsNullOrEmpty(sent) || !File.Exists(sent) ? null : sent;
+        }
+
+        /// <summary>
+        /// The picture is of the PC build wherever a variant has one: an
+        /// upload for Android or iOS would otherwise replace it with a
+        /// picture of the low-polygon model, and the platform uploaded last
+        /// would decide what everyone sees.
+        /// </summary>
+        private static bool PictureIsAnothers(Variant spec, Platform platform)
+        {
+            return platform != Platform.Pc && spec.Platforms.Contains(Platform.Pc);
+        }
+
+        /// <summary>
+        /// Sends a variant's picture and nothing else: no build goes up and
+        /// no platform's avatar changes. For a new look in
+        /// Spec/thumbnails.json, or a picture an upload left stale.
+        /// </summary>
+        public static async Task<string> Picture(string slug)
+        {
+            NotABase(slug);
+            WirenookPlatform.Pretend("");
+            var platform = WirenookPlatform.Active;
+            var spec = CassSpec.Variants().Variants.First(candidate => candidate.Slug == slug);
+            if (PictureIsAnothers(spec, platform) || !spec.Platforms.Contains(platform))
+                throw new InvalidOperationException(slug + "'s picture is taken of its " + WirenookPlatform.Name(spec.Platforms.Contains(Platform.Pc) ? Platform.Pc : spec.Platforms[0]) +
+                                                    " build. Switch with scripts/cass.sh platform.");
+
+            var blueprint = Blueprint(CassBuild.LoadVariant(slug));
+            if (string.IsNullOrEmpty(blueprint)) return slug + " has not been uploaded; its first upload sends its picture.";
+
+            await SignedIn();
+            var existing = await VRCApi.GetAvatar(blueprint, true);
+            var thumbnail = Thumbnail(slug, out _);
+            if (await HoldsThumbnail(existing, thumbnail)) return slug + ": VRChat already holds this picture.";
+            var sent = Cropped(thumbnail);
+            if (sent == null) throw new InvalidOperationException("The SDK's own cropping of a thumbnail could not be reached; send the picture with an upload.");
+            var updated = await VRCApi.UpdateAvatarImage(blueprint, existing, sent);
+            return updated.ImageUrl != existing.ImageUrl
+                ? "Sent " + slug + "'s picture (" + blueprint + ")."
+                : slug + ": VRChat kept the picture it had.";
         }
 
         /// <summary>
@@ -358,6 +406,7 @@ namespace Wirenook.Cass.Editor
                 // picture would stop the upload before the avatar itself
                 // went out. Left out, VRChat keeps the picture it has.
                 if (await HoldsThumbnail(existing, thumbnail)) thumbnail = null;
+                if (PictureIsAnothers(spec, platform) && !string.IsNullOrEmpty(existing.ImageUrl)) thumbnail = null;
 
                 await builder.BuildAndUpload(instance, record, thumbnail);
 
@@ -428,7 +477,7 @@ namespace Wirenook.Cass.Editor
             report = CassBuild.Measure(slug, out var built);
             try
             {
-                report.cutout = Path.GetFullPath(CassThumbnail.RenderCutout(built, Path.Combine(CassThumbnail.Folder, slug + "-cutout.png")));
+                report.cutout = Path.GetFullPath(CassThumbnail.RenderCutout(built, Path.Combine(CassThumbnail.Folder, slug + "-cutout.png"), CassLook.For(slug)));
                 return CassThumbnail.Compose(report);
             }
             finally

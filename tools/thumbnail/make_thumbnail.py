@@ -138,8 +138,12 @@ def stamp_background(painter: Painter) -> None:
 # ------------------------------------------------------------------ avatar
 
 
-def load_cutout(path: pathlib.Path) -> Image.Image:
-    """Opens the avatar render and trims it to what is actually visible."""
+def load_cutout(path: pathlib.Path) -> tuple[Image.Image, bool]:
+    """Opens the avatar render and trims it to what is actually visible.
+
+    Also says whether the render ran off its own top edge: a bust framed
+    closer than its ears are tall, which arrives already cut there.
+    """
     try:
         image = Image.open(path).convert("RGBA")
     except FileNotFoundError as error:
@@ -151,16 +155,20 @@ def load_cutout(path: pathlib.Path) -> Image.Image:
     visible = image.getchannel("A").point(lambda alpha: 255 if alpha > 8 else 0).getbbox()
     if visible is None:
         raise ThumbnailError(f"cutout: {path} is fully transparent")
-    return image.crop(visible)
+    return image.crop(visible), visible[1] == 0
 
 
-def stamp_cutout(painter: Painter, cutout: Image.Image) -> Placement:
+def stamp_cutout(painter: Painter, cutout: Image.Image, cut_at_top: bool = False) -> Placement:
     """The avatar's bust in front of a moon ring, standing on the bottom edge.
 
     The cut-out is scaled to fit AVATAR_FIT whole: it is never cropped, so a
-    tall hat makes the avatar smaller rather than losing its top.
+    tall hat makes the avatar smaller rather than losing its top. One that
+    arrives already cut along its top goes up to the canvas's own edge, so
+    that the cut is not seen.
     """
     fit = AVATAR_FIT
+    if cut_at_top:
+        fit = Box(fit.left, 0, fit.right, fit.bottom)
     centre = (fit.left + fit.right) / 2
     scale = min(fit.width / cutout.width, fit.height / cutout.height)
     width, height = cutout.width * scale, cutout.height * scale
@@ -245,7 +253,7 @@ def compose(manifest: Manifest, *, icons: pathlib.Path = DEFAULT_ICONS) -> Resul
 
     stamp_background(painter)
     if manifest.cutout:
-        placements.append(stamp_cutout(painter, load_cutout(manifest.cutout)))
+        placements.append(stamp_cutout(painter, *load_cutout(manifest.cutout)))
     placements.extend(stamp_icons(painter, manifest.icons, icons, warnings))
     return Result(painter.finish(), placements, warnings)
 

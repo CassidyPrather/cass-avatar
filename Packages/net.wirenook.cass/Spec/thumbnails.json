@@ -1,0 +1,150 @@
+{
+  "$comment": "How each variant holds itself for its picture (CassLook, CassThumbnail). A look is a body pose from the SDK's proxy clips (`body`, without proxy_, and `at` from 0 to 1 through it), a hand shape per hand (`hands`, as the proxy_hands_ clips are named), humanoid `muscles` held over those, `states` of the avatar's own FX layers by layer and state name (an expression, the ear pose that goes with it, a mask), and `props` taken out by their toggle's name. `like` starts from another look and changes what it names. `yaw` and `pitch` turn the camera, `height` under 1 comes in closer from the chest up and cuts the tips of tall ears, `aside` slides the frame. `variants` says which look a variant wears; one not named wears the look of the variant it extends. A layer or prop the build lacks is passed over; a state its layer lacks stops the picture. Try looks side by side with LookPreview.Render in the validation harness.",
+  "looks": {
+    "rest": {},
+
+    "right hand up": {
+      "muscles": { "Right Arm Down-Up": 0.1, "Right Arm Front-Back": 0.3, "Right Arm Twist In-Out": 1.0, "Right Forearm Stretch": -0.95, "Right Forearm Twist In-Out": -0.4 }
+    },
+    "left hand up": {
+      "muscles": { "Left Arm Down-Up": 0.1, "Left Arm Front-Back": 0.3, "Left Arm Twist In-Out": 1.0, "Left Forearm Stretch": -0.95, "Left Forearm Twist In-Out": -0.4 }
+    },
+    "both hands up": {
+      "like": "right hand up",
+      "muscles": { "Left Arm Down-Up": 0.1, "Left Arm Front-Back": 0.3, "Left Arm Twist In-Out": 1.0, "Left Forearm Stretch": -0.95, "Left Forearm Twist In-Out": -0.4 }
+    },
+
+    "hello": {
+      "like": "right hand up",
+      "hands": { "Right": "peace" },
+      "muscles": { "Head Tilt Left-Right": -0.4 },
+      "states": { "Right Hand": "Wink 1", "Poses": "cocked-left" },
+      "height": 0.86
+    },
+    "happy": {
+      "muscles": { "Head Tilt Left-Right": -0.25 },
+      "states": { "Right Hand": "Happy", "Poses": "perked" },
+      "height": 0.86
+    },
+    "dozy": {
+      "muscles": { "Head Nod Down-Up": -0.3 },
+      "states": { "Left Hand": "Sleepy Content", "Poses": "relaxed" },
+      "height": 0.8
+    },
+    "cheer": {
+      "like": "both hands up",
+      "hands": { "Right": "fist", "Left": "fist" },
+      "states": { "Right Hand": "Excited", "Poses": "spread" }
+    },
+    "lantern": {
+      "like": "left hand up",
+      "hands": { "Left": "fist" },
+      "muscles": { "Head Tilt Left-Right": 0.25 },
+      "states": { "Right Hand": "Happy", "Poses": "perked" },
+      "props": [ "Lantern" ],
+      "height": 0.86,
+      "aside": 0.2
+    },
+    "torch": {
+      "like": "left hand up",
+      "hands": { "Left": "fist" },
+      "muscles": { "Head Tilt Left-Right": 0.3 },
+      "states": { "Right Hand": "Wink 2", "Poses": "cocked-right" },
+      "props": [ "Flashlight" ],
+      "height": 0.86
+    },
+    "startled": {
+      "like": "both hands up",
+      "hands": { "Right": "open", "Left": "open" },
+      "states": { "Left Hand": "Flummoxed", "Poses": "back" },
+      "height": 0.7
+    },
+    "hat": {
+      "muscles": { "Head Tilt Left-Right": 0.35 },
+      "states": { "Right Hand": "Wink 2", "Poses": "cocked-right under outfit_default_hat", "Shuffle Wear": "hat" },
+      "height": 0.86
+    },
+    "smug": {
+      "muscles": { "Head Tilt Left-Right": 0.3, "Head Turn Left-Right": -0.35 },
+      "states": { "Right Hand": "Smug", "Poses": "cocked-left" },
+      "height": 0.86
+    },
+    "pointed": {
+      "like": "right hand up",
+      "hands": { "Right": "point" },
+      "muscles": { "Head Tilt Left-Right": -0.3 },
+      "states": { "Right Hand": "Smug", "Poses": "cocked-left" },
+      "height": 0.86
+    },
+
+    "robot hello": {
+      "like": "right hand up",
+      "hands": { "Right": "open" },
+      "muscles": { "Head Tilt Left-Right": -0.4, "Right Arm Down-Up": 0.2, "Right Arm Front-Back": 0.6, "Right Forearm Stretch": -0.8 },
+      "states": { "Left Hand, Right Hand": "Right Wink 1", "Ears and Tail": "Right Wink 1" }
+    },
+    "robot smug": {
+      "muscles": { "Head Tilt Left-Right": 0.3, "Head Turn Left-Right": -0.3 },
+      "states": { "Left Hand, Right Hand": "Right Smug", "Ears and Tail": "Right Smug" }
+    },
+    "robot startled": {
+      "like": "both hands up",
+      "hands": { "Right": "open", "Left": "open" },
+      "muscles": { "Right Arm Down-Up": 0.55, "Right Forearm Stretch": -0.6, "Left Arm Down-Up": 0.55, "Left Forearm Stretch": -0.6 },
+      "states": { "Left Hand, Right Hand": "Left Flummoxed", "Ears and Tail": "Left Flummoxed" }
+    },
+    "robot stars": {
+      "muscles": { "Head Tilt Left-Right": -0.3 },
+      "states": { "Left Hand, Right Hand": "Right Excited", "Ears and Tail": "Right Excited" }
+    },
+
+    "comedy": {
+      "like": "right hand up",
+      "hands": { "Right": "open" },
+      "muscles": { "Head Tilt Left-Right": -0.4 },
+      "states": { "Masks": "comedy" }
+    },
+    "fury": {
+      "muscles": { "Head Nod Down-Up": -0.25 },
+      "states": { "Masks": "fury" }
+    },
+    "sly": {
+      "muscles": { "Head Tilt Left-Right": 0.3, "Head Turn Left-Right": -0.3 },
+      "states": { "Masks": "sly" }
+    },
+    "adoring": {
+      "muscles": { "Head Tilt Left-Right": 0.4 },
+      "states": { "Masks": "adoring" }
+    },
+    "mask wink": {
+      "like": "right hand up",
+      "hands": { "Right": "peace" },
+      "muscles": { "Head Tilt Left-Right": -0.4 },
+      "states": { "Masks": "wink" }
+    }
+  },
+  "variants": {
+    "cass": "hello",
+    "cass-lite": "dozy",
+    "cass-adv": "cheer",
+    "cass-flashlight": "torch",
+    "cass-lantern": "lantern",
+    "cass-contacts": "startled",
+    "cass-shuffle": "hat",
+    "cass-gaits": "happy",
+    "cass-cyber": "smug",
+    "cass-quickhack": "pointed",
+
+    "wirenook-bot": "robot hello",
+    "wirenook-bot-priv": "robot smug",
+    "wirenook-contacts": "robot startled",
+    "wirenook-manifolds": "robot stars",
+
+    "meta": "comedy",
+    "tragedian": "comedy",
+    "tragedian-crypt": "fury",
+    "tragedian-desktop": "sly",
+    "tragedian-probe": "mask wink",
+    "audience": "adoring"
+  }
+}
