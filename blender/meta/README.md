@@ -188,12 +188,15 @@ between two folds, triangles from there out to the corners of the
 outline, and four faces for the nose: 34 to 40 triangles a mask.
 
 Until 2026-12-06 the eyes and the mouths were cut through the plate, at
-about 270 triangles a mask. What the cuts were for is lost with them: a
-spectre is drawn in one colour without its texture (and on a phone as a
-flat glow), so a spectre's mask is now a blank plate in its outline, and
-which mask it is can be told only as far as the outlines differ (round,
-long, horned, pointed). Giving a spectre its face back would be the
-spectre's shader's to do, from the texture.
+about 270 triangles a mask. The cuts were what gave a spectre its face:
+a spectre is drawn in one colour without its texture. The spectre's
+shader now does that from the texture instead: paint that is black (a
+hole, here and at the back of the hood) gives no light, so a spectre's
+mask has its eyes and mouth (`PresencePreview` in the harness shows it).
+The lighter row along a hole's lower edge is not black and is lit with
+the plate. On a phone a spectre is a flat glow in another material, and
+there its mask is a blank plate in its outline: which mask it is can be
+told only as far as the outlines differ (round, long, horned, pointed).
 
 | Mask | Shown by | What it is |
 | --- | --- | --- |
