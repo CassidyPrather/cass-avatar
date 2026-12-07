@@ -823,14 +823,15 @@ def build_hood(b):
 
 # --- masks ----------------------------------------------------------------------------------------
 #
-# A theatre mask in the hood: a thin plate, bowed, with the eyes and the mouth cut out of it so that
-# the dark of the hood shows through. Cut out and not painted, because a spectre is drawn in one
-# colour (and on a phone as a flat glow): there the holes are all that is left of a face.
+# A theatre mask in the hood: a thin plate, bowed, and whole. Nothing is cut out of it: its eyes and
+# its mouth are painted on it as holes, in pixels, as everything small on this figure is painted and
+# not modelled. (Until 2026-12-06 they were cut through the plate, and a mask was 270 triangles.)
 #
 # A mask is given as its left half, in the plane of the hood's rim: x from the middle, z up. Its
-# outline is (z, x) from chin to crown; a hole is (z, x left, x right) from its lowest point to its
-# highest, straight between. `columns` are x where the plate is given a fold, so that it bows, and
-# `levels` heights where it is given one.
+# outline is (z, x) from chin to crown, and `crown`, if given, how its top edge then comes back down
+# to the middle, (z, x) from the middle outward (the notch between the fury's horns). `columns` are
+# x where the plate is given a fold, so that it bows. Its picture is rows of characters, a texel
+# each: from the crown down, and in a row from the middle outward.
 
 
 def _between(knots, z):
@@ -844,24 +845,17 @@ def _between(knots, z):
 
 
 class Mask:
-    """`right`, if given, is the holes and the marks of the mask's right half where they differ from
-    its left's (a wink): the plate, its bow and its outline are the same, so the halves meet."""
+    """`right`, if given, paints the mask's right half where its picture differs from its left's
+    (a wink): the plate is the same, so the halves meet."""
 
-    def __init__(self, name, outline, holes, columns, levels, depth, bow, nose, paint, right=None):
-        self.name, self.outline, self.holes, self.columns, self.paint = name, outline, holes, columns, paint
+    def __init__(self, name, outline, columns, depth, bow, nose, paint, crown=None, right=None):
+        self.name, self.outline, self.columns, self.paint, self.right = name, outline, columns, paint, right
         self.depth, self.bow, self.nose = depth, bow, nose
         self.bottom, self.top = outline[0][0], outline[-1][0]
         self.width = max(x for _z, x in outline)
-        heights = {z for z, _x in outline} | {z for hole in holes.values() for z, _l, _r in hole} | set(levels)
-        self.right = None
-        if right is not None:
-            holes_right, paint_right = right
-            self.right = Mask(name + "-right", outline, holes_right, columns, levels, depth, bow, nose, paint_right)
-            heights |= set(self.right.heights)
-        self.heights = sorted(z for z in heights if self.bottom - 1e-9 <= z <= self.top + 1e-9)
-        if self.right is not None:
-            # Every height either half turns a corner at, in both: the middle seam meets point for point.
-            self.right.heights = self.heights
+        self.crown = crown or ((self.top, 0.0),)
+        # The island of a half: a texel to a pixel, seen from in front.
+        self.size = (math.ceil(self.width - 1e-6), math.ceil(self.top - self.bottom - 1e-6))
 
     def centre(self):
         """Where the mask gathers to when it is put away: its middle, a little behind the plate."""
@@ -871,36 +865,29 @@ class Mask:
     def edge(self, z):
         return _between(self.outline, z)[0]
 
-    def open_at(self, z):
-        """[(name, left, right)] of the holes at a height, from the middle outward."""
-        found = []
-        for name, hole in self.holes.items():
-            if hole[0][0] - 1e-9 <= z <= hole[-1][0] + 1e-9:
-                left, right = _between(hole, z)
-                found.append((name, left, right))
-        return sorted(found, key=lambda item: item[1])
-
-    def spans(self, z0, z1):
-        """The plate between two neighbouring heights: [((left, right) below, (left, right) above)]."""
-        below = {name: (left, right) for name, left, right in self.open_at(z0)}
-        above = {name: (left, right) for name, left, right in self.open_at(z1)}
-        spans, start = [], (0.0, 0.0)
-        for name in below:  # in order from the middle outward
-            if name not in above:
-                continue
-            spans.append(((start[0], below[name][0]), (start[1], above[name][0])))
-            start = (below[name][1], above[name][1])
-        spans.append(((start[0], self.edge(z0)), (start[1], self.edge(z1))))
-        return [span for span in spans if span[0][1] - span[0][0] > 1e-6 or span[1][1] - span[1][0] > 1e-6]
-
-    def solid(self, x, z):
-        """(whether the plate is there, the name of the hole that is there instead)."""
+    def plate(self, x, z):
+        """Whether the plate is there: inside the outline, and not in a notch of the crown."""
         if not (self.bottom <= z <= self.top) or x > self.edge(z):
-            return False, None
-        for name, left, right in self.open_at(z):
-            if left <= x <= right:
-                return False, name
-        return True, None
+            return False
+        return z <= self.crown[0][0] or x >= _between(self.crown, z)[0]
+
+    def boundary(self):
+        """The edge of the half as (x, z) corners, counter-clockwise seen from in front: from the
+        middle of the chin out along it, up the outline, and back along the crown to the middle,
+        with a corner wherever a fold meets it."""
+        corners = [(0.0, self.bottom)] + [(x, z) for z, x in self.outline] + [(x, z) for z, x in reversed(self.crown)]
+        corners = [p for k, p in enumerate(corners) if k == 0 or p != corners[k - 1]]
+        edge = []
+        for p, q in zip(corners, corners[1:]):
+            edge.append(p)
+            for column in sorted((c for c in self.columns if min(p[0], q[0]) < c < max(p[0], q[0])), reverse=q[0] < p[0]):
+                edge.append((column, round(p[1] + (q[1] - p[1]) * (column - p[0]) / (q[0] - p[0]), 6)))
+        edge.append(corners[-1])
+        # Out to the widest point and back: a fold then meets the edge twice, once below and once above.
+        widest = max(range(len(edge)), key=lambda k: edge[k][0])
+        if any(q[0] < p[0] for p, q in zip(edge[:widest], edge[1:widest + 1])) or any(q[0] > p[0] for p, q in zip(edge[widest:], edge[widest + 1:])):
+            raise ValueError(f"mask {self.name}: the outline turns back on itself")
+        return edge
 
     def behind(self, x, z):
         """How far behind the plane of the hood's rim the plate is at a point."""
@@ -917,69 +904,104 @@ class Mask:
 
 
 def build_mask(b, mask):
-    """The plate, as triangles between the heights where its outline or a hole turns a corner. Every
-    corner on a height is shared by the triangles above and below, so the plate has no cracks
-    however it bows. One island for the half (two for a mask whose halves differ), a texel to a
-    pixel seen from in front. It follows a bone of its own, which Unity scales to nothing while
-    another mask is worn."""
+    """The plate, one island for the half (two for a mask whose halves differ), a texel to a pixel
+    seen from in front. It follows a bone of its own, which Unity scales to nothing while another
+    mask is worn."""
     with b.solid(f"mask-{mask.name}", bone=mask_bone(mask.name), closed=False):
-        _mask_half(b, mask)
+        _mask_half(b, mask, mask.paint, mask.name)
         with b.mirrored():
-            _mask_half(b, mask.right or mask)
+            _mask_half(b, mask, mask.right or mask.paint, mask.name + ("-right" if mask.right else ""))
 
 
-def _mask_half(b, mask):
-    width, height = math.ceil(mask.width - 1e-6), math.ceil(mask.top - mask.bottom - 1e-6)
-    island = b.atlas.island(f"mask/{mask.name}", width, height, lambda c: mask.paint(c, mask))
-
-    def texel(x, z):
-        return (x, mask.top - z)
-
-    rows = [(z0, z1, mask.spans(z0, z1)) for z0, z1 in zip(mask.heights, mask.heights[1:])]
-    # Every x at which something begins or ends on a height, from the row below it and the row above.
-    marks = {z: set() for z in mask.heights}
-    for z0, z1, spans in rows:
-        for (l0, r0), (l1, r1) in spans:
-            marks[z0].update((l0, r0))
-            marks[z1].update((l1, r1))
-            for column in mask.columns:
-                if l0 < column < r0:
-                    marks[z0].add(column)
-                if l1 < column < r1:
-                    marks[z1].add(column)
-
-    def chain(z, left, right):
-        return sorted({x for x in marks[z] if left - 1e-9 <= x <= right + 1e-9} | {left, right})
-
-    for z0, z1, spans in rows:
-        for (l0, r0), (l1, r1) in spans:
-            low, high = chain(z0, l0, r0), chain(z1, l1, r1)
-            i = j = 0
-            while i < len(low) - 1 or j < len(high) - 1:
-                # Whichever chain is behind takes the next step. A span of no width (the foot of a
-                # notch between two holes) is walked as if it were all at its start.
-                a = (low[i + 1] - l0) / (r0 - l0) if i < len(low) - 1 and r0 - l0 > 1e-9 else (0.0 if i < len(low) - 1 else 2.0)
-                c = (high[j + 1] - l1) / (r1 - l1) if j < len(high) - 1 and r1 - l1 > 1e-9 else (0.0 if j < len(high) - 1 else 2.0)
-                if a <= c:
-                    corners = [(low[i], z0), (low[i + 1], z0), (high[j], z1)]
-                    i += 1
-                else:
-                    corners = [(low[i], z0), (high[j + 1], z1), (high[j], z1)]
-                    j += 1
-                b.face_uv([mask.point(x, z) for x, z in corners], [texel(x, z) for x, z in corners], island)
+def _turn(p, q, r):
+    """Twice the area of the triangle p, q, r in the mask's plane: positive where it goes counter-clockwise."""
+    return (q[0] - p[0]) * (r[1] - q[1]) - (q[1] - p[1]) * (r[0] - q[0])
 
 
-def mask_paint(base, shade, rims, marks):
-    """A mask's picture. `rims` gives the colour (and whether it glows) of the plate's edge round each
-    hole by name, and round its outline under None. `marks(c, at, mask)` draws what is particular
-    to the mask, after the shading and before the edges; `at(x, z)` is the texel of a point."""
+def _fan(corners):
+    return [(corners[0], p, q) for p, q in zip(corners[1:], corners[2:])]
+
+
+def _ears(corners):
+    """Triangles of a polygon that is not convex, an ear at a time."""
+    corners, triangles = list(corners), []
+    while len(corners) > 3:
+        for k in range(1, len(corners) + 1):
+            p, q, r = corners[k - 1], corners[k % len(corners)], corners[(k + 1) % len(corners)]
+            if _turn(p, q, r) > 1e-9 and not any(min(_turn(p, q, s), _turn(q, r, s), _turn(r, p, s)) > -1e-9 for s in corners if s not in (p, q, r)):
+                triangles.append((p, q, r))
+                del corners[k % len(corners)]
+                break
+        else:
+            raise ValueError("a polygon that cannot be cut into triangles")
+    return triangles + [tuple(corners)]
+
+
+def _mask_half(b, mask, paint, key):
+    """The half as strips between its folds. A strip is flat from where its folds meet the edge
+    below to where they meet it above (the plate bows sideways only): one quad. What is left of it
+    below and above that, out to the corners of the outline, is triangles, and so is the strip
+    beyond the last fold. Every corner is a corner of the outline or the end of a fold, shared by
+    the faces on both sides of it, so the plate has no cracks. The nose is four faces about the
+    middle: its ridge down the seam, and a corner either side on the plate."""
+    island = b.atlas.island(f"mask/{key}", *mask.size, lambda c: paint(c, mask))
+    edge = mask.boundary()
+    folds = (0.0,) + tuple(mask.columns) + (math.inf,)
+    if not all(a < c for a, c in zip(folds, folds[1:])) or folds[-2] >= mask.width:
+        raise ValueError(f"mask {mask.name}: the folds must go outward and stay inside the plate")
+    faces = []
+    for a, c in zip(folds, folds[1:]):
+        strip = [p for p in edge if a <= p[0] <= c]
+        if a == 0.0:
+            # About a corner of the nose: its two faces, and the flat of the strip round them.
+            z0, z1, z2, _height, half = mask.nose
+            if not (half < c and strip[0][1] < z0 < z1 < z2 < strip[-1][1]):
+                raise ValueError(f"mask {mask.name}: the nose must lie inside the first fold and on the seam")
+            ring = strip + [(0.0, z2), (0.0, z1), (0.0, z0)]
+            faces += [((half, z1), p, q) for p, q in zip(ring, ring[1:] + ring[:1])]
+            continue
+        convex = all(_turn(p, q, r) > -1e-9 for p, q, r in zip(strip, strip[1:] + strip[:1], strip[2:] + strip[:2]))
+        if not convex:
+            faces += _ears(strip)
+        elif c == math.inf:
+            faces += _fan(strip)
+        else:
+            far = next(k for k, p in enumerate(strip) if p[0] == c)
+            faces += [(strip[0], strip[far], strip[far + 1], strip[-1])] + _fan(strip[:far + 1]) + _fan(strip[far + 1:])
+    area = sum(_turn(*part) for face in faces for part in _fan(face))
+    whole = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(edge, edge[1:] + edge[:1]))
+    if any(_turn(*part) < 1e-6 for face in faces for part in _fan(face)) or abs(area - whole) > 1e-6:
+        raise ValueError(f"mask {mask.name}: the faces of the plate do not cover it once each")
+    for face in faces:
+        b.face_uv([mask.point(x, z) for x, z in face], [(x, mask.top - z) for x, z in face], island)
+
+
+# What a character of a picture is on every mask. A hole is the black of the hood's back, as the
+# dark seen through a hole cut there was. Along the lower edge of a hole with room for it, a pixel
+# is the hood's cloth in the dark instead, as if a little light fell in from above: that is all the
+# depth a painted hole has, and at ten metres it is gone and the hole is simply dark. A small or a
+# thin hole (an arched eye, a heart, a slit) is left black, because the shade would eat its shape.
+PICTURE = {
+    "#": "black",  # a hole
+    ":": "night-4",  # a hole, where the light falls in
+    "o": ("sig", True),  # the wearer's colour, lit: the edge round an eye, a tear, a jewel
+    "O": ("sig-hi", True),
+}
+PLATE = "."  # the plate as it is
+
+
+def mask_paint(base, shade, rim, picture, own):
+    """A half of a mask's picture: the plate in `base`, darkening to `shade` where it bows away to
+    the sides, with `rim` round its edge, and `picture` over that. `own` gives the colour of each
+    character that is this mask's alone, or (colour, True) for one that glows."""
+    legend = {**PICTURE, **own}
+
     def paint(c, mask):
         def place(i, j):
             return i + 0.5, mask.top - (j + 0.5)
 
-        def at(x, z):
-            return int(math.floor(x)), int(math.floor(mask.top - z))
-
+        if len(picture) != c.h or any(len(row) != c.w for row in picture):
+            raise ValueError(f"mask {mask.name}: the picture must be {c.h} rows of {c.w}")
         c.fill(base)
         for j in range(c.h):
             for i in range(c.w):
@@ -988,271 +1010,316 @@ def mask_paint(base, shade, rims, marks):
                 edge = mask.edge(min(max(z, mask.bottom), mask.top)) - x
                 if edge < 3.5 and BAYER4[j % 4, i % 4] < (0.75 if edge < 2.0 else 0.35):
                     c.px(i, j, shade)
-        marks(c, at, mask)
         for j in range(c.h):
             for i in range(c.w):
                 x, z = place(i, j)
-                if not mask.solid(x, z)[0]:
+                if not mask.plate(x, z):
                     continue
-                for dx, dz in ((1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0)):
-                    if x + dx < 0.0:
-                        continue  # the other half is beyond the middle
-                    there, hole = mask.solid(x + dx, z + dz)
-                    if not there:
-                        colour, glow = rims.get(hole, rims[None])
-                        c.px(i, j, colour, glow)
-                        break
+                # The other half is beyond the middle.
+                if any(not mask.plate(x + dx, z + dz) for dx, dz in ((1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0)) if x + dx >= 0.0):
+                    c.px(i, j, rim)
+
+        for j, row in enumerate(picture):
+            for i, character in enumerate(row):
+                if character == PLATE:
+                    continue
+                if not mask.plate(*place(i, j)):
+                    raise ValueError(f"mask {mask.name}: the picture paints off the plate, at row {j}, column {i}")
+                colour = legend[character]
+                c.px(i, j, *(colour if isinstance(colour, tuple) else (colour, False)))
     return paint
-
-
-def _comedy_marks(c, at, mask):
-    # Brows arched high over the eyes, a jewel on the forehead, a round of colour on each cheek.
-    for tenth in range(15, 96):
-        x = tenth / 10.0
-        c.px(*at(x, 211.6 - 0.07 * (x - 5.5) ** 2), "brass")
-    for x, z in ((0.5, 213.5), (0.5, 212.5), (1.5, 213.0)):
-        c.px(*at(x, z), "sig", True)
-    for x, z in ((9.5, 202.5), (10.5, 202.5), (9.5, 201.5), (10.5, 201.5)):
-        c.px(*at(x, z), "brass")
-    # The ridge of the nose.
-    for z in (201.5, 202.5, 203.5):
-        c.px(*at(0.5, z), "wrap-mid")
-
-
-def _tragedy_marks(c, at, mask):
-    # Brows drawn up in the middle, and a tear from the outer corner of each eye.
-    for tenth in range(15, 91):
-        x = tenth / 10.0
-        c.px(*at(x, 211.2 - 0.42 * (x - 1.5)), "lilac-3")
-    for z in (202.5, 201.5, 200.5, 199.5):
-        c.px(*at(7.5, z), "sig", True)
-    for x, z in ((6.5, 198.5), (7.5, 198.5), (8.5, 198.5), (7.5, 197.5)):
-        c.px(*at(x, z), "sig-hi" if (x, z) == (7.5, 198.5) else "sig", True)
-    # The ridge of the nose, and a crack up from the chin.
-    for z in (200.5, 201.5, 202.5, 203.5):
-        c.px(*at(0.5, z), "lilac-0")
-    for x, z in ((2.5, 193.5), (2.5, 194.5), (3.5, 194.5)):
-        c.px(*at(x, z), "lilac-1")
-
-
-def _smile(x_end, z_end, lip, floor, heights):
-    """A mouth open in a laugh: under a lip that rises to the corners, over a floor that rises faster."""
-    k_lip, k_floor = (z_end - lip) / x_end ** 2, (z_end - floor) / x_end ** 2
-    rows = []
-    for z in heights:
-        right = math.sqrt(max(0.0, z - floor) / k_floor)
-        left = math.sqrt(max(0.0, z - lip) / k_lip) if z > lip else 0.0
-        rows.append((z, min(left, right), right))
-    return tuple(rows)
-
-
-def _wail(x_end, z_end, lip, floor, heights):
-    """A mouth open in a wail: its corners drawn down, the lip over it falling to them faster than its floor."""
-    k_lip, k_floor = (lip - z_end) / x_end ** 2, (floor - z_end) / x_end ** 2
-    rows = []
-    for z in heights:
-        right = math.sqrt(max(0.0, lip - z) / k_lip)
-        left = math.sqrt(max(0.0, floor - z) / k_floor) if z < floor else 0.0
-        rows.append((z, min(left, right), right))
-    return tuple(rows)
 
 
 MASKS = {
     # The laughing one: round and wide, ivory, its eyes arched and lit round their edges in the
-    # wearer's colour, its mouth a broad open crescent.
+    # wearer's colour, its mouth a broad open crescent. Brass brows, lips and cheeks, a jewel on
+    # the forehead.
     "comedy": Mask(
         "comedy",
         outline=((191.8, 2.5), (193.0, 5.5), (195.5, 9.0), (199.0, 11.5), (204.0, 12.0), (209.0, 11.0), (213.0, 8.5), (215.5, 4.5)),
-        holes={
-            "eye-in": ((204.4, 2.2, 3.6), (206.4, 3.2, 5.6)),
-            "eye-out": ((204.4, 7.6, 9.0), (206.4, 5.6, 8.0)),
-            "eye": ((206.4, 3.2, 8.0), (208.8, 5.1, 6.1)),
-            "mouth": _smile(8.6, 201.9, 199.2, 195.0, (195.0, 196.4, 197.8, 199.2, 200.5, 201.9)),
-        },
-        columns=(2.0, 6.0, 9.5), levels=(202.8, 211.0),
-        depth=5.5, bow=3.6, nose=(200.0, 201.9, 205.0, 2.2, 2.0),
-        paint=mask_paint("cream", "wrap-mid",
-                         {None: ("wrap-dark", False), "eye-in": ("sig", True), "eye-out": ("sig", True), "eye": ("sig", True),
-                          "mouth": ("brass", False)}, _comedy_marks)),
+        columns=(2.0, 6.0, 9.5), depth=5.5, bow=3.6, nose=(200.0, 201.9, 205.0, 2.2, 1.6),
+        paint=mask_paint("cream", "wrap-mid", "wrap-dark", (
+            "............",
+            "............",
+            "oo..........",
+            "o...bbb.....",
+            ".bbbb.bbb...",
+            ".b..........",
+            "....ooo.....",
+            "...o###o....",
+            "..o#####o...",
+            ".o###o###o..",
+            ".o##o.o##o..",
+            "..oo...oo...",
+            "n...........",
+            "n......b.bb.",
+            "n...bbb#bbb.",
+            "bbbb###b....",
+            "#######b....",
+            "#####:b.....",
+            "###::b......",
+            ":::bb.......",
+            "bbb.........",
+            "............",
+            "............",
+            "............",
+        ), {"b": "brass", "n": "wrap-mid"})),
     # The weeping one: long and narrow, pale and cold, its eyes drooping to the outside with a tear
-    # in the wearer's colour under each, its mouth drawn down.
+    # in the wearer's colour under each, its mouth drawn down, a crack up from the chin.
     "tragedy": Mask(
         "tragedy",
         outline=((191.6, 2.2), (194.5, 6.0), (198.0, 8.5), (203.0, 9.5), (209.0, 9.0), (213.5, 7.0), (216.0, 3.5)),
-        holes={
-            "eye": ((203.0, 8.3, 8.3), (204.2, 4.5, 8.3), (205.2, 2.57, 8.3), (205.6, 1.8, 7.3), (207.8, 1.8, 1.8)),
-            "mouth": _wail(6.6, 194.9, 199.6, 196.3, (194.9, 196.3, 197.4, 198.5, 199.6)),
-        },
-        columns=(2.0, 5.0, 7.5), levels=(201.0, 210.5),
-        depth=5.5, bow=3.4, nose=(199.9, 201.0, 205.0, 2.4, 2.0),
-        paint=mask_paint("lilac-4", "lilac-0",
-                         {None: ("lilac-3", False), "eye": ("lilac-1", False), "mouth": ("lilac-3", False)}, _tragedy_marks)),
-}
-
-def _oval(cx, cz, rx, rz, steps=6):
-    """An oval hole about (cx, cz). One about the middle (cx 0) is given as its left half, which the
-    mirror completes."""
-    rows = []
-    for k in range(steps + 1):
-        z = cz - rz + 2.0 * rz * k / steps
-        half = rx * math.sqrt(max(0.0, 1.0 - ((z - cz) / rz) ** 2))
-        rows.append((round(z, 4), round(max(0.0, cx - half), 4) if cx > 0.0 else 0.0, round(cx + half, 4)))
-    return tuple(rows)
-
-
-def _heart(cx, tip, waist, top, half):
-    """A heart as three holes: from its point up to its widest, and a lobe either side above that,
-    with a notch of plate rising between them."""
-    lobe = top - waist
-    return {
-        "heart": ((tip, cx, cx), (tip + (waist - tip) * 0.45, cx - half * 0.62, cx + half * 0.62), (waist, cx - half, cx + half)),
-        "heart-in": ((waist, cx - half, cx), (waist + lobe * 0.6, cx - half * 0.92, cx - half * 0.18), (top, cx - half * 0.72, cx - half * 0.36)),
-        "heart-out": ((waist, cx, cx + half), (waist + lobe * 0.6, cx + half * 0.18, cx + half * 0.92), (top, cx + half * 0.36, cx + half * 0.72)),
-    }
-
-
-def _serene_marks(c, at, mask):
-    # Brows lifted and soft, a crescent moon in the wearer's colour on the brow.
-    for tenth in range(25, 90):
-        x = tenth / 10.0
-        c.px(*at(x, 208.6 + 0.05 * (x - 5.5) ** 2 * -1 + 0.6), "teal")
-    for x, z in ((0.5, 212.5), (1.5, 213.5), (1.5, 211.5)):
-        c.px(*at(x, z), "sig", True)
-    for x, z in ((9.5, 201.5), (10.5, 201.5)):
-        c.px(*at(x, z), "pink")
-
-
-def _fury_marks(c, at, mask):
-    # Brows driven down to the middle, and a fang either side of the middle of the mouth.
-    for tenth in range(15, 100):
-        x = tenth / 10.0
-        c.px(*at(x, 206.4 + 0.42 * (x - 1.5)), "soot")
-        c.px(*at(x, 206.4 + 0.42 * (x - 1.5) + 1.0), "soot")
-    for x, z in ((2.5, 197.5), (2.5, 196.5), (3.5, 197.5)):
-        c.px(*at(x, z), "white")
-    for x, z in ((0.5, 202.5), (0.5, 203.5)):
-        c.px(*at(x, z), "wood-dark")
-
-
-def _fright_marks(c, at, mask):
-    # Brows flung up and wavering, and a drop of sweat at the temple.
-    for tenth in range(20, 95):
-        x = tenth / 10.0
-        c.px(*at(x, 211.0 + 0.6 * math.sin(x * 1.4)), "wood-dark")
-    for x, z in ((10.5, 208.5), (10.5, 207.5), (9.5, 207.5)):
-        c.px(*at(x, z), "sky")
-
-
-def _sly_marks(c, at, mask):
-    # Low level brows, a jewel on the brow, a whisker of a line at the corner of the smile.
-    for tenth in range(20, 100):
-        x = tenth / 10.0
-        c.px(*at(x, 207.4 + 0.18 * (x - 2.0)), "indigo")
-    for x, z in ((0.5, 211.5), (0.5, 210.5), (1.5, 211.0)):
-        c.px(*at(x, z), "sig", True)
-    for x, z in ((7.5, 199.5), (8.5, 200.5)):
-        c.px(*at(x, z), "indigo")
-
-
-def _adoring_marks(c, at, mask):
-    # A round of colour on each cheek and small brows lifted in the middle.
-    for x, z in ((8.5, 201.5), (9.5, 201.5), (10.5, 201.5), (8.5, 200.5), (9.5, 200.5), (10.5, 200.5)):
-        c.px(*at(x, z), "magenta")
-    for tenth in range(25, 85):
-        x = tenth / 10.0
-        c.px(*at(x, 210.4 - 0.2 * (x - 2.5)), "lilac-2")
-
-
-def _wink_marks(open_eye):
-    def marks(c, at, mask):
-        # A brow over each eye: arched over the open one, pressed down over the one shut.
-        for tenth in range(20, 90):
-            x = tenth / 10.0
-            c.px(*at(x, (209.8 - 0.06 * (x - 5.5) ** 2) if open_eye else 207.4), "blue")
-        if not open_eye:
-            # A star on the cheek below the wink.
-            for x, z in ((8.5, 201.5), (7.5, 201.5), (9.5, 201.5), (8.5, 200.5), (8.5, 202.5)):
-                c.px(*at(x, z), "sig-hi" if (x, z) == (8.5, 201.5) else "sig", True)
-    return marks
-
-
-MASKS.update({
+        columns=(2.0, 5.0, 7.5), depth=5.5, bow=3.4, nose=(199.9, 201.0, 205.0, 2.4, 1.6),
+        paint=mask_paint("lilac-4", "lilac-0", "lilac-3", (
+            "..........",
+            "..........",
+            "..........",
+            "..........",
+            ".a........",
+            "..aaa.....",
+            "....aaa...",
+            "..d...aa..",
+            ".d#dd.....",
+            ".d###ddd..",
+            ".d######..",
+            "..dd:::#..",
+            "n...ddd:..",
+            "n......d..",
+            "n......o..",
+            "n......o..",
+            "aaaa...o..",
+            "####a.oO..",
+            "#####a....",
+            "aaa###a...",
+            "...a##....",
+            "..ddaa....",
+            "..d.......",
+            "..........",
+            "..........",
+        ), {"a": "lilac-3", "d": "lilac-1", "n": "lilac-0"})),
     # Content: a long calm oval, mint, its eyes shut and drooping outward, a small closed smile.
     "serene": Mask(
         "serene",
         outline=((192.0, 3.0), (194.0, 6.5), (197.5, 9.5), (202.0, 10.8), (207.0, 10.5), (211.5, 8.8), (214.5, 5.5), (215.8, 2.0)),
-        holes={
-            "eye": ((204.7, 4.8, 8.2), (205.3, 2.8, 8.4), (205.9, 2.8, 6.2)),
-            "mouth": _smile(4.4, 198.6, 197.7, 196.6, (196.6, 197.2, 197.7, 198.1, 198.6)),
-        },
-        columns=(2.0, 5.5, 8.5), levels=(201.0, 210.0),
-        depth=5.5, bow=3.4, nose=(199.6, 201.0, 204.5, 2.0, 1.8),
-        paint=mask_paint("mint", "teal", {None: ("harbour", False), "eye": ("ink", False), "mouth": ("harbour", False)}, _serene_marks)),
-    # Fury: red and angular, horned, its eyes slanting down to the middle, its mouth a snarl.
+        columns=(2.0, 5.5, 8.5), depth=5.5, bow=3.4, nose=(199.6, 201.0, 204.5, 2.0, 1.8),
+        paint=mask_paint("mint", "teal", "harbour", (
+            "...........",
+            "...........",
+            ".o.........",
+            "o..........",
+            ".o.........",
+            "...........",
+            "..ttttttt..",
+            "..t.....t..",
+            "...........",
+            "...iiii....",
+            "..i####ii..",
+            "...iiii#i..",
+            ".......i...",
+            "...........",
+            ".........p.",
+            "...........",
+            "...h.......",
+            "hhh#h......",
+            "###h.......",
+            "hhh........",
+            "...........",
+            "...........",
+            "...........",
+            "...........",
+        ), {"t": "teal", "i": "ink", "p": "pink", "h": "harbour"})),
+    # Fury: red and angular, horned, its eyes slanting down to the middle and lit warm, its mouth a
+    # snarl with a fang either side.
     "fury": Mask(
         "fury",
         outline=((190.8, 1.0), (192.5, 4.5), (196.5, 8.5), (201.0, 11.0), (206.0, 11.8), (211.0, 11.0), (216.0, 10.2)),
-        holes={
-            "eye": ((203.8, 3.2, 8.4), (205.0, 4.0, 9.0), (206.2, 6.6, 9.0)),
-            "mouth": _wail(7.0, 195.0, 198.6, 196.6, (195.0, 195.8, 196.6, 197.6, 198.6)),
-            # Between the horns: the plate is cut away from the middle of the crown.
-            "notch": ((212.2, 0.0, 0.0), (214.2, 0.0, 4.6), (216.0, 0.0, 7.4)),
-        },
-        columns=(2.0, 6.0, 9.5), levels=(202.5, 210.0),
-        depth=5.5, bow=3.6, nose=(199.8, 201.5, 205.0, 2.4, 2.0),
-        paint=mask_paint("glow-red", "wood-dark",
-                         {None: ("soot", False), "eye": ("glow-warm", False), "mouth": ("soot", False), "notch": ("soot", False)}, _fury_marks)),
-    # Fright: round and yellow, its eyes wide and round, its mouth a round O.
+        # Between the horns the plate stops short of the crown: a notch down to the middle.
+        crown=((212.2, 0.0), (214.2, 4.6), (216.0, 7.4)),
+        columns=(2.0, 6.0, 9.5), depth=5.5, bow=3.6, nose=(199.8, 201.5, 205.0, 2.4, 1.6),
+        paint=mask_paint("glow-red", "wood-dark", "soot", (
+            "............",
+            "............",
+            "............",
+            "............",
+            "............",
+            ".......sss..",
+            ".....sssss..",
+            "...sssss....",
+            ".sssss......",
+            ".ss..wwww...",
+            "....w####w..",
+            "...w#####w..",
+            "n...wwwww...",
+            "n...........",
+            "............",
+            "............",
+            "............",
+            "sssss.......",
+            "##f##s......",
+            "s#f###s.....",
+            ".sss##s.....",
+            "....ss......",
+            "............",
+            "............",
+            "............",
+            "............",
+        ), {"s": "soot", "w": "glow-warm", "n": "wood-dark", "f": "white"})),
+    # Fright: round and yellow, its eyes wide and round, its mouth a round O, its brows flung up and
+    # wavering, a drop of sweat at the temple.
     "fright": Mask(
         "fright",
         outline=((192.5, 2.5), (194.0, 6.0), (197.0, 9.5), (202.0, 11.5), (207.0, 11.5), (211.5, 9.8), (214.5, 6.8), (216.0, 3.0)),
-        holes={
-            "eye": _oval(5.6, 206.0, 2.7, 2.3),
-            "mouth": _oval(0.0, 197.0, 2.1, 2.3),
-        },
-        columns=(2.0, 6.0, 9.5), levels=(201.5, 210.5),
-        depth=5.5, bow=3.6, nose=(200.0, 201.5, 203.4, 1.8, 1.6),
-        paint=mask_paint("banana", "brass", {None: ("wood-dark", False), "eye": ("sig", True), "mouth": ("wood-dark", False)}, _fright_marks)),
+        columns=(2.0, 6.0, 9.5), depth=5.5, bow=3.6, nose=(200.0, 201.5, 203.4, 1.8, 1.6),
+        paint=mask_paint("banana", "brass", "wood-dark", (
+            "............",
+            "............",
+            "............",
+            "............",
+            "..w.www.....",
+            "..www.www...",
+            "....ooo..k..",
+            "...o###o.k..",
+            "..o#####o...",
+            "..o#####o...",
+            "..o#####o...",
+            "...o:::o....",
+            "....ooo.....",
+            "............",
+            "............",
+            "ww..........",
+            "##w.........",
+            "###w........",
+            "###w........",
+            "###w........",
+            "::w.........",
+            "ww..........",
+            "............",
+            "............",
+        ), {"w": "wood-dark", "k": "sky"})),
     # Sly: violet, with a pointed chin, its eyes half shut under level lids, a long thin smile.
     "sly": Mask(
         "sly",
         outline=((190.5, 0.8), (193.0, 4.0), (197.0, 7.5), (202.0, 10.0), (207.0, 11.0), (211.0, 10.5), (214.0, 8.0), (216.0, 4.0)),
-        holes={
-            "eye": ((204.3, 4.8, 7.4), (205.0, 3.2, 8.8), (205.7, 3.0, 9.4)),
-            "mouth": _smile(7.0, 199.2, 198.2, 197.3, (197.3, 197.7, 198.2, 198.7, 199.2)),
-        },
-        columns=(2.0, 5.5, 8.5), levels=(201.5, 210.0),
-        depth=5.5, bow=3.4, nose=(199.8, 201.2, 204.0, 2.2, 1.8),
-        paint=mask_paint("lavender", "lilac-2", {None: ("indigo", False), "eye": ("sig", True), "mouth": ("indigo", False)}, _sly_marks)),
-    # Adoring: pink, its eyes cut as hearts edged in the wearer's colour, a small open smile.
+        columns=(2.0, 5.5, 8.5), depth=5.5, bow=3.4, nose=(199.8, 201.2, 204.0, 2.2, 1.8),
+        paint=mask_paint("lavender", "lilac-2", "indigo", (
+            "...........",
+            "...........",
+            "...........",
+            "...........",
+            "o..........",
+            "oo.........",
+            "...........",
+            ".....iiiii.",
+            "..iiii.....",
+            "...oooooo..",
+            "..o######o.",
+            "...o####o..",
+            "....oooo...",
+            "...........",
+            "...........",
+            "...........",
+            "...iii.i...",
+            "iii###i....",
+            "###iii.....",
+            "iii........",
+            "...........",
+            "...........",
+            "...........",
+            "...........",
+            "...........",
+            "...........",
+        ), {"i": "indigo"})),
+    # Adoring: pink, its eyes hearts edged in the wearer's colour, a round of colour on each cheek,
+    # a small open smile.
     "adoring": Mask(
         "adoring",
         outline=((192.0, 2.5), (193.5, 6.0), (196.5, 9.5), (201.5, 11.5), (207.0, 11.5), (211.5, 10.0), (214.8, 6.5), (216.0, 2.5)),
-        holes={
-            **_heart(5.6, 203.2, 206.0, 207.8, 2.9),
-            "mouth": _smile(5.2, 199.2, 197.9, 195.9, (195.9, 196.9, 197.9, 198.6, 199.2)),
-        },
-        columns=(2.0, 6.0, 9.5), levels=(201.0, 210.5),
-        depth=5.5, bow=3.6, nose=(199.4, 201.0, 202.8, 1.8, 1.6),
-        paint=mask_paint("pink", "lavender",
-                         {None: ("lilac-2", False), "heart": ("sig", True), "heart-in": ("sig", True), "heart-out": ("sig", True),
-                          "mouth": ("lilac-2", False)}, _adoring_marks)),
-    # The wink: sky blue, its left eye open and round, its right shut, a lopsided grin's worth of smile.
+        columns=(2.0, 6.0, 9.5), depth=5.5, bow=3.6, nose=(199.4, 201.0, 202.8, 1.8, 1.6),
+        paint=mask_paint("pink", "lavender", "lilac-2", (
+            "............",
+            "............",
+            "............",
+            "............",
+            "............",
+            "..lll.......",
+            "....lllll...",
+            "...oo.oo....",
+            "..o##o##o...",
+            "..o##o##o...",
+            "..o#####o...",
+            "...o###o....",
+            "....o#o.....",
+            ".....o......",
+            "........mmm.",
+            "........mm..",
+            "...ll.......",
+            "lll##l......",
+            "####l.......",
+            "::ll........",
+            "ll..........",
+            "............",
+            "............",
+            "............",
+        ), {"l": "lilac-2", "m": "magenta"})),
+    # The wink: sky blue, its left eye open and round, its right shut under a pressed brow with a
+    # star on the cheek below it, a grin.
     "wink": Mask(
         "wink",
         outline=((192.0, 2.8), (193.5, 6.0), (196.5, 9.2), (201.0, 11.2), (206.5, 11.5), (211.0, 10.2), (214.5, 6.8), (215.8, 2.8)),
-        holes={
-            "eye": _oval(5.6, 206.0, 2.3, 2.0),
-            "mouth": _smile(6.4, 199.6, 198.2, 196.0, (196.0, 197.1, 198.2, 198.9, 199.6)),
-        },
-        columns=(2.0, 6.0, 9.5), levels=(201.0, 210.5),
-        depth=5.5, bow=3.6, nose=(199.6, 201.2, 203.6, 2.0, 1.8),
-        paint=mask_paint("sky", "harbour", {None: ("blue", False), "eye": ("sig", True), "mouth": ("blue", False)}, _wink_marks(True)),
-        right=({
-            "eye": ((205.4, 4.4, 7.4), (206.0, 3.0, 8.4), (206.5, 3.6, 7.6)),
-            "mouth": _smile(6.4, 199.6, 198.2, 196.0, (196.0, 197.1, 198.2, 198.9, 199.6)),
-        }, mask_paint("sky", "harbour", {None: ("blue", False), "eye": ("blue", False), "mouth": ("blue", False)}, _wink_marks(False)))),
-})
+        columns=(2.0, 6.0, 9.5), depth=5.5, bow=3.6, nose=(199.6, 201.2, 203.6, 2.0, 1.8),
+        paint=mask_paint("sky", "harbour", "blue", (
+            "............",
+            "............",
+            "............",
+            "............",
+            "............",
+            "............",
+            "..bbbbbbb...",
+            "....ooo.....",
+            "...o###o....",
+            "..o#####o...",
+            "..o#####o...",
+            "...o:::o....",
+            "....ooo.....",
+            "............",
+            "............",
+            "............",
+            ".bbbb.......",
+            "b####b......",
+            "####b.......",
+            ":bbb........",
+            "b...........",
+            "............",
+            "............",
+            "............",
+        ), {"b": "blue"}),
+        right=mask_paint("sky", "harbour", "blue", (
+            "............",
+            "............",
+            "............",
+            "............",
+            "............",
+            "............",
+            "............",
+            "............",
+            "..bbbbbbb...",
+            "..b#####b...",
+            "...bbbbb....",
+            "............",
+            "............",
+            "........o...",
+            ".......oOo..",
+            "........o...",
+            ".bbbb.......",
+            "b####b......",
+            "####b.......",
+            ":bbb........",
+            "b...........",
+            "............",
+            "............",
+            "............",
+        ), {"b": "blue"})),
+}
 
 # Where the masks' holder gathers them all when the wearer puts the mask away: the middle of the hollow.
 MASK_POINT = (0.0, round(rim_y(204.0, 10.0), 4), 204.0)
