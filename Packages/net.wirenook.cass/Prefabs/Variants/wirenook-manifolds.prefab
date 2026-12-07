@@ -198,6 +198,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2157754860210057862, guid: fe26fd2c5e473a54a911fafc1bb92438,
         type: 3}
+      propertyPath: unreleased
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2157754860210057862, guid: fe26fd2c5e473a54a911fafc1bb92438,
+        type: 3}
       propertyPath: description
       value: 'A low-poly robot from wirenook.net that sets down Calabi-Yau manifolds:
         three of them, turning slowly, held in place for everyone. AGPLv3. github.com/CassidyPrather/cass-avatar'
@@ -210,7 +215,7 @@ PrefabInstance:
     - target: {fileID: 8919375234547780931, guid: fe26fd2c5e473a54a911fafc1bb92438,
         type: 3}
       propertyPath: blueprintId
-      value: 
+      value: avtr_092cd129-2a12-495a-8a7d-346621fb411a
       objectReference: {fileID: 0}
     - target: {fileID: 9207102898466396817, guid: fe26fd2c5e473a54a911fafc1bb92438,
         type: 3}

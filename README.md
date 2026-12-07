@@ -720,7 +720,9 @@ mesh is one more than an Android or iOS robot has room for at its rank.
 with its own thing (which is what makes the one in hand a hologram) and
 that the renderer reaches everywhere the placer does;
 `PlacerProbe.Render` in the harness draws them standing on their spots.
-Not seen in a client yet.
+Not seen in a client yet, so it goes up private (`unreleased` in its
+variant): take that line out, `scripts/cass.sh rebuild`, then
+`scripts/cass.sh publish wirenook-manifolds` makes it public.
 
 It went up private at first (`unreleased` in its variant) and was made
 public on 2026-11-26: that line taken out, `scripts/cass.sh rebuild`,
@@ -1627,6 +1629,7 @@ apart.
 | `wirenook-bot` | `avtr_bf5b646b-a4a3-4ea7-85e4-e8985c7e8dd0` | PC, Android, iOS |
 | `wirenook-bot-priv` (private) | `avtr_076d1071-d8e9-44b1-8f4e-06cc024ab217` | PC |
 | `wirenook-contacts` | `avtr_9b9a2c67-0e43-4e29-b752-e10c5f7f6292` | PC |
+| `wirenook-manifolds` (private) | `avtr_092cd129-2a12-495a-8a7d-346621fb411a` | PC |
 | `audience` | `avtr_93dc487a-4fa4-4e4e-a672-95bfc3f15673` | PC, Android, iOS |
 | `tragedian` | `avtr_94f7f812-36b3-4923-82be-c684d4e14d71` | PC, Android, iOS |
 | `tragedian-crypt` | `avtr_c79c13b2-b311-4857-ae25-4d19fde60b2b` | PC |
