@@ -1,77 +1,50 @@
-"""Wavy hair in two lengths: a scalp cap, a swept fringe, and curtains of hair hanging round the head.
+"""The hair: Akane's own, and long lengths that can take the place of its short ones.
 
-The cap is a dome over the scalp. The fringe is a few broad locks swept
-along guides: each guide is a handful of control points in metres from the
-centre of the skull (x to the character's left, y to the back, z up), with
-a half-width at each point. Points that would sink into the head are lifted
-onto its surface, so a guide only has to say roughly where a lock goes.
+The hair is the hair of Akayama Minto's Akane as it comes
+(blender/sources/akane-hair.blend): the fringe, the locks at the sides, the
+back with its layers and the tuft on top, together with the cap of scalp
+that the face is cut loose from. It is recoloured flat, the outside in the
+hair colour and the underside and the under-layer in the blue of the inner
+layer, set on the head with the face, and fitted to the hat and to the
+clothes. The lite level is the same mesh decimated.
 
-The lengths are not separate locks, which cut through one another wherever
-they overlap, but curtains: one sheet each, running round the head from in
-front of one ear to in front of the other, corrugated into locks and cut
-into points along its hem, with the blue inner layer as its inside face.
-There are two sets, one to the shoulders and one to the middle of the back.
-The long set is three curtains, because long hair has to pass the
-shoulders: one falls down the back and one forward over each side of the
-chest.
+Akane's hair is short: it ends above the shoulders. Its lengths, everything
+of the back below the mouth, are on the `hair.short` tile and the rest is
+on `always`. The long hair is modelled here and is on `hair.long`: curtains
+of hair that come out from under the short hair where its lengths were and
+hang to the middle of the back. They are not separate locks, which cut
+through one another wherever they overlap, but sheets, corrugated into
+locks and cut into points along the hem, with the blue inner layer as the
+inside face. Long hair has to pass the shoulders, so there are three: one
+falls down the back and one forward over each side of the chest. The two
+tiles are alternatives; only one is meant to be shown at a time.
 
-The cap, the fringe and the locks in front of the ears are on the `always`
-tile. The short lengths are on `hair.short` and the long ones on
-`hair.long`, so the two can be exchanged; only one is meant to be shown at
-a time.
+The face is small and Akane's hair stands well off it. The curtains are
+therefore not hung from the face's own skull but from the larger one that
+all head-wear shares (`worn_place` in the build), which is nearer the size
+of the hair they come out of.
 
-The fringe's guides are stored in the .blend as curves in the `Guides`
-collection (not exported), to look at or to model over.
-
-Physics: the hanging parts of the curtains are weighted to four chains
-under `HairRoot` (`HairSide`, three bones, and `HairBack`, four, on each
-side); the fringe and the cap follow the head. The short lengths end on the
-second bone of each chain.
+Physics: four chains under `HairRoot` (`HairSide`, three bones, and
+`HairBack`, four, on each side). The curtains are weighted to them by where
+they are round the head and how low; so are the parts of Akane's hair that
+its own skeleton lets swing (its back and the long locks beside the face),
+which end on the third bone of each chain. The fringe, the scalp and the
+tuft follow the head.
 """
 
 import math
 
-import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
-from . import common, face, rig, sweep
+import cass_spec
+
+from . import common, face, rig
 from .common import smoothstep
 
-CAP_OFFSET = 0.011
 STRAND_OFFSET = 0.016
-# Hairline height (z from the skull centre) by how far back a point is (y from the skull centre).
-HAIRLINE = ((-0.20, 0.074), (-0.08, 0.068), (-0.04, 0.036), (0.0, 0.024), (0.060, 0.024), (0.090, -0.060), (0.16, -0.100))
-
-# The parting runs back from the hairline to the whorl, a little to the character's right.
-PART_X = -0.030
-WHORL = (PART_X * 0.5, 0.034, 0.146)
-
-# Fringe: (control points, half-widths, height). The first point of each is its root, set down
-# on the scalp beside the parting, on the side the lock falls to, so that no two roots share a
-# place. The height is how far above the head the rest of the lock rides; locks that cross are
-# a lock's thickness apart in height, so one lies over the other instead of cutting through it.
-# The forehead shows between the two sides, as an upturned V under the parting.
-FRINGE = [
-    # The long sweep across the forehead to the character's left, flicking out past the temple.
-    ([(-0.016, -0.074, 0.138), (0.034, -0.142, 0.100), (0.086, -0.136, 0.052), (0.132, -0.100, 0.006), (0.176, -0.066, -0.018)],
-     [0.018, 0.036, 0.037, 0.026, 0.004], 0.030),
-    # Under it, a shorter piece that stops over the left brow.
-    ([(-0.018, -0.086, 0.133), (0.022, -0.152, 0.088), (0.060, -0.150, 0.050), (0.088, -0.138, 0.022)],
-     [0.016, 0.028, 0.025, 0.003], 0.016),
-    # To the right of the parting: a sweep down to the right temple, turning out at its end.
-    ([(-0.044, -0.074, 0.136), (-0.078, -0.134, 0.094), (-0.112, -0.114, 0.048), (-0.138, -0.084, 0.000), (-0.166, -0.062, -0.034)],
-     [0.018, 0.032, 0.032, 0.023, 0.004], 0.028),
-    # Under that, a short piece over the right brow.
-    ([(-0.042, -0.086, 0.132), (-0.052, -0.150, 0.088), (-0.076, -0.148, 0.054), (-0.090, -0.138, 0.028)],
-     [0.014, 0.024, 0.021, 0.003], 0.016),
-    # Locks in front of each ear, down to the jaw, waved.
-    ([(0.050, -0.052, 0.130), (0.116, -0.076, 0.072), (0.142, -0.060, 0.000), (0.132, -0.070, -0.070), (0.150, -0.076, -0.128)],
-     [0.016, 0.027, 0.027, 0.021, 0.003], 0.018),
-    ([(-0.072, -0.052, 0.126), (-0.122, -0.070, 0.070), (-0.143, -0.056, 0.000), (-0.134, -0.068, -0.066), (-0.148, -0.078, -0.120)],
-     [0.016, 0.027, 0.027, 0.021, 0.003], 0.018),
-]
 
 # The curtains start this far round from straight ahead, just in front of the ears, on each side.
 CURTAIN_FRONT = 62.0
@@ -81,15 +54,14 @@ CURTAIN_FRONT = 62.0
 # head, clockwise seen from above from straight ahead, the number of points along the hem,
 # and where the curtain goes.
 LENGTHS = {
-    "short": {"tile": "hair.short", "length": 0.235, "waves": 0.8, "swing": 5.0, "flick": 0.028, "notch": 0.24,
-              "rows": {"full": 7, "lite": 3},
-              "curtains": ((CURTAIN_FRONT, 360.0 - CURTAIN_FRONT, 9, "round"),)},
     "long": {"tile": "hair.long", "length": 0.495, "waves": 1.9, "swing": 7.0, "flick": 0.030, "notch": 0.16,
              "rows": {"full": 13, "lite": 5},
              "curtains": ((CURTAIN_FRONT, 114.0, 3, "chest"), (114.0, 246.0, 6, "back"),
                           (246.0, 360.0 - CURTAIN_FRONT, 3, "chest"))},
 }
 CURTAIN_THICKNESS = 0.013
+CURTAIN_TOP = -0.110      # the height, from the skull centre, that the curtains hang from: just above the short hair's lengths
+CURTAIN_UNDER = 0.018     # how far inside the short hair the curtains are there
 CORRUGATION = 0.007       # how far the middle of each lock stands out from the grooves between them
 BODY_CLEARANCE = 0.016
 
@@ -100,6 +72,29 @@ BONES = {
 }
 BONE_REACH = 0.135
 
+# Akane's hair: the meshes of blender/sources/akane-hair.blend, and the groups of its own
+# skeleton whose weight is taken as how much of a vertex swings. The middle of the fringe
+# (`hair_front`) and the tuft (`ahoge`) have bones there too, and are held still here: the
+# chains this avatar has hang at the sides and the back.
+SOURCE = cass_spec.SOURCES_DIR / "akane-hair.blend"
+SOURCE_MESHES = ("akane-hair-front", "akane-hair-side", "akane-hair-back", "akane-hair-ahoge")
+SOURCE_SWINGING = ("back", "front_")
+# The source paints the outside of the hair in the upper half of its texture and the underside in the lower.
+SOURCE_UNDERSIDE_V = 0.5
+# Above this height from the skull centre no face of the short hair is its underside: over the top
+# of the head the layers lie on one another, and an underside there is only ever seen as a sliver.
+SOURCE_UNDERSIDE_BELOW = 0.05
+# The swatches the short hair is coloured in. The tuft on top stands alone against the sky, and its
+# underside is seen from behind: it takes the hair's shade there, not the inner layer's blue.
+SOURCE_SWATCHES = ("hair", "hair-inner", "hair-shade")
+SOURCE_TUFT_UNDERSIDE = "hair-shade"
+# How much of the short hair's triangles each level keeps.
+SOURCE_KEEP = {"full": 1.0, "lite": 0.32}
+# Below this height from the skull centre the short hair is kept clear of the body and the clothes.
+SOURCE_CLEAR_BELOW = -0.13
+# Below this height from the skull centre the back of the short hair is its lengths, which the long hair replaces.
+SOURCE_LENGTHS_BELOW = -0.135
+
 
 def _direction(azimuth):
     a = math.radians(azimuth)
@@ -109,26 +104,21 @@ def _direction(azimuth):
 class Skull:
     """Distances from the skull's centre to the head's surface."""
 
-    def __init__(self, head, centre):
+    def __init__(self, head, centre, moved=None):
+        """`moved` is a matrix the head is measured through, for a skull other than the face's own."""
         self.centre = np.asarray(centre, dtype=np.float64)
-        self.tree = common.bvh_of(head)
+        mesh = head.data
+        mesh.calc_loop_triangles()
+        pieces = face.face_pieces(mesh)
+        triangles = [tuple(tri.vertices) for tri in mesh.loop_triangles if pieces[tri.polygon_index] == face.HEAD]
+        co = [vertex.co.copy() if moved is None else moved @ vertex.co for vertex in mesh.vertices]
+        self.tree = BVHTree.FromPolygons([tuple(point) for point in co], triangles)
 
     def radius(self, direction):
         direction = np.asarray(direction, dtype=np.float64)
         direction = direction / np.linalg.norm(direction)
         hit = self.tree.ray_cast(Vector(self.centre + direction * 0.4), Vector(-direction), 0.4)
         return 0.4 - hit[3] if hit[0] is not None else 0.0
-
-    def settle(self, point, clearance):
-        """`point` (relative to the centre) set down at `clearance` above the surface, wherever it was."""
-        return self.on_surface(point, clearance)
-
-    def lift(self, point, clearance):
-        """`point` (relative to the centre) pushed out to at least `clearance` above the surface."""
-        point = np.asarray(point, dtype=np.float64)
-        distance = np.linalg.norm(point)
-        surface = self.radius(point)
-        return point / distance * max(distance, surface + clearance) if distance > 1e-9 else point
 
     def on_surface(self, direction, clearance):
         direction = np.asarray(direction, dtype=np.float64)
@@ -140,38 +130,6 @@ def skull_centre(armature):
     joint = np.array(rig.head_of(armature, "Head"))
     crown = rig.tail_of(armature, "Head").z
     return np.array((0.0, joint[1] - 0.016, joint[2] + (crown - joint[2]) * 0.51))
-
-
-def _hairline(y):
-    ys, zs = zip(*HAIRLINE)
-    return np.interp(y, ys, zs)
-
-
-def _cap(part, skull, detail):
-    """A dome over the scalp, from the whorl down to the hairline."""
-    segments = max(12, int(round(24 * detail / 2)) * 2)
-    rings = max(4, int(round(7 * detail)))
-    top = skull.on_surface((0.0, 0.0, 1.0), CAP_OFFSET)
-    grid = []
-    for r in range(1, rings + 1):
-        ring = []
-        for s in range(segments):
-            azimuth = 360.0 * s / segments
-            flat = _direction(azimuth)
-            # Walk down this meridian to the hairline (a little below it, so strands cover the rim).
-            rim_z = None
-            for polar in np.linspace(5.0, 150.0, 60):
-                p = math.radians(polar)
-                point = skull.on_surface(flat * math.sin(p) + np.array((0.0, 0.0, math.cos(p))), CAP_OFFSET)
-                if point[2] < _hairline(point[1]) - 0.004:
-                    rim_z = polar
-                    break
-            rim = math.radians(rim_z if rim_z is not None else 150.0)
-            p = rim * (r / rings) ** 0.85
-            ring.append(part.vert(skull.centre + skull.on_surface(flat * math.sin(p) + np.array((0.0, 0.0, math.cos(p))), CAP_OFFSET)))
-        grid.append(ring)
-    part.fan(grid[0], skull.centre + top, "hair")
-    part.loft(grid, "hair")
 
 
 def _clear_body(point, centre, body, clearance):
@@ -190,17 +148,15 @@ def _clear_body(point, centre, body, clearance):
     return world - centre
 
 
-def _curtain(part, skull, level, spec, start, end, teeth, course, body):
+def _curtain(part, skull, level, spec, start, end, teeth, course, body, cover):
     """One sheet of hanging hair between two bearings. Returns the bearing of each vertex it adds."""
     full = level == "full"
     per_tooth = 6 if full else 2
     columns = teeth * per_tooth + 1
-    polars = (46.0, 60.0, 74.0) if full else (56.0,)
     rows = spec["rows"][level]
-    long = course != "round"
     bearings = np.linspace(start, end, columns)
 
-    # The head's outline at ear height, evened out round the head: the face mesh has ears.
+    # The skull's outline at ear height, evened out round the head.
     # It has to pass outside them, so the widest point between the temple and the jaw counts,
     # and what its neighbours measure counts for each bearing too.
     measured = np.array([max(np.linalg.norm(skull.on_surface(_direction(b) + np.array((0.0, 0.0, tilt)), STRAND_OFFSET)[:2])
@@ -211,15 +167,18 @@ def _curtain(part, skull, level, spec, start, end, teeth, course, body):
         reach[1:-1] = (reach[:-2] + 2.0 * reach[1:-1] + reach[2:]) / 4.0
     # A coarse curtain is flat between its few columns, and passes inside what a round one clears.
     reach = np.maximum(reach, measured) + (0.0 if full else 0.007)
+    # They come out from under the short hair, so they start inside it wherever it is narrower than the skull allows.
+    for column, bearing in enumerate(bearings):
+        outward = _direction(bearing)
+        origin = skull.centre + outward * 0.5 + np.array((0.0, 0.0, CURTAIN_TOP + 0.012))
+        hit = cover.ray_cast(Vector(origin), Vector(-outward), 0.5)
+        if hit[0] is not None:
+            reach[column] = min(reach[column], 0.5 - hit[3] - CURTAIN_UNDER)
+    reach[1:-1] = np.minimum(reach[1:-1], (reach[:-2] + 2.0 * reach[1:-1] + reach[2:]) / 4.0)
 
-    outer = []          # rows of points, top to hem
-    for index, polar in enumerate(polars):
-        p = math.radians(polar)
-        # It starts flush with the cap and stands off it more and more on its way down the head.
-        clearance = CAP_OFFSET + 0.0015 + (STRAND_OFFSET - CAP_OFFSET) * (index + 1) / (len(polars) + 1)
-        outer.append([skull.on_surface(_direction(b) * math.sin(p) + np.array((0.0, 0.0, math.cos(p))), clearance) for b in bearings])
-    outer.append([np.array((*(_direction(b)[:2] * r), 0.008)) for b, r in zip(bearings, reach)])
-    hanging = len(outer) - 1
+    # Rows of points, top to hem. The top row is out of sight under the short hair.
+    outer = [[np.array((*(_direction(b)[:2] * r), CURTAIN_TOP)) for b, r in zip(bearings, reach)]]
+    hanging = 0
 
     for row in range(1, rows + 1):
         f = row / rows
@@ -231,7 +190,7 @@ def _curtain(part, skull, level, spec, start, end, teeth, course, body):
             length = spec["length"] * (1.0 + 0.05 * math.sin(tooth * 2.4 + start)) * (1.0 - spec["notch"] * groove ** 0.7)
             if course == "chest":
                 length *= 0.86
-            z = -length * f
+            z = CURTAIN_TOP - (length + CURTAIN_TOP) * f
             # Waves: the whole curtain swings a little one way and then the other on its way down.
             swing = spec["swing"] * math.sin(2.0 * math.pi * spec["waves"] * f + math.radians(bearing) * 1.3) * min(1.0, f * 2.5)
             turned = bearing
@@ -310,12 +269,13 @@ def bone_table(armature):
     return rows
 
 
-def _weights(co, centre, owners):
+def _weights(co, centre, owners, swinging=None):
     """Hair weights: the head above the ears, and below them the chains nearest the vertex's place round the head.
 
     `owners` holds, per vertex, its bearing round the head as the hair grows
     (not where a long curtain has since swung it to), or None for the cap
-    and the fringe.
+    and the fringe. `swinging`, where given, says per vertex how much of it
+    the chains carry, instead of that going by height.
     """
     relative = co - centre
     table = {"Head": np.ones(len(co))}
@@ -332,6 +292,8 @@ def _weights(co, centre, owners):
         from_front = bearing if bearing <= 180.0 else 360.0 - bearing
         back = float(smoothstep(108.0, 124.0, from_front))
         hanging = 1.0 - float(smoothstep(BONES["Side"][0][1] - 0.035, BONES["Side"][0][1] + 0.025, z))
+        if swinging is not None:
+            hanging = float(swinging[index])
         table["Head"][index] = 1.0 - hanging
         for stem, share in (("Side", 1.0 - back), ("Back", back)):
             if share <= 0.0:
@@ -349,76 +311,124 @@ def _weights(co, centre, owners):
     return table
 
 
-def _store_guides(guides, centre):
-    """Keeps the guides in the file as poly curves, for reference and for modelling over."""
-    collection = bpy.data.collections.get("Guides") or bpy.data.collections.new("Guides")
-    if collection.name not in bpy.context.scene.collection.children:
-        bpy.context.scene.collection.children.link(collection)
-    curve = bpy.data.curves.new("HairGuides", "CURVE")
-    curve.dimensions = "3D"
-    for points, widths in guides:
-        path = sweep.spline(points, 12) + centre
-        radii = sweep.resample(widths, 12)
-        polyline = curve.splines.new("POLY")
-        polyline.points.add(len(path) - 1)
-        for point, position, radius in zip(polyline.points, path, radii):
-            point.co = (*position, 1.0)
-            point.radius = radius
-    collection.objects.link(bpy.data.objects.new("HairGuides", curve))
-    collection.hide_render = True
+def _source_hair(ctx, centre, body):
+    """Akane's hair as an object of its own: placed, thinned for the level, fitted, coloured and weighted."""
+    level = ctx["level"]
+    objects = common.append_objects(SOURCE, list(SOURCE_MESHES) + ["akane-hair-armature"])
+    place = ctx["hair_place"]
+    co, faces, swatches, swing, back = [], [], [], [], []
+    for name in SOURCE_MESHES:
+        obj = objects[name]
+        mesh = obj.data
+        first = len(co)
+        co.extend(place @ (obj.matrix_world @ vertex.co) for vertex in mesh.vertices)
+        uv = common.get_uv(mesh, mesh.uv_layers[0].name)
+        for polygon in mesh.polygons:
+            faces.append(tuple(first + v for v in polygon.vertices))
+            # The underside is where the source paints it, as long as the face does look towards the
+            # head: the source wraps its dark paint a little way round the tips onto the outside,
+            # and paints some whole locks dark, which in this hair's two colours would be a blue
+            # hem and blue locks.
+            middle = sum((co[first + v] for v in polygon.vertices), Vector()) / len(polygon.vertices)
+            under = (uv[polygon.loop_start:polygon.loop_start + polygon.loop_total, 1].mean() < SOURCE_UNDERSIDE_V
+                     and (name.endswith("ahoge") or polygon.normal.dot(middle - Vector(centre)) < 0.0)
+                     and middle.z < centre[2] + SOURCE_UNDERSIDE_BELOW)
+            swatches.append(SOURCE_SWATCHES.index(SOURCE_TUFT_UNDERSIDE if under and name.endswith("ahoge") else
+                                                  "hair-inner" if under else "hair"))
+        table = common.weights_of(obj)
+        swing.extend(sum((values for group, values in table.items() if group.startswith(SOURCE_SWINGING)), np.zeros(len(mesh.vertices))))
+        back.extend([1.0 if name.endswith("back") else 0.0] * len(mesh.vertices))
+    scalp_co, scalp_faces = ctx["scalp"]
+    first = len(co)
+    co.extend(Vector(point) for point in scalp_co)
+    faces.extend(tuple(first + v for v in corners) for corners in scalp_faces)
+    swatches.extend([SOURCE_SWATCHES.index("hair")] * len(scalp_faces))
+    swing.extend([0.0] * len(scalp_co))
+    back.extend([0.0] * len(scalp_co))
+    for obj in objects.values():
+        data = obj.data
+        bpy.data.objects.remove(obj)
+        if data.users == 0:
+            (bpy.data.armatures if isinstance(data, bpy.types.Armature) else bpy.data.meshes).remove(data)
 
-
-def trim_scalp(head, centre):
-    """Removes the head's skin under the hair. It is never seen, and the face mesh pays for every vertex in each shape key."""
-    mesh = head.data
-    classes = face.face_classes(mesh)
-    co = common.coords(mesh) - centre
-    covered = co[:, 2] > _hairline(co[:, 1]) + 0.022
-    bm = bmesh.new()
-    bm.from_mesh(mesh)
-    bm.faces.ensure_lookup_table()
-    doomed = [f for f in bm.faces if classes[f.index] == face.SKIN and all(covered[v.index] for v in f.verts)]
-    bmesh.ops.delete(bm, geom=doomed, context="FACES")
-    bm.to_mesh(mesh)
-    bm.free()
+    # A scratch mesh carries which colour a face is (as its material slot), and how much a vertex
+    # swings and whether it is of the back (as vertex groups), through the thinning.
+    mesh = bpy.data.meshes.new("HairShort")
+    mesh.from_pydata([tuple(point) for point in co], [], faces)
     mesh.update()
-    return len(doomed)
+    for _ in SOURCE_SWATCHES:
+        mesh.materials.append(None)
+    mesh.polygons.foreach_set("material_index", swatches)
+    obj = bpy.data.objects.new("HairShort", mesh)
+    ctx["collection"].objects.link(obj)
+    for name, values in (("swing", swing), ("back", back)):
+        group = obj.vertex_groups.new(name=name)
+        for index, value in enumerate(values):
+            group.add([index], float(min(max(value, 0.0), 1.0)), "REPLACE")
+    before = common.triangle_count(mesh)
+    if SOURCE_KEEP[level] < 1.0:
+        modifier = obj.modifiers.new("Thin", "DECIMATE")
+        modifier.decimate_type = "COLLAPSE"
+        modifier.ratio = SOURCE_KEEP[level]
+        modifier.use_collapse_triangulate = True
+        thinned = bpy.data.meshes.new_from_object(obj.evaluated_get(bpy.context.evaluated_depsgraph_get()),
+                                                  preserve_all_data_layers=True, depsgraph=bpy.context.evaluated_depsgraph_get())
+        obj.modifiers.remove(modifier)
+        obj.data = thinned
+        bpy.data.meshes.remove(mesh)
+        mesh = thinned
+        mesh.name = "HairShort"
+    swinging, of_back = np.zeros(len(mesh.vertices)), np.zeros(len(mesh.vertices))
+    for vertex in mesh.vertices:
+        for element in vertex.groups:
+            (swinging if element.group == 0 else of_back)[vertex.index] = element.weight
+    swatches = [SOURCE_SWATCHES[polygon.material_index] for polygon in mesh.polygons]
+    obj.vertex_groups.clear()
+    bpy.data.objects.remove(obj)
+
+    # Fitted like the rest of the hair: under the hat, and clear of the body and the clothes.
+    from . import hat
+    fitted = np.array(hat.tuck(common.coords(mesh), centre))
+    for index in np.flatnonzero(fitted[:, 2] - centre[2] < SOURCE_CLEAR_BELOW):
+        fitted[index] = _clear_body(fitted[index] - centre, centre, body, BODY_CLEARANCE * 0.5) + centre
+    common.set_coords(mesh, fitted)
+
+    relative = fitted - centre
+    bearings = np.degrees(np.arctan2(relative[:, 0], -relative[:, 1])) % 360.0
+    owners = [float(bearing) if amount > 1e-4 else None for bearing, amount in zip(bearings, swinging)]
+    tile_ids = ["hair.short" if all(of_back[v] > 0.5 for v in polygon.vertices)
+                and np.mean([relative[v, 2] for v in polygon.vertices]) < SOURCE_LENGTHS_BELOW else "always" for polygon in mesh.polygons]
+    obj = common.finish_object(mesh, "HairShort", ctx["collection"], ctx["armature"], ctx["material"], ctx["palette"], ctx["tiles"],
+                               swatches, tile_ids, sharp_angle=40.0)
+    common.set_weights(obj, _weights(fitted, centre, owners, swinging))
+    print(f"hair: Akane's hair, {common.triangle_count(mesh)} triangles of {before}, {tile_ids.count('hair.short')} faces of them its lengths")
+    return obj
 
 
 def build_hair(ctx):
-    armature, level, detail = ctx["armature"], ctx["level"], ctx["detail"]
+    armature, level = ctx["armature"], ctx["level"]
     centre = skull_centre(armature)
-    skull = Skull(ctx["head"], centre)
+    # The long hair hangs from the skull that head-wear shares, not from the face's own.
+    skull = Skull(ctx["head"], centre, ctx["worn_place"] @ ctx["hair_place"].inverted())
     rig.add_bones(armature, bone_table(armature))
-    # What long hair has to hang clear of: the body, and the sweater over it.
+    # What hair has to hang clear of: the body, and the sweater over it.
     body = [common.bvh_of(ctx["skin"])] + ([common.bvh_of(ctx["sweater"])] if ctx.get("sweater") is not None else [])
 
-    part = common.Part("Hair", "always")
-    _cap(part, skull, detail)
-    segments = max(6, int(round(16 * detail * detail + 2)))
-    owners = [None] * len(part.co)
-    guides = []
-
-    for points, widths, clearance in FRINGE:
-        lifted = [skull.settle(points[0], 0.003)] + [skull.lift(p, clearance) for p in points[1:]]
-        sweep.strand(part, [centre + p for p in lifted], widths, 0.20, max(5, segments - 4), level, "hair", "hair-shade",
-                     away_from=centre)
-        guides.append((lifted, widths))
-    owners.extend([None] * (len(part.co) - len(owners)))
-
-    for name, spec in LENGTHS.items():
+    short = _source_hair(ctx, centre, body)
+    cover = common.bvh_of(short)
+    part = common.Part("Hair", "hair.long")
+    owners = []
+    for spec in LENGTHS.values():
         for start, end, teeth, course in spec["curtains"]:
-            owners.extend(_curtain(part, skull, level, spec, start, end, teeth, course, body if name == "long" else None))
-    _store_guides(guides, centre)
+            owners.extend(_curtain(part, skull, level, spec, start, end, teeth, course, body, cover))
 
     # Fit the hair to the hat: nothing may stand through the crown or the brim.
     from . import hat
     part.co = [tuple(position) for position in hat.tuck(part.co, centre)]
 
-    removed = trim_scalp(ctx["head"], centre)
-    print(f"hair: {len(guides)} fringe locks and {sum(len(spec['curtains']) for spec in LENGTHS.values())} curtains; removed {removed} hidden scalp faces from the head")
     obj = part.to_object(ctx["collection"], armature, ctx["material"], ctx["palette"], ctx["tiles"], sharp_angle=40.0)
     if len(owners) != len(obj.data.vertices):
         raise RuntimeError(f"hair: {len(obj.data.vertices)} vertices but {len(owners)} weights")
     common.set_weights(obj, _weights(common.coords(obj.data), centre, owners))
+    common.join(obj, short)
     return obj

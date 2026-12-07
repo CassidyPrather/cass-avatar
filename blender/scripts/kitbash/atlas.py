@@ -2,10 +2,11 @@
 
 Layout of Textures/cass-atlas.png (UV space, origin bottom-left):
 
-    v 0.58 .. 1.00   the top strip of the HENGE face texture, where it always was,
-                     so the face keeps its UVs. Eyes, lashes and brows are recoloured.
-    v 0.40 .. 0.55   the heart and star pupils, drawn here over copies of the iris, at
-                     the eye overlays' own UVs moved down by OVERLAY_SHIFT.
+    v 0.58 .. 1.00   the face. Two rectangles of the Akane face texture, each laid here at
+                     its own scale (FACE_MAPS): the part with the skin, the mouth, the lashes
+                     and the brows on the left, and the pair of irises, drawn larger, on the
+                     right. `face_uv` takes a UV of the source to its place here. Irises,
+                     lashes and brows are recoloured on the way.
     u, v < 0.25      the palette (Textures/cass-palette.png) at four times its size;
                      a swatch's UV here is its palette UV divided by PALETTE_SHRINK.
 
@@ -20,11 +21,10 @@ The rest is filled with the skin colour and is free for painted detail later.
     u 0.25 .. 0.50, v 0 .. 0.25   and the lite-level body here (BODY_REGIONS). Flat in
                                   colour, but the normal atlas has the body's normal map.
 
-A second texture, cass-atlas-normal.png, has the same layout: the face's
-normal map in the face strip, each body level's normal map in its region,
-and a flat normal everywhere else. The face
-mesh is coarse around the mouth and nose, and its author shades it through
-this map; without it, toon shadow falls in creases there.
+A second texture, cass-atlas-normal.png, has the same layout: each body
+level's normal map in its region and a flat normal everywhere else, the face
+included. Akane has no normal map for its face; it is drawn to be lit as it
+is modelled.
 The `skin` swatch is not taken from the palette: it is the face texture's
 own skin tone, so the flat-coloured body and the painted head match.
 """
@@ -36,15 +36,19 @@ import numpy as np
 
 SIZE = 2048
 FACE_STRIP_V = 0.58
-OVERLAY_SHIFT = 0.45
-HEART_COLOUR, HEART_RIM = (1.0, 0.31, 0.55), (1.0, 0.86, 0.92)
-STAR_COLOUR, STAR_RIM = (1.0, 0.85, 0.29), (1.0, 0.97, 0.75)
+# The parts of the face texture that are used: a rectangle of the source's UV space
+# (u0, v0, u1, v1), where its corner goes in the atlas, and how much smaller it is drawn there
+# in UV terms. The source is 4096 px and the atlas 2048, so the face is at a third of its
+# resolution and the irises at just under half of theirs.
+FACE_MAPS = {
+    "face": ((0.0, 0.44, 1.0, 1.0), (0.0, FACE_STRIP_V), 0.6875),
+    "eyes": ((0.335, 0.022, 0.665, 0.274), (0.695, 0.585), 0.90),
+}
+FACE_BACKGROUND = 33.0 / 255.0   # the grey the source leaves between its islands
+FACE_PADDING = 16                # how many pixels of each island's own edge colour replace that grey around it
 PALETTE_SHRINK = 4.0
 # Where each body level's own UV square sits in the atlas: (u, v) of its corner, and its size.
 BODY_REGIONS = {"full": (0.5, 0.0, 0.5), "lite": (0.25, 0.0, 0.25)}
-# The face's author uses its normal map at half strength and the body's at full; the
-# material has one strength, so the face's map is flattened by this much as it is baked.
-FACE_NORMAL_STRENGTH = 0.5
 
 # The skirt's gingham. The patch, in pixels (x0, y0, x1, y1; rows count up from the bottom);
 # the size of one repeat (a blue stripe and a white one); how many pixels a metre of cloth
@@ -57,13 +61,15 @@ GINGHAM_SCALE = 1600.0
 GINGHAM_MARGIN = 16
 GINGHAM_COLOURS = ((0.955, 0.968, 1.0), (0.640, 0.765, 0.940), (0.365, 0.553, 0.812))
 
-# What the source's pink eyes and red-brown lashes become.
-EYE_HUE_SHIFT = -135.0 / 360.0
-EYE_SATURATION = 0.92
-EYE_VALUE = 1.06
-EYE_PADDING = 0.004                            # around each iris's UV rect
-BROW_RECT = (0.420, 0.945, 0.640, 0.985)
-LASH_RECTS = ((0.645, 0.910, 1.000, 0.985), (0.545, 0.905, 0.640, 0.940))
+# What the source's red eyes and dark red lashes and brows become. The irises keep their own
+# drawing: every hue is mirrored about a point that puts the source's red at EYE_HUE, so its
+# orange glow comes out a lighter, greener blue instead of a violet.
+EYE_HUE = 0.605
+EYE_SATURATION = 0.80
+EYE_VALUE = 0.72                               # an exponent: under 1 lightens the source's dark reds
+# In the source's UV space: the strips the lashes and the creases of the eyelids are drawn in, and the brows'.
+LASH_RECTS = ((0.0, 0.52, 0.295, 0.661), (0.705, 0.52, 1.0, 0.661))
+BROW_RECTS = ((0.0, 0.661, 0.295, 0.712), (0.705, 0.661, 1.0, 0.712))
 BROW_COLOUR = (0.62, 0.44, 0.20)
 LASH_COLOUR = (0.30, 0.18, 0.10)
 
@@ -112,53 +118,11 @@ def _window(rect):
 
 def _blue_eyes(rgb):
     hsv = _rgb_to_hsv(rgb)
-    hsv[..., 0] = (hsv[..., 0] + EYE_HUE_SHIFT) % 1.0
+    hue = np.where(hsv[..., 0] > 0.5, hsv[..., 0] - 1.0, hsv[..., 0])
+    hsv[..., 0] = (EYE_HUE - hue) % 1.0
     hsv[..., 1] = np.clip(hsv[..., 1] * EYE_SATURATION, 0.0, 1.0)
-    hsv[..., 2] = np.clip(hsv[..., 2] * EYE_VALUE, 0.0, 1.0)
+    hsv[..., 2] = np.clip(hsv[..., 2], 0.0, 1.0) ** EYE_VALUE
     return _hsv_to_rgb(hsv)
-
-
-def _coverage(inside, height, width, oversample=3):
-    """Antialiased mask of an implicit shape. `inside(x, y)` takes coordinates in -1..1 (y up), x scaled to the cell's aspect."""
-    ys = (np.arange(height * oversample) + 0.5) / (height * oversample) * 2.0 - 1.0
-    xs = ((np.arange(width * oversample) + 0.5) / (width * oversample) * 2.0 - 1.0) * (width / height)
-    x, y = np.meshgrid(xs, ys)
-    mask = inside(x, y).astype(np.float64)
-    return mask.reshape(height, oversample, width, oversample).mean(axis=(1, 3))[..., None]
-
-
-def _heart(x, y, size):
-    x, y = x / size, (y + 0.05) / size
-    return (x * x + y * y - 1.0) ** 3 - x * x * y ** 3 <= 0.0
-
-
-def _star(x, y, size, cx=0.0, cy=0.0):
-    x, y = np.abs(x - cx) / size, np.abs(y - cy) / size
-    return x ** 0.62 + y ** 0.62 <= 1.0
-
-
-def _paint(base, shape):
-    """Draws a heart or a star pupil over an iris. Shapes are drawn, not sampled, so they stay crisp."""
-    height, width = base.shape[:2]
-    layers = {
-        "heart": [
-            (lambda x, y: _heart(x, y, 0.40), HEART_RIM),
-            (lambda x, y: _heart(x, y, 0.33), HEART_COLOUR),
-            (lambda x, y: _star(x, y, 0.09, -0.13, 0.20), (1.0, 1.0, 1.0)),
-        ],
-        "star": [
-            (lambda x, y: _star(x, y, 0.58), STAR_RIM),
-            (lambda x, y: _star(x, y, 0.47), STAR_COLOUR),
-            (lambda x, y: _star(x, y, 0.20), (1.0, 0.98, 0.80)),
-            (lambda x, y: _star(x, y, 0.16, 0.36, -0.52), STAR_COLOUR),
-            (lambda x, y: _star(x, y, 0.12, -0.38, 0.55), STAR_COLOUR),
-        ],
-    }[shape]
-    out = base.copy()
-    for inside, colour in layers:
-        mask = _coverage(inside, height, width)
-        out = out * (1.0 - mask) + np.array(colour) * mask
-    return out
 
 
 def _retint(rgb, colour):
@@ -189,6 +153,58 @@ def _resample(image, rect, height, width):
     c = image[y0 + 1][:, x0]
     d = image[y0 + 1][:, x0 + 1]
     return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy
+
+
+def load_face(path):
+    """The face texture at half its size, the grey between its islands replaced by the islands' own edges.
+
+    Halving is by averaging, counting only painted pixels, so no island gets
+    a grey rim; the padding keeps filtering and mip-mapping from finding
+    grey beyond an island's edge either. Further out than the padding the
+    picture is not a number, and `build` puts the skin colour there.
+    """
+    full = _load(path)[..., :3]
+    if full.shape[0] % 2 or full.shape[0] != full.shape[1]:
+        raise RuntimeError("the face texture is expected to be square and even in size")
+    half = full.shape[0] // 2
+    painted = (np.abs(full - FACE_BACKGROUND) > 0.6 / 255.0).any(axis=-1)
+    blocks = full.reshape(half, 2, half, 2, 3)
+    weights = painted.reshape(half, 2, half, 2, 1).astype(np.float64)
+    count = weights.sum(axis=(1, 3))
+    image = (blocks * weights).sum(axis=(1, 3)) / np.maximum(count, 1.0)
+    known = count[..., 0] > 0
+    for _ in range(FACE_PADDING):
+        total = np.zeros_like(image)
+        near = np.zeros(known.shape)
+        for axis, step in ((0, 1), (0, -1), (1, 1), (1, -1)):
+            total += np.roll(image * known[..., None], step, axis=axis)
+            near += np.roll(known, step, axis=axis)
+        fill = ~known & (near > 0)
+        image[fill] = total[fill] / near[fill][:, None]
+        known |= fill
+    image[~known] = np.nan
+    return image
+
+
+def face_uv(uv, part):
+    """Source UVs of the face texture to where that part of it is in the atlas."""
+    (u0, v0, _u1, _v1), corner, scale = FACE_MAPS[part]
+    return np.array(corner) + (np.asarray(uv, dtype=np.float64) - np.array((u0, v0))) * scale
+
+
+def tone(face, uv):
+    """The face texture's colour at each of some source UVs."""
+    uv = np.asarray(uv, dtype=np.float64)
+    size = face.shape[0]
+    rows = np.clip((uv[:, 1] * size).astype(int), 0, size - 1)
+    columns = np.clip((uv[:, 0] % 1.0 * size).astype(int), 0, size - 1)
+    return face[rows, columns]
+
+
+def _map_window(rect, part):
+    """The atlas window that a rectangle of the source lands on."""
+    (u0, v0), (u1, v1) = face_uv(rect[:2], part), face_uv(rect[2:], part)
+    return _window((u0, v0, u1, v1))
 
 
 def _gingham(atlas):
@@ -223,23 +239,10 @@ def body_uv(uv, level):
     return np.array((u, v)) + np.asarray(uv) * size
 
 
-def _weaken(normal_rgb, strength):
-    """Scales a tangent-space normal map's tilt and renormalises it."""
-    vector = normal_rgb * 2.0 - 1.0
-    vector[..., :2] *= strength
-    vector /= np.maximum(np.linalg.norm(vector, axis=-1, keepdims=True), 1e-6)
-    return vector * 0.5 + 0.5
-
-
-def build_normal(face_normal_png, body_normal_pngs, out_png):
-    """Writes the normal atlas: flat, except under the face and under each body level's UVs."""
-    source = _load(face_normal_png)[..., :3]
-    if source.shape[0] != SIZE:
-        raise RuntimeError("the face normal map is expected to be 2048 x 2048")
+def build_normal(body_normal_pngs, out_png):
+    """Writes the normal atlas: flat, except under each body level's UVs."""
     atlas = np.empty((SIZE, SIZE, 3))
     atlas[:] = (0.5, 0.5, 1.0)
-    strip = _rows(FACE_STRIP_V, 1.0)
-    atlas[strip] = _weaken(source[strip], FACE_NORMAL_STRENGTH)
     for level, path in body_normal_pngs.items():
         u, v, size = BODY_REGIONS[level]
         pixels = int(round(size * SIZE))
@@ -282,45 +285,30 @@ def build_emission(palette_emission_png, out_png):
     bpy.data.images.remove(image)
 
 
-def build(face_png, palette_png, palette_json, out_png, out_json, overlays, skin_uvs):
+def build(face, palette_png, palette_json, out_png, out_json, skin_uvs):
     """Writes the atlas and returns {swatch name: (u, v)}.
 
-    `overlays` lists (shape, UV rect of the overlay in the source, UV rect of
-    the iris it covers in the face texture). `skin_uvs` are face
+    `face` is the face texture as `load_face` gives it. `skin_uvs` are face
     texture UVs of the head's skin; their median is the body's colour.
     """
-    face = _load(face_png)[..., :3]
     palette = _load(palette_png)[..., :3]
-    if face.shape[0] != SIZE:
-        raise RuntimeError("the face texture is expected to be 2048 x 2048")
-
-    samples = np.array([face[min(SIZE - 1, int(v * SIZE)), min(SIZE - 1, int(u % 1.0 * SIZE))] for u, v in skin_uvs])
-    skin = np.median(samples, axis=0)
-    print(f"atlas: skin colour {tuple(int(round(c * 255)) for c in skin)} from {len(samples)} samples")
+    skin = np.median(tone(face, skin_uvs), axis=0)
+    print(f"atlas: skin colour {tuple(int(round(c * 255)) for c in skin)} from {len(skin_uvs)} samples")
     atlas = np.empty((SIZE, SIZE, 3))
     atlas[:] = skin
 
-    strip = _rows(FACE_STRIP_V, 1.0)
-    atlas[strip] = face[strip]
-    # Only the texels the irises use are recoloured; the artwork around them is skin and lashes.
-    blue_face = face.copy()
-    for u0, v0, u1, v1 in sorted({iris for _shape, _overlay, iris in overlays}):
-        rows, columns = _window((u0 - EYE_PADDING, v0 - EYE_PADDING, min(1.0, u1 + EYE_PADDING), v1 + EYE_PADDING))
-        blue_face[rows, columns] = _blue_eyes(face[rows, columns])
-        atlas[rows, columns] = blue_face[rows, columns]
-    rows, columns = _window(BROW_RECT)
-    atlas[rows, columns] = _retint(atlas[rows, columns], BROW_COLOUR)
-    for rect in LASH_RECTS:
-        rows, columns = _window(rect)
-        atlas[rows, columns] = _retint(atlas[rows, columns], LASH_COLOUR)
-
-    # Each overlay is the recoloured iris with a heart or a star drawn over it. The source
-    # paints its own in the pink of its irises, which does not survive the recolour.
-    shift = int(round(OVERLAY_SHIFT * SIZE))
-    for shape, overlay, iris in overlays:
-        rows, columns = _window(overlay)
-        size = (rows.stop - rows.start, columns.stop - columns.start)
-        atlas[rows.start - shift:rows.stop - shift, columns] = _paint(_resample(blue_face, iris, *size), shape)
+    for part, (rect, _corner, _scale) in FACE_MAPS.items():
+        rows, columns = _map_window(rect, part)
+        if rows.start < int(round(FACE_STRIP_V * SIZE)) or rows.stop > SIZE or columns.stop > SIZE:
+            raise RuntimeError(f"atlas: the {part} part of the face texture does not fit in the face's strip")
+        window = _resample(face, rect, rows.stop - rows.start, columns.stop - columns.start)
+        atlas[rows, columns] = np.where(np.isnan(window), skin, window)
+    rows, columns = _map_window(FACE_MAPS["eyes"][0], "eyes")
+    atlas[rows, columns] = _blue_eyes(atlas[rows, columns])
+    for rects, colour in ((BROW_RECTS, BROW_COLOUR), (LASH_RECTS, LASH_COLOUR)):
+        for rect in rects:
+            rows, columns = _map_window(rect, "face")
+            atlas[rows, columns] = _retint(atlas[rows, columns], colour)
 
     _gingham(atlas)
 

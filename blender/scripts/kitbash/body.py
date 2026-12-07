@@ -122,3 +122,29 @@ def fit_neck(obj, seam_centre, seam_radius, overlap, girth=1.0):
     bm.to_mesh(mesh)
     bm.free()
     mesh.update()
+
+
+def lead_neck(obj, seam_centre, joint, start, entry, radius):
+    """Leads the top of the neck to the head: a straight tube of `radius` about `joint` from the height `entry` up.
+
+    `fit_neck` left the neck leaning towards `seam_centre`, and the clothes
+    were cut round that. From the height `start` each vertex keeps its
+    bearing about that leaning axis and moves, more and more, to the same
+    bearing on the tube; below `start` nothing changes, so no collar is
+    disturbed.
+    """
+    mesh = obj.data
+    co = common.coords(mesh)
+    neck = np.zeros(len(co), dtype=bool)
+    for index in np.flatnonzero(face_segments(mesh) == SEGMENTS.index("Neck")):
+        neck[list(mesh.polygons[index].vertices)] = True
+    base = co[neck][:, 2].min()
+    foot = co[neck & (co[:, 2] < base + 0.012)][:, :2].mean(axis=0)
+    along = np.clip((co[:, 2] - base) / (seam_centre[2] - base), 0.0, 1.0)[:, None]
+    axis = foot + (np.array(seam_centre[:2]) - foot) * along
+    offset = co[:, :2] - axis
+    bearing = offset / np.maximum(np.linalg.norm(offset, axis=1, keepdims=True), 1e-9)
+    tube = np.array(joint[:2]) + bearing * radius
+    amount = (common.smoothstep(start, entry, co[:, 2]) * neck)[:, None]
+    co[:, :2] = co[:, :2] * (1.0 - amount) + tube * amount
+    common.set_coords(mesh, co)
