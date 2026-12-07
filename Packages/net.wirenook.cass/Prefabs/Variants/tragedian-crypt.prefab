@@ -160,7 +160,7 @@ PrefabInstance:
     - target: {fileID: 5678142935526714962, guid: 93aac3eb41c79594bb932c5dde56e2d5,
         type: 3}
       propertyPath: avatarName
-      value: meta-tragedian-crypt
+      value: tragedian-crypt
       objectReference: {fileID: 0}
     - target: {fileID: 5678142935526714962, guid: 93aac3eb41c79594bb932c5dde56e2d5,
         type: 3}
@@ -172,7 +172,7 @@ PrefabInstance:
     - target: {fileID: 8626613963909862864, guid: 93aac3eb41c79594bb932c5dde56e2d5,
         type: 3}
       propertyPath: m_Name
-      value: meta-tragedian-crypt
+      value: tragedian-crypt
       objectReference: {fileID: 0}
     - target: {fileID: 9006129556091162474, guid: 93aac3eb41c79594bb932c5dde56e2d5,
         type: 3}

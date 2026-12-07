@@ -2354,7 +2354,7 @@
     ]
   },
   {
-    "slug": "meta-audience",
+    "slug": "audience",
     "menu": [
       {
         "name": "Colour",
@@ -2414,7 +2414,7 @@
     ]
   },
   {
-    "slug": "meta-tragedian",
+    "slug": "tragedian",
     "menu": [
       {
         "name": "Colour",
@@ -3097,7 +3097,7 @@
     ]
   },
   {
-    "slug": "meta-tragedian-crypt",
+    "slug": "tragedian-crypt",
     "menu": [
       {
         "name": "Colour",
@@ -4000,7 +4000,7 @@
     ]
   },
   {
-    "slug": "meta-tragedian-desktop",
+    "slug": "tragedian-desktop",
     "menu": [
       {
         "name": "Colour",
@@ -4731,7 +4731,7 @@
     ]
   },
   {
-    "slug": "meta-probe",
+    "slug": "tragedian-probe",
     "menu": [
       {
         "name": "Colour",

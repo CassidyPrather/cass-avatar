@@ -341,11 +341,11 @@ children.
 | `wirenook-bot-priv` | Medium | The robot with a hot spring to set down in the world, whose water gives off VRChat's standard Water tag, and the sparks and smoke the robot gives off in water; flight, the stepladder and the hand tools beside them. The spring's model is a bought asset that is not in this repository: PC only, uploaded private, and only made where it has been imported. See [Assets that are not in the repository](#assets-that-are-not-in-the-repository). |
 | `wirenook-contacts` | Medium | The robot as the build for playing with contacts, for whoever would sooner not wear cass to do it: the contact kit and the shape collector that `cass-contacts` carries, on the robot. It stands on the robot's root and leaves `wirenook-bot`'s party tricks and campfire behind to fit in 256 synced bits (it uses 161), and naps when its wearer is away. PC only. |
 | `meta` | Excellent | Not cass either: a low-poly game master in a hooded robe with nothing in the hood, and trim in a colour its wearer chooses. The base for the avatars that run a game or watch one, kept light enough to rank Excellent on every platform. A base only (`"base": true`): built and checked, never uploaded; its own avatar was deleted on 2026-11-28. See [The game master](#the-game-master). |
-| `meta-audience` | Good | `meta` in the tragedy mask, for watching a game (the hands change the mask, as they change cass's face, and Presence ▸ Mask puts it away): it loads seen and heard by the rest of the audience and by the tragedians who choose to watch it, and by no player. Its wearer can show themself to everyone and be heard by everyone instead; that is all it can do. No game-master kit. Flight on PC. Excellent on Android and iOS. See [Presence](#presence). |
-| `meta-tragedian` | Medium | `meta` in the comedy mask, which the hands change and Presence ▸ Mask puts away, for anyone behind the scenes, with no part of the kit held back: it loads unseen, and carries what it takes to run a scene behind one menu entry: dice rolled for everyone or in secret, a pause, three zone markers and a two-ended portal set down in the world, a light and a laser on the fingertip, a skeleton key for contacts, notices for a table, and Block obnoxious effects. With presence as a tragedian, flight, Dash and a seat to carry someone on. Medium on Android and iOS too. See [Running a scene](#running-a-scene). |
-| `meta-tragedian-crypt` | Poor | `meta-tragedian` made over for one adventure, as an example of doing that: zones that are hot, cold or windy, a danger zone that warns before it strikes, a barricade that hands take apart or fire burns, a chest that opens once its key is found, a swinging blade and a rift that hands seal, all laid out behind the scenes and made live with one switch. PC only. See [One module's game master](#one-modules-game-master). |
-| `meta-tragedian-desktop` | Medium | `meta-tragedian` for someone at a desktop: the same kit, with what it sets down aimed by the head and set down from the menu, and a dial to turn it. The VR tragedian has no desktop controls, and this has none for hands. Medium on Android and iOS too. |
-| `meta-probe` | Good | Not for wearing: `meta` with seven lamps over its head that show what each viewer's client worked out, to find out in a VRChat client whether the mechanisms under presence work. The one `meta` variant that loads seen. PC and Android (Medium there). See [Presence](#presence). |
+| `audience` | Good | `meta` in the tragedy mask, for watching a game (the hands change the mask, as they change cass's face, and Presence ▸ Mask puts it away): it loads seen and heard by the rest of the audience and by the tragedians who choose to watch it, and by no player. Its wearer can show themself to everyone and be heard by everyone instead; that is all it can do. No game-master kit. Flight on PC. Excellent on Android and iOS. See [Presence](#presence). |
+| `tragedian` | Medium | `meta` in the comedy mask, which the hands change and Presence ▸ Mask puts away, for anyone behind the scenes, with no part of the kit held back: it loads unseen, and carries what it takes to run a scene behind one menu entry: dice rolled for everyone or in secret, a pause, three zone markers and a two-ended portal set down in the world, a light and a laser on the fingertip, a skeleton key for contacts, notices for a table, and Block obnoxious effects. With presence as a tragedian, flight, Dash and a seat to carry someone on. Medium on Android and iOS too. See [Running a scene](#running-a-scene). |
+| `tragedian-crypt` | Poor | `tragedian` made over for one adventure, as an example of doing that: zones that are hot, cold or windy, a danger zone that warns before it strikes, a barricade that hands take apart or fire burns, a chest that opens once its key is found, a swinging blade and a rift that hands seal, all laid out behind the scenes and made live with one switch. PC only. See [One module's game master](#one-modules-game-master). |
+| `tragedian-desktop` | Medium | `tragedian` for someone at a desktop: the same kit, with what it sets down aimed by the head and set down from the menu, and a dial to turn it. The VR tragedian has no desktop controls, and this has none for hands. Medium on Android and iOS too. |
+| `tragedian-probe` | Good | Not for wearing: `meta` with seven lamps over its head that show what each viewer's client worked out, to find out in a VRChat client whether the mechanisms under presence work. The one `meta` variant that loads seen. PC and Android (Medium there). See [Presence](#presence). |
 
 ### How much a variant carries
 
@@ -748,14 +748,14 @@ own client works out which side of each choice it is on. Since
 2026-11-28 it has two roles, and every `meta` variant but the probe
 loads hidden from players.
 
-- **Tragedians** (`meta-tragedian` and its crypt and desktop variants)
+- **Tragedians** (`tragedian` and its crypt and desktop variants)
   are everyone working behind the scenes, with the whole kit. They
   always see and hear each other, whatever anyone has chosen, and the
   invisible switch does not hide them from each other either. They first
   load as Ghost: seen and heard by no player. Under Presence ▸ Settings,
   two switches face the audience: **See the audience** (on at first) and
   **Seen by the audience** (off at first).
-- **The audience** (`meta-audience`) is for watching. It first loads seen and
+- **The audience** (`audience`) is for watching. It first loads seen and
   heard by the rest of the audience and by the tragedians watching it,
   and by no player. Its only controls are Shown to everyone or to the
   audience, and Heard by everyone or by the audience: no selector, no
@@ -814,13 +814,13 @@ loads hidden from players.
 `modules/adventure-tools/Documentation~/presence-diagram.png` draws who
 sees and hears whom for each role and switch.
 
-`meta-audience` ranks **Good on PC** (the flight's collider keeps it from
+`audience` ranks **Good on PC** (the flight's collider keeps it from
 Excellent) and **Excellent on Android and iOS**, and costs 13 synced
 bits. A tragedian's presence costs 12 bits and one contact more than
 the plain presence did. Flight is PC only, as
 everywhere.
 
-`meta-probe` is `meta` with the probe of `net.wirenook.selective-animation`:
+`tragedian-probe` is `meta` with the probe of `net.wirenook.selective-animation`:
 seven lamps over the head, each lit separately on each viewer's client.
 Two people wearing it find out in two minutes whether the pointer finds
 one viewer, the latch keeps them, the circle knows its own, parameter
@@ -841,7 +841,7 @@ of viewer is drawn to `dist/validation/presence/<slug>/`.
 
 ### Running a scene
 
-`meta-tragedian` is `meta` carrying **the game master's kit** of
+`tragedian` is `meta` carrying **the game master's kit** of
 `net.wirenook.adventure-tools`, for anyone working behind the scenes:
 nothing in it is held back for one person running the game. With it come
 presence as a tragedian (it loads unseen; see [Presence](#presence)),
@@ -950,13 +950,13 @@ of `avatar-stations`, not several.
 
 ### One module's game master
 
-`meta-tragedian-crypt` is `meta-tragedian` made over for one adventure, a module called
+`tragedian-crypt` is `tragedian` made over for one adventure, a module called
 The Sunken Crypt that exists only to be an example. Its kit is the plain
 kit with one more tool in the list (`CryptTool`, in
 `Packages/net.wirenook.meta-avatar/Editor/Crypt`), built with nothing but
 the kit's public parts, the skill checks of `net.wirenook.contacts` and
 VRChat's standard contact tags. The prefab names the plain kit as what it
-replaces, so the variant can extend `meta-tragedian`. Under "Tragedian ▸
+replaces, so the variant can extend `tragedian`. Under "Tragedian ▸
 Crypt":
 
 - **Zones that are hot, cold or windy.** A ring of dashes in the
@@ -1011,7 +1011,7 @@ zones, and the headings of the four pieces that have a front. (The bus
 syncs no heading, so the barricade, the chest, the pendulum and the rift
 each have a "Turn" dial, which is their value.) The price is a second or two of
 delay and no smooth following; `net.wirenook.world-sync`'s README has the
-whole account. It took 24 bits off `meta-tragedian` as well.
+whole account. It took 24 bits off `tragedian` as well.
 
 **The pieces that react are skill checks.** The barricade, the key, the
 padlock and the rift are each a `CheckSpec` from `net.wirenook.contacts`
@@ -1067,7 +1067,7 @@ studs and stepped tops are a few more boxes.
 It ranks **Poor on PC**, the only platform it is built for, and is
 priced like the demonstration it is:
 
-| | `meta-tragedian` | `meta-tragedian-crypt` |
+| | `tragedian` | `tragedian-crypt` |
 | --- | --- | --- |
 | Triangles | 14,308 | 20,010 |
 | Skinned meshes | 3 | 5 (Medium) |
@@ -1516,10 +1516,10 @@ Dainty walk.
 The game master's variants were renamed twice that day, each time under
 the same avatar ids. In the morning `meta-dm` became `meta-director`,
 `meta-dm-crypt` `meta-director-crypt` and `meta-spectator`
-`meta-tragedian`. In the afternoon the owner settled the names: the full
-kit is for anyone behind the scenes and is `meta-tragedian`
-(`avtr_94f7…`, once `meta-dm`), with `meta-tragedian-crypt` and
-`meta-tragedian-desktop`; the watcher is `meta-audience` (`avtr_93dc…`,
+`tragedian`. In the afternoon the owner settled the names: the full
+kit is for anyone behind the scenes and is `tragedian`
+(`avtr_94f7…`, once `meta-dm`), with `tragedian-crypt` and
+`tragedian-desktop`; the watcher is `audience` (`avtr_93dc…`,
 once `meta-spectator`). "Director" is gone.
 
 **The invisible switch stranded people, and the first evening found it.**
@@ -1540,7 +1540,7 @@ is on the wearer sees themself as a spectre, which is how they know.
 **The owner wore these builds and the switch works** (2026-11-28, on
 desktop): it hides and shows as it should, and the spectre is what told
 them so. What the evening's builds did in the client was never pinned
-down; `meta-probe` keeps the switches that would tell the explanations
+down; `tragedian-probe` keeps the switches that would tell the explanations
 apart.
 
 | Variant | Avatar id | Platforms uploaded |
@@ -1558,11 +1558,11 @@ apart.
 | `wirenook-bot` | `avtr_bf5b646b-a4a3-4ea7-85e4-e8985c7e8dd0` | PC, Android, iOS |
 | `wirenook-bot-priv` (private) | `avtr_076d1071-d8e9-44b1-8f4e-06cc024ab217` | PC |
 | `wirenook-contacts` | `avtr_9b9a2c67-0e43-4e29-b752-e10c5f7f6292` | PC |
-| `meta-audience` | `avtr_93dc487a-4fa4-4e4e-a672-95bfc3f15673` | PC, Android, iOS |
-| `meta-tragedian` | `avtr_94f7f812-36b3-4923-82be-c684d4e14d71` | PC, Android, iOS |
-| `meta-tragedian-crypt` | `avtr_c79c13b2-b311-4857-ae25-4d19fde60b2b` | PC |
-| `meta-tragedian-desktop` | `avtr_42ad4287-43c1-466e-83b3-8667c479a561` | PC, Android, iOS |
-| `meta-probe` | `avtr_99fab1f6-5c12-4b74-880d-7aa79c40d2f0` | PC, Android |
+| `audience` | `avtr_93dc487a-4fa4-4e4e-a672-95bfc3f15673` | PC, Android, iOS |
+| `tragedian` | `avtr_94f7f812-36b3-4923-82be-c684d4e14d71` | PC, Android, iOS |
+| `tragedian-crypt` | `avtr_c79c13b2-b311-4857-ae25-4d19fde60b2b` | PC |
+| `tragedian-desktop` | `avtr_42ad4287-43c1-466e-83b3-8667c479a561` | PC, Android, iOS |
+| `tragedian-probe` | `avtr_99fab1f6-5c12-4b74-880d-7aa79c40d2f0` | PC, Android |
 
 **The `meta` variants have been worn, a little.** At the gathering of
 2026-11-27 and the day after, the owner found that presence hid and
@@ -1584,8 +1584,8 @@ obnoxious effects and Dash. Everything they do that depends on what
 another person's client does (who is pointed at, who is chosen, which
 role each viewer is, who hears, where a thing set down arrives, whether
 two people see the pendulum in the same place) is checked here against
-models and not in VRChat. `meta-probe` is the two-minute test for
-the mechanisms underneath; it, `meta-tragedian` and `meta-audience` each
+models and not in VRChat. `tragedian-probe` is the two-minute test for
+the mechanisms underneath; it, `tragedian` and `audience` each
 need a second person in a presence avatar.
 
 **Three more avatars are still on VRChat and are no longer built**:
@@ -1814,11 +1814,11 @@ Not checked, because only the client can:
   every client tells tragedian, audience and player apart; the eye and
   ear in a headset; the Settings switches staying lit; and that a voice
   and a nameplate go where the head bone goes and are gone at that
-  distance. `meta-probe` answers the first in two minutes with one
-  friend; wearing `meta-tragedian` and `meta-audience` beside someone in
+  distance. `tragedian-probe` answers the first in two minutes with one
+  friend; wearing `tragedian` and `audience` beside someone in
   any other avatar answers the rest (the third should neither see nor
   hear either of you until you choose "Everyone").
-- The game master's kit of `meta-tragedian` (2026-11-26) is checked the same
+- The game master's kit of `tragedian` (2026-11-26) is checked the same
   way and no further: its animator is played as a wearer and a viewer
   with VRChat's part stood in for (setting a thing down, all four
   hundred pairs of two d20, who is shown what, the key's nineteen
@@ -1843,7 +1843,7 @@ Not checked, because only the client can:
   crouching, sitting and switching it off stop it. Whether the push
   carries a player at all, and whether a wall stops them at full speed,
   only a client shows; the locomotion README has the eight steps.
-- The crypt of `meta-tragedian-crypt` (2026-11-27) is checked the same way:
+- The crypt of `tragedian-crypt` (2026-11-27) is checked the same way:
   its animator is played as a wearer, someone backstage and a stranger
   (who is shown the course before and after it goes live, as a spectre
   or solid, and where its contacts are on; the barricade under hands and
@@ -1870,7 +1870,7 @@ Not checked, because only the client can:
     differ again. Turn its dial: the eye should stay behind the same
     face.
   - *The course going live.* Lay it out with a friend backstage (in
-    `meta-tragedian`) and one not: spectres for the first, nothing for
+    `tragedian`) and one not: spectres for the first, nothing for
     the second, until the switch.
   - *A size by the bus.* Turn a zone's dial with a friend watching: it
     should follow within about two seconds, in steps.

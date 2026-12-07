@@ -49,7 +49,7 @@ namespace Wirenook.Cass.Editor
 
             // An optimiser that merges meshes switched alike switches the merged one by
             // its object, and may leave that object off as the build rests until the
-            // animator puts it on (meta-probe's experiment does this). The figure is
+            // animator puts it on (tragedian-probe's experiment does this). The figure is
             // then the skinned meshes that are switched off: put them on for the picture.
             if (!any)
             {

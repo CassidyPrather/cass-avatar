@@ -15,7 +15,7 @@ namespace Wirenook.Meta.Crypt.Editor
     /// over for an adventure.
     ///
     /// The prefab stands in for the plain kit on an avatar that is made
-    /// from one carrying it (<c>meta-tragedian-crypt</c> extends <c>meta-tragedian</c>):
+    /// from one carrying it (<c>tragedian-crypt</c> extends <c>tragedian</c>):
     /// it names the plain kit as what it replaces, and keeps the plain
     /// kit's parameter names, since those of a feature that is left out of
     /// a build stay declared.

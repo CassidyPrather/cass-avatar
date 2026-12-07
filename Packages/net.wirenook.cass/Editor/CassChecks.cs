@@ -277,7 +277,7 @@ namespace Wirenook.Cass.Editor
             // And whatever else the animator does, one renderer of the figure's
             // size has to stay on: on as it rests, and switched off by nothing,
             // itself or by an object above it. A layer named as an experiment
-            // (meta-probe's "Strand me") is there to break this on purpose.
+            // (tragedian-probe's "Strand me") is there to break this on purpose.
             var switched = new HashSet<string>(Fx(built).layers
                 .Where(candidate => !candidate.name.StartsWith(ExperimentLayerPrefix, System.StringComparison.Ordinal))
                 .SelectMany(candidate => States(candidate.stateMachine))

@@ -164,7 +164,7 @@ PrefabInstance:
     - target: {fileID: 6185939343966061372, guid: a1c4a6b2ca73a5141ab79b38478af94a,
         type: 3}
       propertyPath: avatarName
-      value: meta-audience
+      value: audience
       objectReference: {fileID: 0}
     - target: {fileID: 6185939343966061372, guid: a1c4a6b2ca73a5141ab79b38478af94a,
         type: 3}
@@ -226,7 +226,7 @@ PrefabInstance:
     - target: {fileID: 7828360425598548158, guid: a1c4a6b2ca73a5141ab79b38478af94a,
         type: 3}
       propertyPath: m_Name
-      value: meta-audience
+      value: audience
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 7777333691864510531, guid: a1c4a6b2ca73a5141ab79b38478af94a, type: 3}

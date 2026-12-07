@@ -292,7 +292,7 @@
       }
     },
     {
-      "slug": "meta-audience",
+      "slug": "audience",
       "platforms": [
         "pc",
         "android",
@@ -304,7 +304,7 @@
       }
     },
     {
-      "slug": "meta-tragedian",
+      "slug": "tragedian",
       "platforms": [
         "pc",
         "android",
@@ -320,7 +320,7 @@
       }
     },
     {
-      "slug": "meta-tragedian-crypt",
+      "slug": "tragedian-crypt",
       "platforms": [
         "pc"
       ],
@@ -334,7 +334,7 @@
       }
     },
     {
-      "slug": "meta-tragedian-desktop",
+      "slug": "tragedian-desktop",
       "platforms": [
         "pc",
         "android",
@@ -350,7 +350,7 @@
       }
     },
     {
-      "slug": "meta-probe",
+      "slug": "tragedian-probe",
       "platforms": [
         "pc",
         "android"
