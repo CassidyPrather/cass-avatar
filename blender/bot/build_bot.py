@@ -249,6 +249,12 @@ def write_face_json(atlas, keys, depths):
             item["restDepth"] = round(-depths[name][0], 6)
         shape_keys.append(item)
 
+    def booster(name, parent, sign):
+        head, tip = (tuple(point * (sign, 1.0, 1.0)) for point in (m.flame_start(), m.flame_tip()))
+        return {"name": name, "parent": parent, "headUnity": to_unity(metres(*head)), "tipUnity": to_unity(metres(*tip)),
+                "headBlender": metres(*head)}
+
+    parents = dict(bot_spec.EXTRA_BONES)
     eye_z = z1 - 7.5
     plate = (0.0, m.PLATE_Y, (z0 + z1) / 2.0)
     document = {
@@ -293,6 +299,17 @@ def write_face_json(atlas, keys, depths):
                          "note": "Between the eyes of the neutral face, on the backing plate of the screen."},
         "depth": {"neutralShown": bot_face.NEUTRAL_SHOWN, "neutralTravel": round(bot_face.NEUTRAL_TRAVEL, 6),
                   "crossover": bot_face.CROSSOVER, "copyStep": bot_face.COPY_STEP, "emptyNudge": bot_face.EMPTY_NUDGE},
+        # The flames of the ankles' boosters, for whatever lights them.
+        "boosters": {
+            "note": "Each flame follows its own bone alone (mesh `Shell`: the glow round it on `bot-holo`, the core on `bot`). "
+                    "The bone's head is where the flame begins, inside the nozzle, and the bone runs along the flame: its local "
+                    "+Y, as with every bone of this model. Scale the bone to 0 and the flame is gone into the nozzle; scale its "
+                    "Y and the flame is longer or shorter, its X and Z and it is wider. At scale 1 it is `length` long, which is "
+                    "what it is hovering; the model rests with it lit.",
+            "length": round(m.FLAME_LENGTH * PX, 6),
+            "axis": "+Y",
+            "bones": [booster(name, parents[name], 1.0 if name.endswith(".L") else -1.0) for name in bot_spec.FLAME_BONES],
+        },
         "neutral": dict(bot_face.NEUTRAL),
         "sprites": sprites,
         "shapeKeys": shape_keys,

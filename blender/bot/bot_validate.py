@@ -30,6 +30,8 @@ LENGTH_TOLERANCE = 2e-5
 WEIGHT_TOLERANCE = 1e-3
 UV_TOLERANCE = 1e-5
 POSE_TOLERANCE_DEG = 10.0
+# How far from straight down a flame may point at rest: they go down the shins and a little apart.
+FLAME_TOLERANCE_DEG = 20.0
 PLANAR_TOLERANCE = 1e-5
 
 
@@ -224,6 +226,17 @@ def check_mesh(report, body, armature):
     return triangles
 
 
+def flame_vertices(shell):
+    """{flame bone: indices of the vertices that follow it at all}."""
+    groups = {group.index: group.name for group in shell.vertex_groups if group.name in bot_spec.FLAME_BONES}
+    found = {name: [] for name in bot_spec.FLAME_BONES}
+    for vertex in shell.data.vertices:
+        for element in vertex.groups:
+            if element.group in groups and element.weight > 0.0:
+                found[groups[element.group]].append(vertex.index)
+    return found
+
+
 def check_shell(report, shell):
     """What only the shell owes: no shape keys, every finger bone followed, and the size of the bot."""
     mesh = shell.data
@@ -236,14 +249,95 @@ def check_shell(report, shell):
     if bare:
         report.error(f"{shell.name}: finger bones that nothing follows: {_few(bare)}")
 
-    low, high = co[:, 2].min(), co[:, 2].max()
-    solid = sorted({v for p in mesh.polygons if p.material_index == 0 for v in p.vertices})
+    # The flames are modelled lit, at the length they have hovering, and reach under the ground it stands on.
+    flames = {index for indices in flame_vertices(shell).values() for index in indices}
+    standing = [index for index in range(len(co)) if index not in flames]
+    low, high = co[standing, 2].min(), co[:, 2].max()
+    solid = sorted({v for p in mesh.polygons if p.material_index == 0 for v in p.vertices} - flames)
     top = co[solid, 2].max() if solid else 0.0
     report.note(f"Height: feet at {low:.4f} m, top of the head at {top:.4f} m, tips of the ears at {high:.4f} m")
     if abs(low) > 1e-3:
         report.error(f"the lowest vertex is at Z={low:.4f}; the bot must stand on Z=0")
     if abs(top - bot_spec.HEIGHT) > 0.02:
         report.error(f"the top of the head is at {top:.3f} m, not about {bot_spec.HEIGHT} m")
+
+
+def check_boosters(report, armature, shell):
+    """The flames: each follows its own bone and nothing else, begins at the bone's head, hidden in
+    the nozzle, and ends at its tail, so that scaling the bone to nothing draws the flame up into
+    the nozzle and scaling it along its length stretches the flame."""
+    from mathutils.bvhtree import BVHTree
+
+    mesh = shell.data
+    bones = armature.data.bones
+    co = np.array([v.co[:] for v in mesh.vertices], dtype=np.float64)
+    names = {group.index: group.name for group in shell.vertex_groups}
+    followers = flame_vertices(shell)
+    flames = {index for indices in followers.values() for index in indices}
+    # Everything that is not flame, to ask whether a point is shut inside it.
+    solid = [tuple(p.vertices) for p in mesh.polygons if not flames.intersection(p.vertices)]
+    tree = BVHTree.FromPolygons([tuple(c) for c in co], solid)
+    looks = [Vector((x, y, z)).normalized() for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1) if (x, y, z) != (0, 0, 0)]
+    try:
+        listed = {entry["name"]: entry for entry in bot_spec.load_face().get("boosters", {}).get("bones", [])}
+    except (OSError, ValueError):
+        listed = {}
+    lengths = []
+    for name in bot_spec.FLAME_BONES:
+        bone = bones.get(name)
+        if bone is None:
+            continue
+        indices = followers[name]
+        if not indices:
+            report.error(f"bone {name}: no flame follows it")
+            continue
+        shared = [i for i in indices if any(e.weight > 0.0 and names[e.group] != name for e in mesh.vertices[i].groups)]
+        if shared:
+            report.error(f"bone {name}: {len(shared)} vertex(es) of its flame follow another bone too (vertices {_few(shared)}); "
+                         "scaling the bone would tear them")
+        mixed = [p.index for p in mesh.polygons if flames.intersection(p.vertices) and not flames.issuperset(p.vertices)]
+        if mixed:
+            report.error(f"{shell.name}: {len(mixed)} face(s) join a flame to something else (faces {_few(mixed)})")
+        head, axis = np.array(bone.head_local), np.array((bone.tail_local - bone.head_local).normalized())
+        if axis[2] > -math.cos(math.radians(FLAME_TOLERANCE_DEG)):
+            report.error(f"bone {name}: must point down at rest, the way the shin does (points {tuple(round(float(c), 2) for c in axis)})")
+        along = (co[indices] - head) @ axis
+        if along.min() < -LENGTH_TOLERANCE:
+            report.error(f"bone {name}: its flame reaches {-along.min():.4f} m behind the bone's head; it would not shrink into the nozzle")
+        if abs(along.max() - bone.length) > LENGTH_TOLERANCE:
+            report.error(f"bone {name}: its flame is {along.max():.4f} m long and the bone {bone.length:.4f}; the tail must be the flame's tip")
+        # Looking out from the head, there is a wall every way within the length of the motor.
+        open_ways = [look for look in looks if tree.ray_cast(Vector(head), look, 0.15)[0] is None]
+        if open_ways:
+            report.error(f"bone {name}: its head is not shut inside the nozzle (open in {len(open_ways)} of {len(looks)} directions); "
+                         "the start of the flame would show")
+        entry = listed.get(name)
+        if entry is None or entry.get("parent") != (bone.parent.name if bone.parent else None) \
+                or np.abs(np.array(entry.get("headBlender", (0, 0, 0))) - head).max() > LENGTH_TOLERANCE:
+            report.error(f"bone {name}: face.json does not describe it as it is under `boosters`; rebuild")
+        lengths.append(bone.length)
+    # A flame goes by the foot, not through it: it may touch what its own shin carries (the nozzle it
+    # comes out of) and nothing else, at rest and with the feet turned up and down.
+    polygons = [tuple(p.vertices) for p in mesh.polygons]
+    poses = [(pose, turns) for pose, turns in bot_overlap.hinges(armature)
+             if all(bone.startswith("Foot") and axis == "X" for bone, axis, _degrees in turns)]
+    for name in bot_spec.FLAME_BONES:
+        bone = bones.get(name)
+        if bone is None or bone.parent is None or not followers[name]:
+            continue
+        own = set(followers[name])
+        carried = {v.index for v in mesh.vertices if any(e.weight > 0.0 and names[e.group] == bone.parent.name for e in v.groups)}
+        flame = [polygon for polygon in polygons if own.issuperset(polygon)]
+        others = [polygon for polygon in polygons if not flames.intersection(polygon) and not carried.intersection(polygon)]
+        for pose, turns in poses:
+            points = [tuple(c) for c in bot_overlap.posed(armature, shell, turns)]
+            crossed = BVHTree.FromPolygons(points, flame).overlap(BVHTree.FromPolygons(points, others))
+            if crossed:
+                report.error(f"bone {name}: {pose}, its flame passes through {len({j for _i, j in crossed})} face(s) that are not its own shin's")
+    if lengths:
+        report.note(f"Boosters: {len(lengths)} flames of {sum(len(v) for v in followers.values())} vertices, "
+                    f"{min(lengths):.4f} m long, reaching Z={co[sorted(flames), 2].min():.4f} m at rest; "
+                    f"clear of everything but their own shins in {len(poses)} poses of the feet")
 
 
 def part_names(obj):
@@ -366,6 +460,7 @@ def validate():
         if triangles > bot_spec.MAX_TRIANGLES:
             report.error(f"{triangles} triangles exceed the limit of {bot_spec.MAX_TRIANGLES}")
         check_shell(report, shell)
+        check_boosters(report, armature, shell)
         check_flicker(report, armature, shell)
         check_face(report, body)
     check_textures(report)

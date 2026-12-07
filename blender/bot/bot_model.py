@@ -13,7 +13,7 @@ import math
 import numpy as np
 
 import bot_face
-from bot_geo import PX, frame, ngon, place, rrect, swatch, unit, vec
+from bot_geo import BAYER4, PX, frame, ngon, place, rrect, swatch, unit, vec
 
 X, Y, Z = vec(1, 0, 0), vec(0, 1, 0), vec(0, 0, 1)
 FRONT = vec(0, -1, 0)
@@ -52,6 +52,36 @@ FINGER_THICK = {"Index": 1.7, "Middle": 1.8, "Ring": 1.7, "Little": 1.6}
 # sides in one plane however far it bends, and where they then overlap the sides flicker
 # (z-fighting; bot_overlap.py looks for it). A smaller segment's sides stay inside the larger one's.
 FINGER_STEP_THICK, FINGER_STEP_WIDE = 0.2, 0.15
+
+# A booster on the outside of each ankle: a small rocket motor laid along the flare of the boot, its
+# nose on the shin and its bell kicked out from the rim, and the flame it stands on while the bot
+# hovers. It is measured along its own line, which leans out from straight down by BOOSTER_CANT
+# degrees: the flames go down the shins and a little apart, clear of the feet and of each other.
+BOOSTER_CANT = 14.0
+BOOSTER_LINE = vec(math.sin(math.radians(BOOSTER_CANT)), 0.0, -math.cos(math.radians(BOOSTER_CANT)))
+# The middle of the bell's mouth. Far enough out that the foot (8.5 either side of x = 12) turns up
+# and down beside the bell and never through it, and far enough up (the foot's top is at 9) that a
+# foot has to be turned out or rolled by 23 degrees to reach it.
+BOOSTER_MOUTH = vec(25.8, 0.8, 10.6)
+# The motor from its nose to the mouth of its bell: (pixels along the line from where the flame begins, radius).
+BOOSTER_NOSE, BOOSTER_CASING, BOOSTER_NECK, BOOSTER_BELL = (-17.0, 0.0), ((-13.0, 4.2), (-4.0, 4.2)), (-2.5, 2.9), 4.6
+# The flame begins this far up inside the bell, at the head of the bone Booster.L, and the bone runs
+# on along it to its tip, so that scaling the bone to nothing draws the flame up into the nozzle.
+# It is modelled lit, at the length it has hovering, and at rest reaches under the ground.
+FLAME_INSET, FLAME_LENGTH = 1.0, 32.0
+# (how far along, radius): the glow round the flame, on the hologram's material, and inside it the
+# hot core with its two shock diamonds, on the solid one. The glow is as wide as leaves the side of
+# the foot alone until the foot is turned out by 10 degrees.
+FLAME_MANTLE = ((0.0, 2.8), (0.22, 6.6), (0.58, 4.4), (1.0, 0.0))
+FLAME_CORE = ((0.02, 1.8), (0.16, 4.6), (0.42, 1.9), (0.52, 3.2), (0.8, 0.0))
+
+
+def flame_start():
+    return BOOSTER_MOUTH - BOOSTER_LINE * FLAME_INSET
+
+
+def flame_tip():
+    return flame_start() + BOOSTER_LINE * FLAME_LENGTH
 
 
 def sides(function):
@@ -96,6 +126,7 @@ def bones():
         ("Ear.L.001", tuple(middle), tuple(EAR_TIP), FRONT),
         ("Tail", (0, 13, 91), (0, 19.5, 92.5), Z),
         ("Tail.001", (0, 19.5, 92.5), (0, 29, 94.5), Z),
+        ("Booster.L", tuple(flame_start()), tuple(flame_tip()), FRONT),
     ]
     return table
 
@@ -373,6 +404,58 @@ def finger(tip, under):
     return paint
 
 
+def booster_body(out):
+    """The motor's casing, banded like a shoulder cap; the side that faces out has a rivet in the trim's orange."""
+    def paint(c):
+        c.fill("paper")
+        c.rect(0, 2, c.w, 4, "lavender")
+        c.hline(1, "lilac-0")
+        c.hline(4, "lilac-0")
+        c.hline(c.h - 1, "lilac-4")
+        if out:
+            c.px(c.w // 2, c.h - 3, "orange")
+    return paint
+
+
+def booster_bell(c):
+    """The bell of the nozzle, with the trim's orange round its lip. The lip is the bottom of the picture."""
+    c.fill("grey-dark")
+    c.hline(0, "ink")
+    c.hline(c.h - 1, "orange")
+
+
+def booster_mouth(c):
+    """Looking up the nozzle: the lip, six-sided as the bell is (its corners at the top and bottom of the picture), and a dark throat."""
+    for y in range(c.h):
+        for x in range(c.w):
+            across, up = abs(x + 0.5 - c.w / 2.0), abs(y + 0.5 - c.h / 2.0)
+            out = max(across, 0.5 * across + 0.866 * up)
+            c.px(x, y, "orange" if out > 2.9 else "ink" if out > 1.6 else "night-0")
+
+
+# What a flame is made of from the nozzle to its tip: (from how far along, colour). All of it glows.
+MANTLE_COLOURS = ((0.0, "signal-blue"), (0.1, "blue"), (0.26, "indigo"), (0.52, "violet"), (0.86, "night-2"))
+CORE_COLOURS = ((0.0, "white"), (0.06, "ice"), (0.14, "cyan"), (0.3, "sky"), (0.46, "blue"), (0.64, "indigo"))
+
+
+def flame(start, end, colours, edge=0.1, blend=0.08):
+    """One length of a flame, from `start` to `end` of the way along it; the tip is the top of the picture.
+
+    Each colour takes over from the last through a band of dither, and sooner at the edges of a
+    side than down its middle, so the bands are chevrons that point the way the flame goes."""
+    def paint(c):
+        for y in range(c.h):
+            along = end - (y + 0.5) / c.h * (end - start)
+            for x in range(c.w):
+                t = along + edge * abs(x + 0.5 - c.w / 2.0) / (c.w / 2.0)
+                colour = colours[0][1]
+                for begins, name in colours[1:]:
+                    if t >= begins or BAYER4[y % 4, x % 4] < (t - (begins - blend)) / blend:
+                        colour = name
+                c.px(x, y, colour, True)
+    return paint
+
+
 def hologram(half_width, taper):
     """Scanlines inside an outline. `half_width(t)` is the outline at t along the picture from bottom (0) to top (1)."""
     def paint(c):
@@ -604,6 +687,43 @@ def build_leg(b):
                up=lambda k, i: Z if i in (2, 6) else None, key="toes")
 
 
+def build_booster(b):
+    """The motor on the outside of the ankle, and its flame. The motor is part of the shin; the flame
+    follows a bone of its own (Booster.L) and nothing else."""
+    ea, eb = frame(BOOSTER_LINE, X)  # rings go round the way the flame goes; side 0 of a tube faces out from the leg
+    start = flame_start()
+
+    def ring(count, along, radius, lean=0.0):
+        """A ring `along` pixels from where the flame begins, the way the flame goes; `lean` is towards the leg."""
+        return place(ngon(count, radius), start + BOOSTER_LINE * along + eb * lean, ea, eb)
+
+    with b.solid("booster", bone="LowerLeg.L"):
+        @sides
+        def wall(k, i):
+            if k == 0:
+                return swatch("lavender")
+            if k == 1:
+                return (booster_body(True), "out") if i == 0 else (booster_body(False), "side")
+            if k == 2:
+                return swatch("ink")
+            return booster_bell, "bell"
+
+        # A nose that leans on the shin, the casing, a neck, and the bell. Pictures stand up along the motor's own line.
+        b.loft([ring(6, BOOSTER_NOSE[0], BOOSTER_NOSE[1], 1.6), *(ring(6, along, radius) for along, radius in BOOSTER_CASING),
+                ring(6, *BOOSTER_NECK), ring(6, FLAME_INSET, BOOSTER_BELL)],
+               wall, cap1=booster_mouth, up1=Y, up=lambda k, i: -BOOSTER_LINE, key="booster")
+
+    def spindle(name, count, profile, colours, material):
+        rings = [ring(count, along * FLAME_LENGTH, radius) for along, radius in profile]
+        spans = list(zip(profile, profile[1:]))
+        with b.solid(name, bone="Booster.L", material=material):
+            b.loft(rings, sides(lambda k, i: (flame(spans[k][0][0], spans[k][1][0], colours), f"band{k}")),
+                   cap0=swatch(colours[0][1], True), key=name)
+
+    spindle("flame", 6, FLAME_MANTLE, MANTLE_COLOURS, 1)
+    spindle("flame-core", 4, FLAME_CORE, CORE_COLOURS, 0)
+
+
 def build_arm(b):
     ea, eb = frame(X, FRONT)  # ea is down, eb is back: sides 1..3 of a tube face the ground
     with b.solid("shoulder-mount", bone="Shoulder.L"):
@@ -747,9 +867,11 @@ def build(b, keys):
     build_head(b)
     build_torso(b)
     build_leg(b)
+    build_booster(b)
     build_arm(b)
     with b.mirrored():
         build_leg(b)
+        build_booster(b)
         build_arm(b)
     build_holograms(b)
     return build_face(b, keys)

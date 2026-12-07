@@ -1,8 +1,9 @@
 # The wirenook bot
 
 A low-polygon robot avatar in the wirenook.net style: a toy with a monitor
-for a head, ball joints, checkered cuffs, and rabbit ears and a tail that
-are projected as holograms. Its face is a screen of chunky pixels. Every
+for a head, ball joints, checkered cuffs, a rocket motor on each ankle, and
+rabbit ears and a tail that are projected as holograms. Its face is a
+screen of chunky pixels. Every
 vertex and texel is made by the scripts in this folder; nothing is modelled
 by hand and no third-party asset is used. The only inputs are the wirenook
 palette and the cass avatar's bone and blendshape names.
@@ -10,12 +11,12 @@ palette and the cass avatar's bone and blendshape names.
 | | |
 | --- | --- |
 | Meshes | `Body`, the face alone, and `Shell`, everything else |
-| Triangles | 2,105 (limit 5,000): `Body` 185, `Shell` 1,920 (1,812 on `bot`, 108 on `bot-holo`) |
-| Vertices | `Body` 371, `Shell` 1,104 in Blender |
-| Bones | 59: the 53 humanoid bones of `Spec/skeleton.json` and 6 for the ears and tail |
+| Triangles | 2,325 (limit 5,000): `Body` 185, `Shell` 2,140 (1,964 on `bot`, 176 on `bot-holo`). The boosters are 220 of them: 92 the two motors, 128 their flames |
+| Vertices | `Body` 371, `Shell` 1,226 in Blender |
+| Bones | 61: the 53 humanoid bones of `Spec/skeleton.json`, 6 for the ears and tail and 2 for the boosters' flames |
 | Shape keys | 96, all on `Body`, all sprite moves; `Shell` has none |
 | Textures | `bot-atlas.png` and `bot-atlas-emission.png`, 256 x 256, for point filtering |
-| Height | 1.5 m to the top of the head, 1.86 m to the tips of the ears |
+| Height | 1.5 m to the top of the head, 1.86 m to the tips of the ears. The flames are modelled lit and reach 0.15 m under the ground it stands on |
 
 ## Commands
 
@@ -31,7 +32,8 @@ BLENDER="/c/Program Files/Blender Foundation/Blender 5.0/blender.exe"
 
 Each exits non-zero on any error. `build_bot.py --force` overwrites a
 `.blend` that was edited by hand; `--draft` saves one that fails validation.
-`render_bot.py -- --only front,faces` renders some of the pictures.
+`render_bot.py -- --only front,faces` renders some of the pictures
+(`boosters`, `hover` and `legs` are the ones of the ankles' motors).
 `BOT_PACKAGE=dist/staging` in the environment sends everything the build
 and the export write under the package to that folder instead, for work in
 progress while Unity is busy or must not see it.
@@ -48,7 +50,7 @@ progress while Unity is busy or must not see it.
 | `bot_validate.py` | Checks an open `.blend` against the contract below. The build and the export both gate on it. |
 | `bot_overlap.py` | Bends the joints and looks for faces that would flicker: two in one plane, facing the same way, over the same ground. The meta figure's validator uses it too. |
 | `export_bot.py` | Exports `Packages/net.wirenook.bot/BlenderExports/bot.fbx` and verifies the file. |
-| `render_bot.py` | Review pictures: views, face close-ups, a contact sheet of expressions, hands, two poses. |
+| `render_bot.py` | Review pictures: views, face close-ups, a contact sheet of expressions, hands, two poses, the boosters with their flames out and lit, hovering on them, and the legs sitting, crouched and mid-stride. |
 | `bot.blend` | Generator output, stamped like `cass.blend`. Do not edit; change the scripts. |
 
 Outside this folder the build writes
@@ -67,7 +69,8 @@ Everything is authored in pixels: one pixel is 1/128 m, and one texel of the
 atlas covers one square pixel of surface. Parts are convex solids (boxes
 with cut corners, eight-sided tubes, low-polygon balls) that overlap at the
 joints, each following one bone at full weight, like a toy. Only the
-hologram ears and tail are weighted to two bones. `Builder.solid` checks
+hologram ears and tail are weighted to two bones. A booster's flame is
+two such solids on a bone of their own. `Builder.solid` checks
 every solid for being closed and facing outward, and the build fails
 otherwise.
 
@@ -101,12 +104,14 @@ content digest.
   T-pose with palms down. Collection `Export` holds the armature `Armature`
   and the meshes `Body` and `Shell`, all at identity; each mesh is parented
   to `Armature` and has one Armature modifier. In the FBX all three hang
-  directly off the root.
+  directly off the root. Only the boosters' flames, which are modelled lit,
+  reach under Z = 0.
 - Bones: every value of `humanoid` in
   `Packages/net.wirenook.cass/Spec/skeleton.json` with the same parents, and
-  `Ear.L`, `Ear.L.001`, `Ear.R`, `Ear.R.001` (under `Head`) and `Tail`,
-  `Tail.001` (under `Hips`). The cass twist, hair and skirt bones are not
-  here.
+  `Ear.L`, `Ear.L.001`, `Ear.R`, `Ear.R.001` (under `Head`), `Tail`,
+  `Tail.001` (under `Hips`) and `Booster.L`, `Booster.R` (under
+  `LowerLeg.L`, `LowerLeg.R`; see [The boosters](#the-boosters)). The cass
+  twist, hair and skirt bones are not here.
 - `Eye.L` and `Eye.R` exist because the humanoid map lists them. They sit
   behind the eyes of the neutral face and carry no weights: the eyes are
   pictures.
@@ -120,10 +125,11 @@ content digest.
   anchor triangle, all following `Head`, with all 96 shape keys and one
   material slot, `bot`. MMD worlds animate it by that name.
 - `Shell` is the rest: the head with its opening and backing plate, torso,
-  limbs, hands, emitters, and the hologram ears and tail. It has no shape
-  keys, and two material slots in this order: `bot` (opaque, everything
-  solid) and `bot-holo` (the ears and tail, meant to be drawn additively;
-  black in the atlas adds nothing).
+  limbs, hands, emitters, the boosters, and the hologram ears and tail. It
+  has no shape keys, and two material slots in this order: `bot` (opaque,
+  everything solid, the core of each flame included) and `bot-holo` (the
+  ears, the tail and the glow round each flame, meant to be drawn
+  additively; black in the atlas adds nothing).
 - Triangles and flat convex quads only. At most 5,000 triangles between
   the two.
 - Both meshes have the UV layers `UVMap` and `Tile`, in that order.
@@ -155,6 +161,64 @@ content digest.
 - The point attribute `bot_sprite` on `Body` marks the vertices shape keys
   may move. It is 1 on all of them; a vertex without it does not belong on
   `Body`.
+
+### The boosters
+
+A rocket motor on the outside of each ankle, for the bot to stand on while
+it hovers: a six-sided casing 0.14 m long with a nose, a neck and a bell
+with the trim's orange round its lip, laid along the flare of the boot. It
+is part of `Shell`, painted in `bot` and follows `LowerLeg.L` or
+`LowerLeg.R` rigidly, so it is always there. The motor leans 14 degrees out
+from straight down (`BOOSTER_CANT` in `bot_model.py`), nose on the shin and
+bell kicked out, so the flames go down the shins and a little apart.
+
+Each motor has a flame, and each flame a bone, `Booster.L` and
+`Booster.R`, children of `LowerLeg.L` and `LowerLeg.R`:
+
+- The bone's head is where the flame begins, 8 mm up inside the bell, and
+  the bone runs along the flame to its tip: 0.25 m, about the length of
+  the foot. In Unity that is the bone's local +Y, as for every bone of this
+  export; its local Z is the way the avatar faces.
+- Everything weighted to the bone is its flame, at full weight, and
+  nothing else is. So scaling the bone to 0 draws the flame up into the
+  nozzle and leaves nothing showing, scaling its Y makes the flame longer
+  or shorter, and scaling its X and Z makes it wider. That is how it is
+  meant to be lit, put out and made to flicker.
+- **The model rests with the flames lit**, at the length they have
+  hovering, which is why they reach under the ground at rest. Whatever
+  uses the model has to put them out (scale 0) when it is not hovering or
+  flying. `render_bot.py` does, in every picture but `boosters` and
+  `hover`.
+- A flame is two solids. The glow round it is six-sided, 0.10 m across at
+  its widest, on `bot-holo`: signal blue at the nozzle through blue,
+  indigo and violet to a tip that dithers out. Inside it is the hot core,
+  four-sided with two shock diamonds, on `bot`: white and ice at the
+  nozzle through cyan, sky and blue to indigo. Every texel of both glows
+  (`bot-atlas-emission.png`). Two materials because light added to what is
+  behind it all but goes against a bright sky: the core is solid and
+  glows, so the flame reads by day, and the glow is what it looks like in
+  the dark. No colour is new; all are the palette's.
+- Being on `bot-holo`, the glow takes whatever that material is given: on
+  Android and iOS it is drawn solid with the body's material and hides the
+  core, and on PC it takes the tint and the glitch the ears take with a
+  mood.
+
+`face.json` lists the two bones under `boosters`, with their parents, where
+their heads and tips are, and the length.
+
+The validator checks that each flame follows its own bone alone, begins at
+the bone's head and ends at its tail, that the head is shut inside the
+nozzle, that the bone points down, and that a flame touches nothing but
+what its own shin carries, at rest and with the feet turned up and down by
+25 and 50 degrees. Measured once more widely, when they were made
+(2026-12-06), by counting crossing faces pose by pose: motors and flames
+touch nothing but their own shins sitting, crouched, kneeling,
+cross-legged, mid-stride, with the knees brought together, or with the
+shin and the toes turned as far as the flicker check turns them, and the
+flames pass beside the feet hovering with the toes down 26 and 60 degrees
+(`dist/bot-review/legs-*.png`, `hover-feet.png`). A foot turned out or
+rolled by 10 degrees touches the glow, and by 23 the motor. The glow may be
+scaled a fifth wider before it reaches the side of the foot.
 
 ### The sprite face
 
@@ -267,8 +331,9 @@ the file three ways and fails on any difference:
 ## Not checked here
 
 - Nothing was imported into Unity. That the humanoid importer accepts the
-  T-pose, that Unity keeps all 96 blendshapes, and how the hologram looks
-  drawn additively are for the Unity side to confirm.
+  T-pose, that Unity keeps all 96 blendshapes, and how the hologram and the
+  flames look drawn additively are for the Unity side to confirm. So is
+  everything about when the flames are lit: here they are only modelled.
 - The atlas has one texel of padding round each island and is meant for
   point filtering without mip maps. With mip maps, neighbouring islands
   blend from the second level on.

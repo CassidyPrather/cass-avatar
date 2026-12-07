@@ -24,6 +24,8 @@ import bot_geo
 import bot_spec
 
 BACKGROUND = (0.105, 0.125, 0.235)
+# A bright day, for what is drawn in light: against this the hologram and the glow of a flame all but go.
+DAYLIGHT = (0.62, 0.78, 0.9)
 LIGHT = Vector((-0.45, -0.65, 0.62)).normalized()
 
 FACES = {
@@ -125,13 +127,17 @@ def setup(scene):
     scene.render.image_settings.file_format = "PNG"
     world = bpy.data.worlds.new("Review")
     world.use_nodes = True
-    background = next(node for node in world.node_tree.nodes if node.type == "BACKGROUND")
-    background.inputs["Color"].default_value = (*BACKGROUND, 1.0)
     scene.world = world
+    backdrop(scene, BACKGROUND)
     camera = bpy.data.objects.new("ReviewCamera", bpy.data.cameras.new("ReviewCamera"))
     scene.collection.objects.link(camera)
     scene.camera = camera
     return camera
+
+
+def backdrop(scene, colour):
+    background = next(node for node in scene.world.node_tree.nodes if node.type == "BACKGROUND")
+    background.inputs["Color"].default_value = (*colour, 1.0)
 
 
 def aim(camera, target, direction, width, lens=85.0):
@@ -201,6 +207,44 @@ def pose_demo(armature):
     turn(armature, "Tail", (1, 0, 0), -20)
 
 
+def light_flames(armature, amount):
+    """The boosters' flames as Unity holds them: their bones scaled to nothing at rest, to 1 hovering.
+    After the pose, which sets every bone back."""
+    for name in bot_spec.FLAME_BONES:
+        armature.pose.bones[name].scale = (amount, amount, amount)
+    bpy.context.view_layer.update()
+
+
+def pose_hover(armature, lean=20.0, toes=26.0):
+    """Sliding ahead, as BotSlide has it: one rigid piece tipped into the travel, legs locked, toes down, arms swept back."""
+    pose_rest(armature)
+    for side, sign in (("L", 1.0), ("R", -1.0)):
+        turn(armature, f"Foot.{side}", (1, 0, 0), toes)
+        turn(armature, f"LowerArm.{side}", (0, 0, 1), -6 * sign)
+        turn(armature, f"UpperArm.{side}", (0, 1, 0), 76 * sign)
+        turn(armature, f"UpperArm.{side}", (1, 0, 0), 42)
+    turn(armature, "Hips", (1, 0, 0), lean)
+
+
+def pose_sit(armature):
+    """On a chair: thighs level, shins down."""
+    pose_arms_down(armature)
+    for side in "LR":
+        turn(armature, f"LowerLeg.{side}", (1, 0, 0), 90)
+        turn(armature, f"UpperLeg.{side}", (1, 0, 0), -90)
+
+
+def pose_crouch(armature):
+    """Folded at the knees, heels up, the way the crouched stand has it."""
+    pose_arms_down(armature)
+    for side, sign in (("L", 1.0), ("R", -1.0)):
+        turn(armature, f"Toes.{side}", (1, 0, 0), -35)
+        turn(armature, f"Foot.{side}", (1, 0, 0), 35)
+        turn(armature, f"LowerLeg.{side}", (1, 0, 0), 115)
+        turn(armature, f"UpperLeg.{side}", (1, 0, 0), -80)
+        turn(armature, f"UpperLeg.{side}", (0, 1, 0), -8 * sign)
+
+
 def pose_arms_down(armature):
     pose_rest(armature)
     for side, sign in (("L", 1.0), ("R", -1.0)):
@@ -262,7 +306,9 @@ def main():
         "three-quarter-back": ((0, 0, 0.93), (0.7, 1, 0.3), 2.1), "top": ((0, 0, 1.3), (0.2, -0.6, 1), 1.6),
         "below": ((0, 0, 0.7), (-0.4, -1, -0.75), 2.0),
     }
+    # At rest the flames are out, as they are in the game whenever it is not hovering or flying.
     pose_rest(armature)
+    light_flames(armature, 0.0)
     set_face(body, {})
     for name, (target, direction, width) in body_shots.items():
         if wanted(name):
@@ -303,8 +349,65 @@ def main():
         render(scene, out / "face-bluescreen.png", (900, 900))
         set_face(body, {})
 
+    if wanted("boosters"):
+        # The motors on the ankles, flames out and lit, and the bot hovering on them.
+        pose_rest(armature)
+        light_flames(armature, 0.0)
+        aim(camera, (0.17, 0, 0.13), (1, -0.55, 0.25), 0.5)
+        render(scene, out / "boosters-out.png", (900, 700))
+        aim(camera, (0.17, 0, 0.1), (0.75, -0.5, -1), 0.5)
+        render(scene, out / "boosters-mouth.png", (900, 700))
+        light_flames(armature, 1.0)
+        aim(camera, (0.17, 0, 0.03), (1, -0.12, 0.08), 0.62)
+        render(scene, out / "boosters-side.png", (900, 900))
+        aim(camera, (0, 0, 0.03), (0.3, 1, 0.12), 0.75)
+        render(scene, out / "boosters-back.png", (900, 900))
+        aim(camera, (0, 0, 0.03), (-0.45, -1, 0.15), 0.75)
+        render(scene, out / "boosters-front.png", (900, 900))
+        light_flames(armature, 0.45)
+        aim(camera, (0.17, 0, 0.03), (1, -0.12, 0.08), 0.62)
+        render(scene, out / "boosters-low.png", (900, 900))
+    if wanted("hover"):
+        pose_hover(armature)
+        light_flames(armature, 1.0)
+        set_face(body, {"eyes.happy": 1.0, "mouth.smile": 1.0})
+        aim(camera, (0, 0.08, 0.78), (-0.6, -1, 0.15), 2.3)
+        render(scene, out / "hover.png", (900, 900))
+        aim(camera, (0, 0.08, 0.78), (1, -0.05, 0.05), 2.3)
+        render(scene, out / "hover-side.png", (900, 900))
+        aim(camera, (0, 0.08, 0.78), (0.5, 1, 0.2), 2.3)
+        render(scene, out / "hover-back.png", (900, 900))
+        aim(camera, (0, 0.3, -0.05), (1, 0.1, 0.1), 0.75)
+        render(scene, out / "hover-feet.png", (900, 900))
+        # As far off as across a room, and by day, where light added to light shows least.
+        aim(camera, (0, 0.08, 0.78), (-0.6, -1, 0.15), 6.0)
+        render(scene, out / "hover-far.png", (900, 500))
+        backdrop(scene, DAYLIGHT)
+        aim(camera, (0, 0.08, 0.78), (-0.6, -1, 0.15), 2.3)
+        render(scene, out / "hover-day.png", (900, 900))
+        aim(camera, (0, 0.08, 0.78), (-0.6, -1, 0.15), 6.0)
+        render(scene, out / "hover-day-far.png", (900, 500))
+        backdrop(scene, BACKGROUND)
+        # Sideways it tips the other way; the flames still go straight down the shins.
+        pose_hover(armature, lean=0.0)
+        turn(armature, "Hips", (0, 1, 0), 12)
+        light_flames(armature, 1.0)
+        aim(camera, (0, 0, 0.78), (-0.15, -1, 0.1), 2.3)
+        render(scene, out / "hover-sideways.png", (900, 900))
+        set_face(body, {})
+    if wanted("legs"):
+        # Where a leg goes, the motor goes: sitting, crouched and mid-stride, flames out.
+        for name, pose in (("sit", pose_sit), ("crouch", pose_crouch), ("stride", pose_demo)):
+            pose(armature)
+            light_flames(armature, 0.0)
+            aim(camera, (0, -0.1, 0.42), (1, -0.5, 0.25), 1.3)
+            render(scene, out / f"legs-{name}.png", (900, 900))
+            aim(camera, (0, -0.1, 0.42), (-0.25, -1, 0.3), 1.3)
+            render(scene, out / f"legs-{name}-front.png", (900, 900))
+
     if wanted("posed"):
         pose_demo(armature)
+        light_flames(armature, 0.0)
         set_face(body, {"eyes.wink-left": 1.0, "mouth.big-smile": 1.0})
         aim(camera, (0, 0, 0.95), (-0.5, -1, 0.2), 2.1)
         render(scene, out / "posed.png", (900, 900))
@@ -316,6 +419,7 @@ def main():
         render(scene, out / "posed-open-hand.png", (900, 700))
     if wanted("arms-down"):
         pose_arms_down(armature)
+        light_flames(armature, 0.0)
         set_face(body, {"mouth.smile": 1.0})
         aim(camera, (0, 0, 0.93), (-0.35, -1, 0.12), 2.1)
         render(scene, out / "arms-down.png", (900, 900))
