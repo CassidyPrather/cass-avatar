@@ -43,7 +43,7 @@ namespace Wirenook.Bot.Editor
         public const string ModelPath = Package + "/BlenderExports/bot.fbx";
         public const string RootPath = Package + "/Prefabs/bot-root.prefab";
         private const string Generated = Package + "/Generated";
-        private const string FxPath = Generated + "/bot-fx.controller";
+        internal const string FxPath = Generated + "/bot-fx.controller";
         private const string MenuPath = Generated + "/bot-menu.asset";
         private const string ParametersPath = Generated + "/bot-parameters.asset";
 
@@ -161,6 +161,8 @@ namespace Wirenook.Bot.Editor
             BotWater.FaceLayer(fx, Mesh);
 
             BotEars.Layer(fx, "Ears and Tail", "");
+            // The flames at its ankles: lit while what is in its feet holds it up.
+            BotBoosters.Layer(fx, "Boosters");
             fx.Save();
         }
 
@@ -289,6 +291,8 @@ namespace Wirenook.Bot.Editor
 
                 var descriptor = FeaturePrefab.Ensure<VRCAvatarDescriptor>(root);
                 FeaturePrefab.Ensure<PipelineManager>(root);
+                // The model rests with its flames lit; the avatar with them out, wherever no animator says.
+                BotBoosters.Rest(root);
 
                 // Between the eyes, a little behind the screen: the view should
                 // not swing out in front of the head when it turns.

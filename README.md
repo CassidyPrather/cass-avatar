@@ -630,9 +630,26 @@ one (`CustomLocomotion` there).
   down the knees bend and the arms go out; a long drop spreads everything.
   **Landing**, the knees take it at once and it comes back up in two
   notches.
+- **Flying** (with `Wirenook Flight` on, as `wirenook-bot-priv` has it) is
+  sliding with nothing under it: the same rigid tip, at every speed from
+  hanging in place.
+- **What it does all that on** is the rocket motor on each ankle. The
+  model has a flame on a bone of its own under each shin, in the
+  palette's blues and violets, and a layer of the robot's FX controller
+  sizes them (`BotBoosters`): out while it stands or steps, lit and short
+  while it slides (the ground is near), lit going up in a jump, and with
+  flight on lit throughout, as long as the model made them hanging in
+  place and up to 1.8 times that at 7 m/s. They flicker, out of step with
+  each other. The layer reads what VRChat gives every animator on every
+  client (velocity, Upright, Grounded, Seated, AFK) and the flight
+  switch, so it syncs nothing and is told when the body slides by the
+  same numbers the body is. The glow round each flame is the hologram's
+  material, so it takes the ears' mood and their glitch, and on Android
+  and iOS it is solid. `Tools > Wirenook > Bot > Verify Boosters` plays
+  the layer and reads the flames' lengths back in twenty situations.
 
-It costs nothing in rank and is the same on every platform: there are no
-objects, parameters or sounds in it. `LocomotionPlay` in the harness
+The way it moves costs nothing in rank and is the same on every platform: there are no
+objects, parameters or sounds in it (the motors are part of the model: 220 triangles and two bones). `LocomotionPlay` in the harness
 plays it on the built variant and measures the feet. The Base controller
 is 13 MB of keys, so a rebuild bakes it only when the model, the motions
 or the locomotion package have changed (`Generated/Locomotion/baked-from.txt`).
@@ -1922,8 +1939,11 @@ Known gaps:
   tracked head and hands (it is given a third of each lean), in full-body
   tracking, and between walking and sliding on a thumbstick, where it is
   both at once for as long as the stick is held there. Lying down it
-  slides in VRChat's still pose. Nothing shows what it slides on: no glow,
-  no sound.
+  slides in VRChat's still pose. What it slides on is lit (the flames
+  at its ankles) and silent: there is no sound. The flames have been
+  seen in the editor's pictures only, at the sizes the layer gives them
+  and not driven by it: whether they read at a distance, and in daylight,
+  where the glow all but goes and the core is left, is for a client.
 - The robot has no eye tracking (its eyes are pictures) and no outfit, and
   its hologram is solid on mobile. `wirenook-contacts` naps while away
   and still shows the crash's bluescreen on its face.

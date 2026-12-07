@@ -140,6 +140,8 @@ namespace Wirenook.Bot.Editor
                 }
 
                 var robotModel = Guest(FeaturePrefab.Child(guests, "Robot"), BotBuild.ModelPath);
+                // A guest on cass's skeleton has nothing to hover on: its flames stay out.
+                BotBoosters.Rest(robotModel);
                 var robotRenderers = new List<string>();
                 foreach (var renderer in robotModel.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                 {

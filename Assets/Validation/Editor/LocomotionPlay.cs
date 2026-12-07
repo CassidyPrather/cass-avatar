@@ -24,6 +24,8 @@ namespace Wirenook.Validation.Editor
     ///     feet 2              over two seconds, how far each planted foot creeps over the
     ///                         ground the velocity parameters say is passing, and how low it gets
     ///     state               which state the first layer is in
+    ///     size Booster 1 0.6 1  the local scale of every bone whose name has "Booster" in it:
+    ///                         what the FX controller would do to a bone the Base one leaves alone
     ///
     /// Only the Base controller runs. The Additive layer, tracking and IK do not.
     /// </summary>
@@ -128,6 +130,14 @@ namespace Wirenook.Validation.Editor
                     {
                         var seconds = float.Parse(words[1], CultureInfo.InvariantCulture);
                         for (var time = 0f; time < seconds; time += Frame) animator.Update(Frame);
+                    }
+                    else if (words[0] == "size")
+                    {
+                        var size = new Vector3(float.Parse(words[2], CultureInfo.InvariantCulture), float.Parse(words[3], CultureInfo.InvariantCulture),
+                            float.Parse(words[4], CultureInfo.InvariantCulture));
+                        var bones = built.GetComponentsInChildren<Transform>(true).Where(bone => bone.name.Contains(words[1])).ToList();
+                        if (bones.Count == 0) return "No bone has " + words[1] + " in its name.";
+                        foreach (var bone in bones) bone.localScale = size;
                     }
                     else if (words[0] == "state")
                     {

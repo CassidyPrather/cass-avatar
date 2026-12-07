@@ -1382,6 +1382,21 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -725001412805679255, guid: e36535e85bcbbbc47b49a069d4b3faa0,
+        type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -725001412805679255, guid: e36535e85bcbbbc47b49a069d4b3faa0,
+        type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -725001412805679255, guid: e36535e85bcbbbc47b49a069d4b3faa0,
+        type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: e36535e85bcbbbc47b49a069d4b3faa0,
         type: 3}
       propertyPath: m_Name
@@ -1395,12 +1410,12 @@ PrefabInstance:
     - target: {fileID: 1304202997708942189, guid: e36535e85bcbbbc47b49a069d4b3faa0,
         type: 3}
       propertyPath: m_AABB.m_Center.y
-      value: 0.24299902
+      value: 0.1669085
       objectReference: {fileID: 0}
     - target: {fileID: 1304202997708942189, guid: e36535e85bcbbbc47b49a069d4b3faa0,
         type: 3}
       propertyPath: m_AABB.m_Center.z
-      value: -0.029296853
+      value: -0.029296847
       objectReference: {fileID: 0}
     - target: {fileID: 1304202997708942189, guid: e36535e85bcbbbc47b49a069d4b3faa0,
         type: 3}
@@ -1410,7 +1425,7 @@ PrefabInstance:
     - target: {fileID: 1304202997708942189, guid: e36535e85bcbbbc47b49a069d4b3faa0,
         type: 3}
       propertyPath: m_AABB.m_Extent.y
-      value: 1.023549
+      value: 1.1072485
       objectReference: {fileID: 0}
     - target: {fileID: 1304202997708942189, guid: e36535e85bcbbbc47b49a069d4b3faa0,
         type: 3}
@@ -1435,12 +1450,12 @@ PrefabInstance:
     - target: {fileID: 1630794972795428178, guid: e36535e85bcbbbc47b49a069d4b3faa0,
         type: 3}
       propertyPath: m_AABB.m_Center.y
-      value: 0.24299902
+      value: 0.1669085
       objectReference: {fileID: 0}
     - target: {fileID: 1630794972795428178, guid: e36535e85bcbbbc47b49a069d4b3faa0,
         type: 3}
       propertyPath: m_AABB.m_Center.z
-      value: -0.029296853
+      value: -0.029296847
       objectReference: {fileID: 0}
     - target: {fileID: 1630794972795428178, guid: e36535e85bcbbbc47b49a069d4b3faa0,
         type: 3}
@@ -1450,7 +1465,7 @@ PrefabInstance:
     - target: {fileID: 1630794972795428178, guid: e36535e85bcbbbc47b49a069d4b3faa0,
         type: 3}
       propertyPath: m_AABB.m_Extent.y
-      value: 1.023549
+      value: 1.1072485
       objectReference: {fileID: 0}
     - target: {fileID: 1630794972795428178, guid: e36535e85bcbbbc47b49a069d4b3faa0,
         type: 3}
@@ -1462,6 +1477,21 @@ PrefabInstance:
       propertyPath: m_Materials.Array.data[0]
       value: 
       objectReference: {fileID: 2100000, guid: a963453293a4cee41b502ded82f02171, type: 2}
+    - target: {fileID: 8938417272262700412, guid: e36535e85bcbbbc47b49a069d4b3faa0,
+        type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8938417272262700412, guid: e36535e85bcbbbc47b49a069d4b3faa0,
+        type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8938417272262700412, guid: e36535e85bcbbbc47b49a069d4b3faa0,
+        type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
