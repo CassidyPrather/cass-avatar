@@ -17788,7 +17788,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: material._Billboard
-    path: Stage Effects
+    path: Stage Overlay
     classID: 137
     script: {fileID: 0}
     flags: 16
@@ -17840,7 +17840,7 @@ AnimationClip:
       isIntCurve: 0
       isSerializeReferenceCurve: 0
     - serializedVersion: 2
-      path: 3410070962
+      path: 984976806
       attribute: 2298548296
       script: {fileID: 0}
       typeID: 137
@@ -18121,7 +18121,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: material._Billboard
-    path: Stage Effects
+    path: Stage Overlay
     classID: 137
     script: {fileID: 0}
     flags: 16
@@ -33838,7 +33838,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: material._Show
-    path: Stage Effects
+    path: Stage Overlay
     classID: 137
     script: {fileID: 0}
     flags: 16
@@ -33851,7 +33851,7 @@ AnimationClip:
   m_ClipBindingConstant:
     genericBindings:
     - serializedVersion: 2
-      path: 3410070962
+      path: 984976806
       attribute: 2400781860
       script: {fileID: 0}
       typeID: 137
@@ -33907,7 +33907,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: material._Show
-    path: Stage Effects
+    path: Stage Overlay
     classID: 137
     script: {fileID: 0}
     flags: 16
@@ -38691,7 +38691,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: material._Dark
-    path: Stage Effects
+    path: Stage Overlay
     classID: 137
     script: {fileID: 0}
     flags: 16
@@ -38704,7 +38704,7 @@ AnimationClip:
   m_ClipBindingConstant:
     genericBindings:
     - serializedVersion: 2
-      path: 3410070962
+      path: 984976806
       attribute: 2255184606
       script: {fileID: 0}
       typeID: 137
@@ -38760,7 +38760,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: material._Dark
-    path: Stage Effects
+    path: Stage Overlay
     classID: 137
     script: {fileID: 0}
     flags: 16
@@ -105306,7 +105306,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: material._Radius
-    path: Stage Effects
+    path: Stage Overlay
     classID: 137
     script: {fileID: 0}
     flags: 16
@@ -105337,7 +105337,7 @@ AnimationClip:
       isIntCurve: 0
       isSerializeReferenceCurve: 0
     - serializedVersion: 2
-      path: 3410070962
+      path: 984976806
       attribute: 2246282479
       script: {fileID: 0}
       typeID: 137
@@ -106023,7 +106023,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: material._Radius
-    path: Stage Effects
+    path: Stage Overlay
     classID: 137
     script: {fileID: 0}
     flags: 16
@@ -135469,7 +135469,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: material._Billboard
-    path: Stage Effects
+    path: Stage Overlay
     classID: 137
     script: {fileID: 0}
     flags: 16
@@ -135521,7 +135521,7 @@ AnimationClip:
       isIntCurve: 0
       isSerializeReferenceCurve: 0
     - serializedVersion: 2
-      path: 3410070962
+      path: 984976806
       attribute: 2298548296
       script: {fileID: 0}
       typeID: 137
@@ -135802,7 +135802,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: material._Billboard
-    path: Stage Effects
+    path: Stage Overlay
     classID: 137
     script: {fileID: 0}
     flags: 16
@@ -165690,7 +165690,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: material._Dark
-    path: Stage Effects
+    path: Stage Overlay
     classID: 137
     script: {fileID: 0}
     flags: 16
@@ -165703,7 +165703,7 @@ AnimationClip:
   m_ClipBindingConstant:
     genericBindings:
     - serializedVersion: 2
-      path: 3410070962
+      path: 984976806
       attribute: 2255184606
       script: {fileID: 0}
       typeID: 137
@@ -165759,7 +165759,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: material._Dark
-    path: Stage Effects
+    path: Stage Overlay
     classID: 137
     script: {fileID: 0}
     flags: 16
@@ -189718,7 +189718,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: material._Billboard
-    path: Stage Effects
+    path: Stage Overlay
     classID: 137
     script: {fileID: 0}
     flags: 16
@@ -189788,7 +189788,7 @@ AnimationClip:
       isIntCurve: 0
       isSerializeReferenceCurve: 0
     - serializedVersion: 2
-      path: 3410070962
+      path: 984976806
       attribute: 2298548296
       script: {fileID: 0}
       typeID: 137
@@ -190033,7 +190033,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: material._Billboard
-    path: Stage Effects
+    path: Stage Overlay
     classID: 137
     script: {fileID: 0}
     flags: 16
@@ -190464,7 +190464,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: material._Billboard
-    path: Stage Effects
+    path: Stage Overlay
     classID: 137
     script: {fileID: 0}
     flags: 16
@@ -190516,7 +190516,7 @@ AnimationClip:
       isIntCurve: 0
       isSerializeReferenceCurve: 0
     - serializedVersion: 2
-      path: 3410070962
+      path: 984976806
       attribute: 2298548296
       script: {fileID: 0}
       typeID: 137
@@ -190671,7 +190671,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: material._Billboard
-    path: Stage Effects
+    path: Stage Overlay
     classID: 137
     script: {fileID: 0}
     flags: 16
@@ -273744,7 +273744,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: material._Show
-    path: Stage Effects
+    path: Stage Overlay
     classID: 137
     script: {fileID: 0}
     flags: 16
@@ -273757,7 +273757,7 @@ AnimationClip:
   m_ClipBindingConstant:
     genericBindings:
     - serializedVersion: 2
-      path: 3410070962
+      path: 984976806
       attribute: 2400781860
       script: {fileID: 0}
       typeID: 137
@@ -273831,7 +273831,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: material._Show
-    path: Stage Effects
+    path: Stage Overlay
     classID: 137
     script: {fileID: 0}
     flags: 16
