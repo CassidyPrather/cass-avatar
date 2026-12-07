@@ -35,7 +35,7 @@ namespace Wirenook.Validation.Editor
 
         private static readonly string[] States =
         {
-            "Standing", "Crouching", "Prone", "SmallHop", "Short Fall", "LongFall", "QuickLand", "HardLand", "RestoreTracking", "RestoreToHop",
+            "Standing", "Crouching", "Prone", "SmallHop", "Short Fall", "LongFall", "QuickLand", "HardLand", "RestoreTracking", "RestoreToHop", "Flying",
         };
 
         /// <returns>What was measured, and the folder the pictures are in: dist/validation/locomotion/&lt;slug&gt;.</returns>

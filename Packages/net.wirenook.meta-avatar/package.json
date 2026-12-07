@@ -17,6 +17,7 @@
     "jp.lilxyzw.liltoon": "^2.4.1",
     "net.wirenook.assets": "^0.2.6",
     "net.wirenook.cass": "^0.3.10",
+    "net.wirenook.locomotion": "^0.2.2",
     "net.wirenook.adventure-tools": "^0.3.5",
     "net.wirenook.contacts": "^0.1.5",
     "net.wirenook.world-sync": "^0.2.3",

@@ -152,6 +152,7 @@ namespace Wirenook.Meta.Editor
             Menus();
             Root();
             AssetDatabase.SaveAssets();
+            Debug.Log("[meta] " + MetaLocomotion.RebuildIfStale());
             Debug.Log("[meta] Rebuilt generated assets.");
         }
 

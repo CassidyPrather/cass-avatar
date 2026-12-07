@@ -215,7 +215,8 @@
       "worstRank": "Excellent",
       "afk": "nap",
       "features": [
-        "Packages/net.wirenook.assets/Prefabs/Wirenook Signature.prefab"
+        "Packages/net.wirenook.assets/Prefabs/Wirenook Signature.prefab",
+        "Packages/net.wirenook.meta-avatar/Prefabs/Meta Locomotion.prefab"
       ],
       "worstRankMobile": "Excellent",
       "base": true

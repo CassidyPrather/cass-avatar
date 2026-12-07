@@ -153,6 +153,26 @@ namespace Wirenook.Bot.Editor
                     BotFrame.CrouchWalkSpeed / 2f, BotFrame.CrouchWalkSpeed, BotFrame.CrouchSkateSpeed,
                 },
                 BotFrame.CrouchWalkSpeed);
+
+            // Flying is sliding with nothing under it: the same rigid tip,
+            // at every speed from hanging in place, on what is in its feet.
+            motions.FlightHover = new BotSlide(frame, 0f, 0f, 0f, 0f, false);
+            motions.FlightRising = new BotAir(frame, BotAirMoment.Rising);
+            motions.FlightSinking = new BotAir(frame, BotAirMoment.Falling);
+            foreach (float forward in new[] { -4f, -2f, 0f, 2f, 4f, SprintSpeed })
+            {
+                foreach (float right in new[] { 0f, 2f, 4f })
+                {
+                    if (right == 0f && forward == 0f) continue;
+                    float tipAcross = TipAcross * right / 2f * (right > 2f ? 0.75f : 1f);
+                    float tipAlong = forward < 0f ? TipBack * -forward / 4f
+                        : forward > 4f ? TipSprint
+                        : TipAhead * forward / 4f;
+                    motions.Flying.Add(new CustomGait("fly " + right.ToString("0.##") + " " + forward.ToString("0.##"), right, forward,
+                        new BotSlide(frame, right, forward, tipAcross, tipAlong, false)));
+                }
+            }
+
             return motions;
         }
 

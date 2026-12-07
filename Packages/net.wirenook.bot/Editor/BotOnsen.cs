@@ -283,6 +283,9 @@ namespace Wirenook.Bot.Editor
             hologram.shader = toon.shader;
             hologram.CopyPropertiesFromMaterial(toon);
             hologram.SetFloat(Hologram.Spectral, 1f);
+            // Written whether or not the material copied from has it saved, which goes by
+            // when its shader was last imported: without this the file gained and lost a line from build to build.
+            hologram.SetFloat(Hologram.Property, 0f);
             EditorUtility.SetDirty(hologram);
             AssetDatabase.SaveAssets();
         }
