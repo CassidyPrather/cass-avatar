@@ -96,6 +96,42 @@ namespace Wirenook.Cass.Editor
         }
 
         /// <summary>
+        /// What VRChat still holds that nothing here makes any more: every
+        /// variant Spec/variants.json lists under `deprecated`, with its
+        /// avatar's name there and when it was last sent, or a note that
+        /// it is gone. Reads only; <see cref="Retire"/> deletes.
+        /// </summary>
+        public static async Task<string> Obsolete()
+        {
+            var spec = CassSpec.Variants();
+            if (spec.Deprecated.Count == 0) return "Spec/variants.json lists nothing as deprecated.";
+            await SignedIn();
+            var lines = new List<string>();
+            foreach (var gone in spec.Deprecated)
+            {
+                var replaced = string.IsNullOrEmpty(gone.ReplacedBy) ? "" : "; replaced by " + gone.ReplacedBy;
+                if (string.IsNullOrEmpty(gone.AvatarId))
+                {
+                    lines.Add(gone.Slug + ": never uploaded" + replaced);
+                    continue;
+                }
+
+                try
+                {
+                    var live = await VRCApi.GetAvatar(gone.AvatarId, true);
+                    lines.Add(gone.Slug + ": still on VRChat as \"" + live.Name + "\" (" + gone.AvatarId + ", " + live.ReleaseStatus + ", last sent " +
+                              live.UpdatedAt.ToLocalTime().ToString("yyyy-MM-dd") + ")" + replaced);
+                }
+                catch (Exception error)
+                {
+                    lines.Add(gone.Slug + ": not on VRChat any more, or cannot be read (" + gone.AvatarId + "): " + error.Message.Split('\n')[0] + replaced);
+                }
+            }
+
+            return string.Join("\n", lines);
+        }
+
+        /// <summary>
         /// Takes a deprecated variant's avatar down from VRChat. It is gone
         /// for good: the id cannot be had again, and anyone who had the
         /// avatar as a favourite or was wearing a clone's source loses it.
