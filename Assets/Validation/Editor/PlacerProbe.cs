@@ -84,12 +84,26 @@ namespace Wirenook.Validation.Editor
             return folder;
         }
 
-        /// <summary>The bones of the prefab's skins that a placer holds on a thing: turning with it (a parent constraint) or upright (a position constraint).</summary>
+        /// <summary>
+        /// The bones a placer holds on a thing, turning with it (a parent
+        /// constraint) or upright (a position constraint), that carry any
+        /// of the prefab's skins: a skin's own bone, or the nearest one
+        /// above it (a thing whose mesh is on a bone under the held one,
+        /// so that it can turn or pop by itself).
+        /// </summary>
         private static List<Transform> HeldBones(GameObject instance, SkinnedMeshRenderer[] skins)
         {
-            return instance.GetComponentsInChildren<Transform>(true)
-                .Where(bone => bone.GetComponent<VRCParentConstraint>() != null || bone.GetComponent<VRCPositionConstraint>() != null)
-                .Where(bone => skins.Any(skin => skin.bones.Contains(bone))).ToList();
+            bool Held(Transform bone) => bone.GetComponent<VRCParentConstraint>() != null || bone.GetComponent<VRCPositionConstraint>() != null;
+            var held = new HashSet<Transform>();
+            foreach (var carried in skins.SelectMany(skin => skin.bones).Where(bone => bone != null))
+                for (var bone = carried; bone != null && bone != instance.transform; bone = bone.parent)
+                {
+                    if (!Held(bone)) continue;
+                    held.Add(bone);
+                    break;
+                }
+
+            return instance.GetComponentsInChildren<Transform>(true).Where(held.Contains).ToList();
         }
 
         /// <summary>Puts a held bone where its constraints would, were its thing at <paramref name="spot"/> and turned by <paramref name="turn"/>.</summary>

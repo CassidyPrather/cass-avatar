@@ -77,6 +77,8 @@ namespace Wirenook.Bot.Editor
             BotWater.RebuildSparks();
             // A hot spring to set down, for a variant that carries a model for it.
             BotOnsen.Rebuild();
+            // Calabi–Yau manifolds to set down, for the variant that carries them.
+            BotManifolds.Rebuild();
             AssetDatabase.SaveAssets();
             Debug.Log("[bot] Rebuilt generated assets.");
         }

@@ -208,6 +208,21 @@
       "worstRankMobile": "VeryPoor"
     },
     {
+      "slug": "wirenook-manifolds",
+      "extends": "wirenook-bot",
+      "description": "A low-poly robot from wirenook.net that sets down Calabi-Yau manifolds: three of them, turning slowly, held in place for everyone. AGPLv3. github.com/CassidyPrather/cass-avatar",
+      "about": "wirenook-bot with three Calabi–Yau manifolds to set down in the world (BotManifolds, net.wirenook.bot): the pictures of z1^n + z2^n = 1 for n = 3, 4 and 5, which are slices of a torus, a K3 surface and the quintic threefold, a metre across, hung at chest height and turning slowly. They are set down as everything left in the world is, by world-sync's placer (aimed with the right hand in VR or the head at a desk, a hologram while one is being put down, set down with the button over the wrist or from the menu) and held in place for everyone, latecomers included. The graphics are net.wirenook.assets' (CalabiYau), kept there as mesh assets too for anything else that wants them. It carries what wirenook-bot carries, and flight, which its boosters burn for. Medium for the manifolds' mesh, which is a third skinned mesh and 9,888 triangles. PC only.",
+      "worstRank": "Medium",
+      "features": [
+        "Packages/net.wirenook.bot/Prefabs/Wirenook Manifolds.prefab",
+        "Packages/net.wirenook.locomotion/Prefabs/Wirenook Flight.prefab"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "worstRankMobile": "VeryPoor"
+    },
+    {
       "slug": "meta",
       "root": "Packages/net.wirenook.meta-avatar/Prefabs/meta-root.prefab",
       "description": "A hooded low-poly figure from wirenook.net, with trim in a colour its wearer chooses. AGPLv3. github.com/CassidyPrather/cass-avatar",

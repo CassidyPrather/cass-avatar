@@ -1484,38 +1484,50 @@
             "entries": [
               {
                 "name": "Triangle",
-                "type": "Button",
+                "type": "Toggle",
                 "icon": "drop",
                 "entries": null
               },
               {
                 "name": "Square",
-                "type": "Button",
+                "type": "Toggle",
                 "icon": "drop",
                 "entries": null
               },
               {
                 "name": "Circle",
-                "type": "Button",
+                "type": "Toggle",
                 "icon": "drop",
                 "entries": null
               },
               {
                 "name": "Gate Left",
-                "type": "Button",
+                "type": "Toggle",
                 "icon": "drop",
                 "entries": null
               },
               {
                 "name": "Gate Right",
-                "type": "Button",
+                "type": "Toggle",
                 "icon": "drop",
                 "entries": null
               },
               {
                 "name": "Sign",
+                "type": "Toggle",
+                "icon": "drop",
+                "entries": null
+              },
+              {
+                "name": "Set down",
                 "type": "Button",
                 "icon": "drop",
+                "entries": null
+              },
+              {
+                "name": "Turn it",
+                "type": "RadialPuppet",
+                "icon": "reset",
                 "entries": null
               }
             ]
@@ -2283,38 +2295,50 @@
             "entries": [
               {
                 "name": "Triangle",
-                "type": "Button",
+                "type": "Toggle",
                 "icon": "drop",
                 "entries": null
               },
               {
                 "name": "Square",
-                "type": "Button",
+                "type": "Toggle",
                 "icon": "drop",
                 "entries": null
               },
               {
                 "name": "Circle",
-                "type": "Button",
+                "type": "Toggle",
                 "icon": "drop",
                 "entries": null
               },
               {
                 "name": "Gate Left",
-                "type": "Button",
+                "type": "Toggle",
                 "icon": "drop",
                 "entries": null
               },
               {
                 "name": "Gate Right",
-                "type": "Button",
+                "type": "Toggle",
                 "icon": "drop",
                 "entries": null
               },
               {
                 "name": "Sign",
+                "type": "Toggle",
+                "icon": "drop",
+                "entries": null
+              },
+              {
+                "name": "Set down",
                 "type": "Button",
                 "icon": "drop",
+                "entries": null
+              },
+              {
+                "name": "Turn it",
+                "type": "RadialPuppet",
+                "icon": "reset",
                 "entries": null
               }
             ]
@@ -2349,6 +2373,209 @@
         "name": "Invisible",
         "type": "Toggle",
         "icon": "unseen",
+        "entries": null
+      }
+    ]
+  },
+  {
+    "slug": "wirenook-manifolds",
+    "menu": [
+      {
+        "name": "AFK",
+        "type": "Toggle",
+        "icon": "away",
+        "entries": null
+      },
+      {
+        "name": "Tricks",
+        "type": "SubMenu",
+        "icon": "tricks",
+        "entries": [
+          {
+            "name": "Bonk Hammer",
+            "type": "Toggle",
+            "icon": "hammer",
+            "entries": null
+          },
+          {
+            "name": "Vanish",
+            "type": "Toggle",
+            "icon": "vanish",
+            "entries": null
+          },
+          {
+            "name": "Censor",
+            "type": "SubMenu",
+            "icon": "censor",
+            "entries": [
+              {
+                "name": "Head",
+                "type": "SubMenu",
+                "icon": "censor",
+                "entries": [
+                  {
+                    "name": "Always",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Mirrors",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors Or Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Whole Body",
+                "type": "SubMenu",
+                "icon": "censor",
+                "entries": [
+                  {
+                    "name": "Always",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Mirrors",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors Or Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors In Photos",
+                    "type": "Toggle",
+                    "icon": "censor",
+                    "entries": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Busy",
+            "type": "Toggle",
+            "icon": "busy",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "Campfire",
+        "type": "SubMenu",
+        "icon": "campfire",
+        "entries": [
+          {
+            "name": "Campfire",
+            "type": "Toggle",
+            "icon": "campfire",
+            "entries": null
+          },
+          {
+            "name": "Match",
+            "type": "Toggle",
+            "icon": "match",
+            "entries": null
+          },
+          {
+            "name": "Marshmallow",
+            "type": "Toggle",
+            "icon": "marshmallow",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "Invisible",
+        "type": "Toggle",
+        "icon": "unseen",
+        "entries": null
+      },
+      {
+        "name": "Manifolds",
+        "type": "SubMenu",
+        "icon": "world-anchor",
+        "entries": [
+          {
+            "name": "Cubic",
+            "type": "Toggle",
+            "icon": "drop",
+            "entries": null
+          },
+          {
+            "name": "Quartic",
+            "type": "Toggle",
+            "icon": "drop",
+            "entries": null
+          },
+          {
+            "name": "Quintic",
+            "type": "Toggle",
+            "icon": "drop",
+            "entries": null
+          },
+          {
+            "name": "Set down",
+            "type": "Button",
+            "icon": "drop",
+            "entries": null
+          },
+          {
+            "name": "Turn it",
+            "type": "RadialPuppet",
+            "icon": "reset",
+            "entries": null
+          },
+          {
+            "name": "Turning",
+            "type": "Toggle",
+            "icon": "reset",
+            "entries": null
+          },
+          {
+            "name": "Clear All",
+            "type": "Button",
+            "icon": "pick-up",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "Flight",
+        "type": "Toggle",
+        "icon": "flight",
         "entries": null
       }
     ]

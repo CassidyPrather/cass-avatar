@@ -23,7 +23,7 @@
     {
       "icon": "locomotion",
       "group": "moving",
-      "label": "Weighty locomotion / Walk styles to choose between / Machine locomotion"
+      "label": "Weighty locomotion / Walk styles to choose between / Machine locomotion / Flying"
     },
     {
       "icon": "ring",
@@ -114,6 +114,11 @@
       "icon": "vanish",
       "group": "looks",
       "label": "Vanishing act"
+    },
+    {
+      "icon": "world-anchor",
+      "group": "other",
+      "label": "Calabi\u2013Yau manifolds"
     }
   ],
   "variants": [
@@ -292,6 +297,22 @@
       }
     },
     {
+      "slug": "wirenook-manifolds",
+      "platforms": [
+        "pc"
+      ],
+      "cells": {
+        "hammer": "pc",
+        "vanish": "pc",
+        "censor": "pc",
+        "busy": "pc",
+        "campfire": "pc",
+        "locomotion": "pc",
+        "world-anchor": "pc",
+        "flight": "pc"
+      }
+    },
+    {
       "slug": "audience",
       "platforms": [
         "pc",
@@ -299,6 +320,7 @@
         "ios"
       ],
       "cells": {
+        "locomotion": "all",
         "presence": "all",
         "flight": "pc"
       }
@@ -311,6 +333,7 @@
         "ios"
       ],
       "cells": {
+        "locomotion": "all",
         "presence": "all",
         "game-master": "all",
         "megaphone": "pc",
@@ -325,6 +348,7 @@
         "pc"
       ],
       "cells": {
+        "locomotion": "pc",
         "presence": "pc",
         "game-master": "pc",
         "megaphone": "pc",
@@ -341,6 +365,7 @@
         "ios"
       ],
       "cells": {
+        "locomotion": "all",
         "presence": "all",
         "game-master": "all",
         "megaphone": "pc",
@@ -356,6 +381,7 @@
         "android"
       ],
       "cells": {
+        "locomotion": "all",
         "info": "all"
       }
     }

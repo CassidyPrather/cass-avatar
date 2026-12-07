@@ -132,6 +132,7 @@ scripts/cass.sh upload cass       # build and upload for the editor's platform
 scripts/cass.sh upload '.*' all   # every variant (a regex over slugs) for every platform
 scripts/cass.sh live cass         # what VRChat holds for the uploaded variant
 scripts/cass.sh publish cass      # send name, description, tags, visibility only
+scripts/cass.sh obsolete          # the deprecated variants, and whether VRChat still holds each
 scripts/cass.sh retire cass-party # delete a deprecated variant's avatar from VRChat, for good
 scripts/cass.sh bundle            # inspect the bundle the SDK built last
 scripts/cass.sh all               # export, rebuild, verify every variant on every platform
@@ -340,6 +341,7 @@ children.
 | `wirenook-bot` | Good | Not cass at all: a low-poly robot with a sprite face, carrying the same drop-in features. See [The robot](#the-robot). |
 | `wirenook-bot-priv` | Medium | The robot with a hot spring to set down in the world, whose water gives off VRChat's standard Water tag, and the sparks and smoke the robot gives off in water; flight, the stepladder and the hand tools beside them. The spring's model is a bought asset that is not in this repository: PC only, uploaded private, and only made where it has been imported. See [Assets that are not in the repository](#assets-that-are-not-in-the-repository). |
 | `wirenook-contacts` | Medium | The robot as the build for playing with contacts, for whoever would sooner not wear cass to do it: the contact kit and the shape collector that `cass-contacts` carries, on the robot. It stands on the robot's root and leaves `wirenook-bot`'s party tricks and campfire behind to fit in 256 synced bits (it uses 161), and naps when its wearer is away. PC only. |
+| `wirenook-manifolds` | Medium | The robot with three Calabi–Yau manifolds to set down in the world: the pictures of z1^n + z2^n = 1 for n = 3, 4 and 5, a metre across, hung at chest height and turning slowly, held in place for everyone by world-sync's placer. It carries what `wirenook-bot` carries, and flight. PC only. See [The robot](#the-robot). |
 | `meta` | Excellent | Not cass either: a low-poly game master in a hooded robe with nothing in the hood, and trim in a colour its wearer chooses. The base for the avatars that run a game or watch one, kept light enough to rank Excellent on every platform. A base only (`"base": true`): built and checked, never uploaded; its own avatar was deleted on 2026-11-28. See [The game master](#the-game-master). |
 | `audience` | Good | `meta` in the tragedy mask, for watching a game (the hands change the mask, as they change cass's face, and Presence ▸ Mask puts it away): it loads seen and heard by the rest of the audience and by the tragedians who choose to watch it, and by no player. Its wearer can show themself to everyone and be heard by everyone instead; that is all it can do. No game-master kit. Flight on PC. Excellent on Android and iOS. See [Presence](#presence). |
 | `tragedian` | Medium | `meta` in the comedy mask, which the hands change and Presence ▸ Mask puts away, for anyone behind the scenes, with no part of the kit held back: it loads unseen, and carries what it takes to run a scene behind one menu entry: dice rolled for everyone or in secret, a pause, three zone markers and a two-ended portal set down in the world, a light and a laser on the fingertip, a skeleton key for contacts, notices for a table, and Block obnoxious effects. With presence as a tragedian, flight, Dash and a seat to carry someone on. Medium on Android and iOS too. See [Running a scene](#running-a-scene). |
@@ -381,6 +383,31 @@ which one to wear was a question with too many answers. The rule now:
   mesh and material and take turns in it; hand-held props join the
   avatar's mesh as before. What cannot be shared is a thing left standing
   in the world, which has to be a mesh of its own with its own slots.
+- **When the 256 synced bits run out, features take turns; the places
+  of things in the world do not get coarser.** Three variants are within
+  thirteen bits of the limit (`cass-contacts` 253, `cass-adv` 246,
+  `wirenook-bot-priv` 243). On a variant that sets things down,
+  world-sync's bus is 57 of them for where things stand (two bytes an
+  axis), and 8 more each for a value and a heading. The owner's rule, of
+  2026-12-06: that precision and that round time are not what gives. What
+  gives is that a setting which changes rarely is sent in turns over
+  several sync updates, not held in a synced parameter of its own. The
+  mechanism is the bus's own and is built and in use: its channel reads
+  out one slot at a time, and with `values` every slot has a byte that
+  every client holds under one unsynced name, for eight synced bits in
+  all however many slots there are (`modules/world-sync`'s README, "A
+  value for each slot"). A slot need not be a place, so a feature's dial
+  or choice can ride it today as `bus.Value(slot)`. What it costs is
+  time: a change reaches the people present a second or two later, and a
+  late arrival waits a round, which the `wanted` bools keep as short as
+  what is in use. So the first things to move are the ones nobody
+  watches change: saved choices (the hot spring's canopy and rock, the
+  manifolds' turning, an outfit, a light's colour), never a hand, a
+  hit or anything a viewer follows with their eyes. Not built yet, and
+  wanted before the first variant needs it: a byte unpacked into eight
+  switches on every client (a value is one float; eight toggles in it
+  need a decoding layer), and a check that plays a late arrival through
+  a round with such a slot in it.
 - **Every sound is a recording.** Since 2026-11-28 each sound a feature
   plays is cut by `tools/sfx.py` in `net.wirenook.assets` from CC0
   recordings: Kenney's packs, and OpenGameArt for fire, air, water and
@@ -659,6 +686,41 @@ objects, parameters or sounds in it (the motors are part of the model: 220 trian
 plays it on the built variant and measures the feet. The Base controller
 is 13 MB of keys, so a rebuild bakes it only when the model, the motions
 or the locomotion package have changed (`Generated/Locomotion/baked-from.txt`).
+
+**Manifolds.** `wirenook-manifolds` is `wirenook-bot` with three
+Calabi–Yau manifolds to set down (`Prefabs/Wirenook Manifolds.prefab`,
+`Editor/BotManifolds.cs`): the pictures of z1^n + z2^n = 1 for n = 3, 4
+and 5, which are two-dimensional slices of a torus, a K3 surface and the
+quintic threefold (the last is the one in every book). The graphics are
+`net.wirenook.assets`' (`CalabiYau`, which also keeps them as mesh assets
+for a world or a prop), in the palette's cyan, blues, magenta and
+lavender, a colour to a patch.
+
+Each is a metre across, hangs with its middle 1.3 m over the spot it was
+set down on, leans 20 degrees and turns once in 40 seconds, the quartic
+the other way from the other two, over a ring of light on the ground.
+They are set down as everything left in the world is, by world-sync's
+`Placer`: `Manifolds` in the menu has one entry for each to aim it (the
+right hand in VR, the head at a desk; it is a hologram while it is in
+hand), the button over the wrist or `Set down` leaves it, `Facing` turns
+it, and `Clear All` takes all three away. Where each stands and how it
+was turned are synced and kept for latecomers. How far round it has
+turned since is not: every viewer's copy turns in its own time, and
+`Turning` off (synced, saved) stands all three still the way they were
+set down.
+
+All three are one skinned mesh in the shared `wirenook` material with a
+bone each: 9,888 triangles (96 a patch a side, both sides being
+geometry), one material slot, and a third skinned mesh, which is what
+makes the variant Medium. With flight (the boosters burn for it) it
+builds to 15,813 triangles and 220 of the 256 synced bits. PC only: the
+mesh is one more than an Android or iOS robot has room for at its rank.
+`Tools > Wirenook > Bot > Rebuild Manifolds` generates the prefab and
+`Verify Manifolds` checks the mesh's size, that every vertex is tagged
+with its own thing (which is what makes the one in hand a hologram) and
+that the renderer reaches everywhere the placer does;
+`PlacerProbe.Render` in the harness draws them standing on their spots.
+Not seen in a client yet.
 
 It went up private at first (`unreleased` in its variant) and was made
 public on 2026-11-26: that line taken out, `scripts/cass.sh rebuild`,
