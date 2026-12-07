@@ -465,7 +465,9 @@ the shuffle it had.
 boots, the hat, a tiered gingham skirt, an open vest with a neckerchief
 worn over the sweater, and long hair in place of the short. The skirt and
 the vest rest on and the hat rests off, so the avatar as it loads is the
-design in the reference art but for the hair.
+design in the reference art but for the hair. The vest carries a MERX
+badge on PC: its star across a dark plate, an orbit and a planet, with no
+lettering.
 
 A garment with nothing under it has no switch. The body base is a doll
 body with no underwear layer, so `uv-tiles.json` marks the torso and the
@@ -531,7 +533,7 @@ What it costs, `cass-shuffle` against `cass`, both built for PC:
 | Performance rank | Good | Medium | |
 | Skinned meshes | 2 | 5 | 2 |
 | Material slots | 7 | 11 | 8 |
-| Triangles | 63,512 | 68,773 | 70,000 |
+| Triangles | 63,578 | 68,839 | 70,000 |
 | Bones | 113 | 119 | 150 |
 | Texture memory | 8.3 MB | 8.8 MB | 75 MB |
 | Download (packed here, see below) | 2.91 MB | 3.34 MB | |
@@ -546,7 +548,7 @@ booster flames in the hologram's material no longer joins the garments)
 and four more material slots (one on each of the first two and two on the
 shell). Neither can be had for less while the guests are
 meshes of their own, which is why this is a variant and not a part of
-`cass`. The triangles are the tight one: 1,227 are left before Very Poor,
+`cass`. The triangles are the tight one: 1,161 are left before Very Poor,
 and the party tricks it inherits from `cass` are counted in that.
 
 **It makes room at its own expense.** The shuffle is a joke, and nothing

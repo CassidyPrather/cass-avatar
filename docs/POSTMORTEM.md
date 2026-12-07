@@ -1318,6 +1318,12 @@ and nobody looks for the hole.
   the ear poses, and the hat goes where it looks right. The pinch is a
   shape key of the ears, held the same way. A new shape key in Blender
   5.0 starts at 1, not 0: the first renders had pinched ears with no hat.
+- **The vest's star became a MERX badge** the same afternoon, at the
+  owner's asking: the four-pointed star of `design/merx/MERX_design.svg`
+  in the website, sheared as it is drawn there, across a dark plate, with
+  the orbit as the plate's rim and the planet riding it. No lettering.
+  66 triangles more on the full western vest; the shuffle has 1,161 to
+  spare.
 - Not seen in a client: any of it. Two ways of wearing the ears with the
   hat were drawn for the owner (up from the seam, which is what is built;
   hanging under the brim), in `dist/model-review/ears/`. Nothing is

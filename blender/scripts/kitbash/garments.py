@@ -687,14 +687,49 @@ BANDANA_ROLL = 0.012              # the radius of the neckerchief where it is ro
 BANDANA_POINT = 0.125             # how far below the neckline its point hangs on the chest
 
 
-def _star(surface, axis, azimuth, z, size):
-    """A five-pointed star on a part's surface, as hits for Applique.patch."""
-    hits = []
-    for k in range(10):
-        radius = size * (1.0 if k % 2 == 0 else 0.42)
-        angle = math.radians(90.0 + 36.0 * k)
-        hits.append(surface.around(axis, azimuth + math.degrees(radius * math.cos(angle) / 0.14), z + radius * math.sin(angle)))
-    return hits
+# The MERX star: a four-pointed star (points at 1, hollows at BADGE_STAR_WAIST of that) sheared by
+# this matrix, as it is drawn in design/merx/MERX_design.svg of the website. Columns are where
+# the star's own right and up go on the badge; its long points lean up to the wearer's left.
+BADGE_STAR = ((0.827, 0.117), (0.453, 0.891))
+BADGE_STAR_WAIST = 0.2443
+BADGE_ORBIT = 0.68                # the orbit's radius, as a part of the star's longest point
+BADGE_PLANET = (128.0, 0.21)      # where the planet rides the orbit (degrees from the badge's right), and its radius
+
+
+def _badge(applique, surface, axis, azimuth, z, size):
+    """The MERX badge on a part's surface: its star across a dark plate, the orbit round the plate's rim, a planet on the orbit.
+
+    No lettering. `size` is the length of the star's longest points, which
+    reach past the plate as they cross the orbit in the mark. Each layer
+    stands a little prouder than the one under it.
+    """
+    def lay(points, lift):
+        """Badge coordinates (right as it is looked at, up; in units of `size`) as points standing off the surface."""
+        hits = [surface.around(axis, azimuth + math.degrees(x * size / 0.14), z + y * size) for x, y in points]
+        return None if any(hit is None for hit in hits) else [point + normal * lift for point, normal in hits]
+
+    def fan(points, swatch):
+        """A filled shape: the first point is its middle, the rest go round it anticlockwise."""
+        if points is not None:
+            count = len(points) - 1
+            applique.solid(points, [(1 + i, 1 + (i + 1) % count, 0) for i in range(count)], swatch)
+
+    def circle(radius, count, middle=(0.0, 0.0)):
+        return [(middle[0] + radius * math.cos(2.0 * math.pi * k / count), middle[1] + radius * math.sin(2.0 * math.pi * k / count))
+                for k in range(count)]
+
+    fan(lay([(0.0, 0.0)] + circle(BADGE_ORBIT, 20), 0.0030), "hat-band")
+    rim = [surface.around(axis, azimuth + math.degrees(x * size / 0.14), z + y * size) for x, y in circle(BADGE_ORBIT, 20)]
+    applique.ribbon(rim, 0.11 * size, "boot-stitch", closed=True, lift=0.0040)
+    star = []
+    for k in range(8):
+        radius = 1.0 if k % 2 == 0 else BADGE_STAR_WAIST
+        u, v = radius * math.cos(math.pi * k / 4.0), radius * math.sin(math.pi * k / 4.0)
+        star.append((BADGE_STAR[0][0] * u + BADGE_STAR[1][0] * v, BADGE_STAR[0][1] * u + BADGE_STAR[1][1] * v))
+    fan(lay([(0.0, 0.0)] + star, 0.0055), "boot-stitch")
+    bearing, radius = BADGE_PLANET
+    planet = (BADGE_ORBIT * math.cos(math.radians(bearing)), BADGE_ORBIT * math.sin(math.radians(bearing)))
+    fan(lay([planet] + circle(radius, 8, planet), 0.0055), "boot-stitch")
 
 
 def _build_bandana(ctx, under):
@@ -947,8 +982,8 @@ def build_vest(ctx, cut=None):
             # It stops short of the armhole: laid to the hole's edge, its last piece folded over the rim.
             line = [surface.around(axis, sign * (26.0 + 34.0 * t), armpit - 0.020 + 0.085 * t ** 1.3) for t in np.linspace(0.0, 1.0, 8)]
             applique.ribbon(line, 0.004, "boot-stitch")
-        # A brass star on the left front.
-        applique.patch(_star(surface, axis, 33.0, armpit - 0.045, 0.024), "boot-stitch", lift=0.003)
+        # A badge on the left front: MERX's.
+        _badge(applique, surface, axis, 34.0, armpit - 0.055, 0.036)
         applique.apply(ctx["palette"], ctx["tiles"], "outfit.vest.layer")
 
     if look.bandana:

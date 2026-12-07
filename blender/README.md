@@ -40,7 +40,7 @@ exchange one wardrobe for another by mesh name as it exchanges the levels.
 | `Outfit_Sweater` | `outfit.default.top` | sweater | techwear jacket with a stand collar |
 | `Outfit_Shorts` | `outfit.default.bottom` | denim shorts | the same cut in dark cloth |
 | `Outfit_Skirt` | `outfit.skirt.bottom` | tiered gingham skirt | short pleated skirt |
-| `Outfit_Vest` | `outfit.vest.layer` | suede vest and neckerchief | cropped utility vest |
+| `Outfit_Vest` | `outfit.vest.layer` | suede vest, neckerchief and MERX badge | cropped utility vest |
 | `Outfit_Boots` | `outfit.default.shoes` | cowboy boots | platform boots |
 | `Outfit_Hat` | `outfit.default.hat` | cowboy hat | headset, wholly below the ears' roots |
 
