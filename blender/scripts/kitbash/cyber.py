@@ -154,8 +154,8 @@ def build_jacket(ctx):
     # The zip: down the front from the base of the collar to the hem band.
     front = co[(np.abs(co[:, 0]) < 0.03) & (co[:, 1] < axis[1])]
     neckline = front[:, 2].max() - COLLAR_HEIGHT - 0.012
-    # It ends behind the skirt's waistband; lower, it would show through the pleats when they are lifted.
-    zip_low = tube.waist - 0.030
+    # It ends where the skirt's top turns in over it; lower, it would show through the pleats when they are lifted.
+    zip_low = tube.waist - garments.SKIRT_SEAM
     applique.ribbon([surface.around(axis, 0.0, z) for z in np.linspace(neckline, zip_low, 12 if full else 6)], LINE, CYAN, lift=0.003)
     # A line along the top of each sleeve, from the shoulder to the cuff: the outside of the arm once it hangs.
     for sign in (1.0, -1.0):
@@ -181,7 +181,7 @@ def build_jacket(ctx):
 
 
 def _pleats(frame):
-    """The outside of the skirt: a waistband, and knife pleats that open towards a bright hem.
+    """The outside of the skirt: a top turned in under the jacket, and knife pleats that open towards a bright hem.
 
     Every pleat is two faces: a panel that runs from its edge in to its
     fold, in the cloth's colour, and the short return from the fold out to
@@ -207,9 +207,8 @@ def _pleats(frame):
             k = (j + 1) % count
             part.face((upper[j], lower[j], lower[k], upper[k]), swatch(j) if callable(swatch) else swatch)
 
-    rim = ring(frame.top, oval(0.0))
-    lip = ring(frame.top - 0.003, oval(0.0, scale=0.955))
-    part.loft([rim, lip], SLATE, flip=False)
+    # The top turns in under the jacket, as the gingham skirt's does under the sweater.
+    rim = ring(frame.top, oval(0.0, scale=garments.SKIRT_FOLD[1]))
     seam = ring(frame.band_low, oval(0.0))
     strip(rim, seam, SLATE)
 

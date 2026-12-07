@@ -533,7 +533,7 @@ What it costs, `cass-shuffle` against `cass`, both built for PC:
 | Performance rank | Good | Medium | |
 | Skinned meshes | 2 | 5 | 2 |
 | Material slots | 7 | 11 | 8 |
-| Triangles | 63,578 | 68,839 | 70,000 |
+| Triangles | 63,352 | 68,565 | 70,000 |
 | Bones | 113 | 119 | 150 |
 | Texture memory | 8.3 MB | 8.8 MB | 75 MB |
 | Download (packed here, see below) | 2.91 MB | 3.34 MB | |
@@ -548,7 +548,7 @@ booster flames in the hologram's material no longer joins the garments)
 and four more material slots (one on each of the first two and two on the
 shell). Neither can be had for less while the guests are
 meshes of their own, which is why this is a variant and not a part of
-`cass`. The triangles are the tight one: 1,161 are left before Very Poor,
+`cass`. The triangles are the tight one: 1,435 are left before Very Poor,
 and the party tricks it inherits from `cass` are counted in that.
 
 **It makes room at its own expense.** The shuffle is a joke, and nothing
@@ -2091,11 +2091,13 @@ Known gaps:
   lining, so from below there is only dark.
 - The skirt collides with the wearer's legs and nothing else: it hangs
   straight through a chair, the floor and other people. A high kick opens
-  it onto its dark lining, since a chain cannot fold round a leg. Its
-  waistband goes round the untucked sweater, so the waist is wide, and with
-  the sweater off the lining shows in the gap.
+  it onto its dark lining, since a chain cannot fold round a leg. It
+  goes round the untucked sweater, so the waist is wide, and it has no
+  waistband: its top turns in under whatever is worn above it, so that
+  nothing worn over it can have it come through. With the sweater off the
+  lining shows in the gap.
 - The vest is fitted to the sweater and is only shown over it. With the
-  skirt on, its fringe is inside the skirt's waistband. The sweater still
+  skirt on, its fringe is inside the skirt's top tier. The sweater still
   comes a few millimetres through the tops of its shoulder straps when
   the arms are raised high. Mobile builds do not have the vest at all.
 - The tail passes through the back of the skirt, which rests on now.

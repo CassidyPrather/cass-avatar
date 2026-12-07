@@ -226,9 +226,11 @@ grid of tiles is now full.
 
 What the garments owe each other: the sweater is a tube below the arms that
 is made wide enough at the hem for its ribbed band to pass round the shorts;
-the skirt's waistband is fitted round that tube, and the vest is the
-sweater's own shape stood off its surface, with a hem that hangs outside
-the skirt's waistband. So the shorts are built first, then the sweater, then
+the skirt's top is fitted round that tube and turns in through it
+(`SKIRT_FOLD`: it has no waistband, so nothing worn over it can have one
+come through), and the vest is the sweater's own shape stood off its
+surface, with a hem that hangs outside the top of the skirt. So the
+shorts are built first, then the sweater, then
 the skirt and the vest (`PARTS` in `build_cass.py`).
 
 ## Modelling contracts

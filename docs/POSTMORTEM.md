@@ -1324,6 +1324,18 @@ and nobody looks for the hole.
   the orbit as the plate's rim and the planet riding it. No lettering.
   66 triangles more on the full western vest; the shuffle has 1,161 to
   spare.
+- **The skirt's waistband came through the vest**, and had since the two
+  became the resting outfit: a band standing a centimetre above the waist
+  and wider than the sweater, under a vest that is close on the sweater
+  until its hem. The owner saw it in a picture sent for the badge. No
+  check looks for one garment through another. The first fix flared the
+  vest; the owner's was better: the skirt has nothing at its waist to
+  show, so its top turns in under whatever is worn above it
+  (`SKIRT_FOLD`), in both wardrobes, and the case cannot arise. 216
+  triangles fewer.
+- **The tail is 1.4 times the size** (`TAIL_SCALE`), asked for with the
+  ears in mind: it was sized against the shorts and was lost against the
+  skirt. Its physics radius follows. The shuffle has 1,435 to spare.
 - Not seen in a client: any of it. Two ways of wearing the ears with the
   hat were drawn for the owner (up from the seam, which is what is built;
   hanging under the brim), in `dist/model-review/ears/`. Nothing is

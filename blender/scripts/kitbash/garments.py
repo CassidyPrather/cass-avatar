@@ -387,8 +387,11 @@ def build_shorts(ctx, swatches=None):
 
 # --- skirt -------------------------------------------------------------------
 
-SKIRT_RISE = 0.010                # how far above the sweater's waist the waistband stands
-SKIRT_BAND = 0.044                # the waistband's height
+SKIRT_SEAM = 0.034                # how far below the sweater's waist the skirt's cloth starts: the seam its top tier is gathered into
+# The top of the skirt, above that seam: its height, and how far it is drawn in (as a part of
+# the waist). It has no waistband to show, so it turns in under whatever is worn on top and
+# cannot come through that.
+SKIRT_FOLD = (0.014, 0.88)
 SKIRT_HEM = 0.470                 # height of the hem above the ground: mid-calf, clear of the boots
 SKIRT_WAIST = (0.176, 0.122)      # half-width and half-depth of the waistband, when no sweater says otherwise
 SKIRT_SWEEP = (0.350, 0.330)      # the same at the hem
@@ -475,7 +478,7 @@ def _skirt_weights(obj, oval, band_low, drop, chain_drop=None):
 
 
 def build_skirt(ctx, cut=None):
-    """A tiered gingham skirt to mid-calf, as an alternative to the shorts: waistband, three gathered tiers, a ruffled hem.
+    """A tiered gingham skirt to mid-calf, as an alternative to the shorts: a top turned in under the sweater, three gathered tiers, a ruffled hem.
 
     The cloth is painted, not flat: every face is laid on the atlas's patch
     of gingham at one scale (atlas.gingham_uv), each tier as a straight strip
@@ -506,13 +509,13 @@ def build_skirt(ctx, cut=None):
     hip = np.array(rig.head_of(armature, "UpperLeg.L"))
     tube = ctx.get("sweater_tube")
     if tube is not None:
-        # Outside the sweater, which hangs to below the waistband.
+        # Outside the sweater, which hangs on down inside the skirt.
         waist_size = (tube["bottom"][0] * 1.03 + 0.005, tube["bottom"][2] * 1.03 + 0.005)
-        waist_y, top = tube["bottom"][1], tube["waist"] + SKIRT_RISE
+        waist_y, band_low = tube["bottom"][1], tube["waist"] - SKIRT_SEAM
     else:
-        waist_size, waist_y, top = SKIRT_WAIST, hip[1] - 0.02, hip[2] + 0.215
+        waist_size, waist_y, band_low = SKIRT_WAIST, hip[1] - 0.02, hip[2] + 0.171
     hem_y = hip[1] - 0.008
-    band_low = top - SKIRT_BAND
+    top = band_low + SKIRT_FOLD[0]
     hem_height = SKIRT_HEM if cut is None else cut.hem
     # The chains run down the gingham skirt's own shape, to its hem.
     chain_drop = band_low - SKIRT_HEM
@@ -567,14 +570,12 @@ def build_skirt(ctx, cut=None):
     if cut is not None:
         cut.cloth(types.SimpleNamespace(part=part, oval=oval, top=top, band_low=band_low, drop=drop, full=full))
     else:
-        # The waistband, with an edge turned in at the top to meet the sweater.
+        # The top: from the seam the cloth turns in, through the sweater and out of sight.
         band = oval(0.0)
         repeats = max(1, int(round(girth(band) / period)))
-        rim = part.verts(ring(top, band))
-        lip = part.verts(ring(top - 0.003, oval(0.0, scale=0.955)))
-        part.loft([rim, lip], "sweater-stripe", flip=False)
+        rim = part.verts(ring(top, oval(0.0, scale=SKIRT_FOLD[1])))
         seam = part.verts(ring(band_low, band))
-        strip([(rim, 0.0), (seam, SKIRT_BAND)], repeats)
+        strip([(rim, 0.0), (seam, math.hypot(SKIRT_FOLD[0], 0.5 * (band[0] + band[1]) * (1.0 - SKIRT_FOLD[1])))], repeats)
 
         # The tiers: each a strip of cloth gathered into the seam above it and fuller than the last.
         previous, start = seam, 0.0
@@ -607,15 +608,15 @@ def build_skirt(ctx, cut=None):
     # The lining: the inside of the skirt, dark, a little way in from the cloth and not gathered.
     lining = []
     inner_columns = slice(None, None, 2) if full else slice(None)
-    for f in (-SKIRT_BAND / drop * 0.8, 0.0, 0.33, 0.66, 1.0) if full else (-SKIRT_BAND / drop * 0.8, 0.5, 1.0):
+    for f in (0.0, 0.33, 0.66, 1.0) if full else (0.0, 0.5, 1.0):
         shape = oval(max(f, 0.0))
         z = band_low - drop * f + (0.012 if f >= 1.0 else 0.0)
         shrink = 1.0 - SKIRT_LINING / (0.5 * (shape[0] + shape[1]))
         lining.append(part.verts(ring(z, oval(max(f, 0.0), scale=shrink))[inner_columns]))
     part.loft(lining, "void", flip=False)
-    # A lid under the waistband, seen from above when nothing is tucked into the skirt: from the
+    # A lid under the skirt's top, seen from above when nothing is tucked into the skirt: from the
     # lining in to an oval that lies inside the waist itself.
-    lid = part.verts(ring(band_low + SKIRT_BAND * 0.8, (0.085, 0.052, waist_y - 0.012, 2.0, 1.0, 0.0))[inner_columns])
+    lid = part.verts(ring(band_low + SKIRT_FOLD[0] * 0.5, (0.085, 0.052, waist_y - 0.012, 2.0, 1.0, 0.0))[inner_columns])
     part.loft([lining[0], lid], "void", flip=False)
     # A floor across the skirt under the sweater's hem, seen from below: from the lining in to an
     # oval that lies inside the hips. Without it the hem of what is tucked in shows up the skirt.
@@ -636,7 +637,7 @@ def build_skirt(ctx, cut=None):
         cloth = np.array([corners[mesh.loops[loop].vertex_index] for loop in loops])
         uv[loops] = atlas.gingham_uv(cloth)
     common.set_uv(mesh, cass_spec.UV_PALETTE, uv)
-    # The waistband goes with the hips and, towards its top, the spine; what hangs is settled below, once the shell is joined on.
+    # The top goes with the hips and, towards its rim, the spine; what hangs is settled below, once the shell is joined on.
     spine = smoothstep(hip[2] + 0.14, hip[2] + 0.21, common.coords(mesh)[:, 2]) * 0.5
     common.set_weights(obj, {"Hips": 1.0 - spine, "Spine": spine})
 
@@ -666,7 +667,7 @@ def build_skirt(ctx, cut=None):
 
     rig.add_bones(armature, _skirt_bones(point_at, np.array((0.0, waist_y, band_low)), hip))
     common.set_weights(obj, _skirt_weights(obj, oval, band_low, drop, chain_drop))
-    print(f"skirt: waistband {np.round(waist_size, 3)} at {top:.3f}, hem at {hem_height:.3f}, "
+    print(f"skirt: waist {np.round(waist_size, 3)}, seam at {band_low:.3f}, hem at {hem_height:.3f}, "
           f"{len(SKIRT_CHAINS) * 2} chains jointed at {[round(band_low - chain_drop * joint, 3) for joint in SKIRT_JOINTS]}")
     return obj
 
@@ -951,7 +952,7 @@ def build_vest(ctx, cut=None):
 
     # The hem hangs a little below the waist, following the sweater's tube, and ends in fringe.
     edge = [v for v in shell.bm.verts if v.is_boundary and abs(v.co.z - waist) < 1e-4]
-    # Wide enough to hang outside the skirt's waistband as well, when that is worn.
+    # Wide enough to hang outside the top of the skirt as well, when that is worn.
     scale = 1.012 + (VEST_EASE + 0.007) / half_width
     made = []
     shell.band(edge, [

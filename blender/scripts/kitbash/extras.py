@@ -64,6 +64,7 @@ EAR_FUR = {
 TAIL_GUIDE = np.array(((0.0, -0.024, -0.010), (0.0, 0.040, 0.000), (0.0, 0.088, 0.026), (0.0, 0.122, 0.066), (0.0, 0.138, 0.110)))
 TAIL_RADII = (0.020, 0.037, 0.042, 0.030, 0.008)
 TAIL_FLATTEN = (1.25, 0.66)     # wider than it is thick
+TAIL_SCALE = 1.4                # the whole tail, tufts and all, about its root: big enough to show over the skirt
 # Tufts that break up the outline: (fraction along the tail, sideways lean, half-width).
 TAIL_TUFTS = ((0.46, 1.0, 0.021), (0.46, -1.0, 0.021), (0.72, 0.8, 0.019), (0.72, -0.8, 0.019), (0.60, 0.0, 0.020))
 
@@ -251,11 +252,11 @@ def build_tail(ctx):
     if hit[0] is None:
         raise RuntimeError("tail: could not find the back of the hips")
     root = np.array(hit[0])
-    guide = root + TAIL_GUIDE
+    guide = root + TAIL_GUIDE * TAIL_SCALE
     segments = max(5, int(round(9 * detail)))
     around = max(6, int(round(12 * detail / 2)) * 2)
     path = sweep.spline(guide, segments)
-    radii = sweep.resample(TAIL_RADII, segments)
+    radii = np.asarray(sweep.resample(TAIL_RADII, segments)) * TAIL_SCALE
     # "Outward" is the tail's upper side.
     tangent, across, outward = sweep.frames(path, facing=(0.0, -0.45, 1.0))
 
@@ -278,8 +279,9 @@ def build_tail(ctx):
         # Every tuft roots inside the tail. The tail is thinner than it is wide, so the one on
         # top starts much nearer the centre line than the ones at the sides, and lies flatter.
         start = path[i] + sideways * (radii[i] * (0.7 if lean else 0.25))
-        reach = sideways * (0.022 if lean else 0.010) + tangent[i] * 0.036
-        sweep.strand(part, [start, start + reach * 0.55 + tangent[i] * 0.006, start + reach], [width, width * 0.75, 0.002], 0.7,
+        width = width * TAIL_SCALE
+        reach = (sideways * (0.022 if lean else 0.010) + tangent[i] * 0.036) * TAIL_SCALE
+        sweep.strand(part, [start, start + reach * 0.55 + tangent[i] * (0.006 * TAIL_SCALE), start + reach], [width, width * 0.75, 0.002], 0.7,
                      2, level, "hair-shade" if not lean else "hair", "ear-fur", facing=outward[i])
     obj = part.to_object(ctx["collection"], armature, ctx["material"], ctx["palette"], ctx["tiles"], sharp_angle=50.0)
 

@@ -478,7 +478,7 @@ namespace Wirenook.Cass.Editor
                     bone.stiffness = 0.35f;
                     bone.gravity = 0f;
                     bone.immobile = 0f;
-                    bone.radius = 0.035f;
+                    bone.radius = 0.049f;
                     bone.maxAngleX = 40f;
                     Touchable(bone, true);
                     bone.grabMovement = 0.5f;

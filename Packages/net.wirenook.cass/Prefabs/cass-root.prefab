@@ -2005,7 +2005,7 @@ MonoBehaviour:
     allowSelf: 1
     allowOthers: 1
     contentTypes: -1
-  radius: 0.035
+  radius: 0.049
   radiusCurve:
     serializedVersion: 2
     m_Curve: []
