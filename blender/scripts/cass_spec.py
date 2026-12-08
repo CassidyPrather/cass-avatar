@@ -24,6 +24,9 @@ ATLAS_EMISSION_PNG = PACKAGE / "Textures" / "cass-atlas-emission.png"
 # White where the atlas is polished metal: the swatches the palette's description lists as `metal`.
 PALETTE_TOML = PACKAGE / "Textures" / "cass-palette.toml"
 ATLAS_METAL_PNG = PACKAGE / "Textures" / "cass-atlas-metal.png"
+# The cloth's unevenness, which does not repeat (kitbash/cloth.py), and where in the atlas it is taken.
+CLOTH_WEAR_PNG = PACKAGE / "Textures" / "cass-cloth-wear.png"
+ATLAS_WEAR_PNG = PACKAGE / "Textures" / "cass-atlas-wear.png"
 BLEND_PATH = REPO / "blender" / "cass.blend"
 SOURCES_DIR = REPO / "blender" / "sources"
 FBX_PATH = PACKAGE / "BlenderExports" / "cass.fbx"

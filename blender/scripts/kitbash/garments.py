@@ -697,6 +697,7 @@ def build_skirt(ctx, cut=None):
     common.set_weights(obj, _skirt_weights(obj, oval, band_low, drop, chain_drop))
     print(f"skirt: waist {np.round(waist_size, 3)}, seam at {band_low:.3f}, hem at {hem_height:.3f}, "
           f"{len(SKIRT_CHAINS) * 2} chains jointed at {[round(band_low - chain_drop * joint, 3) for joint in SKIRT_JOINTS]}")
+    ctx["skirt"] = obj
     return obj
 
 
@@ -711,6 +712,7 @@ VEST_NECK_OUT = 0.010             # how far outside the sweater's neckline the v
 VEST_TUCK = 0.003                 # how far into the sweater the vest's open edges are turned
 VEST_DROP = 0.034                 # how far below the waist the vest's hem hangs
 VEST_FRINGE = 0.046               # the length of the fringe on the hem
+VEST_FRINGE_STRIP = 0.0075        # the width of one strip of it (the lite model's are three times as wide)
 # The armhole is cut by a cone that opens outwards along the arm. Seen from the side, where it
 # passes the shoulder joint: half its depth front to back, half its height, and how far its
 # centre lies below the joint. Then how far inboard of the joint its point is, inside the chest.
@@ -1054,7 +1056,17 @@ def build_vest(ctx, cut=None):
     made = []
     shell.band(edge, [(hang(look.drop * 0.5), look.swatch), (hang(look.drop, 0.004), look.shade)], made)
     if look.fringe:
-        shell.fringe(made[-1], look.swatch, look.fringe, 0.011 if full else 0.030, 0.008 if full else 0.020)
+        # The fringe hangs lower than the top of the skirt, which is wider than the hem there: hung
+        # straight, all but its first few millimetres was inside the skirt. It lies over it.
+        skirt = ctx.get("skirt")
+        under = common.bvh_of(skirt) if skirt is not None else None
+
+        def over(point):
+            location, normal, _index, _distance = under.find_nearest(point)
+            return (point - location).dot(normal)
+
+        shell.fringe(made[-1], look.swatch, look.fringe, VEST_FRINGE_STRIP if full else 3.0 * VEST_FRINGE_STRIP,
+                     over=over if under is not None else None)
     obj = shell.to_object("Outfit_Vest", "outfit.vest.layer", ctx["collection"], armature, ctx["material"],
                           ctx["palette"], ctx["tiles"])
     # The vest has the body's weights vertex for vertex, and so has the sweater, but each was

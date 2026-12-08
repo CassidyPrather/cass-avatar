@@ -156,6 +156,8 @@ def assemble(level, collection):
     atlas.build_normal(BODY_NORMALS, cass_spec.ATLAS_NORMAL_PNG)
     atlas.build_emission(cass_spec.PALETTE_EMISSION_PNG, cass_spec.ATLAS_EMISSION_PNG)
     atlas.build_metal(cass_spec.PALETTE_TOML, cass_spec.PALETTE_JSON, cass_spec.ATLAS_METAL_PNG)
+    cloth.build_wear(cass_spec.CLOTH_WEAR_PNG)
+    cloth.build_wear_mask(cass_spec.ATLAS_WEAR_PNG)
 
     blendshapes = cass_spec.load_blendshapes()
     missing = face.rebuild_shape_keys(head, blendshapes["all"], blend_width=0.006 * HEAD_SCALE, scale=HEAD_SCALE)

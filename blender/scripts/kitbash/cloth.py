@@ -37,11 +37,25 @@ avatar stands in.
 
 A panel that cannot be flattened (a closed one: the neckerchief's roll) is
 laid on flat from whichever side each face most nearly faces.
+
+What repeats and what does not. A patch repeats every few centimetres, and
+the eye finds anything in it that it can tell from its neighbours: one
+darker blotch becomes a grid of blotches. So a patch holds only what is
+the same everywhere, the weave or the grain, and nothing larger than a
+thread or a pebble. The unevenness of real cloth, which is what larger
+than a thread is, is a second picture (`build_wear`): cloudy, a metre and
+a quarter to a side, and not repeated. Each panel is laid on it whole,
+somewhere of its own, through the fraction of the tile coordinates (which
+only ever used the whole part, to say which tile a face is on), and the
+avatar's material multiplies it in where a mask (`build_wear_mask`) says
+the atlas is cloth, as strongly as it says. The boots, which have a part
+of the atlas to themselves, have theirs painted straight into it.
 """
 
 import heapq
 import math
 import os
+import zlib
 
 import bmesh
 import bpy
@@ -90,11 +104,24 @@ LAID_ARMS = 60.0                # how far the arms are let down from the T-pose 
 SEAM_STRAY = 0.008              # how far from its line a seam may wander before that costs as much as its length again
 SHARP = 50.0                    # an edge turning more than this (degrees) is a seam where no other is given
 
+# The wear: the picture of cloth's unevenness, which does not repeat. Its size in pixels; the
+# metres of cloth across it; how near the edge of it (as a part of the whole) a panel may be
+# laid, which is also how near the edge of a tile its coordinates come (validate.TILE_MARGIN);
+# and the size of the mask that says where the atlas takes it, a part of the atlas's own.
+WEAR_SIZE = 256
+WEAR_SPAN = 1.25
+WEAR_EDGE = 0.07
+WEAR_MASK = 4
 
-def _noise(rng, shape, low, high):
-    """Noise that repeats over `shape`, with between `low` and `high` cycles to the repeat, 0 to 1."""
+
+def _noise(rng, shape, low, high, tall=1.0):
+    """Noise that repeats over `shape`, with between `low` and `high` cycles to the repeat, 0 to 1.
+
+    `tall` is how many times as far a cycle reaches up the repeat as across it.
+    """
     fy, fx = np.fft.fftfreq(shape[0]) * shape[0], np.fft.fftfreq(shape[1]) * shape[1]
-    r = np.hypot(*np.meshgrid(fx, fy))
+    across, up = np.meshgrid(fx, fy)
+    r = np.hypot(across, up * tall)
     spectrum = np.fft.fft2(rng.standard_normal(shape)) * ((r >= low) & (r <= high)) / np.maximum(r, 1.0)
     out = np.real(np.fft.ifft2(spectrum))
     out = (out - out.mean()) / (out.std() + 1e-9)
@@ -118,9 +145,8 @@ def _knit(rng, shape):
 
 
 def _suede(rng, shape):
-    nap = _noise(rng, shape, 6, 32)
-    brushed = _noise(rng, shape, 1, 3)
-    return 0.5 + (nap - 0.5) * 0.9, 0.5 + (brushed - 0.5) * 0.8 + (nap - 0.5) * 0.7
+    nap = _noise(rng, shape, 8, 32)
+    return 0.5 + (nap - 0.5) * 0.9, 0.5 + (nap - 0.5) * 0.7
 
 
 def _leather(rng, shape, cells=8):
@@ -138,39 +164,40 @@ def _leather(rng, shape, cells=8):
         second = np.where(d < first, first, np.minimum(second, d))
         first = np.minimum(first, d)
     height = np.clip((second - first) * cells * 2.2, 0.0, 1.0) ** 0.6
-    return height, 0.5 + (height - 0.75) * 0.35 + (_noise(rng, shape, 1, 3) - 0.5) * 0.9
+    return height, 0.5 + (height - 0.75) * 0.35
 
 
 def _felt(rng, shape):
-    fibre = _noise(rng, shape, 5, 24)
-    return fibre, 0.5 + (_noise(rng, shape, 1, 3) - 0.5) * 0.5 + (fibre - 0.5) * 0.7
+    fibre = _noise(rng, shape, 8, 28)
+    return fibre, 0.5 + (fibre - 0.5) * 0.7
 
 
 def _denim(rng, shape, lines=8):
-    """Twill: fine diagonal ribs, and the uneven yarn showing as streaks."""
+    """Twill: fine diagonal ribs. (Its uneven yarn, which shows as streaks down the cloth, is wear: see KINDS.)"""
     u, v = _grid(shape)
     twill = 0.5 + 0.5 * np.sin(2.0 * math.pi * lines * (u + v))
-    height = twill * 0.8 + _noise(rng, shape, 1, 12) * 0.2
-    return height, 0.5 + (twill - 0.5) * 0.5 + (_noise(rng, shape, 1, 3) - 0.5) * 1.0
+    return twill, 0.5 + (twill - 0.5) * 0.5
 
 
 def _cotton(rng, shape, threads=8):
     """Plain weave: each thread over one and under the next."""
     u, v = _grid(shape)
     weave = np.clip(0.5 + 0.5 * np.sin(2.0 * math.pi * threads * u) * np.sin(2.0 * math.pi * threads * v), 0.0, 1.0)
-    return weave, 0.5 + (weave - 0.5) * 0.4 + (_noise(rng, shape, 1, 3) - 0.5) * 0.8
+    return weave, 0.5 + (weave - 0.5) * 0.4
 
 
 # kind: its pattern; the size of one repeat in pixels (across, up); how much lighter and darker
-# than the swatch it goes; how deep its relief is, in pixels; and how strongly it is drawn (SOFT
-# or BOLD: bold doubles both).
+# than the swatch it goes; how deep its relief is, in pixels; how strongly it is drawn (SOFT
+# or BOLD: bold doubles both); and its wear: how much of the wear it takes (0 to 1), and how
+# many times longer along the grain than across it the wear's marks are on it. Knitting is
+# even; suede is brushed this way and that; denim's uneven yarn runs in streaks down it.
 KINDS = {
-    "knit": dict(make=_knit, repeat=(32, 24), vary=0.10, depth=2.5, strength=SOFT),
-    "felt": dict(make=_felt, repeat=(64, 64), vary=0.10, depth=2.0, strength=SOFT),
-    "leather": dict(make=_leather, repeat=(64, 64), vary=0.10, depth=1.2, strength=SOFT),
-    "suede": dict(make=_suede, repeat=(64, 64), vary=0.10, depth=2.0, strength=SOFT),
-    "denim": dict(make=_denim, repeat=(48, 48), vary=0.10, depth=1.2, strength=SOFT),
-    "cotton": dict(make=_cotton, repeat=(40, 40), vary=0.10, depth=0.6, strength=BOLD),
+    "knit": dict(make=_knit, repeat=(32, 24), vary=0.10, depth=2.5, strength=SOFT, wear=(0.0, 1.0)),
+    "felt": dict(make=_felt, repeat=(64, 64), vary=0.10, depth=2.0, strength=SOFT, wear=(0.14, 1.0)),
+    "leather": dict(make=_leather, repeat=(64, 64), vary=0.10, depth=1.2, strength=SOFT, wear=(0.20, 1.0)),
+    "suede": dict(make=_suede, repeat=(64, 64), vary=0.10, depth=2.0, strength=SOFT, wear=(0.16, 1.0)),
+    "denim": dict(make=_denim, repeat=(48, 48), vary=0.10, depth=1.2, strength=SOFT, wear=(0.24, 3.5)),
+    "cotton": dict(make=_cotton, repeat=(40, 40), vary=0.10, depth=0.6, strength=BOLD, wear=(0.10, 1.0)),
 }
 
 # What wears what: (object, swatch, kind). The neckerchief is part of the vest's object. The
@@ -331,6 +358,12 @@ def _boots():
     relief, tint = _tiles()["leather"]
     spec = KINDS["leather"]
     tint = _sample(tint, x * SCALE, y * SCALE) * 2.0 * spec["vary"] * spec["strength"]
+    # The leather's wear, which the garments take from a picture of its own (build_wear): here
+    # it is painted in, once round the boot and from end to end, so it meets itself at the slit.
+    turn = (np.arange(height) - int(round(BOOT_PAD * BOOT_AROUND))) % BOOT_AROUND
+    worn = _wear_noise(np.random.default_rng(1811), (BOOT_AROUND, width), width / BOOT_ALONG,
+                       (width / BOOT_ALONG) / float(np.mean(table[:, 1])))[turn]
+    tint = tint + (worn - 0.5) * 1.5 * spec["wear"][0]
     relief = _sample(relief, x * SCALE, y * SCALE) * spec["depth"] * spec["strength"] / SCALE
     thread, shadow = np.zeros((height, width)), np.zeros((height, width))
     lines = list(BOOT_STITCHING)
@@ -389,6 +422,55 @@ def _emboss_boots(atlas):
     normal = normal / np.linalg.norm(normal, axis=-1, keepdims=True)
     x, y = BOOT_AT
     atlas[y:y + relief.shape[0], x:x + relief.shape[1]] = 0.5 + 0.5 * normal
+
+
+def _wear_noise(rng, shape, span, tall=1.0):
+    """Cloudy unevenness, 0 to 1 about a half, over `shape` pixels that are `span` metres across: marks from 3 to 16 cm across.
+
+    Nothing broader: a mark a hand wide on a garment a foot wide is a stain.
+    """
+    broad = _noise(rng, shape, span / 0.16, span / 0.07, tall)
+    close = _noise(rng, shape, span / 0.07, span / 0.03, tall)
+    return np.clip(0.5 + (broad - 0.5) * 0.6 + (close - 0.5) * 0.5, 0.0, 1.0)
+
+
+def _save(pixels, name, path):
+    """Writes (rows up, grey 0..1) as a picture."""
+    rgba = np.ones(pixels.shape + (4,), dtype=np.float32)
+    rgba[..., :3] = pixels[..., None]
+    image = bpy.data.images.new(name, pixels.shape[1], pixels.shape[0], alpha=False)
+    image.pixels.foreach_set(rgba.ravel())
+    image.filepath_raw = str(path)
+    image.file_format = "PNG"
+    image.save()
+    bpy.data.images.remove(image)
+
+
+def build_wear(out_png):
+    """Writes the wear: the picture of unevenness that cloth is multiplied by, grey about a half, which is no change."""
+    _save(_wear_noise(np.random.default_rng(1777), (WEAR_SIZE, WEAR_SIZE), WEAR_SPAN), "cass-cloth-wear-bake", out_png)
+
+
+def build_wear_mask(out_png):
+    """Writes the mask of the wear: how much of it each place in the atlas takes, which is its kind of cloth's share on a patch and nothing anywhere else."""
+    size = ATLAS // WEAR_MASK
+    mask = np.zeros((size, size))
+    for _swatch, (kind, x, y, patch) in PATCHES.items():
+        mask[y // WEAR_MASK:-(-(y + patch) // WEAR_MASK), x // WEAR_MASK:-(-(x + patch) // WEAR_MASK)] = KINDS[kind]["wear"][0]
+    _save(mask, "cass-atlas-wear-bake", out_png)
+
+
+def _wear_uv(name, cloth, tall):
+    """Where on the wear each face of a panel is: {`cloth`: [(n, 2) in metres]} laid whole, somewhere of its own, as parts of the picture."""
+    points = np.vstack(cloth) / WEAR_SPAN * (1.0, 1.0 / tall)
+    low, high = points.min(axis=0), points.max(axis=0)
+    room = 1.0 - 2.0 * WEAR_EDGE
+    scale = min(1.0, room / max(float((high - low).max()), 1e-9))
+    if scale < 1.0:
+        print(f"cloth: {name} is {(high - low).max() * WEAR_SPAN:.2f} m of cloth, more than the wear is across; it is laid on it {scale:.2f} times the size")
+    rng = np.random.default_rng(zlib.crc32(name.encode("utf-8")))
+    corner = WEAR_EDGE + rng.random(2) * (room - (high - low) * scale)
+    return [corner + (np.asarray(face) / WEAR_SPAN * (1.0, 1.0 / tall) - low) * scale for face in cloth]
 
 
 def boot_uv(along, around):
@@ -706,6 +788,7 @@ def wear(objects, swatches, armature):
     for obj in worn:
         mesh = obj.data
         uv = common.get_uv(mesh, cass_spec.UV_PALETTE)
+        tile_uv = common.get_uv(mesh, cass_spec.UV_TILE)
         co = common.coords(mesh)
         for kind in dict.fromkeys(kind for name, _swatch, kind in WORN if name == obj.name):
             names = [swatch for name, swatch, k in WORN if name == obj.name and k == kind]
@@ -775,6 +858,7 @@ def wear(objects, swatches, armature):
 
             flat = _flatten(obj, hung[obj.name], rest.faces, seams)
             laid, too_big, low, high = {}, {swatch: 0 for swatch in names}, 9.0, 0.0
+            worn_at = {}
             for part in np.unique(parts):
                 members = np.flatnonzero(parts == part)
                 loops = [list(mesh.polygons[rest.faces[m]].loop_indices) for m in members]
@@ -791,13 +875,15 @@ def wear(objects, swatches, armature):
                     trued = [_box(co[rest.corners[m]], np.array(mesh.polygons[rest.faces[m]].normal)) for m in members]
                 elif len(members) > 20:
                     low, high = min(low, stretch[0]), max(high, stretch[1])
-                for m, face_loops, cloth in zip(members, loops, trued):
+                on_wear = _wear_uv(f"{obj.name}/{kind}/{int(part)}", trued, KINDS[kind]["wear"][1])
+                for m, face_loops, cloth, place in zip(members, loops, trued, on_wear):
                     swatch = of[rest.faces[m]]
                     found = patch_uv(swatch, cloth)
                     if found is None:
                         too_big[swatch] += 1
                     else:
                         laid[rest.faces[m]] = (face_loops, found)
+                        worn_at[rest.faces[m]] = place
             for swatch in names:
                 faces = [face for face in laid if of[face] == swatch]
                 count = len(faces) + too_big[swatch]
@@ -807,12 +893,16 @@ def wear(objects, swatches, armature):
                     print(f"cloth: {obj.name} stays flat {swatch}: {too_big[swatch]} of its {count} faces are too big for a patch of {kind}")
                     for face in faces:
                         del laid[face]
+                        del worn_at[face]
                     continue
                 print(f"cloth: {obj.name} wears {kind} on {len(faces)} faces of {swatch}"
                       + (f", {too_big[swatch]} too big and left flat" if too_big[swatch] else ""))
-            for face_loops, found in laid.values():
+            for face, (face_loops, found) in laid.items():
                 uv[face_loops] = found
+                # Which tile a face is on is the whole part of these, and stays.
+                tile_uv[face_loops] = np.floor(tile_uv[face_loops]) + worn_at[face]
             print(f"cloth: {obj.name}: the {kind} is cut in {len(np.unique(parts))} parts with {len(seams)} edges of seam; "
                   + (f"flattening stretches it between {low:.2f} and {high:.2f} times" if low <= high
                      else "none of them flattens, and all are laid flat from their sides"))
         common.set_uv(mesh, cass_spec.UV_PALETTE, uv)
+        common.set_uv(mesh, cass_spec.UV_TILE, tile_uv)

@@ -94,21 +94,21 @@
         0.140625,
         0.203125
       ],
-      "color": "#f5d273"
+      "color": "#f6e6b2"
     },
     "hair-shade": {
       "uv": [
         0.171875,
         0.203125
       ],
-      "color": "#d9a94c"
+      "color": "#dcc384"
     },
     "hair-inner": {
       "uv": [
         0.203125,
         0.203125
       ],
-      "color": "#1f8fe0"
+      "color": "#c7a765"
     },
     "brow": {
       "uv": [
@@ -291,6 +291,13 @@
         0.078125
       ],
       "color": "#d4aa55"
+    },
+    "hair-tip": {
+      "uv": [
+        0.234375,
+        0.078125
+      ],
+      "color": "#b5e8de"
     },
     "cyber-night": {
       "uv": [

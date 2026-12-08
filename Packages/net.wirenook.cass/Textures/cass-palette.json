@@ -102,7 +102,7 @@
       "emissive": false
     },
     "hair": {
-      "color": "#f5d273",
+      "color": "#f6e6b2",
       "uv": [
         0.5625,
         0.8125
@@ -110,7 +110,7 @@
       "emissive": false
     },
     "hair-shade": {
-      "color": "#d9a94c",
+      "color": "#dcc384",
       "uv": [
         0.6875,
         0.8125
@@ -118,7 +118,7 @@
       "emissive": false
     },
     "hair-inner": {
-      "color": "#1f8fe0",
+      "color": "#c7a765",
       "uv": [
         0.8125,
         0.8125
@@ -329,6 +329,14 @@
       "color": "#d4aa55",
       "uv": [
         0.8125,
+        0.3125
+      ],
+      "emissive": false
+    },
+    "hair-tip": {
+      "color": "#b5e8de",
+      "uv": [
+        0.9375,
         0.3125
       ],
       "emissive": false

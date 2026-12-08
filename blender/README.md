@@ -11,7 +11,7 @@ It is built at two fidelity levels from the same generator, on one skeleton:
 
 | Level | File | Export | Body mesh | Triangles |
 | --- | --- | --- | --- | --- |
-| `full` | `cass.blend` | `cass.fbx` | SiroinoSotai PC (16.7k) | about 60,900, of which 9,400 are on tiles hidden at rest |
+| `full` | `cass.blend` | `cass.fbx` | SiroinoSotai PC (16.7k) | about 61,300, of which 9,400 are on tiles hidden at rest |
 | `lite` | `cass-lite.blend` | `cass-lite.fbx` | SiroinoSotai Mobile (3.5k) | about 14,000 shown at rest and 3,000 hidden |
 
 Both have the same objects, bones, shape keys and UV tiles, which is what
@@ -19,10 +19,9 @@ lets Unity exchange one for the other at build time. The garments cut from
 the body follow its level; hair, ears, tail, boots, skirt and hat are divided
 more coarsely in `lite`, which also leaves out the stitched details, the
 knit lines of the sweater's ribbing and the folds of the skirt's gathers.
-The face is the same mesh in both. Akane's short hair is thinned in both
-(`SOURCE_KEEP` in `kitbash/hair.py`): `full` keeps 88 in 100 of its 9,900
-triangles, which is what holds `cass-shuffle` under 70,000 in Unity, and
-`lite` 32.
+The face is the same mesh in both. Akane's short hair is thinned for `lite`
+(`SOURCE_KEEP` in `kitbash/hair.py`), which keeps 32 in 100 of its 9,900
+triangles; `full` keeps them all.
 
 ## Wardrobes
 
@@ -75,7 +74,7 @@ wardrobes; `Hair` differs by where its long lengths hang clear of the top.
 | `kitbash/face.py` | The head: its parts told apart, set on the body's head joint, re-keyed to the spec's shape key names. |
 | `kitbash/decals.py` | Blush strokes, tears and the scribbled eyes, as geometry on the face. |
 | `kitbash/atlas.py` | The texture, `Textures/cass-atlas.png` (the painted face, the palette and a patch of gingham), and its normal map. |
-| `kitbash/cloth.py` | What the western clothes are made of: a patch of each material in the atlas and its normal map, and how each garment is cut into panels, flattened and laid on its patch. The boots' own strip of the atlas, with their painted stitching. |
+| `kitbash/cloth.py` | What the western clothes are made of: a patch of each material in the atlas and its normal map, and how each garment is cut into panels, flattened and laid on its patch. The boots' own strip of the atlas, with their painted stitching. The wear, a picture of cloth's unevenness that does not repeat, its mask, and where each panel lies on it. |
 | `kitbash/rig.py` | The armature: the body base's skeleton under the spec's names, plus added bones. |
 | `kitbash/shell.py`, `garments.py` | Sweater, shorts and vest cut from the body's own mesh; boots lofted around the leg; the skirt lofted round the hips, with its dark lining and the bones it hangs on; the neckerchief. |
 | `kitbash/detail.py` | Stitching, seams, pockets and trims laid onto finished parts as geometry. |
@@ -215,8 +214,10 @@ no longer matches, and the generator refuses unless `--force` is passed.
 Validation and export do not depend on the generator, only on the contracts
 below, so a hand-edited or hand-made file exports the same way.
 
-The generator is deterministic: it uses no randomness, so the same sources
-and Spec files give the same model.
+The generator is deterministic: what looks random in it (the grain of a
+cloth, which tips of the hair fade, how each strip of the fringe hangs) is
+drawn from a fixed seed, so the same sources and Spec files give the same
+model.
 
 To change how something looks, the numbers are at the top of its module:
 the long hair is the `LENGTHS` table in `hair.py` and how the short hair is coloured, thinned and cut is the `SOURCE_` constants there,
@@ -351,8 +352,11 @@ Every mesh has exactly two UV layers, in this order.
    every swatch UV. The `skin` swatch is not the palette's: it is the
    median skin tone of the face texture, so head and body match.
 2. `Tile` selects the toggle group. All loops of a face sit inside one tile of
-   `Spec/uv-tiles.json`, at (column + 0.5, row + 0.5), clear of the tile
-   borders.
+   `Spec/uv-tiles.json`, clear of the tile borders: the whole part of the
+   coordinates is (column, row). The fraction is (0.5, 0.5), except on a
+   face that wears a patch of cloth, where it is the face's place on the
+   wear (`cloth.wear`, `Textures/cass-cloth-wear.png`). Anything that reads
+   a tile takes the floor.
 
 Tile assignment (the tile must be valid; which tile a face should use is not
 checked):

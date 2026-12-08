@@ -183,7 +183,7 @@ is written down once, in `Packages/net.wirenook.cass/Spec/`.
   placeholder; the body base's own proportions now stand in for them.
 
 The model exists at two fidelity levels with the same objects, bones,
-blendshapes and UV tiles: `cass.fbx` (about 60,900 triangles) and
+blendshapes and UV tiles: `cass.fbx` (about 61,300 triangles) and
 `cass-lite.fbx` (about 17,000, of which 14,000 are shown at rest), which
 uses the body base's low-polygon mesh and coarser modelled parts. The prefabs hold the full one; a build takes the
 lite meshes instead for Android and iOS, and for any variant that asks.
@@ -224,12 +224,39 @@ bold. A face has to be smaller than its patch: the few that are not keep
 their flat colour, and the lite model's hat, most of whose faces are too
 big, is flat all over. The cyber wardrobe is flat.
 
+A patch repeats every three to five centimetres, and anything in it that
+the eye can tell from what is beside it comes back as a grid: one darker
+blotch is a row of blotches. So a patch holds only what is the same
+everywhere, the weave or the grain. What is uneven about real cloth is a
+second, small picture that does not repeat, `Textures/cass-cloth-wear.png`:
+grey clouds, a metre and a quarter of cloth to a side. Each panel of a
+garment is laid on it whole, somewhere of its own, and the material
+multiplies it into the colour (lilToon's second colour layer), as strongly
+as `Textures/cass-atlas-wear.png` says for that place in the atlas: suede
+is brushed this way and that, denim is streaked down its length, cotton
+and felt are nearly even and knitting is even. The coordinates for it are
+the fraction of the tile coordinates, whose whole part alone says which
+tile a face is on, so the model carries no third set. PC only: on mobile
+the cloth is its weave and no more. The boots have their unevenness painted
+straight into their strip, on every platform.
+
 The western boots have a strip of the atlas to themselves, and are unrolled
 onto it: from the rim to the toe one way, round the boot the other. The
 leather's grain and the stitching are painted there: the piping under the
 rim, a flame and a leaf on each side of the shaft, the seams down the front
 and the back, the heel counter and the wings across the vamp. Each boot is
 one piece of leather with one seam, down the back where a boot has one.
+
+The hair is a light blonde, flat, with a deeper blonde for its underside
+and under-layer. (The reference has a strong yellow over stark blue; the
+blue is left out until further notice, and the palette's comments keep
+both colours.) Some tips fade to a faint turquoise, `hair-tip`: six in ten
+of the short hair's locks, found as the sharp low points of its mesh, and
+of the points of the long hair's hem. The fade is a strip of the atlas
+from the one colour to the other, and a vertex is as far up it as it is
+near such a tip (`TIP_` in `kitbash/hair.py`, `TIP_RAMP` in `atlas.py`).
+The two tones along each strand are the shader's light and shadow, not
+paint.
 
 A second texture with the same layout, `Textures/cass-atlas-normal.png`,
 carries the body base's own normal map, the relief of each patch of
@@ -568,7 +595,7 @@ What it costs, `cass-shuffle` against `cass`, both built for PC:
 | Performance rank | Good | Medium | |
 | Skinned meshes | 2 | 5 | 2 |
 | Material slots | 7 | 11 | 8 |
-| Triangles | 61,955 | 66,733 | 70,000 |
+| Triangles | 62,337 | 67,115 | 70,000 |
 | Bones | 113 | 119 | 150 |
 | Texture memory | 8.3 MB | 8.8 MB | 75 MB |
 | Download (packed here, see below) | 2.91 MB | 3.34 MB | |
@@ -584,7 +611,7 @@ booster flames in the hologram's material no longer joins the garments)
 and four more material slots (one on each of the first two and two on the
 shell). Neither can be had for less while the guests are
 meshes of their own, which is why this is a variant and not a part of
-`cass`. The triangles are the tight one: 3,267 are left before Very Poor,
+`cass`. The triangles are the tight one: 2,885 are left before Very Poor,
 and the party tricks it inherits from `cass` are counted in that.
 
 **It makes room at its own expense.** The shuffle is a joke, and nothing
@@ -2132,8 +2159,11 @@ Known gaps:
   waistband: its top turns in under whatever is worn above it, so that
   nothing worn over it can have it come through. With the sweater off the
   lining shows in the gap.
-- The vest is fitted to the sweater and is only shown over it. With the
-  skirt on, its fringe is inside the skirt's top tier. The sweater still
+- The vest is fitted to the sweater and is only shown over it. Its fringe
+  is shaped for the skirt: each strip goes out over the skirt's top, which
+  is wider than the hem, and hangs from there. With the shorts on instead
+  there is nothing under it, and it hangs the same way a centimetre or two
+  out in the air. The sweater still
   comes a few millimetres through the tops of its shoulder straps when
   the arms are raised high. Mobile builds do not have the vest at all.
 - The tail passes through the back of the skirt, which rests on now.

@@ -19,11 +19,14 @@ swatches = [
   ["tongue", "#f08a8a"], ["teeth", "#ffffff"], ["eye-white", "#ffffff"], ["lash", "#3a2414"],
 ]
 
-# Eyes, hair, ears.
+# Eyes, hair, ears. The hair is a light blonde. The reference's is a strong yellow
+# (#f5d273, shade #d9a94c) over an inner layer of stark blue (#1f8fe0); the blue is not worn
+# until further notice, and `hair-inner`, the hair's underside and under-layer, is a deeper
+# blonde. Some tips fade to `hair-tip`, in the trim row below.
 [[row]]
 swatches = [
   ["iris", "#2f8be0"], ["iris-dark", "#1b3f8f"], ["pupil", "#10224f"], ["highlight", "#ffffff"],
-  ["hair", "#f5d273"], ["hair-shade", "#d9a94c"], ["hair-inner", "#1f8fe0"], ["brow", "#b88a3e"],
+  ["hair", "#f6e6b2"], ["hair-shade", "#dcc384"], ["hair-inner", "#c7a765"], ["brow", "#b88a3e"],
 ]
 
 # Ears, outfit.
@@ -46,11 +49,13 @@ swatches = [
 ]
 
 # Outfit trim, and the alternative pieces: the dark inside of the skirt, the suede vest and
-# the neckerchief. (The skirt's gingham is painted into the atlas by the model build.)
+# the neckerchief. (The skirt's gingham is painted into the atlas by the model build.) And the
+# faint turquoise that some of the hair's tips fade to: no face wears it as it is; the model
+# build paints a strip from `hair` to it (atlas.TIP_RAMP).
 [[row]]
 swatches = [
   ["sweater-stripe", "#5f8fd0"], ["void", "#0c0a10"], ["vest", "#7d5233"], ["vest-shade", "#5e3b24"],
-  ["bandana", "#c9483f"], ["bandana-shade", "#9a2f2f"], ["brass", "#d4aa55"],
+  ["bandana", "#c9483f"], ["bandana-shade", "#9a2f2f"], ["brass", "#d4aa55"], ["hair-tip", "#b5e8de"],
 ]
 
 # The cyber wardrobe (blender/scripts/kitbash/cyber.py): wirenook.net's night colours for the

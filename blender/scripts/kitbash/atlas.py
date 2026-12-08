@@ -67,6 +67,13 @@ GINGHAM_COLOURS = ((0.955, 0.968, 1.0), (0.640, 0.765, 0.940), (0.365, 0.553, 0.
 # What the source's red eyes and dark red lashes and brows become. The irises keep their own
 # drawing: every hue is mirrored about a point that puts the source's red at EYE_HUE, so its
 # orange glow comes out a lighter, greener blue instead of a violet.
+# The hair's tips: a strip that runs from the hair's own colour at the bottom to the colour its
+# tips fade to at the top (the swatches `hair` and `hair-tip`), in what the patches of cloth
+# leave free of the atlas (cloth.ROWS). Where it is (x, y of its corner, its width and its
+# length, in pixels), and how much of each end is one colour, for filtering and mip-maps.
+TIP_RAMP = (1376, 1040, 64, 132)
+TIP_PAD = 16
+
 EYE_HUE = 0.605
 EYE_SATURATION = 0.80
 EYE_VALUE = 0.72                               # an exponent: under 1 lightens the source's dark reds
@@ -236,6 +243,19 @@ def gingham_uv(cloth):
     return (np.array((x0, y0)) + GINGHAM_MARGIN + pixels) / SIZE
 
 
+def _tip_ramp(atlas, swatches):
+    x, y, width, length = TIP_RAMP
+    hair, tip = (atlas[int(swatches[name][1] * SIZE), int(swatches[name][0] * SIZE)].copy() for name in ("hair", "hair-tip"))
+    along = np.clip((np.arange(length) + 0.5 - TIP_PAD) / (length - 2 * TIP_PAD), 0.0, 1.0)
+    atlas[y:y + length, x:x + width] = (hair + (tip - hair) * along[:, None])[:, None, :]
+
+
+def tip_uv(amount):
+    """Where hair that is `amount` of the way (0 to 1) to its tips' colour is in the atlas."""
+    x, y, width, length = TIP_RAMP
+    return ((x + width / 2.0) / SIZE, (y + TIP_PAD + float(np.clip(amount, 0.0, 1.0)) * (length - 2 * TIP_PAD)) / SIZE)
+
+
 def body_uv(uv, level):
     """A body level's own UVs moved into its region of the atlas."""
     u, v, size = BODY_REGIONS[level]
@@ -360,6 +380,7 @@ def build(face, palette_png, palette_json, out_png, out_json, skin_uvs):
 
     # The swatches that are a kind of cloth, each as a patch of its pattern.
     cloth.paint(atlas, swatches)
+    _tip_ramp(atlas, swatches)
 
     image = bpy.data.images.new("cass-atlas-bake", SIZE, SIZE, alpha=False)
     rgba = np.ones((SIZE, SIZE, 4), dtype=np.float32)

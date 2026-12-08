@@ -34,6 +34,19 @@ namespace Wirenook.Cass.Editor
         /// </summary>
         public const string MetalPath = CassSpec.Package + "/Textures/cass-atlas-metal.png";
 
+        /// <summary>
+        /// The unevenness of cloth: a cloudy grey picture, a half for no
+        /// change, that does not repeat. The patches of cloth in the atlas
+        /// repeat every few centimetres, so they hold only the weave; this
+        /// is everything larger. Each panel of a garment is laid on it
+        /// whole, through the fraction of the tile coordinates
+        /// (blender/scripts/kitbash/cloth.py).
+        /// </summary>
+        public const string WearPath = CassSpec.Package + "/Textures/cass-cloth-wear.png";
+
+        /// <summary>How much of the wear each place in the atlas takes: its kind of cloth's share on a patch of cloth, nothing elsewhere.</summary>
+        public const string WearMaskPath = CassSpec.Package + "/Textures/cass-atlas-wear.png";
+
         /// <summary>lilToon's own picture of polished metal, which the metal parts are shown through.</summary>
         public const string MatCapPath = "Packages/jp.lilxyzw.liltoon/Texture/matcap_metal_realistic.png";
 
@@ -95,6 +108,28 @@ namespace Wirenook.Cass.Editor
                 material.SetFloat("_MatCapZRotCancel", 1f);
                 material.SetFloat("_MatCapPerspective", 1f);
                 material.SetFloat("_MatCapVRParallaxStrength", 1f);
+            }
+
+            // Cloth's wear: lilToon's second colour layer, read with the tile
+            // coordinates (whose whole part is the tile and whose fraction is
+            // the place on the wear), multiplied into the surface's colour as
+            // far as the mask says. The picture is grey about a half, so
+            // twice it is about one: as much lighter as darker.
+            var wear = AssetDatabase.LoadAssetAtPath<Texture2D>(WearPath);
+            var wearMask = AssetDatabase.LoadAssetAtPath<Texture2D>(WearMaskPath);
+            var worn = wear != null && wearMask != null && material.HasProperty("_UseMain2ndTex");
+            if (material.HasProperty("_UseMain2ndTex")) material.SetFloat("_UseMain2ndTex", worn ? 1f : 0f);
+            if (worn)
+            {
+                material.SetTexture("_Main2ndTex", wear);
+                material.SetTexture("_Main2ndBlendMask", wearMask);
+                material.SetColor("_Color2nd", new Color(2f, 2f, 2f, 1f));
+                material.SetFloat("_Main2ndTex_UVMode", ToonMaterial.TileUvChannel);
+                material.SetFloat("_Main2ndTexBlendMode", 3f);
+                material.SetFloat("_Main2ndTexAlphaMode", 0f);
+                material.SetFloat("_Main2ndTexIsDecal", 0f);
+                material.SetFloat("_Main2ndTexIsMSDF", 0f);
+                material.SetFloat("_Main2ndEnableLighting", 1f);
             }
 
             // Softer and shorter shadow than the props': a face wants its

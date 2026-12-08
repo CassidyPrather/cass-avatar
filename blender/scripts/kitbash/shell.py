@@ -163,43 +163,81 @@ class Shell:
         bmesh.ops.delete(self.bm, geom=doomed, context="FACES")
         self.bm.normal_update()
 
-    def fringe(self, ring, swatch, length, spacing, width, lift=0.0015):
-        """Hangs a row of pointed strips from a band's last ring, `spacing` apart: a fringed hem."""
+    def fringe(self, ring, swatch, length, width, lift=0.0015, over=None, clear=0.003, bend=0.3):
+        """Hangs a fringe from a band's last ring: the hem slit into strips `width` wide, as a leather one is cut.
+
+        The strips touch along the top, where the leather is still one
+        piece. Each ends square, narrower than it began, at a length and a
+        lean of its own, and stands a little further out than the hem: so
+        the slits are closed at the hem and open on the way down, and the
+        ends make a ragged line. (They were a triangle each, a point to a
+        strip with a gap beside it, and a row of those is a row of teeth.)
+
+        `over(point)` says how far outside whatever is worn under the
+        fringe a point is (metres, negative inside it). A strip that would
+        hang into that goes out over it first, `clear` off it, and hangs
+        from there: it has a bend, `bend` of the way down, to do that with.
+        """
         self.bm.normal_update()
         identifier = self.swatch_id(swatch)
         order = _chain(ring)
         lengths = [(b.co - a.co).length for a, b in zip(order, order[1:])]
         total = sum(lengths)
-        number = max(1, int(round(total / spacing)))
-        segment, start = 0, 0.0
-        for k in range(number):
-            target = total * (k + 0.5) / number
-            while start + lengths[segment] < target and segment < len(lengths) - 1:
+        number = max(1, int(round(total / width)))
+        rng = np.random.default_rng(4601)
+
+        def at(distance):
+            """The hem at a distance along it: the point, the way out from the body there, and the vertex it hangs from."""
+            segment, start = 0, 0.0
+            while start + lengths[segment] < distance and segment < len(lengths) - 1:
                 start += lengths[segment]
                 segment += 1
             a, b = order[segment], order[segment + 1]
-            t = (target - start) / max(lengths[segment], 1e-9)
-            point = a.co.lerp(b.co, t)
+            t = min(max((distance - start) / max(lengths[segment], 1e-9), 0.0), 1.0)
             normal = a.normal.lerp(b.normal, t)
             normal.z = 0.0
-            if normal.length < 1e-9:
+            return a.co.lerp(b.co, t), (normal.normalized() if normal.length > 1e-9 else None), (a if t < 0.5 else b)
+
+        up = type(order[0].co)((0.0, 0.0, 1.0))
+        cuts = [at(total * k / number) for k in range(number + 1)]
+        for (left, left_out, source), (right, right_out, _source) in zip(cuts, cuts[1:]):
+            drop, lean, stand, slant = rng.random(4)
+            if left_out is None or right_out is None or (right - left).length < 1e-9:
                 continue
-            normal.normalize()
-            along = (b.co - a.co).normalized() * (width / 2.0)
-            source = a if t < 0.5 else b
-            corners = []
-            for position in (point - along + normal * lift, point + along + normal * lift,
-                             point + normal * (lift + 0.004) - type(point)((0.0, 0.0, length * (0.85 + 0.15 * ((k * 7) % 5) / 4.0)))):
-                new = self.bm.verts.new(position)
-                new[self.deform] = source[self.deform]
-                self.grown.append(new)
-                corners.append(new)
-            face = self.bm.faces.new(corners)
-            face.normal_update()
-            if face.normal.dot(normal) < 0.0:
-                face.normal_flip()
-            face[self.swatch_layer] = identifier
-            face.smooth = True
+            along = (right - left).normalized()
+            out = (left_out + right_out).normalized()
+            middle = (left + right) / 2.0 + along * ((lean - 0.5) * width * 0.5) + out * (lift + 0.002 + 0.004 * stand)
+            half = along * (width * 0.36)
+            fall = length * (0.80 + 0.20 * drop)
+            tilt = (slant - 0.5) * 0.004
+            top = [left + left_out * lift, right + right_out * lift]
+            ends = [middle - half - up * (fall + tilt), middle + half - up * (fall - tilt)]
+            rows = [top] + [[a.lerp(b, part) for a, b in zip(top, ends)] for part in (bend, 1.0)]
+            for row in range(1, len(rows) if over is not None else 0):
+                for _ in range(4):
+                    # A point part of the way from the row above moves that part as far as this row is moved.
+                    short = max(max(clear - over(point) for point in rows[row]),
+                                max((clear - over(above.lerp(point, part))) / part
+                                    for above, point in zip(rows[row - 1], rows[row]) for part in (0.25, 0.5, 0.75)))
+                    if short <= 1e-5:
+                        break
+                    # What hangs below this row goes out with it, and hangs straight from there.
+                    rows[row:] = [[point + out * short for point in lower] for lower in rows[row:]]
+            made = []
+            for points in rows:
+                made.append([])
+                for position in points:
+                    new = self.bm.verts.new(position)
+                    new[self.deform] = source[self.deform]
+                    self.grown.append(new)
+                    made[-1].append(new)
+            for above, below in zip(made, made[1:]):
+                face = self.bm.faces.new((above[0], above[1], below[1], below[0]))
+                face.normal_update()
+                if face.normal.dot(out) < 0.0:
+                    face.normal_flip()
+                face[self.swatch_layer] = identifier
+                face.smooth = True
         self.bm.normal_update()
 
     # --- bands ---

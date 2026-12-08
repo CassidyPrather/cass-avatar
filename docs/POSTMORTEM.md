@@ -1465,3 +1465,51 @@ body base's shop page.
   It is three times that strength here.
 - `cass` is 61,955 triangles and the shuffle 66,733, with 3,267 to
   spare. Nothing is uploaded.
+
+### 2026-12-07: what repeats, the hair's colours, and a fringe
+
+The owner, after a day of looking: the cloth's texture visibly repeats
+(worst on the shorts and the neckerchief, bad on the boots and the vest),
+the blue under the hair is too stark and does not suit the yellow, and the
+vest's fringe looks like jagged teeth.
+
+- **The patches repeated because they had something to repeat.** Each
+  kind of cloth's patch had, besides its weave, a slow light-and-dark
+  noise of one to three cycles: the "lived-in" part. A patch is three to
+  five centimetres, so that was a grid of blotches. The usual answers are
+  to paint each garment's whole surface once (no room in this atlas at
+  this scale), to break the repeat up in the shader (three lookups a
+  pixel, and not lilToon), or to split the picture in two: the detail
+  that may repeat, and the unevenness that may not. The last is what is
+  here. The patches hold only weave and grain. The unevenness is a
+  256-pixel picture of clouds laid over each panel whole, read through
+  the fraction of the tile coordinates, which had only ever been 0.5, and
+  multiplied in by lilToon's second colour layer through a mask of how
+  much each kind of cloth takes. No shader was changed and the model has
+  no new coordinate set.
+- **The first wear was stains.** At the strength the old blotches had,
+  with marks up to 30 cm, the vest looked rained on. Marks of 3 to 16 cm
+  at about half that strength read as brushed suede. The neckerchief
+  takes almost none.
+- **The boots needed no second layer**: their strip is theirs alone, so
+  their unevenness is painted into it once, wrapped round the boot.
+- **The hair: the blue is dropped, the blonde is lighter, and some tips
+  fade to a faint turquoise**, on a friend's suggestion the owner wanted
+  to try. Isha likes the two tones along the strands, which are the
+  toon shader's light and shadow and stay. The tips are found on the
+  source's mesh as sharp low points (24, of which 14 fade), and the fade
+  is a strip of the atlas. Four candidates were compared in Unity by
+  repainting the atlas's cells, without a model build.
+- **The fringe was a triangle to a strip.** A point, a gap, a point: a
+  row of teeth. A leather fringe is one piece slit, so the strips touch
+  at the hem and the slits open downwards; each strip is a quad that ends
+  square at its own length. And with the skirt on, all but the first few
+  millimetres of the old fringe had been inside the skirt, which nobody
+  had looked at. Swung out straight until its end cleared the skirt, a
+  gather of the skirt still came through it near the hem, which the first
+  lit picture showed and the flat previews had not. So each strip has a
+  bend a third of the way down: out over the skirt's top, then straight
+  down. Over the shorts, where nothing is under it, it hangs the same way
+  a centimetre or two out.
+- `cass` is 62,337 triangles and the shuffle 67,115, with 2,885 to
+  spare: the fringe is 380 more than it was. Nothing is uploaded.
