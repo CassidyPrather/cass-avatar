@@ -183,8 +183,8 @@ is written down once, in `Packages/net.wirenook.cass/Spec/`.
   placeholder; the body base's own proportions now stand in for them.
 
 The model exists at two fidelity levels with the same objects, bones,
-blendshapes and UV tiles: `cass.fbx` (about 60,600 triangles) and
-`cass-lite.fbx` (about 17,300, of which 13,900 are shown at rest), which
+blendshapes and UV tiles: `cass.fbx` (about 60,900 triangles) and
+`cass-lite.fbx` (about 17,000, of which 14,000 are shown at rest), which
 uses the body base's low-polygon mesh and coarser modelled parts. The prefabs hold the full one; a build takes the
 lite meshes instead for Android and iOS, and for any variant that asks.
 
@@ -207,28 +207,41 @@ it at one scale.
 
 The western clothes are cloth in the same way. Each of their colours has a
 patch of the atlas as well as its cell: the colour, lighter and darker as
-its material is. The sweater is knitted, the vest suede, the boots and the
-hat's band leather, the hat felt, the shorts denim and the neckerchief
-woven cotton. Each face is laid on its patch where it lies on the garment
-at rest, so the cloth does not swim when the avatar moves: round the body
-for the sweater, vest and shorts, round each arm for the sleeves (which
-leaves a seam where a sleeve is set in), and flat from the nearest side for
-the rest. The patterns are larger than life, a stitch of the knit 12 mm
-wide: at their real size they shimmered. All are drawn softly but the
-neckerchief's weave, which is bold. A face has to be smaller than its
-patch: the few that are not keep their flat colour, and the lite model's
-hat, most of whose faces are too big, is flat all over. The cyber wardrobe
-is flat.
+its material is. The sweater is knitted, the vest suede, the hat's band
+leather, the hat felt, the shorts denim and the neckerchief woven cotton.
+A garment is laid on its cloth the way it would be cut out. It is divided
+into panels along seams: a body and two set-in sleeves for the sweater, a
+front and a back for the vest, the shorts opened up the inside of the legs.
+Each panel is flattened with as little stretch as it allows, in the shape
+it hangs in when the arms are down, and laid on the patch at its true size
+with the grain upright. So the knit runs evenly over the chest, the
+shoulder and down the sleeve, turns only where a sleeve is set in, and is
+least stretched in the pose the avatar is mostly seen in. A part that will
+not flatten is laid flat from its nearest side instead. The patterns are
+larger than life, a stitch of the knit 12 mm wide: at their real size they
+shimmered. All are drawn softly but the neckerchief's weave, which is
+bold. A face has to be smaller than its patch: the few that are not keep
+their flat colour, and the lite model's hat, most of whose faces are too
+big, is flat all over. The cyber wardrobe is flat.
+
+The western boots have a strip of the atlas to themselves, and are unrolled
+onto it: from the rim to the toe one way, round the boot the other. The
+leather's grain and the stitching are painted there: the piping under the
+rim, a flame and a leaf on each side of the shaft, the seams down the front
+and the back, the heel counter and the wings across the vamp. Each boot is
+one piece of leather with one seam, down the back where a boot has one.
 
 A second texture with the same layout, `Textures/cass-atlas-normal.png`,
-carries the body base's own normal map and the relief of each patch of
-cloth, and is flat elsewhere. The face has
+carries the body base's own normal map, the relief of each patch of
+cloth and of the boots' stitching, and is flat elsewhere. The face has
 none: its source ships no normal map, and its region of the atlas is flat.
 
-Detail that a texture would carry is geometry instead: stitching, seams,
-pockets, belt loops, lacing and trims are thin strips and patches laid a
-couple of millimetres above the surface (`kitbash/detail.py`), at the full
-level only.
+Most detail that a texture could carry is geometry instead: stitching,
+seams, pockets, belt loops, lacing and trims are thin strips and patches
+laid a couple of millimetres above the surface (`kitbash/detail.py`), at
+the full level only. The boots' stitching is the exception. It was 1,092
+triangles of ribbon, more than half of all such detail, and is paint and
+relief now, which the lite model and the mobile builds have too.
 
 Materials are lilToon with no minimum brightness (in a dark world the
 avatar is dark), and lilToon's Clipping Canceller is switched on for the
@@ -236,7 +249,13 @@ project so a face seen from very close is pushed back rather than cut open.
 The avatar's material adds, in `CassMaterials.Look`: an outline coloured
 from the texture under it (darker and a little more saturated, never plain
 black), a faint rim light with a matching rim shade, and a softer, shorter
-shadow than the props use.
+shadow than the props use. Brass is polished: the swatches that
+`cass-palette.toml` lists as `metal` (the vest's badge, the hat's buckle,
+the button of the shorts) are shown through lilToon's own matcap of metal,
+a picture of a lit ball that is looked up by which way a surface faces the
+eye, so a flat colour gets a highlight that moves. The model build writes
+the mask for it, `Textures/cass-atlas-metal.png`. PC only: the mobile
+shader has no such thing.
 
 ## Gestures and face tracking
 
@@ -549,14 +568,15 @@ What it costs, `cass-shuffle` against `cass`, both built for PC:
 | Performance rank | Good | Medium | |
 | Skinned meshes | 2 | 5 | 2 |
 | Material slots | 7 | 11 | 8 |
-| Triangles | 63,500 | 68,681 | 70,000 |
+| Triangles | 61,955 | 66,733 | 70,000 |
 | Bones | 113 | 119 | 150 |
 | Texture memory | 8.3 MB | 8.8 MB | 75 MB |
 | Download (packed here, see below) | 2.91 MB | 3.34 MB | |
 | Synced bits | 86 | 86 | 256 |
 
 As measured on 2026-12-07, with Akane's head and hair and the robot's
-boosters (the texture memory is the earlier figure, not measured again).
+boosters (the texture memory and the download are earlier figures, not
+measured again).
 Nothing else that is ranked moves (phys bones, colliders, contacts,
 animators). Two things make it Medium: three more skinned meshes (the
 cyber garments, the robot's face, and its shell, which since it carries
@@ -564,7 +584,7 @@ booster flames in the hologram's material no longer joins the garments)
 and four more material slots (one on each of the first two and two on the
 shell). Neither can be had for less while the guests are
 meshes of their own, which is why this is a variant and not a part of
-`cass`. The triangles are the tight one: 1,319 are left before Very Poor,
+`cass`. The triangles are the tight one: 3,267 are left before Very Poor,
 and the party tricks it inherits from `cass` are counted in that.
 
 **It makes room at its own expense.** The shuffle is a joke, and nothing
@@ -2120,14 +2140,15 @@ Known gaps:
 - The open vowels show the upper row of teeth as one pale band.
 - Long hair turns rigidly with the head until physics moves it, and has no
   collider to keep it out of the shoulders.
-- The short hair's lower edge goes into the shoulders of the sweater and
-  the vest: it was drawn to touch barer ones. It is left so on purpose,
-  since moved out of the cloth it came apart in shards.
-- The cloth is laid on where each face is at rest. The knit changes
-  direction along a seam where each sleeve is set in, and the grains laid
-  on flat (boots, hat, neckerchief) do not line up from one side of a
-  thing to the next. A few faces too big for their patch are flat: under
-  the hat's brim, and inside the thighs of the shorts.
+- The short hair's lengths are drawn up to rest on the shoulders. Where a
+  lock still meets the sweater or the vest it goes in whole: moved out of
+  the cloth one vertex at a time it came apart in shards.
+- The cloth is laid for arms that hang. With the arms straight out the
+  knit under each arm is drawn out, and it changes direction along the
+  seam where each sleeve is set in. The hat's felt is the most stretched,
+  between 0.81 and 1.39 times.
+- The boots' stitching is painted. It has relief in the light, and none
+  against the sky: the outline of a boot is smooth where ribbons stood.
 - The sweater's collar stands a little, and a twist wrinkles its front.
 - With the hat on, the ears come out of the seam between crown and brim
   with no hole drawn. The poses under the hat were set from renders and

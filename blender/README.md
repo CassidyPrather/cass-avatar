@@ -11,8 +11,8 @@ It is built at two fidelity levels from the same generator, on one skeleton:
 
 | Level | File | Export | Body mesh | Triangles |
 | --- | --- | --- | --- | --- |
-| `full` | `cass.blend` | `cass.fbx` | SiroinoSotai PC (16.7k) | about 60,600, of which 9,300 are on tiles hidden at rest |
-| `lite` | `cass-lite.blend` | `cass-lite.fbx` | SiroinoSotai Mobile (3.5k) | about 13,900 shown at rest and 3,400 hidden |
+| `full` | `cass.blend` | `cass.fbx` | SiroinoSotai PC (16.7k) | about 60,900, of which 9,400 are on tiles hidden at rest |
+| `lite` | `cass-lite.blend` | `cass-lite.fbx` | SiroinoSotai Mobile (3.5k) | about 14,000 shown at rest and 3,000 hidden |
 
 Both have the same objects, bones, shape keys and UV tiles, which is what
 lets Unity exchange one for the other at build time. The garments cut from
@@ -75,7 +75,7 @@ wardrobes; `Hair` differs by where its long lengths hang clear of the top.
 | `kitbash/face.py` | The head: its parts told apart, set on the body's head joint, re-keyed to the spec's shape key names. |
 | `kitbash/decals.py` | Blush strokes, tears and the scribbled eyes, as geometry on the face. |
 | `kitbash/atlas.py` | The texture, `Textures/cass-atlas.png` (the painted face, the palette and a patch of gingham), and its normal map. |
-| `kitbash/cloth.py` | What the western clothes are made of: a patch of each material in the atlas and its normal map, and the coordinates that lay each face on its patch. |
+| `kitbash/cloth.py` | What the western clothes are made of: a patch of each material in the atlas and its normal map, and how each garment is cut into panels, flattened and laid on its patch. The boots' own strip of the atlas, with their painted stitching. |
 | `kitbash/rig.py` | The armature: the body base's skeleton under the spec's names, plus added bones. |
 | `kitbash/shell.py`, `garments.py` | Sweater, shorts and vest cut from the body's own mesh; boots lofted around the leg; the skirt lofted round the hips, with its dark lining and the bones it hangs on; the neckerchief. |
 | `kitbash/detail.py` | Stitching, seams, pockets and trims laid onto finished parts as geometry. |
@@ -170,9 +170,11 @@ What the build changes about them:
 - **Head.** Akane was made on this body base at 1.1 times its size, so the
   head is scaled by 1 / 1.1 (`HEAD_SCALE`) and set joint on joint: it is
   the size and in the place its author drew it for this neck. It has no
-  neck of its own, only an opening under the jaw, and the top of the
-  body's neck is led straight up into that (`body.lead_neck`) after the
-  garments are cut. The parts of the mesh are told apart by which of the
+  neck of its own, only an opening under the jaw, and the body's own neck
+  goes up through that and is cut off inside the head (`body.trim_neck`).
+  The neck is not reshaped to meet the head: it is the one the head was
+  drawn for. The build stops if the opening's edge is not inside the
+  neck's surface all the way round (`body.neck_cover`). The parts of the mesh are told apart by which of the
   source's shape keys move them (`PIECES` in `face.py`). The human ears,
   the blush and pallor cards and the joke eyes nothing here uses are
   deleted; the cap of scalp goes to the hair. The source's red eyes are
@@ -329,12 +331,21 @@ Every mesh has exactly two UV layers, in this order.
    UVs, and the body its own, moved into its skin-coloured region. The
    skirt's cloth is the one painted pattern: each of its faces is laid on
    the atlas's patch of gingham by `atlas.gingham_uv`, at one scale, moved a
-   whole number of checks so that it fits the patch. A face of a garment
-   in `cloth.WORN` is laid on its swatch's patch of cloth the same way
-   (`cloth.patch_uv`), unless it is too big for the patch, when it keeps
-   the swatch; a garment with more than a tenth of its faces too big keeps
-   its swatches throughout, as the lite model's hat does. Swatch UVs are in `Textures/cass-atlas.json`. To add a colour,
-   append a swatch to `cass-palette.toml`, re-bake with
+   whole number of checks so that it fits the patch. A garment
+   in `cloth.WORN` is laid on its swatches' patches of cloth by
+   `cloth.wear`: cut into panels along the seams its pattern names
+   (`cloth.PATTERNS`), flattened as it hangs with the arms let down, each
+   panel set to its true size with its grain upright, and each face then
+   moved a whole number of repeats onto the patch (`cloth.patch_uv`). A
+   face too big for the patch keeps the swatch; a garment with more than a
+   tenth of its faces too big keeps its swatches throughout, as the lite
+   model's hat does. The western boots are laid on a strip of their own
+   (`cloth.boot_uv`): metres along the boot from the rim, and parts of a
+   turn round it from the back. Their stitching is `cloth.BOOT_STITCHING`,
+   lines in those two measures; build with `CASS_BOOT_GRID=1` set to have
+   a ruled grid painted on the strip, which shows on the boot where any
+   place on the strip is. Swatch UVs are in `Textures/cass-atlas.json`. To add a colour,
+   append a swatch to `cass-palette.toml` (and name it in `metal` there if it is polished metal), re-bake with
    `python modules/wirenook-assets/tools/palette.py Packages/net.wirenook.cass/Textures/cass-palette.toml`
    and rebuild; the build bakes the palette into the atlas and reassigns
    every swatch UV. The `skin` swatch is not the palette's: it is the
@@ -348,9 +359,9 @@ checked):
 
 | Faces | Tile |
 | --- | --- |
-| Head, neck, collarbones and shoulder tops (`Chest_01`, `Shoulder`), wrists, hands, the short hair's scalp, fringe, crown, tuft and the locks beside the face, ears, tail, blush and tear marks | `always` |
+| Head, neck and collarbones (`Chest_01`), wrists, hands, the short hair's scalp, fringe, crown, tuft and the locks beside the face, ears, tail, blush and tear marks | `always` |
 | Skin of the chest and waist (segments `Chest_02`, `Spine`) | `body.torso` |
-| Skin from the upper arms to the forearms (`UpperArm` to `LowerArm`) | `body.arms` |
+| Skin from the caps of the shoulders to the forearms (`Shoulder`, `UpperArm` to `LowerArm`) | `body.arms` |
 | Skin of the pelvis (`Hips`) | `body.hips` |
 | Skin from the top of the thigh to mid-calf (`UpperLeg_01` to `LowerLeg_01`) | `body.legs` |
 | Skin from mid-calf down (`LowerLeg_02`, `Foot`, `Toe`) | `body.feet` |

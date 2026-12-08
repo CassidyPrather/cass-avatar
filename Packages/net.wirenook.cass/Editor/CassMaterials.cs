@@ -28,6 +28,15 @@ namespace Wirenook.Cass.Editor
         /// <summary>White where the atlas glows: the palette's glowing swatches, which only some wardrobes wear.</summary>
         public const string EmissionPath = CassSpec.Package + "/Textures/cass-atlas-emission.png";
 
+        /// <summary>
+        /// White where the atlas is polished metal: the palette's swatches
+        /// listed as metal (the badge, the buckle, the button).
+        /// </summary>
+        public const string MetalPath = CassSpec.Package + "/Textures/cass-atlas-metal.png";
+
+        /// <summary>lilToon's own picture of polished metal, which the metal parts are shown through.</summary>
+        public const string MatCapPath = "Packages/jp.lilxyzw.liltoon/Texture/matcap_metal_realistic.png";
+
         /// <summary>The toon shader with an outline pass.</summary>
         private const string OutlineShader = ToonMaterial.OutlineShaderName;
 
@@ -60,6 +69,32 @@ namespace Wirenook.Cass.Editor
                 material.SetTexture("_BumpMap", normal);
                 // Each source's own strength is baked into the map (the face's is halved there).
                 material.SetFloat("_BumpScale", 1f);
+            }
+
+            // Metal: a matcap, which is a picture of a lit ball looked up by which
+            // way the surface faces the eye, so a flat brass colour gets a
+            // highlight that moves as the wearer does. Multiplied into the
+            // swatch's own colour, as lilToon's metal preset has it, and only
+            // where the mask is white. Without either picture, nothing is metal.
+            var metal = AssetDatabase.LoadAssetAtPath<Texture2D>(MetalPath);
+            var matcap = AssetDatabase.LoadAssetAtPath<Texture2D>(MatCapPath);
+            var polished = metal != null && matcap != null && material.HasProperty("_UseMatCap");
+            if (material.HasProperty("_UseMatCap")) material.SetFloat("_UseMatCap", polished ? 1f : 0f);
+            if (polished)
+            {
+                material.SetTexture("_MatCapTex", matcap);
+                material.SetTexture("_MatCapBlendMask", metal);
+                // The picture is dark, a tenth as bright as white on average, and is multiplied in:
+                // at the preset's 1.5 brass came out olive. At this much, a surface facing the eye
+                // is a little darker than its swatch and the glints are well over it.
+                material.SetColor("_MatCapColor", new Color(4.5f, 4.5f, 4.5f, 1f));
+                material.SetFloat("_MatCapBlend", 1f);
+                material.SetFloat("_MatCapBlendMode", 3f);
+                material.SetFloat("_MatCapEnableLighting", 1f);
+                material.SetFloat("_MatCapMainStrength", 0f);
+                material.SetFloat("_MatCapZRotCancel", 1f);
+                material.SetFloat("_MatCapPerspective", 1f);
+                material.SetFloat("_MatCapVRParallaxStrength", 1f);
             }
 
             // Softer and shorter shadow than the props': a face wants its

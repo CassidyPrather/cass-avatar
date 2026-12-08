@@ -21,6 +21,9 @@ ATLAS_NORMAL_PNG = PACKAGE / "Textures" / "cass-atlas-normal.png"
 # White where the atlas glows: the palette's own emission mask, laid out as the atlas is.
 PALETTE_EMISSION_PNG = PACKAGE / "Textures" / "cass-palette-emission.png"
 ATLAS_EMISSION_PNG = PACKAGE / "Textures" / "cass-atlas-emission.png"
+# White where the atlas is polished metal: the swatches the palette's description lists as `metal`.
+PALETTE_TOML = PACKAGE / "Textures" / "cass-palette.toml"
+ATLAS_METAL_PNG = PACKAGE / "Textures" / "cass-atlas-metal.png"
 BLEND_PATH = REPO / "blender" / "cass.blend"
 SOURCES_DIR = REPO / "blender" / "sources"
 FBX_PATH = PACKAGE / "BlenderExports" / "cass.fbx"

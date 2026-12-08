@@ -2749,7 +2749,7 @@ MonoBehaviour:
     overflowList: []
   cachedExecutionGroupIndex: -1
   latestValidExecutionGroupIndex: -1
-  RotationAtRest: {x: 0, y: 0, z: -0}
+  RotationAtRest: {x: -0, y: 0, z: -0}
   RotationOffset: {x: 0.00015698334, y: 0.00014768304, z: 0.91714585}
   AffectsRotationX: 0
   AffectsRotationY: 1
@@ -3373,7 +3373,7 @@ MonoBehaviour:
     overflowList: []
   cachedExecutionGroupIndex: -1
   latestValidExecutionGroupIndex: -1
-  RotationAtRest: {x: 0.00010462346, y: -0, z: 0}
+  RotationAtRest: {x: 0.000104623454, y: -0, z: 0}
   RotationOffset: {x: 1.9966013, y: -1.9966125, z: 0.4657186}
   AffectsRotationX: 0
   AffectsRotationY: 1
@@ -3520,8 +3520,8 @@ MonoBehaviour:
     overflowList: []
   cachedExecutionGroupIndex: -1
   latestValidExecutionGroupIndex: -1
-  RotationAtRest: {x: -0.00015212233, y: 0.00014089722, z: 0}
-  RotationOffset: {x: 0.00020938304, y: -0.00022136477, z: -0.9171448}
+  RotationAtRest: {x: -0.00015212235, y: 0.00014089725, z: 0}
+  RotationOffset: {x: 0.00020938303, y: -0.00022136474, z: -0.9171448}
   AffectsRotationX: 0
   AffectsRotationY: 1
   AffectsRotationZ: 0

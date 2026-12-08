@@ -7,6 +7,10 @@
 # longer used now that the face is painted.
 columns = 8
 cell = 16
+# The swatches that are polished metal. The palette tool does not read this; the model build
+# does, and writes cass-atlas-metal.png, white on these cells, which the avatar's material
+# takes as the mask of its metal matcap.
+metal = ["brass"]
 
 # Skin, face.
 [[row]]
@@ -46,7 +50,7 @@ swatches = [
 [[row]]
 swatches = [
   ["sweater-stripe", "#5f8fd0"], ["void", "#0c0a10"], ["vest", "#7d5233"], ["vest-shade", "#5e3b24"],
-  ["bandana", "#c9483f"], ["bandana-shade", "#9a2f2f"],
+  ["bandana", "#c9483f"], ["bandana-shade", "#9a2f2f"], ["brass", "#d4aa55"],
 ]
 
 # The cyber wardrobe (blender/scripts/kitbash/cyber.py): wirenook.net's night colours for the

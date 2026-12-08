@@ -163,7 +163,7 @@ def build_hat(ctx):
 
     if detail >= 1.0:
         # A buckle on the band, front left: a brass frame with the band showing through it.
-        for scale, swatch, proud in ((1.0, "boot-stitch", 0.004), (0.55, "hat-band", 0.006)):
+        for scale, swatch, proud in ((1.0, "brass", 0.004), (0.55, "hat-band", 0.006)):
             corners = []
             for dx, dz in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
                 angle = math.radians(38.0) + dx * scale * 0.16

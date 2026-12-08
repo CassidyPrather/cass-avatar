@@ -54,21 +54,12 @@ HEAD_SCALE = 1.0 / 1.1
 # measured to the top of that skull, and the Head bone ends there.
 WORN_SCALE = 1.15
 CROWN_RISE = 0.20077
-# The neck is shaped twice. First as the clothes are cut round it: NECK_GIRTH times as thick as
-# the body base's own between the shoulders and the head, and drawn towards NECK_SEAM (from
-# the body's head joint, in the body base's own units) at NECK_SEAM_RADIUS, which is where the
-# neck of the head this avatar had before met it. The collars keep their fit by that. Then,
-# when the clothes are made, the top of the neck is led to where this head wants it: from
-# NECK_LEAD_FROM (height from the head joint) it turns to a straight tube of NECK_ENTRY_RADIUS
-# about the head joint, reached at NECK_ENTRY, which goes up through the opening in the
-# underside of the head.
-NECK_GIRTH = 1.30
-NECK_SEAM = (0.0, -0.0524575, 0.0066286)
-NECK_SEAM_RADIUS = 0.0428
-NECK_OVERLAP = 0.030
-NECK_LEAD_FROM = -0.050
-NECK_ENTRY = -0.022
-NECK_ENTRY_RADIUS = 0.0240
+# The neck is the body base's own, which this head was drawn for: it goes up through the
+# opening in the underside of the head, and is cut off NECK_TOP above the head joint (in the
+# body base's own units), inside the head. The opening's edge has to be at least NECK_COVER
+# inside the neck's surface, or there is a way to look into the head beside the neck.
+NECK_TOP = 0.020
+NECK_COVER = 0.0008
 # The middle of the face in the source texture's UV space: the cheeks, the nose and the brow. The
 # body takes its colour from there, and not from the shaded edges of the face or under the chin.
 SKIN_PATCH = (0.38, 0.66, 0.62, 0.88)
@@ -144,15 +135,12 @@ def assemble(level, collection):
     head_joint = rig.head_of(armature, "Head")
     eyes, scalp, head_place, worn_place = face.prepare(head, head_rig, head_joint, HEAD_SCALE, WORN_SCALE, CROWN_RISE)
     mesh = head.data
-    seam = np.array(head_joint) + NECK_SEAM
-    body.fit_neck(skin, seam, NECK_SEAM_RADIUS, NECK_OVERLAP, NECK_GIRTH)
-    # The opening under the head has to end up inside the neck (lead_neck, once the clothes are
-    # made), or there is a way to look into the head beside it.
-    hole = common.coords(mesh)[face.neck_hole(head)] - np.array(head_joint)
-    reach = np.linalg.norm(hole[:, :2], axis=1).max()
-    print(f"build_cass: the head's neck opening reaches {reach:.4f} from the head joint's axis, "
-          f"{hole[:, 2].min():+.4f} to {hole[:, 2].max():+.4f} above it")
-    if reach > NECK_ENTRY_RADIUS - 0.002 or hole[:, 2].min() < NECK_ENTRY:
+    body.trim_neck(skin, head_joint.z + NECK_TOP)
+    hole = common.coords(mesh)[face.neck_hole(head)]
+    cover = body.neck_cover(skin, head_joint[:2], hole)
+    print(f"build_cass: the head's neck opening is {(hole[:, 2].min() - head_joint.z) * 1000:+.1f} to "
+          f"{(hole[:, 2].max() - head_joint.z) * 1000:+.1f} mm above the head joint, and at least {cover * 1000:.1f} mm inside the neck")
+    if cover < NECK_COVER:
         raise SystemExit("build_cass: the opening under the head is not covered by the neck")
 
     # The body's flat skin colour is the face texture's own skin tone.
@@ -167,6 +155,7 @@ def assemble(level, collection):
 
     atlas.build_normal(BODY_NORMALS, cass_spec.ATLAS_NORMAL_PNG)
     atlas.build_emission(cass_spec.PALETTE_EMISSION_PNG, cass_spec.ATLAS_EMISSION_PNG)
+    atlas.build_metal(cass_spec.PALETTE_TOML, cass_spec.PALETTE_JSON, cass_spec.ATLAS_METAL_PNG)
 
     blendshapes = cass_spec.load_blendshapes()
     missing = face.rebuild_shape_keys(head, blendshapes["all"], blend_width=0.006 * HEAD_SCALE, scale=HEAD_SCALE)
@@ -239,7 +228,7 @@ def assemble(level, collection):
     print(f"build_cass: head x{HEAD_SCALE:.4f}, figure x{scale:.4f}, soles lifted {lift} m")
 
     return {"level": level, "collection": collection, "armature": armature, "material": material, "palette": palette,
-            "tiles": tiles, "skin": skin, "head": head, "scale": scale, "lift": lift, "neck_seam": place @ Vector(seam),
+            "tiles": tiles, "skin": skin, "head": head, "scale": scale, "lift": lift,
             # For the hair: the cap of scalp cut from the face, where the source's hair goes, and
             # the skull that head-wear is modelled round.
             "scalp": scalp, "hair_place": place @ head_place, "worn_place": place @ worn_place}
@@ -258,10 +247,6 @@ def build_scene(level, wardrobe):
         build(context)
     # The clothes that are a kind of cloth wear its patch of the atlas in place of their swatch.
     cloth.wear([obj for obj in collection.objects if obj.type == "MESH"], context["palette"], context["armature"])
-    scale = context["scale"]
-    joint = np.array(rig.head_of(context["armature"], "Head"))
-    body.lead_neck(context["skin"], np.array(context["neck_seam"]), joint, joint[2] + NECK_LEAD_FROM * scale,
-                   joint[2] + NECK_ENTRY * scale, NECK_ENTRY_RADIUS * scale)
     scene[cass_spec.LEVEL_PROP] = level
     scene[cass_spec.WARDROBE_PROP] = wardrobe
     return scene

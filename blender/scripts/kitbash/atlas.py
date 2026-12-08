@@ -30,6 +30,7 @@ own skin tone, so the flat-coloured body and the painted head match.
 """
 
 import json
+import tomllib
 
 import bpy
 import numpy as np
@@ -281,6 +282,34 @@ def build_emission(palette_emission_png, out_png):
     whole[..., 3] = 1.0
     whole[:mask.shape[0], :mask.shape[1], :3] = mask
     image = bpy.data.images.new("cass-atlas-emission-bake", size, size, alpha=False)
+    image.pixels.foreach_set(whole.ravel())
+    image.filepath_raw = str(out_png)
+    image.file_format = "PNG"
+    image.save()
+    bpy.data.images.remove(image)
+
+
+def build_metal(palette_toml, palette_json, out_png):
+    """Writes the atlas's metal mask: white on the swatches the palette's description lists as `metal`, black everywhere else.
+
+    Laid out as the emission mask is, and as small: only swatches are metal.
+    The avatar's material shows a matcap of polished metal through it.
+    """
+    with open(palette_toml, "rb") as handle:
+        metal = tomllib.load(handle).get("metal", [])
+    spec = json.loads(open(palette_json, encoding="utf-8").read())
+    width, height = spec["size"]
+    cell = spec["cell"]
+    size = width * int(PALETTE_SHRINK)
+    whole = np.zeros((size, size, 4), dtype=np.float32)
+    whole[..., 3] = 1.0
+    for name in metal:
+        if name not in spec["swatches"]:
+            raise RuntimeError(f"atlas: the palette lists {name} as metal and has no such swatch")
+        u, v = spec["swatches"][name]["uv"]
+        x, y = int(u * width) // cell * cell, int(v * height) // cell * cell
+        whole[y:y + cell, x:x + cell, :3] = 1.0
+    image = bpy.data.images.new("cass-atlas-metal-bake", size, size, alpha=False)
     image.pixels.foreach_set(whole.ravel())
     image.filepath_raw = str(out_png)
     image.file_format = "PNG"

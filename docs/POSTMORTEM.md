@@ -1386,3 +1386,82 @@ sent a list. All of it is in renders only; nothing is uploaded.
   the sweater's ribs are 386. The owner's bar was "more than a couple
   thousand", so it stays geometry.
 - `cass` is 63,500 triangles and the shuffle 68,681, with 1,319 to spare.
+
+### 2026-12-07: a closer look at home
+
+The owner looked at the pictures at home on a bigger screen, and at the
+body base's shop page.
+
+- **The neck was a defect of long standing.** Thick at the collar, thin
+  under the chin. The body base's neck had been thickened 1.3 times and
+  its top drawn forward and squeezed to meet the neck stub of an earlier
+  head (`fit_neck`, `lead_neck`). Akane's head has no stub and was drawn
+  on this very body base, so all of that work was bending the right neck
+  into the wrong one, and what reached the chin was a flat strap set
+  back from it. The fix was to delete code: the neck goes up through the
+  head's opening untouched and is cut off inside it. The sweater's collar
+  closed up by itself, since it is cut from the neck. The owner found it
+  by comparing with the author's own renders, which is the check to make
+  first next time something borrowed looks wrong.
+- **Deleting what is above a height is not cutting at that height.** The
+  first `trim_neck` removed every neck vertex above the cut. On the
+  coarse body the neck is three rings of faces, so that took the neck out
+  from under the head. The full model passed, and the build of the lite
+  one stopped on the new check that the opening is covered
+  (`body.neck_cover`). The neck is cut through its faces now.
+- **The shoulders came through the sleeves in the back view.** The caps
+  of the shoulders were skin that is always shown, and a sleeve lies
+  8 mm off them. They are hidden with the arms now. No picture at rest
+  showed it: it needed an arm hanging down, in Unity's lighting.
+- **Cloth stretched over the shoulders because of how it was laid on, and
+  in what pose.** Each face had been projected onto a cylinder round the
+  body or the arm at rest, arms out. That stretches wherever the surface
+  turns away from the cylinder, which is the shoulder, and the pose
+  nobody stands in was the one with no stretch. Garments are now cut into
+  panels along seams and flattened by Blender's own unwrap (minimum
+  stretch), in the shape they hang in with the arms 60 degrees down, then
+  set to true size with the grain upright. The panels are found, not
+  drawn: seams are the cheapest paths along edges near where a pattern
+  says a seam is.
+- **Unwrapping in background mode silently skipped faces.** Up to a
+  quarter of a hat came back with no coordinates. Deselecting the faces
+  not wanted deselects the vertices they share with wanted ones, and the
+  flush that follows drops those. Deselect everything, then select.
+- **The boots' seams were the same fault, and the answer was a layout of
+  their own.** A boot is a loft, so it has exact coordinates already:
+  how far along from the rim, and how far round. Laid on a strip of the
+  atlas by those, it is one piece of leather with one seam down the back.
+  The free space for the strip was found by marking every face of all
+  four models on the atlas and looking for what was left.
+- **With coordinates like that, stitching can be drawn.** The owner was
+  "sold enough to at least try" a texture in place of the boots'
+  modelled stitching (1,092 triangles). The ribbons' places were read
+  off the model before the ribbons were removed, as points on the strip,
+  and are drawn there in colour and relief. They are drawn from
+  constants only, since all four builds write the one atlas. The lite
+  model and the mobile builds get stitched boots for nothing.
+- **The vest was paper at its edges.** Its armholes, fronts and neck are
+  open edges of one sheet standing 7 mm off the sweater. Each is turned
+  in 3 mm into the sweater now, a ring of faces in the shade colour,
+  which reads as the thickness of the suede.
+- **A line where two things meet should bend one way.** The owner's
+  words: a seam "in which the line only curves in one direction instead
+  of back and forth". The back of the vest's armhole was the worst: an
+  oval tunnel in from the side, stopped by an upright plane where it met
+  no wall, so a straight edge with a corner at each end and a flap of
+  shoulder over it. One cone, opening outwards from a point inside the
+  chest, cuts an edge that is convex from every side.
+- **The short hair ends on the shoulders again.** It is worn 1.15 times
+  the size it was drawn, so its ends were three or four centimetres
+  inside the shoulders. Everything below the cheeks is drawn up to 0.85
+  of its height. Every lock moves alike, which is what the attempts to
+  clear the clothes vertex by vertex did not do.
+- **Brass shines.** The badge, the hat's buckle and the button of the
+  shorts shared the thread's colour. They have a swatch of their own,
+  the palette says which swatches are metal, the build writes a mask,
+  and the material shows lilToon's metal matcap through it. At the
+  strength lilToon's own metal preset uses, brass came out olive: the
+  picture is a tenth as bright as white on average and is multiplied in.
+  It is three times that strength here.
+- `cass` is 61,955 triangles and the shuffle 66,733, with 3,267 to
+  spare. Nothing is uploaded.

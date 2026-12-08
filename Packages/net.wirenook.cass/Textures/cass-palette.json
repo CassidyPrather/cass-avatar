@@ -325,6 +325,14 @@
       ],
       "emissive": false
     },
+    "brass": {
+      "color": "#d4aa55",
+      "uv": [
+        0.8125,
+        0.3125
+      ],
+      "emissive": false
+    },
     "cyber-night": {
       "color": "#13153f",
       "uv": [

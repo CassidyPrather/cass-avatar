@@ -82,7 +82,7 @@ def build_shorts(ctx):
     bones that both wardrobes share.
     """
     return garments.build_shorts(ctx, swatches={"denim": NIGHT, "denim-shade": DEEP, "denim-stitch": MAGENTA,
-                                                "denim-seam": INDIGO, "boot-stitch": CYAN})
+                                                "denim-seam": INDIGO, "boot-stitch": CYAN, "brass": CYAN})
 
 
 # --- jacket ------------------------------------------------------------------

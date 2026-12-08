@@ -26,7 +26,7 @@ from mathutils.bvhtree import BVHTree
 
 import cass_spec
 
-from . import atlas, common, rig, sweep
+from . import atlas, cloth, common, rig, sweep
 from .common import smoothstep
 from .detail import Applique, Surface
 from .shell import Shell, around_axis, ring_scaled, ring_to_radius
@@ -403,7 +403,7 @@ def build_shorts(ctx, swatches=None):
         line([(7.0, band_low - 0.004), (7.5, band_low - 0.045), (6.5, band_low - 0.075), (3.0, band_low - 0.092), (0.5, band_low - 0.098)])
         line([(0.0, z) for z in np.linspace(band_low - 0.004, band_low - 0.100, 6)], width=0.003)
         button = [surface.around(axis, 3.0 * math.cos(k * math.pi / 3), band_low + 0.018 + 0.008 * math.sin(k * math.pi / 3)) for k in range(6)]
-        applique.patch(button, cloth("boot-stitch"), lift=0.004)
+        applique.patch(button, cloth("brass"), lift=0.004)
         # Belt loops stand over the waistband.
         for at in (-152.0, -90.0, -28.0, 28.0, 90.0, 152.0, 180.0):
             loop = [surface.around(axis, at + da, z) for da, z in ((-2.6, band_low - 0.004), (2.6, band_low - 0.004), (2.6, band_top + 0.002), (-2.6, band_top + 0.002))]
@@ -708,11 +708,13 @@ VEST_STRAP_EASE = 0.006           # how much more room than that there is over t
 VEST_GAP = 0.034                  # half the width of the open front
 VEST_NECK = 0.078                 # half the width of the front opening where it reaches the shoulders
 VEST_NECK_OUT = 0.010             # how far outside the sweater's neckline the vest's neck edge lies
+VEST_TUCK = 0.003                 # how far into the sweater the vest's open edges are turned
 VEST_DROP = 0.034                 # how far below the waist the vest's hem hangs
 VEST_FRINGE = 0.046               # the length of the fringe on the hem
-# The armhole, seen from the side: half its depth front to back, half its height, how far its
-# centre lies below the shoulder joint, and how far inboard of the joint the vest is cut away.
-VEST_ARMHOLE = (0.068, 0.078, 0.035, 0.035)
+# The armhole is cut by a cone that opens outwards along the arm. Seen from the side, where it
+# passes the shoulder joint: half its depth front to back, half its height, and how far its
+# centre lies below the joint. Then how far inboard of the joint its point is, inside the chest.
+VEST_ARMHOLE = (0.060, 0.078, 0.035, 0.073)
 BANDANA_ROLL = 0.014              # the radius of the neckerchief where it is rolled round the neck
 # Where the roll's middle is from the sweater's neckline: out from it, and up. It sits on the
 # vest's neck edge as much as on the sweater's, so that neither shows as a ring of its own.
@@ -753,16 +755,16 @@ def _badge(applique, surface, axis, azimuth, z, size):
 
     fan(lay([(0.0, 0.0)] + circle(BADGE_ORBIT, 20), 0.0030), "hat-band")
     rim = [surface.around(axis, azimuth + math.degrees(x * size / 0.14), z + y * size) for x, y in circle(BADGE_ORBIT, 20)]
-    applique.ribbon(rim, 0.11 * size, "boot-stitch", closed=True, lift=0.0040)
+    applique.ribbon(rim, 0.11 * size, "brass", closed=True, lift=0.0040)
     star = []
     for k in range(8):
         radius = 1.0 if k % 2 == 0 else BADGE_STAR_WAIST
         u, v = radius * math.cos(math.pi * k / 4.0), radius * math.sin(math.pi * k / 4.0)
         star.append((BADGE_STAR[0][0] * u + BADGE_STAR[1][0] * v, BADGE_STAR[0][1] * u + BADGE_STAR[1][1] * v))
-    fan(lay([(0.0, 0.0)] + star, 0.0055), "boot-stitch")
+    fan(lay([(0.0, 0.0)] + star, 0.0055), "brass")
     bearing, radius = BADGE_PLANET
     planet = (BADGE_ORBIT * math.cos(math.radians(bearing)), BADGE_ORBIT * math.sin(math.radians(bearing)))
-    fan(lay([planet] + circle(radius, 8, planet), 0.0055), "boot-stitch")
+    fan(lay([planet] + circle(radius, 8, planet), 0.0055), "brass")
 
 
 def _build_bandana(ctx, under):
@@ -936,24 +938,30 @@ def build_vest(ctx, cut=None):
 
     # The armholes again: cut where the body's segment ends, they hug the armpit, and a sleeve
     # bunches there as soon as the arm comes down. A vest's armhole is deeper than the arm it
-    # goes round, so each is scooped out to an oval that reaches well below the armpit.
+    # goes round. Each is cut by one cone, which opens outwards along the arm from a point inside
+    # the chest. A cone is convex, so the edge it leaves bends one way all the way round: over
+    # the shoulder, down the back and round under the arm in a single curve, from any side.
+    # (It was an oval tunnel straight in from the side, stopped by an upright plane. The arm is
+    # set at the back of the chest, where the tunnel met no wall to end on, so the back of each
+    # armhole was that plane's straight line with a corner at each end, and a flap of the
+    # shoulder left standing over it.)
     for sign in (1.0, -1.0):
-        centre_y, centre_z = shoulder[1], shoulder[2] - VEST_ARMHOLE[2]
-        inner = shoulder[0] - VEST_ARMHOLE[3]
+        apex = np.array((sign * (shoulder[0] - VEST_ARMHOLE[3]), shoulder[1], shoulder[2] - VEST_ARMHOLE[2]))
+        # The cone as the planes that touch it: every one passes through its point. Each splits
+        # the faces it crosses, which the coarse level cannot afford many of.
+        normals = np.array([(-sign / VEST_ARMHOLE[3], np.cos(turn) / VEST_ARMHOLE[0], np.sin(turn) / VEST_ARMHOLE[1])
+                            for turn in np.linspace(0.0, 2.0 * np.pi, 16 if full else 8, endpoint=False)])
 
-        def near(c, sign=sign):
-            return c[0] * sign > inner - 0.03 and abs(c[2] - centre_z) < VEST_ARMHOLE[1] + 0.03
+        def near(c, sign=sign, apex=apex):
+            """Inside a wider cone: only the faces round the opening are split."""
+            along = (c[0] - apex[0]) * sign / VEST_ARMHOLE[3]
+            return along > 0.0 and (((c[1] - apex[1]) / VEST_ARMHOLE[0]) ** 2 + ((c[2] - apex[2]) / VEST_ARMHOLE[1]) ** 2
+                                    < (1.25 * along + 0.2) ** 2)
 
-        def scooped(c, sign=sign):
-            return (c[0] * sign > inner
-                    and ((c[1] - centre_y) / VEST_ARMHOLE[0]) ** 2 + ((c[2] - centre_z) / VEST_ARMHOLE[1]) ** 2 < 1.0)
+        def scooped(c, apex=apex, normals=normals):
+            return bool(((c - apex) @ normals.T < 0.0).all())
 
-        planes = [((sign * inner, 0.0, 0.0), (sign, 0.0, 0.0))]
-        # Every plane splits the faces it crosses, which the coarse level cannot afford many of.
-        for turn in np.linspace(0.0, 2.0 * np.pi, 16 if full else 8, endpoint=False):
-            planes.append(((0.0, centre_y + VEST_ARMHOLE[0] * np.cos(turn), centre_z + VEST_ARMHOLE[1] * np.sin(turn)),
-                           (0.0, np.cos(turn) / VEST_ARMHOLE[0], np.sin(turn) / VEST_ARMHOLE[1])))
-        shell.cut_out(planes, where=near, inside=scooped)
+        shell.cut_out([(tuple(apex), tuple(normal)) for normal in normals], where=near, inside=scooped)
         rim = shell.loop_where(lambda c, sign=sign: c[0] * sign > 0.06 and c[2] > armpit - 0.09)
         shell.smooth_loop(rim, 4)
         # The cuts leave many-sided faces along the rim, and easing the rim can fold one over
@@ -1022,6 +1030,20 @@ def build_vest(ctx, cut=None):
 
     # The hem hangs a little below the waist, following the sweater's tube, and ends in fringe.
     edge = [v for v in shell.bm.verts if v.is_boundary and abs(v.co.z - waist) < 1e-4]
+    # The other open edges (the armholes, the fronts, the neck) are turned in to the sweater and
+    # a little way into it. The vest is a sheet with no thickness, standing off the sweater: seen
+    # along its surface an edge was a line in the air with a gap behind it. Turned in, the edge
+    # has a side, and the vest ends on the sweater.
+    def tucked(co):
+        out = np.empty_like(co)
+        for index, point in enumerate(co):
+            location, normal, _index, _distance = plain.find_nearest(Vector(point))
+            out[index] = np.array(location) - np.array(normal) * VEST_TUCK
+        return out
+
+    if full:
+        for loop in shell.open_loops():
+            shell.band([v for v in loop if v.co.z > waist + 0.002], [(tucked, look.shade)])
     # Wide enough to hang outside the top of the skirt as well, when that is worn.
     def hang(drop, less=0.0):
         """A ring of the hem `drop` below the vest's edge: the sweater's own oval there, and room."""
@@ -1165,12 +1187,6 @@ def _outline(hull, count):
 def _rim(azimuth, top=BOOT_TOP, dip=BOOT_DIP):
     """Height of the shaft's rim by bearing (degrees, 0 at the front): high at the sides, a dip front and back."""
     return top - dip * abs(math.cos(math.radians(azimuth))) ** 2.4
-
-
-# The stitched pattern on each side of the shaft, as (bearing, height) on a unit square, one
-# half; the other half mirrors it. A flame with a waved edge, and a leaf inside it.
-BOOT_FLAME = ((0.0, 1.0), (0.16, 0.84), (0.46, 0.74), (0.40, 0.60), (0.80, 0.44), (0.62, 0.28), (0.30, 0.13), (0.0, 0.0))
-BOOT_LEAF = ((0.0, 0.80), (0.20, 0.60), (0.24, 0.44), (0.14, 0.30), (0.0, 0.20))
 
 
 def _legs_into_boots(skin, tiles, line):
@@ -1359,6 +1375,10 @@ def build_boots(ctx, cut=None):
     # The legs end under the floor by more than a face of the skin is tall, so no tooth of their edge shows above it.
     _legs_into_boots(skin, ctx["tiles"], floor_height - (0.03 if full else 0.05))
     part = common.Part("Outfit_Boots", "outfit.default.shoes")
+    # Where each ring is along the boot, from the rim.
+    along = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))])
+    reach = along[-1] + float(np.linalg.norm(tip - points[-1]))
+    laid = {}
     for sign in (1.0, -1.0):
         mirror = np.array((sign, 1.0, 1.0))
         ring_ids = [part.verts(ring * mirror) for ring in shape]
@@ -1384,7 +1404,21 @@ def build_boots(ctx, cut=None):
             r -= first
             return upper((shape[r][i], shape[r][(i + 1) % around], shape[r + 1][i], shape[r + 1][(i + 1) % around]))
 
+        base = len(part.faces)
         part.loft(ring_ids, swatch, flip=sign < 0)
+        # The leather's own faces go on the boots' part of the atlas: each corner by how far
+        # along the boot its ring is and how far round from the back it is. A quarter of a turn
+        # is added because the rings start at the boot's outer side.
+        for r in range(rings - 1):
+            for i in range(around):
+                index = base + (first + r) * around + i
+                if part.swatches[index] != cut.body:
+                    continue
+                turn = 0.25 + i / around
+                turn -= 1.0 if turn >= 1.0 - 1e-9 else 0.0
+                j = (i + 1) % around
+                laid[index] = {ring_ids[first + r][i]: (along[r], turn), ring_ids[first + r][j]: (along[r], turn + 1.0 / around),
+                               ring_ids[first + r + 1][i]: (along[r + 1], turn), ring_ids[first + r + 1][j]: (along[r + 1], turn + 1.0 / around)}
         # The floor inside the shaft: across the first ring that is wholly below where it should be.
         closed = next(r for r in range(rings) if shape[r][:, 2].max() < floor_height)
         part.fan(ring_ids[first + closed], shape[closed].mean(axis=0) * mirror, "void", flip=sign > 0)
@@ -1393,6 +1427,11 @@ def build_boots(ctx, cut=None):
         for index in range(len(part.faces) - around, len(part.faces)):
             k = index - (len(part.faces) - around)
             part.swatches[index] = upper((shape[-1][k], shape[-1][(k + 1) % around]))
+            if part.swatches[index] == cut.body:
+                turn = 0.25 + k / around
+                turn -= 1.0 if turn >= 1.0 - 1e-9 else 0.0
+                laid[index] = {ring_ids[-1][k]: (along[-1], turn), ring_ids[-1][(k + 1) % around]: (along[-1], turn + 1.0 / around),
+                               cap: (reach, turn + 0.5 / around)}
 
         if cut.sole:
             _sole_slab(part, shape, sign, floor, cut, full)
@@ -1423,6 +1462,14 @@ def build_boots(ctx, cut=None):
         part.face(layers[-1], "boot-sole")
     obj = part.to_object(ctx["collection"], armature, ctx["material"], ctx["palette"], ctx["tiles"], sharp_angle=50.0)
     common.set_weights(obj, common.SkinSource(skin).sample(common.coords(obj.data)))
+    if cut.details == "western":
+        if reach > cloth.BOOT_LENGTH:
+            raise RuntimeError(f"boots: {reach:.3f} m from rim to toe is more than their part of the atlas holds ({cloth.BOOT_LENGTH} m)")
+        uv = common.get_uv(obj.data, cass_spec.UV_PALETTE)
+        for index, corners in laid.items():
+            for loop in obj.data.polygons[index].loop_indices:
+                uv[loop] = cloth.boot_uv(*corners[obj.data.loops[loop].vertex_index])
+        common.set_uv(obj.data, cass_spec.UV_PALETTE, uv)
 
     if callable(cut.details):
         cut.details(ctx, obj, cut)
@@ -1433,28 +1480,7 @@ def build_boots(ctx, cut=None):
             def wall(azimuth, z, sign=sign):
                 return boot_wall(surface, armature, sign, azimuth, z)
 
-            def line(points, width=0.0034, closed=False):
-                applique.ribbon([wall(a, z) for a, z in points], width, "boot-stitch", closed=closed)
-
-            # Piping under the scalloped rim, and a second row of stitching under that.
-            turn = np.linspace(0.0, 360.0, 37)[:-1]
-            line([(a, _rim(a, cut.top, cut.dip) - 0.014) for a in turn], width=0.0055, closed=True)
-            line([(a, _rim(a, cut.top, cut.dip) - 0.029) for a in turn], width=0.0026, closed=True)
-            # The shaft's stitched flames, one on each side.
-            for at in (90.0, -90.0):
-                for motif, width in ((BOOT_FLAME, 0.0034), (BOOT_LEAF, 0.0028)):
-                    half = [(u * 27.0, 0.205 + v * 0.175) for u, v in motif]
-                    whole = half + [(-a, z) for a, z in half[-2:0:-1]]
-                    dense = []
-                    for (a0, z0), (a1, z1) in zip(whole, whole[1:] + whole[:1]):
-                        dense += [(at + a0 + (a1 - a0) * t, z0 + (z1 - z0) * t) for t in np.linspace(0, 1, 3, endpoint=False)]
-                    line(dense, width=width, closed=True)
-            # A seam down the front, and one down the back that runs on to the heel.
-            line([(0.0, z) for z in np.linspace(_rim(0.0, cut.top, cut.dip) - 0.033, ankle[2] + 0.085, 7)], width=0.0028)
-            line([(180.0, z) for z in np.linspace(_rim(180.0, cut.top, cut.dip) - 0.033, cut.heel + 0.020, 12)], width=0.0028)
-            # The heel counter: a stitched cup round the back of the heel, from one side of the ankle to the other.
-            line([(180.0 + a, cut.heel + 0.026 + 0.066 * (abs(a) / 100.0) ** 1.6) for a in np.linspace(-100.0, 100.0, 15)])
-            line([(180.0 + a, cut.heel + 0.038 + 0.066 * (abs(a) / 100.0) ** 1.6) for a in np.linspace(-92.0, 92.0, 15)], width=0.0026)
+            # The stitching is drawn on the leather (cloth.BOOT_STITCHING), not modelled.
             # Pull straps: a loop of leather standing over the rim at each side.
             for at in (90.0, -90.0):
                 a = math.radians(at)
@@ -1473,11 +1499,5 @@ def build_boots(ctx, cut=None):
                 # Both faces: a strap is seen from either side.
                 applique.solid(strap, quads, "boot-shade")
                 applique.solid(strap, [q[::-1] for q in quads], "boot-shade")
-            # The vamp: a stitched wing across the top of the foot, and a smaller one on the toe.
-            cx = centre_x * sign
-            for start, depth, reach, width in ((ball[1] + 0.012, 0.058, 0.90, 0.0034), (ball[1] - 0.030, 0.040, 0.62, 0.0028)):
-                wing = [surface.below(cx + t * cut.foot[0] * reach, start - depth * (1.0 - abs(t) ** 1.6), top=0.3)
-                        for t in np.linspace(-1.0, 1.0, 13)]
-                applique.ribbon(wing, width, "boot-stitch")
         applique.apply(ctx["palette"], ctx["tiles"], "outfit.default.shoes")
     return obj

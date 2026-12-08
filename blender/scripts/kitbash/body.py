@@ -10,6 +10,7 @@ zones of Spec/uv-tiles.json need.
 
 import bmesh
 import numpy as np
+from mathutils import Vector
 
 from . import common
 
@@ -21,9 +22,12 @@ FLATTEN = 1.0
 # Body segment (the stem of its _OFF key) -> skin zone. Garments are cut from the same segments.
 SEGMENT_ZONE = {
     "Neck": "always", "Hand": "always", "Wrist": "always",
-    # The collarbones and the tops of the shoulders show in an open neckline, so they are never hidden.
-    "Chest_01": "always", "Shoulder": "always",
+    # The collarbones show in a neckline, so they are never hidden.
+    "Chest_01": "always",
     "Chest_02": "body.torso", "Spine": "body.torso",
+    # The caps of the shoulders go with the arms. They begin outside any neckline here, and a
+    # sleeve lies close on them: left showing, they came through it as soon as an arm hung down.
+    "Shoulder": "body.arms",
     "UpperArm": "body.arms", "Elbow": "body.arms", "LowerArm": "body.arms",
     "Hips": "body.hips",
     "UpperLeg_01": "body.legs", "UpperLeg_02": "body.legs", "Knee": "body.legs", "LowerLeg_01": "body.legs",
@@ -71,80 +75,50 @@ def zones(mesh):
     return [SEGMENT_ZONE[SEGMENTS[index]] for index in face_segments(mesh)]
 
 
-def fit_neck(obj, seam_centre, seam_radius, overlap, girth=1.0):
-    """Thickens the neck, flares its top to the head's neck opening and trims what would sit inside the head.
+def _neck(mesh):
+    """Which vertices are the neck's."""
+    neck = np.zeros(len(mesh.vertices), dtype=bool)
+    for index in np.flatnonzero(face_segments(mesh) == SEGMENTS.index("Neck")):
+        neck[list(mesh.polygons[index].vertices)] = True
+    return neck
 
-    The neck keeps its own shape where it leaves the shoulders, is `girth`
-    times as thick a little above that, and reaches `seam_radius` at the
-    height of `seam_centre`, a hair inside the head's opening so the two
-    surfaces never share a depth.
+
+def trim_neck(obj, top):
+    """Cuts off the top of the neck above the height `top`, which is well inside the head.
+
+    Nothing else is done to the neck. The head is drawn on this body base
+    and set on its own joint, so the base's neck is the neck its author
+    drew for it. An earlier head here had another neck, and the base's was
+    thickened and drawn forward to meet that; under this head that left a
+    neck as thick as before at the collar and a flat strap under the chin.
     """
     mesh = obj.data
-    co = common.coords(mesh)
-    segment = face_segments(mesh)
-    neck_faces = np.flatnonzero(segment == SEGMENTS.index("Neck"))
-    neck = np.zeros(len(co), dtype=bool)
-    for index in neck_faces:
-        neck[list(mesh.polygons[index].vertices)] = True
-    base = co[neck][:, 2].min()
-    top = seam_centre[2]
-
-    if girth != 1.0:
-        # About the neck's own axis, which leans: from the middle of its base to the seam's centre.
-        foot = co[neck & (co[:, 2] < base + 0.012)][:, :2].mean(axis=0)
-        along = np.clip((co[:, 2] - base) / (top - base), 0.0, 1.0)[:, None]
-        axis = foot + (np.array(seam_centre[:2]) - foot) * along
-        swell = 1.0 + (girth - 1.0) * common.smoothstep(base, base + 0.45 * (top - base), co[:, 2])
-        co[neck, :2] = axis[neck] + (co[neck, :2] - axis[neck]) * swell[neck, None]
-
-    ring = neck & (np.abs(co[:, 2] - top) < 0.02)
-    offsets = co[ring][:, :2] - np.array(seam_centre[:2])
-    current = np.linalg.norm(offsets, axis=1).mean()
-    gain = seam_radius / current
-
-    blend = common.smoothstep(base, top, co[:, 2])
-    factor = 1.0 + (gain - 1.0) * blend
-    centre = np.array(seam_centre[:2])
-    moved = co.copy()
-    moved[neck, :2] = centre + (co[neck, :2] - centre) * factor[neck, None]
-    common.set_coords(mesh, moved)
-
-    # Above the seam the neck is a straight tube of the seam's radius, hidden inside the head.
-    above = neck & (moved[:, 2] > top)
-    offsets = moved[above, :2] - centre
-    moved[above, :2] = centre + offsets / np.maximum(np.linalg.norm(offsets, axis=1, keepdims=True), 1e-9) * seam_radius
-    common.set_coords(mesh, moved)
-
     bm = bmesh.new()
     bm.from_mesh(mesh)
-    doomed = [v for v in bm.verts if v.co.z > top + overlap]
-    bmesh.ops.delete(bm, geom=doomed, context="VERTS")
+    bm.faces.ensure_lookup_table()
+    # Cut through the faces, not between them: on the coarse body the neck is a few rings of
+    # faces, and taking away every face that reaches above `top` took the neck from under the head.
+    faces = [bm.faces[index] for index in np.flatnonzero(face_segments(mesh) == SEGMENTS.index("Neck"))]
+    geometry = list({v for f in faces for v in f.verts}) + list({e for f in faces for e in f.edges}) + faces
+    bmesh.ops.bisect_plane(bm, geom=geometry, dist=1e-6, plane_co=(0.0, 0.0, top), plane_no=(0.0, 0.0, 1.0),
+                           clear_outer=True, clear_inner=False)
     bm.to_mesh(mesh)
     bm.free()
     mesh.update()
 
 
-def lead_neck(obj, seam_centre, joint, start, entry, radius):
-    """Leads the top of the neck to the head: a straight tube of `radius` about `joint` from the height `entry` up.
+def neck_cover(obj, axis, points):
+    """How far inside the neck's surface the least covered of `points` is (metres; negative if one is outside it).
 
-    `fit_neck` left the neck leaning towards `seam_centre`, and the clothes
-    were cut round that. From the height `start` each vertex keeps its
-    bearing about that leaning axis and moves, more and more, to the same
-    bearing on the tube; below `start` nothing changes, so no collar is
-    disturbed.
+    Each is measured level, along the line from the upright `axis` (x, y) through it.
     """
-    mesh = obj.data
-    co = common.coords(mesh)
-    neck = np.zeros(len(co), dtype=bool)
-    for index in np.flatnonzero(face_segments(mesh) == SEGMENTS.index("Neck")):
-        neck[list(mesh.polygons[index].vertices)] = True
-    base = co[neck][:, 2].min()
-    foot = co[neck & (co[:, 2] < base + 0.012)][:, :2].mean(axis=0)
-    along = np.clip((co[:, 2] - base) / (seam_centre[2] - base), 0.0, 1.0)[:, None]
-    axis = foot + (np.array(seam_centre[:2]) - foot) * along
-    offset = co[:, :2] - axis
-    bearing = offset / np.maximum(np.linalg.norm(offset, axis=1, keepdims=True), 1e-9)
-    tube = np.array(joint[:2]) + bearing * radius
-    amount = (common.smoothstep(start, entry, co[:, 2]) * neck)[:, None]
-    co[:, :2] = co[:, :2] * (1.0 - amount) + tube * amount
-    common.set_coords(mesh, co)
+    tree = common.bvh_of(obj)
+    least = np.inf
+    for point in np.asarray(points, dtype=np.float64):
+        out = np.array((point[0] - axis[0], point[1] - axis[1], 0.0))
+        reach = np.linalg.norm(out)
+        if reach < 1e-9:
+            continue
+        found = tree.ray_cast(Vector((axis[0], axis[1], point[2])), Vector(out / reach), 1.0)
+        least = min(least, (found[3] if found[0] is not None else -np.inf) - reach)
+    return least

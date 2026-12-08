@@ -94,7 +94,14 @@ SOURCE_TUFT_UNDERSIDE = "hair-shade"
 # `liteParts` in Spec/variants.json.)
 SOURCE_KEEP = {"full": 1.0, "lite": 0.32}
 # Below this height from the skull centre the back of the short hair is its lengths, which the long hair replaces.
-SOURCE_LENGTHS_BELOW = -0.135
+SOURCE_LENGTHS_BELOW = -0.124
+# The short hair is drawn up below the cheeks: under SOURCE_DRAWN_FROM from the skull centre,
+# every height is kept SOURCE_DRAWN times. It was drawn to end on the shoulders of a head its
+# own size. This one is worn bigger (WORN_SCALE in build_cass.py), which put its ends three or
+# four centimetres inside the shoulders; drawn up, they rest on them again. Every lock is moved
+# the same way, so they stay whole.
+SOURCE_DRAWN_FROM = -0.06
+SOURCE_DRAWN = 0.85
 
 
 def _direction(azimuth):
@@ -315,11 +322,11 @@ def _weights(co, centre, owners, swinging=None):
 def _source_hair(ctx, centre):
     """Akane's hair as an object of its own: placed, thinned for the level, coloured and weighted.
 
-    It is not kept clear of the shoulders, which its lower edge was drawn to
-    touch on a barer body than this one. Moved out of the clothes vertex by
-    vertex, as the long hair's sheets are, its locks came apart in shards
-    that lay on the shoulders and stuck through the neckerchief; left as
-    drawn, it goes into the cloth along one smooth line.
+    Its lengths are drawn up to end on the shoulders (SOURCE_DRAWN), and
+    beyond that it is not kept clear of them. Moved out of the clothes
+    vertex by vertex, as the long hair's sheets are, its locks came apart
+    in shards that lay on the shoulders and stuck through the neckerchief;
+    moved all together, it meets the cloth along one smooth line.
     """
     level = ctx["level"]
     objects = common.append_objects(SOURCE, list(SOURCE_MESHES) + ["akane-hair-armature"])
@@ -330,6 +337,10 @@ def _source_hair(ctx, centre):
         mesh = obj.data
         first = len(co)
         co.extend(place @ (obj.matrix_world @ vertex.co) for vertex in mesh.vertices)
+        for point in co[first:]:
+            below = point.z - (centre[2] + SOURCE_DRAWN_FROM)
+            if below < 0.0:
+                point.z -= below * (1.0 - SOURCE_DRAWN)
         uv = common.get_uv(mesh, mesh.uv_layers[0].name)
         for polygon in mesh.polygons:
             faces.append(tuple(first + v for v in polygon.vertices))
