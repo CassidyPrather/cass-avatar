@@ -11,7 +11,7 @@ It is built at two fidelity levels from the same generator, on one skeleton:
 
 | Level | File | Export | Body mesh | Triangles |
 | --- | --- | --- | --- | --- |
-| `full` | `cass.blend` | `cass.fbx` | SiroinoSotai PC (16.7k) | about 61,300, of which 9,400 are on tiles hidden at rest |
+| `full` | `cass.blend` | `cass.fbx` | SiroinoSotai PC (16.7k) | about 61,400, of which 9,400 are on tiles hidden at rest |
 | `lite` | `cass-lite.blend` | `cass-lite.fbx` | SiroinoSotai Mobile (3.5k) | about 14,000 shown at rest and 3,000 hidden |
 
 Both have the same objects, bones, shape keys and UV tiles, which is what

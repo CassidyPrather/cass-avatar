@@ -9,12 +9,13 @@ namespace Wirenook.Cass.Editor
     /// Import settings for everything Blender exports into BlenderExports/.
     /// They are applied in code on every import rather than stored per file,
     /// so re-exporting a model, or adding a new one, can never drift from what
-    /// VRChat and the rest of the pipeline need.
+    /// VRChat and the rest of the pipeline need. The one exception is which
+    /// bone is which, which a rebuild saves with each model (see Describe).
     /// </summary>
     public sealed class CassModelImporter : AssetPostprocessor
     {
         /// <summary>Bump to make Unity re-import the models after these rules change.</summary>
-        public override uint GetVersion() => 11;
+        public override uint GetVersion() => 12;
 
         private bool Applies => assetPath.Replace('\\', '/').StartsWith(CassSpec.ExportFolder + "/", StringComparison.Ordinal);
 
@@ -62,12 +63,37 @@ namespace Wirenook.Cass.Editor
 
         private void ConfigureHumanoid(ModelImporter importer)
         {
-            var skeleton = CassSpec.Skeleton();
             context.DependsOnSourceAsset(CassSpec.Package + "/Spec/skeleton.json");
 
             importer.animationType = ModelImporterAnimationType.Human;
             importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            // Unity is not to guess at what the spec leaves out: left to, it
+            // took the hair's root for a jaw, and every pose that leaves the
+            // jaw alone then swung the hair ten degrees back off the head.
+            // Which bone is which is saved with the model's import settings,
+            // by CassBuild.Rebuild (see Describe).
+            importer.autoGenerateAvatarMappingIfUnspecified = false;
+        }
 
+        /// <summary>
+        /// Tells a model's importer which bone is which, from the skeleton
+        /// spec, and where every transform rests, from the model as it is
+        /// imported now.
+        ///
+        /// This is saved with the import settings, the one thing about a
+        /// model that is. Given only names on each import, Unity made the
+        /// avatar from a guess of its own without saying so (it agreed with
+        /// the spec but for a jaw it found in the hair); given names without
+        /// rest poses and told not to guess, it refuses to make an avatar at
+        /// all. Run a rebuild after exporting a model again, so that the
+        /// rest poses are the new export's.
+        /// </summary>
+        public static void Describe(ModelImporter importer, GameObject model)
+        {
+            var skeleton = CassSpec.Skeleton();
+            importer.animationType = ModelImporterAnimationType.Human;
+            importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            importer.autoGenerateAvatarMappingIfUnspecified = false;
             var description = importer.humanDescription;
             description.human = skeleton.Humanoid
                 .Select(pair => new HumanBone
@@ -77,10 +103,16 @@ namespace Wirenook.Cass.Editor
                     limit = new HumanLimit { useDefaultValues = true },
                 })
                 .ToArray();
-            // Unity keeps the bone positions it measured on the first import and
-            // warns when a later export no longer matches them. The model is the
-            // only authority on where its bones are, so measure afresh every time.
-            description.skeleton = Array.Empty<SkeletonBone>();
+            description.skeleton = model.GetComponentsInChildren<Transform>(true)
+                .Select(transform => new SkeletonBone
+                {
+                    // Unity knows the root by the name an instance of the model has.
+                    name = transform == model.transform ? model.name + "(Clone)" : transform.name,
+                    position = transform.localPosition,
+                    rotation = transform.localRotation,
+                    scale = transform.localScale,
+                })
+                .ToArray();
             // Unity's stock muscle settings; an empty description would zero them.
             description.upperArmTwist = 0.5f;
             description.lowerArmTwist = 0.5f;

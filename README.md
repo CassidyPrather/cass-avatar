@@ -183,7 +183,7 @@ is written down once, in `Packages/net.wirenook.cass/Spec/`.
   placeholder; the body base's own proportions now stand in for them.
 
 The model exists at two fidelity levels with the same objects, bones,
-blendshapes and UV tiles: `cass.fbx` (about 61,300 triangles) and
+blendshapes and UV tiles: `cass.fbx` (about 61,400 triangles) and
 `cass-lite.fbx` (about 17,000, of which 14,000 are shown at rest), which
 uses the body base's low-polygon mesh and coarser modelled parts. The prefabs hold the full one; a build takes the
 lite meshes instead for Android and iOS, and for any variant that asks.
@@ -247,16 +247,13 @@ rim, a flame and a leaf on each side of the shaft, the seams down the front
 and the back, the heel counter and the wings across the vamp. Each boot is
 one piece of leather with one seam, down the back where a boot has one.
 
-The hair is a light blonde, flat, with a deeper blonde for its underside
-and under-layer. (The reference has a strong yellow over stark blue; the
-blue is left out until further notice, and the palette's comments keep
-both colours.) Some tips fade to a faint turquoise, `hair-tip`: six in ten
-of the short hair's locks, found as the sharp low points of its mesh, and
-of the points of the long hair's hem. The fade is a strip of the atlas
-from the one colour to the other, and a vertex is as far up it as it is
-near such a tip (`TIP_` in `kitbash/hair.py`, `TIP_RAMP` in `atlas.py`).
-The two tones along each strand are the shader's light and shadow, not
-paint.
+The hair is the reference's strong yellow, flat, with a deeper yellow for
+its underside and under-layer. (The reference's inner layer is a stark
+blue, which is left out; the palette's comments keep it, and the lighter
+blonde with turquoise tips that was tried in its place.) It is one colour
+on purpose: its locks pass through one another, and a colour that changes
+along a lock shows every line where they do. The two tones along each
+strand are the shader's light and shadow, not paint.
 
 A second texture with the same layout, `Textures/cass-atlas-normal.png`,
 carries the body base's own normal map, the relief of each patch of
@@ -595,7 +592,7 @@ What it costs, `cass-shuffle` against `cass`, both built for PC:
 | Performance rank | Good | Medium | |
 | Skinned meshes | 2 | 5 | 2 |
 | Material slots | 7 | 11 | 8 |
-| Triangles | 62,337 | 67,115 | 70,000 |
+| Triangles | 62,431 | 67,209 | 70,000 |
 | Bones | 113 | 119 | 150 |
 | Texture memory | 8.3 MB | 8.8 MB | 75 MB |
 | Download (packed here, see below) | 2.91 MB | 3.34 MB | |
@@ -611,7 +608,7 @@ booster flames in the hologram's material no longer joins the garments)
 and four more material slots (one on each of the first two and two on the
 shell). Neither can be had for less while the guests are
 meshes of their own, which is why this is a variant and not a part of
-`cass`. The triangles are the tight one: 2,885 are left before Very Poor,
+`cass`. The triangles are the tight one: 2,791 are left before Very Poor,
 and the party tricks it inherits from `cass` are counted in that.
 
 **It makes room at its own expense.** The shuffle is a joke, and nothing

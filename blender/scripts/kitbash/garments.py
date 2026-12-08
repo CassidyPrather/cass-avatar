@@ -1113,6 +1113,8 @@ HEEL_CUP = (0.041, 0.009)  # half-width of the boot round the heel, and how far 
 TOE_SPRING = 0.007        # how far the tip of the sole lifts off the ground
 WELT = 0.011              # the thickness of the sole's edge
 BOOT_FLOOR = 0.024        # how far below the lowest point of the rim the shaft is closed off inside
+BOOT_STRAP_WIDTH = 0.028  # a pull strap, across
+BOOT_STRAP_THICK = 0.003  # and through its leather
 
 
 def _shin(armature, z):
@@ -1501,15 +1503,44 @@ def build_boots(ctx, cut=None):
                 found = wall(at, cut.top - 0.02)
                 if found is None:
                     continue
-                base = found[0]
-                profile = ((0.003, -0.030), (0.005, 0.016), (0.002, 0.038), (-0.006, 0.038), (-0.011, 0.014), (-0.010, -0.004))
-                strap = []
-                for proud, rise in profile:
-                    for edge in (-1.0, 1.0):
-                        strap.append(base + out * proud + along * (0.014 * edge) + (0.0, 0.0, rise))
-                quads = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(profile) - 1)]
-                # Both faces: a strap is seen from either side.
-                applique.solid(strap, quads, "boot-shade")
-                applique.solid(strap, [q[::-1] for q in quads], "boot-shade")
+                base = np.array(found[0])
+                # The middle of the leather, as (how proud of the wall, how high over the rim): up
+                # the outside, over, and down inside. It has a thickness: a strap that is one
+                # sheet is a wire loop when it is seen edge on, which is how one sees it from in
+                # front.
+                profile = np.array(((0.003, -0.030), (0.005, 0.016), (0.002, 0.038), (-0.006, 0.038), (-0.011, 0.014), (-0.010, -0.004)))
+                run = np.gradient(profile, axis=0)
+                run /= np.linalg.norm(run, axis=1)[:, None]
+                # The loop's outside: to the right of the way the profile runs.
+                proud_of = np.stack((run[:, 1], -run[:, 0]), axis=1)
+
+                def at_strap(station, side, edge):
+                    proud, rise = profile[station] + proud_of[station] * (BOOT_STRAP_THICK / 2.0 * side)
+                    return base + out * proud + along * (BOOT_STRAP_WIDTH / 2.0 * edge) + np.array((0.0, 0.0, rise))
+
+                def strap_sheet(corners, facing):
+                    """Quads between pairs of points, each turned to face the way `facing` says for its middle."""
+                    points = [at_strap(*corner) for pair in corners for corner in pair]
+                    quads = []
+                    for i in range(len(corners) - 1):
+                        quad = (2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2)
+                        p = [points[k] for k in quad]
+                        normal = np.cross(p[1] - p[0], p[2] - p[0]) + np.cross(p[2] - p[0], p[3] - p[0])
+                        quads.append(quad if float(np.dot(normal, facing(i))) > 0.0 else quad[::-1])
+                    applique.solid(points, quads, "boot-shade")
+
+                def in_space(direction):
+                    return out * direction[0] + np.array((0.0, 0.0, direction[1]))
+
+                stations = range(len(profile))
+                # Its two faces, its two edges and its two ends, each with corners of its own.
+                for side in (1.0, -1.0):
+                    strap_sheet([((i, side, -1.0), (i, side, 1.0)) for i in stations],
+                                lambda i, side=side: in_space(proud_of[i] + proud_of[i + 1]) * side)
+                for edge in (1.0, -1.0):
+                    strap_sheet([((i, 1.0, edge), (i, -1.0, edge)) for i in stations], lambda i, edge=edge: along * edge)
+                for station, way in ((0, -1.0), (len(profile) - 1, 1.0)):
+                    strap_sheet([((station, 1.0, -1.0), (station, 1.0, 1.0)), ((station, -1.0, -1.0), (station, -1.0, 1.0))],
+                                lambda i, station=station, way=way: in_space(run[station]) * way)
         applique.apply(ctx["palette"], ctx["tiles"], "outfit.default.shoes")
     return obj

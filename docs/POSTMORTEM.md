@@ -1513,3 +1513,48 @@ vest's fringe looks like jagged teeth.
   a centimetre or two out.
 - `cass` is 62,337 triangles and the shuffle 67,115, with 2,885 to
   spare: the fringe is 380 more than it was. Nothing is uploaded.
+
+### 2026-12-07: a jaw in the hair, and the yellow comes back
+
+The owner looked at the hair options and at the pictures that went by
+with them. Nothing is uploaded.
+
+- **The hair's back had a shelf across it, and it was a jaw.** The owner
+  asked what the jagged bits were where the hair "was supposed to be
+  smooth". Blender's pictures of the same mesh were smooth, the exported
+  model read back into Blender was smooth, no blendshape was on, and no
+  bone that is not humanoid had moved. Unity had mapped the humanoid Jaw
+  to `HairRoot`: the importer was handed the spec's bones by name on
+  every import and, as with the robot, used a guess of its own without a
+  word, which agreed with the spec in everything but that. A pose that
+  does not key the jaw holds it part open, so every pose turned the
+  hair's bones ten and a half degrees back about the top of the head,
+  and the short hair, whose top follows the head, broke where the two
+  meet. The long hair's hem was centimetres behind where it was modelled.
+  The mapping has been in the model's settings since the kitbash model,
+  so the game will have shown the same; that was not checked there. The fix is
+  the robot's: the description is saved with each model's import
+  settings, rest poses included, and Unity is told not to guess
+  (`CassModelImporter.Describe`, from `CassBuild.Rebuild`). Every picture
+  from Unity until now, the fit of the long hair to the clothes among
+  them, was of hair that hung ten degrees off.
+- **What found it** was measuring, in the posed avatar, how far each
+  vertex was from where the head alone would have carried it, by the
+  vertex's first bone. Hair bones stood out at 2 to 5 cm; their
+  transforms had been skipped by an earlier probe that left humanoid
+  bones out of "what moved", which is exactly what `HairRoot` had become.
+- **The lighter blondes were a regression** to the owner's eye, all four,
+  and seeing them side by side told them what they had disliked: the blue
+  inner layer, not the yellow. The reference's yellow is back, with a
+  deeper yellow underneath. The faded tips are gone too: locks of this
+  hair pass through one another, and a colour that changes along a lock
+  drew a hard line of turquoise against yellow wherever a tip went into
+  its neighbour.
+- **"Are the insides of the boots still culled?"** They are not: the
+  shaft has its inner wall and its dark floor. What will have looked so
+  is a pull strap. It was one sheet of leather, drawn from both sides,
+  and from in front it is seen edge on, as a wire loop with the floor
+  showing through. It has 3 mm of thickness now.
+- `cass` is 62,431 triangles and the shuffle 67,209, with 2,791 to
+  spare: the straps' thickness is 94 more. Nothing is uploaded, and the
+  hair's new hang has only been seen in the editor.

@@ -49,8 +49,16 @@ namespace Wirenook.Cass.Editor
         {
             ToonMaterial.EnableClippingCanceller();
             CassMaterials.Rebuild();
-            // The model picks up the generated material by name on import.
-            AssetDatabase.ImportAsset(CassSpec.ModelPath, ImportAssetOptions.ForceUpdate);
+            // Each model picks up the generated material by name on import,
+            // and its humanoid description is saved with it (see CassModelImporter.Describe).
+            foreach (var path in AssetDatabase.FindAssets("t:Model", new[] { CassSpec.ExportFolder }).Select(AssetDatabase.GUIDToAssetPath).OrderBy(path => path))
+            {
+                if (!(AssetImporter.GetAtPath(path) is ModelImporter importer)) continue;
+                CassModelImporter.Describe(importer, AssetDatabase.LoadAssetAtPath<GameObject>(path));
+                EditorUtility.SetDirty(importer);
+                AssetDatabase.WriteImportSettingsIfDirty(path);
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            }
             CassFx.Rebuild();
             CassMenus.Rebuild();
             CassShuffle.Rebuild();

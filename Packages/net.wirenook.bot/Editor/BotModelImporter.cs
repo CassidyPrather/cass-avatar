@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using Wirenook.Cass.Editor;
@@ -69,46 +68,16 @@ namespace Wirenook.Bot.Editor
         /// dropped the chest.
         ///
         /// This is saved with the import settings and not set afresh on
-        /// each import, as cass's is. Given only names at import, Unity
-        /// went on using a guess of its own for this model without saying
-        /// so; given names without rest poses in its saved settings, it
-        /// refuses to make an avatar at all. Run a rebuild after exporting
-        /// the model again, so that the rest poses are the new export's.
+        /// each import. Given only names at import, Unity went on using a
+        /// guess of its own for this model without saying so; given names
+        /// without rest poses in its saved settings, it refuses to make an
+        /// avatar at all. Run a rebuild after exporting the model again,
+        /// so that the rest poses are the new export's. cass's models are
+        /// described the same way, by the same code.
         /// </summary>
         public static void Describe(ModelImporter importer, GameObject model)
         {
-            var skeleton = CassSpec.Skeleton();
-            importer.animationType = ModelImporterAnimationType.Human;
-            importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
-            importer.autoGenerateAvatarMappingIfUnspecified = false;
-            var description = importer.humanDescription;
-            description.human = skeleton.Humanoid
-                .Select(pair => new HumanBone
-                {
-                    humanName = HumanTrait.BoneName[(int)pair.Key],
-                    boneName = pair.Value,
-                    limit = new HumanLimit { useDefaultValues = true },
-                })
-                .ToArray();
-            description.skeleton = model.GetComponentsInChildren<Transform>(true)
-                .Select(transform => new SkeletonBone
-                {
-                    // Unity knows the root by the name an instance of the model has.
-                    name = transform == model.transform ? model.name + "(Clone)" : transform.name,
-                    position = transform.localPosition,
-                    rotation = transform.localRotation,
-                    scale = transform.localScale,
-                })
-                .ToArray();
-            description.upperArmTwist = 0.5f;
-            description.lowerArmTwist = 0.5f;
-            description.upperLegTwist = 0.5f;
-            description.lowerLegTwist = 0.5f;
-            description.armStretch = 0.05f;
-            description.legStretch = 0.05f;
-            description.feetSpacing = 0f;
-            description.hasTranslationDoF = false;
-            importer.humanDescription = description;
+            CassModelImporter.Describe(importer, model);
         }
 
         private void OnPostprocessModel(GameObject root)

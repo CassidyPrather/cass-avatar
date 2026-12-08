@@ -5,15 +5,9 @@ The hair is the hair of Akayama Minto's Akane as it comes
 back with its layers and the tuft on top, together with the cap of scalp
 that the face is cut loose from. It is recoloured flat, the outside in the
 hair colour and the underside and the under-layer in the inner layer's
-colour (the reference's is a stark blue, which is not worn for now: the
-palette says), set on the head with the face, and fitted to the hat and
-to the clothes. The lite level is the same mesh decimated.
-
-Some of its tips fade to another colour (`hair-tip`): the ends of some
-locks, found as the sharp low points of the mesh, and of some points of
-the long hair's hem. The fade is a strip of the atlas from the one colour
-to the other (atlas.TIP_RAMP), and a vertex is as far up it as it is near
-such a tip.
+colour (the reference's is a stark blue, which is not worn: the palette
+says), set on the head with the face, and fitted to the hat and to the
+clothes. The lite level is the same mesh decimated.
 
 Akane's hair is short: it ends above the shoulders. Its lengths, everything
 of the back below the mouth, are on the `hair.short` tile and the rest is
@@ -39,10 +33,8 @@ which end on the third bone of each chain. The fringe, the scalp and the
 tuft follow the head.
 """
 
-import heapq
 import math
 
-import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector
@@ -50,7 +42,7 @@ from mathutils.bvhtree import BVHTree
 
 import cass_spec
 
-from . import atlas, common, face, rig
+from . import common, face, rig
 from .common import smoothstep
 
 STRAND_OFFSET = 0.016
@@ -112,18 +104,6 @@ SOURCE_LENGTHS_BELOW = -0.124
 SOURCE_DRAWN_FROM = -0.06
 SOURCE_DRAWN = 0.85
 
-# The tips that fade to the tips' colour. A tip of the short hair is a vertex lower than all its
-# neighbours where the mesh comes to a point: the angles of the faces round it add up to less
-# than TIP_SHARP degrees (360 is flat). How many of the tips fade, of the short hair's and of
-# the points of the long hair's hem; how far up the lock from the tip the fade reaches, in
-# metres along the mesh, at least and at most; how far up a long curtain (as a part of its
-# length) the fade starts; and how the fade eases in: over 1, most of its reach is faint.
-TIP_SHARP = 230.0
-TIP_SHARE = 0.6
-TIP_REACH = (0.035, 0.070)
-TIP_LONG_FROM = 0.70
-TIP_EASE = 1.4
-
 
 def _direction(azimuth):
     a = math.radians(azimuth)
@@ -177,56 +157,8 @@ def _clear_body(point, centre, body, clearance):
     return world - centre
 
 
-def _tips(mesh, eligible, rng):
-    """How far towards its tips' colour each vertex of the short hair is, 0 to 1. `eligible` says which vertices may be a tip."""
-    bm = bmesh.new()
-    bm.from_mesh(mesh)
-    bm.verts.ensure_lookup_table()
-    amount = np.zeros(len(bm.verts))
-    found = 0
-    for vertex in bm.verts:
-        if not eligible[vertex.index] or vertex.is_boundary or len(vertex.link_faces) < 3:
-            continue
-        if any(edge.other_vert(vertex).co.z <= vertex.co.z for edge in vertex.link_edges):
-            continue
-        if sum(loop.calc_angle() for loop in vertex.link_loops) > math.radians(TIP_SHARP):
-            continue
-        found += 1
-        reach = TIP_REACH[0] + (TIP_REACH[1] - TIP_REACH[0]) * rng.random()
-        if rng.random() > TIP_SHARE:
-            continue
-        # Up the lock from the tip, as far as the fade reaches, by the mesh's own edges.
-        best = {vertex.index: 0.0}
-        heap = [(0.0, vertex.index)]
-        while heap:
-            distance, index = heapq.heappop(heap)
-            if distance > best.get(index, math.inf):
-                continue
-            amount[index] = max(amount[index], (1.0 - distance / reach) ** TIP_EASE)
-            for edge in bm.verts[index].link_edges:
-                other = edge.other_vert(bm.verts[index])
-                further = distance + edge.calc_length()
-                if further < reach and further < best.get(other.index, math.inf):
-                    best[other.index] = further
-                    heapq.heappush(heap, (further, other.index))
-    bm.free()
-    print(f"hair: {found} tips of the short hair, and {int((amount >= 1.0).sum())} of them fade")
-    return amount
-
-
-def _tint_tips(mesh, amount, palette):
-    """Moves the faces in the hair's colour whose vertices are some way to a tip's colour (`amount`, per vertex) onto the fade."""
-    uv = common.get_uv(mesh, cass_spec.UV_PALETTE)
-    hair = np.array(palette["hair"])
-    for polygon in mesh.polygons:
-        near = [amount[v] for v in polygon.vertices]
-        if max(near) > 1e-3 and np.abs(uv[polygon.loop_start] - hair).max() < 1e-5:
-            uv[polygon.loop_start:polygon.loop_start + polygon.loop_total] = [atlas.tip_uv(a) for a in near]
-    common.set_uv(mesh, cass_spec.UV_PALETTE, uv)
-
-
-def _curtain(part, skull, level, spec, start, end, teeth, course, body, cover, rng):
-    """One sheet of hanging hair between two bearings. Returns the bearing of each vertex it adds, and how far to its tips' colour each is."""
+def _curtain(part, skull, level, spec, start, end, teeth, course, body, cover):
+    """One sheet of hanging hair between two bearings. Returns the bearing of each vertex it adds."""
     full = level == "full"
     per_tooth = 6 if full else 2
     columns = teeth * per_tooth + 1
@@ -256,10 +188,6 @@ def _curtain(part, skull, level, spec, start, end, teeth, course, body, cover, r
     # Rows of points, top to hem. The top row is out of sight under the short hair.
     outer = [[np.array((*(_direction(b)[:2] * r), CURTAIN_TOP)) for b, r in zip(bearings, reach)]]
     hanging = 0
-    # Which of the hem's points fade to the tips' colour. A column between two points is of both.
-    fades = rng.random(teeth) < TIP_SHARE
-    fading = [float(fades[min(column // per_tooth, teeth - 1)] or (column % per_tooth == 0 and column and fades[column // per_tooth - 1]))
-              for column in range(columns)]
 
     for row in range(1, rows + 1):
         f = row / rows
@@ -333,8 +261,7 @@ def _curtain(part, skull, level, spec, start, end, teeth, course, body, cover, r
     per_vertex = [float(b) for _ring in outer for b in bearings] + [float(b) for _ring in inner for b in bearings]
     if len(per_vertex) != len(part.co) - first:
         raise RuntimeError("hair: a curtain's vertices and bearings are out of step")
-    tips = [fade * float(smoothstep(TIP_LONG_FROM, 1.0, row / rows)) ** TIP_EASE for row in range(len(outer)) for fade in fading]
-    return per_vertex, tips + [0.0] * (len(per_vertex) - len(tips))
+    return per_vertex
 
 
 def bone_table(armature):
@@ -405,7 +332,7 @@ def _source_hair(ctx, centre):
     level = ctx["level"]
     objects = common.append_objects(SOURCE, list(SOURCE_MESHES) + ["akane-hair-armature"])
     place = ctx["hair_place"]
-    co, faces, swatches, swing, back, tipped = [], [], [], [], [], []
+    co, faces, swatches, swing, back = [], [], [], [], []
     for name in SOURCE_MESHES:
         obj = objects[name]
         mesh = obj.data
@@ -431,7 +358,6 @@ def _source_hair(ctx, centre):
         table = common.weights_of(obj)
         swing.extend(sum((values for group, values in table.items() if group.startswith(SOURCE_SWINGING)), np.zeros(len(mesh.vertices))))
         back.extend([1.0 if name.endswith("back") else 0.0] * len(mesh.vertices))
-        tipped.extend([not name.endswith("ahoge")] * len(mesh.vertices))
     scalp_co, scalp_faces = ctx["scalp"]
     first = len(co)
     co.extend(Vector(point) for point in scalp_co)
@@ -439,7 +365,6 @@ def _source_hair(ctx, centre):
     swatches.extend([SOURCE_SWATCHES.index("hair")] * len(scalp_faces))
     swing.extend([0.0] * len(scalp_co))
     back.extend([0.0] * len(scalp_co))
-    tipped.extend([False] * len(scalp_co))
     for obj in objects.values():
         data = obj.data
         bpy.data.objects.remove(obj)
@@ -447,8 +372,7 @@ def _source_hair(ctx, centre):
             (bpy.data.armatures if isinstance(data, bpy.types.Armature) else bpy.data.meshes).remove(data)
 
     # A scratch mesh carries which colour a face is (as its material slot), and how much a vertex
-    # swings, whether it is of the back and how near a fading tip it is (as vertex groups),
-    # through the thinning.
+    # swings and whether it is of the back (as vertex groups), through the thinning.
     mesh = bpy.data.meshes.new("HairShort")
     mesh.from_pydata([tuple(point) for point in co], [], faces)
     mesh.update()
@@ -457,7 +381,7 @@ def _source_hair(ctx, centre):
     mesh.polygons.foreach_set("material_index", swatches)
     obj = bpy.data.objects.new("HairShort", mesh)
     ctx["collection"].objects.link(obj)
-    for name, values in (("swing", swing), ("back", back), ("tip", _tips(mesh, tipped, np.random.default_rng(402)))):
+    for name, values in (("swing", swing), ("back", back)):
         group = obj.vertex_groups.new(name=name)
         for index, value in enumerate(values):
             group.add([index], float(min(max(value, 0.0), 1.0)), "REPLACE")
@@ -474,10 +398,10 @@ def _source_hair(ctx, centre):
         bpy.data.meshes.remove(mesh)
         mesh = thinned
         mesh.name = "HairShort"
-    swinging, of_back, to_tip = np.zeros(len(mesh.vertices)), np.zeros(len(mesh.vertices)), np.zeros(len(mesh.vertices))
+    swinging, of_back = np.zeros(len(mesh.vertices)), np.zeros(len(mesh.vertices))
     for vertex in mesh.vertices:
         for element in vertex.groups:
-            (swinging, of_back, to_tip)[element.group][vertex.index] = element.weight
+            (swinging if element.group == 0 else of_back)[vertex.index] = element.weight
     swatches = [SOURCE_SWATCHES[polygon.material_index] for polygon in mesh.polygons]
     obj.vertex_groups.clear()
     bpy.data.objects.remove(obj)
@@ -493,7 +417,6 @@ def _source_hair(ctx, centre):
                 and np.mean([relative[v, 2] for v in polygon.vertices]) < SOURCE_LENGTHS_BELOW else "always" for polygon in mesh.polygons]
     obj = common.finish_object(mesh, "HairShort", ctx["collection"], ctx["armature"], ctx["material"], ctx["palette"], ctx["tiles"],
                                swatches, tile_ids, sharp_angle=40.0)
-    _tint_tips(mesh, to_tip, ctx["palette"])
     common.set_weights(obj, _weights(fitted, centre, owners, swinging))
     common.add_shape(obj, hat.HAIR_SHAPE, hat.tuck(fitted, centre))
     print(f"hair: Akane's hair, {common.triangle_count(mesh)} triangles of {before}, {tile_ids.count('hair.short')} faces of them its lengths")
@@ -512,18 +435,14 @@ def build_hair(ctx):
     short = _source_hair(ctx, centre)
     cover = common.bvh_of(short)
     part = common.Part("Hair", "hair.long")
-    owners, tips = [], []
-    rng = np.random.default_rng(403)
+    owners = []
     for spec in LENGTHS.values():
         for start, end, teeth, course in spec["curtains"]:
-            bearings, fade = _curtain(part, skull, level, spec, start, end, teeth, course, body, cover, rng)
-            owners.extend(bearings)
-            tips.extend(fade)
+            owners.extend(_curtain(part, skull, level, spec, start, end, teeth, course, body, cover))
 
     obj = part.to_object(ctx["collection"], armature, ctx["material"], ctx["palette"], ctx["tiles"], sharp_angle=40.0)
     if len(owners) != len(obj.data.vertices):
         raise RuntimeError(f"hair: {len(obj.data.vertices)} vertices but {len(owners)} weights")
-    _tint_tips(obj.data, tips, ctx["palette"])
     common.set_weights(obj, _weights(common.coords(obj.data), centre, owners))
     # Under the hat nothing may stand through the crown or the brim: a shape key, as for the short hair.
     from . import hat
