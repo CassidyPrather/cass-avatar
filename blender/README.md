@@ -34,6 +34,14 @@ nothing else: their names, the tiles they are on, the bones and the shape
 keys are the same, and the lite budgets are the level's own, so Unity can
 exchange one wardrobe for another by mesh name as it exchanges the levels.
 
+`--wardrobe fancy` (`kitbash/fancy.py`) is of another kind: a bought
+outfit that is not in the repository, refitted to this figure. It builds
+only where the Unity project has the outfit (found by GUID,
+`cass_spec.local_source`), at the full level only, and
+`cass-fancy.blend` and `cass-fancy.fbx` are ignored by git. Its garments
+keep the outfit's own UVs and are drawn with three materials of their own
+(`cass_spec.LOCAL_WARDROBES`), which `validate.py` allows for it alone.
+
 | Mesh | Tile | western | cyber |
 | --- | --- | --- | --- |
 | `Outfit_Sweater` | `outfit.default.top` | sweater | techwear jacket with a stand collar |

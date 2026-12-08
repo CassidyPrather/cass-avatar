@@ -719,6 +719,7 @@ namespace Wirenook.Cass.Editor
         {
             foreach (var asset in variant.Local)
             {
+                if (asset.Source) continue;
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(asset.Guid));
                 if (prefab == null) throw new InvalidDataException("The asset with GUID " + asset.Guid + " (" + asset.Name + ") is not a prefab or a model.");
                 var parent = root.transform;

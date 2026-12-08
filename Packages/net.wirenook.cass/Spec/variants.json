@@ -144,6 +144,26 @@
       "worstRankMobile": "VeryPoor"
     },
     {
+      "slug": "cass-fancy",
+      "extends": "cass",
+      "wardrobe": "fancy",
+      "about": "The everyday build in Romantic Oath by Zorra Arce, a bought outfit made for another avatar and refitted to this one: a shirt and waistcoat, trousers and shoes, a tailcoat and a cape. The outfit is not in the repository, and neither is the wardrobe made from it: its terms do not allow passing it on, or uploading it where others could clone it. So this variant can only be made where its package has been imported (see `local`) and the wardrobe built from it (scripts/cass.sh build), and it uploads private. Nothing is worn under it, so only the tailcoat (the Vest switch) and the cape (the Skirt switch) come off. PC only.",
+      "worstRank": "Medium",
+      "features": [],
+      "local": [
+        {
+          "guid": "7b4da2c712c831b4c91a1cc08a909596",
+          "name": "Romantic Oath",
+          "author": "Zorra Arce",
+          "url": "rytshop.booth.pm",
+          "source": true
+        }
+      ],
+      "platforms": [
+        "pc"
+      ]
+    },
+    {
       "slug": "wirenook-bot",
       "root": "Packages/net.wirenook.bot/Prefabs/bot-root.prefab",
       "description": "A low-poly robot from wirenook.net, with a sprite face. AGPLv3. github.com/CassidyPrather/cass-avatar",

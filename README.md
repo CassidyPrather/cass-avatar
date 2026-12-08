@@ -424,6 +424,7 @@ children.
 | `cass-gaits` | Good | A sampler for choosing how the avatar walks: every walk style of the locomotion package, with a Walk style menu to switch between them in game. PC only, and not a variant of `cass`. See below. |
 | `cass-cyber` | Good | `cass` in the cyber wardrobe: a techwear jacket with lit seams, a utility vest, a pleated skirt with a lit hem, chunky boots and a headset in place of the hat. It crashes while away where `cass` vanishes. See [Wardrobes](#wardrobes). |
 | `cass-quickhack` | Very Poor | The cyber build carrying Quick Hack by DiNe Shop, a bought prop that is not in this repository. PC only, uploaded private, and only made where the prop has been imported. See [Assets that are not in the repository](#assets-that-are-not-in-the-repository). |
+| `cass-fancy` | Medium | `cass` in the fancy wardrobe: Romantic Oath by Zorra Arce, a bought outfit refitted to this figure (a shirt and waistcoat, shorts over tights, a tailcoat and a cape), which is not in this repository. The Vest switch takes the tailcoat off and the Skirt switch the cape. PC only, uploaded private, and only made where the outfit has been imported and the wardrobe built from it. See [Wardrobes](#wardrobes). |
 | `wirenook-bot` | Good | Not cass at all: a low-poly robot with a sprite face, carrying the same drop-in features. See [The robot](#the-robot). |
 | `wirenook-bot-priv` | Medium | The robot with a hot spring to set down in the world, whose water gives off VRChat's standard Water tag, and the sparks and smoke the robot gives off in water; flight, the stepladder and the hand tools beside them. The spring's model is a bought asset that is not in this repository: PC only, uploaded private, and only made where it has been imported. See [Assets that are not in the repository](#assets-that-are-not-in-the-repository). |
 | `wirenook-contacts` | Medium | The robot as the build for playing with contacts, for whoever would sooner not wear cass to do it: the contact kit and the shape collector that `cass-contacts` carries, on the robot. It stands on the robot's root and leaves `wirenook-bot`'s party tricks and campfire behind to fit in 256 synced bits (it uses 161), and naps when its wearer is away. PC only. |
@@ -1285,6 +1286,34 @@ chain, expression and feature of the first. The Outfit menu's labels stay
 "Sweater", "Hat" and so on, which in the cyber wardrobe are the jacket and
 the headset.
 
+A wardrobe can also be someone else's outfit. `fancy` (`cass-fancy`) is
+[Romantic Oath by Zorra Arce](https://rytshop.booth.pm/), bought, made for
+another avatar, and not in this repository: `blender/scripts/kitbash/fancy.py`
+reads it out of the Unity project of whoever holds it (by GUID), changes
+its proportions to this figure's, and puts each of its pieces where a
+western garment was, under that garment's name. What is built
+(`blender/cass-fancy.blend`, `BlenderExports/cass-fancy.fbx`, and the
+materials in `Assets/Local/cass-fancy/`, which are the outfit's own moved
+to this repository's shader) is ignored by git, and `scripts/cass.sh build`
+and `export` make it only where the outfit is. Three things about it
+differ from the other wardrobes:
+
+- There is no body under it. The skin keeps its neck and hands, and the
+  outfit does not come off: the Vest switch is the tailcoat and the Skirt
+  switch the cape, and Hat and Boots do nothing.
+- The tail is shown with the cape off. A tail has no way out from under a
+  cape but through it, so it is on the tile that is shown when the skirt's
+  is not.
+- The cape and the coat's tails hang from the skirt's chains, as that is
+  the physics this skeleton has there.
+
+The fit is a change of proportions and not a simulation, and its layers
+were weighted apart by their author, who hides the shirt's sleeves with a
+shape key while the coat is on. Here the inner sleeve takes the outer
+one's weights, and the layers are kept apart with the arms let down and
+turned as well as in the pose they are modelled in (see the module's
+docstring). It has only been looked at in editor pictures.
+
 The cyber wardrobe's cyan and magenta lines are the palette's two glowing
 swatches, and they do glow: the build bakes an emission mask for the atlas
 (`cass-atlas-emission.png`, the palette's own mask in the atlas's layout)
@@ -1350,6 +1379,7 @@ and says which variant wears which:
 | `cass-gaits` | happy, ears perked |
 | `cass-cyber` | smug, one ear cocked |
 | `cass-quickhack` | smug, pointing |
+| `cass-fancy` | smug, one ear cocked |
 | `wirenook-bot` | a wink and a wave |
 | `wirenook-bot-priv` | smug |
 | `wirenook-contacts` | flummoxed, hands at its head |
@@ -1434,6 +1464,15 @@ the water, and lays four capsules across the pool that send the standard
 `Water` contact tag once it is down. The author's prefab, animator, menu,
 world-sync setup and Poiyomi materials are not used. Its package imports
 to `Assets/1 Dinny's Emporium/`.
+
+An asset can be what a variant's wardrobe is made from instead of
+something it carries about (`"source": true`). It is then not stood in the
+variant at all; listing it is what makes the variant skipped where it is
+absent, credit it, and upload private. `cass-fancy` lists
+[Romantic Oath by Zorra Arce](https://rytshop.booth.pm/) this way (see
+[Wardrobes](#wardrobes)); its package imports to `Assets/Zorra Arce/`. The
+shop's listing could not be found when this was written, so the credit
+gives the shop's address.
 
 `cass-quickhack` carries [Quick Hack by DiNe Shop](https://dineshop.booth.pm/items/9153292).
 Its terms license it to the purchaser alone, allow use on that person's own
@@ -1688,6 +1727,7 @@ copy:
 | `cass-gaits` | Good | 60,608 | 2 + 0 | 2 | 109 | 15 of 256 |
 | `cass-cyber` | Good | 56,972 | 2 + 3 | 7 | 103 | 85 of 256 |
 | `cass-quickhack` | Very Poor (the prop's 38 meshes and 56 material slots) | 59,820 | 3 + 41 | 63 | 105 | 97 of 256 |
+| `cass-fancy` | Medium (ten material slots: the outfit's three beside the avatar's own) | 52,051 | 2 + 3 | 10 | 99 | 86 of 256 |
 
 Three of these are close to an edge. `cass-adv` and `cass-contacts` are at
 Medium's sixteen material slots exactly: one more thing left standing in

@@ -241,6 +241,14 @@ namespace Wirenook.Cass.Editor
 
                 renderer.sharedMesh = source.sharedMesh;
                 renderer.bones = source.bones.Select(bone => bones[bone.name]).ToArray();
+
+                // A wardrobe made from a bought outfit draws its garments with materials of its own.
+                if (source.sharedMaterials.Any(material => material != null && CassFancy.Owns(material.name)))
+                {
+                    if (source.sharedMaterials.Any(material => material == null || !AssetDatabase.GetAssetPath(material).StartsWith(CassFancy.Folder + "/", StringComparison.Ordinal)))
+                        throw new InvalidOperationException("\"" + renderer.name + "\" in " + modelPath + " is not drawn with the wardrobe's materials; rebuild (scripts/cass.sh rebuild).");
+                    renderer.sharedMaterials = source.sharedMaterials;
+                }
             }
         }
     }

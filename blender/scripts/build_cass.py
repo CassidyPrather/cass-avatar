@@ -32,7 +32,7 @@ from mathutils import Matrix, Vector
 
 import cass_spec
 import validate
-from kitbash import atlas, body, cloth, common, cyber, decals, extras, face, garments, hair, hat, rig, stamp
+from kitbash import atlas, body, cloth, common, cyber, decals, extras, face, fancy, garments, hair, hat, rig, stamp
 
 SOURCES = {
     "body": (cass_spec.SOURCES_DIR / "siroino-body.blend", "siroino-{level}", "siroino-armature"),
@@ -80,6 +80,9 @@ PARTS = {
     "cyber": (cyber.build_shorts, cyber.build_jacket, cyber.build_skirt, cyber.build_vest, cyber.build_boots,
               hair.build_hair, extras.build_ears, extras.build_tail, cyber.build_headset),
 }
+# A wardrobe that is a bought outfit is the western one, which makes every bone, with its
+# garments exchanged afterwards (fancy.dress).
+PARTS["fancy"] = PARTS["western"]
 
 
 def parse_args():
@@ -249,6 +252,8 @@ def build_scene(level, wardrobe):
         build(context)
     # The clothes that are a kind of cloth wear its patch of the atlas in place of their swatch.
     cloth.wear([obj for obj in collection.objects if obj.type == "MESH"], context["palette"], context["armature"])
+    if wardrobe == "fancy":
+        fancy.dress(context)
     scene[cass_spec.LEVEL_PROP] = level
     scene[cass_spec.WARDROBE_PROP] = wardrobe
     return scene

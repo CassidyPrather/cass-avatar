@@ -279,6 +279,7 @@ namespace Wirenook.Cass.Editor
                         Url = (string)asset["url"],
                         AtView = (bool?)asset["atView"] ?? false,
                         Into = (string)asset["into"],
+                        Source = (bool?)asset["source"] ?? false,
                         Materials = asset["materials"]?.Select(path => (string)path).ToList() ?? new List<string>(),
                     }).ToList() ?? new List<LocalAsset>(),
                 });
@@ -612,6 +613,14 @@ namespace Wirenook.Cass.Editor
 
         /// <summary>Placed at the avatar's view position instead of its feet (a visor, a HUD).</summary>
         public bool AtView;
+
+        /// <summary>
+        /// Not placed in the avatar at all: it is what the variant's
+        /// wardrobe was made from in Blender (blender/scripts/kitbash/fancy.py),
+        /// and is named here so that the variant is only made where it is,
+        /// credits it, and uploads private.
+        /// </summary>
+        public bool Source;
 
         /// <summary>
         /// The name of an object in the variant (a feature's slot) to stand

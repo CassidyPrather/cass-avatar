@@ -142,5 +142,5 @@
   "shapesWhile": {
     "outfit.default.hat": { "Ears": { "EarsUnderHat": 100 }, "Hair": { "HairUnderHat": 100 } }
   },
-  "plainWardrobes": ["cyber"]
+  "plainWardrobes": ["cyber", "fancy"]
 }

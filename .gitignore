@@ -81,3 +81,13 @@ ref/*.zip
 /Assets/_DiNe_Shop_.meta
 /Assets/1 Dinny's Emporium/
 /Assets/1 Dinny's Emporium.meta
+/Assets/Zorra Arce/
+/Assets/Zorra Arce.meta
+
+# What this machine makes out of them: a wardrobe refitted from a bought outfit (`cass-fancy`,
+# blender/scripts/kitbash/fancy.py) is the outfit's geometry, and the materials it is drawn with
+# name the outfit's own pictures. Neither is ever committed.
+/blender/cass-fancy*.blend
+/Packages/net.wirenook.cass/BlenderExports/cass-fancy*
+/Assets/Local/
+/Assets/Local.meta

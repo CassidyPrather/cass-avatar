@@ -1558,3 +1558,42 @@ with them. Nothing is uploaded.
 - `cass` is 62,431 triangles and the shuffle 67,209, with 2,791 to
   spare: the straps' thickness is 94 more. Nothing is uploaded, and the
   hair's new hang has only been seen in the editor.
+
+### 2026-12-07: someone else's suit, on this figure
+
+`cass-fancy` wears Romantic Oath by Zorra Arce, bought years ago for
+another avatar, refitted in Blender and uploaded private. None of it is
+in the repository, nor is the wardrobe built from it.
+
+- **A wardrobe was the place for it**, not a prefab stood in the variant:
+  the outfit has to bend with this skeleton, swing on its physics and
+  hide with its switches. So it is built as the western wardrobe, which
+  makes every bone, and each garment's object is then replaced by a
+  piece of the outfit under the same name. The tailcoat is on the vest's
+  tile and the cape on the skirt's, and there is no body under any of it.
+- **The fit is proportions, level by level**: heights from the outfit's
+  joints to this figure's, and each level of the trunk scaled by how the
+  skin compares there with the outfit's innermost layer. That part
+  worked the first time.
+- **What took the evening was a white sliver at each armhole**, which
+  three fixes did not move. It was not there in Blender with the arms
+  let down. It was the shirt, as taking its sleeves off showed, and it
+  came through only when the upper arm turns about its own length, which
+  Unity's standing pose does and a test pose made by hand did not. The
+  coat's breast has some of the arm's weight and the shirt's has less,
+  so the turn sinks one through the other. The author's own answer is a
+  shape key that hides the shirt's sleeves under the coat; nothing here
+  could switch that with the coat, so the layers are kept apart in those
+  poses instead, and the inner sleeve takes the outer one's weights.
+- **Two wrong guesses on the way**: the outfit's hard white rim light
+  (replaced by the avatar's own, which was worth doing anyway), and a
+  pass that pressed everything under the coat in every pose, which also
+  pressed the sleeve against the trunk it lies along when the arm is
+  down, and the cape's frill, which is meant to be outside.
+- **The tail goes under the cape by not being drawn**: it is on the tile
+  that shows when the skirt's does not.
+- The author's listing could not be found (the shop's pages say it is
+  private at the moment), so the credit gives the shop's address.
+- Not seen in a client. The cape and the coat's tails hang from the
+  skirt's chains and have not been watched moving; sitting and walking
+  have not been looked at.

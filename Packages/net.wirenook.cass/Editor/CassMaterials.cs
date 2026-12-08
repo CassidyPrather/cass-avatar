@@ -63,7 +63,7 @@ namespace Wirenook.Cass.Editor
         /// <summary>Where the generated material for a Blender material name lives.</summary>
         public static string PathFor(string blenderMaterialName)
         {
-            return Folder + "/" + blenderMaterialName + ".mat";
+            return CassFancy.Owns(blenderMaterialName) ? CassFancy.PathFor(blenderMaterialName) : Folder + "/" + blenderMaterialName + ".mat";
         }
 
         public static Material Body => AssetDatabase.LoadAssetAtPath<Material>(PathFor("cass"));
@@ -138,8 +138,17 @@ namespace Wirenook.Cass.Editor
             material.SetFloat("_ShadowBlur", 0.14f);
             material.SetFloat("_ShadowStrength", 0.85f);
 
-            // Outline, coloured from the surface it surrounds: the texture,
-            // darker and a little more saturated, never plain black.
+            Outline(material, atlas);
+
+            RimLight(material);
+        }
+
+        /// <summary>
+        /// An outline coloured from the surface it surrounds: its picture,
+        /// darker and a little more saturated, never plain black.
+        /// </summary>
+        public static void Outline(Material material, Texture2D atlas)
+        {
             var outline = Shader.Find(OutlineShader);
             if (outline == null) throw new System.InvalidOperationException("The outline shader (" + OutlineShader + ") is missing.");
             material.shader = outline;
@@ -153,9 +162,14 @@ namespace Wirenook.Cass.Editor
             material.SetFloat("_OutlineFixWidth", 0.6f);
             material.SetFloat("_OutlineEnableLighting", 1f);
             material.SetFloat("_OutlineVertexR2Width", 0f);
+        }
 
-            // A thin, soft light on edges that face away from the viewer, and
-            // a matching soft darkening just inside them.
+        /// <summary>
+        /// A thin, soft light on edges that face away from the viewer, and
+        /// a matching soft darkening just inside them.
+        /// </summary>
+        public static void RimLight(Material material)
+        {
             material.SetFloat("_UseRim", 1f);
             material.SetColor("_RimColor", new Color(1f, 0.97f, 0.92f, 0.22f));
             material.SetFloat("_RimBorder", 0.55f);

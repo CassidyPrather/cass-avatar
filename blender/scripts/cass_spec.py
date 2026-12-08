@@ -53,7 +53,27 @@ LEVEL_PROP = "wirenook_level"
 # tail and skeleton, each at both levels. Every wardrobe has the same mesh names, bones,
 # blendshapes and UV tiles, so Unity exchanges one for another by mesh name, as it does the
 # levels. The value is what a wardrobe adds to the file names: cass-cyber.blend, cass-cyber-lite.fbx.
-WARDROBES = {"western": "", "cyber": "-cyber"}
+WARDROBES = {"western": "", "cyber": "-cyber", "fancy": "-fancy"}
+# Wardrobes made from a bought outfit that is only on the machine of whoever holds its licence
+# (kitbash/fancy.py). They are built at the full level only, what is built is ignored by git, and
+# their garments are drawn with materials of their own, named here, beside the shared one.
+LOCAL_WARDROBES = {"fancy": ("cass-fancy-jacket", "cass-fancy-shirt", "cass-fancy-bottom")}
+# The file each is made from, by the GUID its author shipped it with: it is found wherever the
+# Unity project has it, and never named by path (variants.json lists it the same way).
+LOCAL_SOURCES = {"fancy": "7b4da2c712c831b4c91a1cc08a909596"}
+
+
+def local_source(wardrobe):
+    """The file a local wardrobe is made from, or None where it has not been imported."""
+    needle = "guid: " + LOCAL_SOURCES[wardrobe]
+    for meta in sorted((REPO / "Assets").rglob("*.meta")):
+        try:
+            head = meta.read_text(encoding="utf-8", errors="replace")[:200]
+        except OSError:
+            continue
+        if needle in head and meta.with_suffix("").is_file():
+            return meta.with_suffix("")
+    return None
 WARDROBE_PROP = "wirenook_wardrobe"
 
 
