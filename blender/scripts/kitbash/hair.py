@@ -93,8 +93,6 @@ SOURCE_TUFT_UNDERSIDE = "hair-shade"
 # under VRChat's 70,000 for Medium on PC. That variant makes room at its own expense now:
 # `liteParts` in Spec/variants.json.)
 SOURCE_KEEP = {"full": 1.0, "lite": 0.32}
-# Below this height from the skull centre the short hair is kept clear of the body and the clothes.
-SOURCE_CLEAR_BELOW = -0.13
 # Below this height from the skull centre the back of the short hair is its lengths, which the long hair replaces.
 SOURCE_LENGTHS_BELOW = -0.135
 
@@ -314,8 +312,15 @@ def _weights(co, centre, owners, swinging=None):
     return table
 
 
-def _source_hair(ctx, centre, body):
-    """Akane's hair as an object of its own: placed, thinned for the level, fitted, coloured and weighted."""
+def _source_hair(ctx, centre):
+    """Akane's hair as an object of its own: placed, thinned for the level, coloured and weighted.
+
+    It is not kept clear of the shoulders, which its lower edge was drawn to
+    touch on a barer body than this one. Moved out of the clothes vertex by
+    vertex, as the long hair's sheets are, its locks came apart in shards
+    that lay on the shoulders and stuck through the neckerchief; left as
+    drawn, it goes into the cloth along one smooth line.
+    """
     level = ctx["level"]
     objects = common.append_objects(SOURCE, list(SOURCE_MESHES) + ["akane-hair-armature"])
     place = ctx["hair_place"]
@@ -389,13 +394,9 @@ def _source_hair(ctx, centre, body):
     obj.vertex_groups.clear()
     bpy.data.objects.remove(obj)
 
-    # Fitted like the rest of the hair: clear of the body and the clothes. How the hat presses
-    # it down is a shape key, added once the mesh is an object.
+    # How the hat presses it down is a shape key, added once the mesh is an object.
     from . import hat
     fitted = np.array(common.coords(mesh))
-    for index in np.flatnonzero(fitted[:, 2] - centre[2] < SOURCE_CLEAR_BELOW):
-        fitted[index] = _clear_body(fitted[index] - centre, centre, body, BODY_CLEARANCE * 0.5) + centre
-    common.set_coords(mesh, fitted)
 
     relative = fitted - centre
     bearings = np.degrees(np.arctan2(relative[:, 0], -relative[:, 1])) % 360.0
@@ -419,7 +420,7 @@ def build_hair(ctx):
     # What hair has to hang clear of: the body, and the sweater over it.
     body = [common.bvh_of(ctx["skin"])] + ([common.bvh_of(ctx["sweater"])] if ctx.get("sweater") is not None else [])
 
-    short = _source_hair(ctx, centre, body)
+    short = _source_hair(ctx, centre)
     cover = common.bvh_of(short)
     part = common.Part("Hair", "hair.long")
     owners = []

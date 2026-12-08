@@ -34,6 +34,8 @@ import json
 import bpy
 import numpy as np
 
+from . import cloth
+
 SIZE = 2048
 FACE_STRIP_V = 0.58
 # The parts of the face texture that are used: a rectangle of the source's UV space
@@ -240,7 +242,7 @@ def body_uv(uv, level):
 
 
 def build_normal(body_normal_pngs, out_png):
-    """Writes the normal atlas: flat, except under each body level's UVs."""
+    """Writes the normal atlas: flat, except under each body level's UVs and on the patches of cloth."""
     atlas = np.empty((SIZE, SIZE, 3))
     atlas[:] = (0.5, 0.5, 1.0)
     for level, path in body_normal_pngs.items():
@@ -253,6 +255,7 @@ def build_normal(body_normal_pngs, out_png):
         body = body.reshape(pixels, factor, pixels, factor, 3).mean(axis=(1, 3))
         y, x = int(round(v * SIZE)), int(round(u * SIZE))
         atlas[y:y + pixels, x:x + pixels] = body
+    cloth.emboss(atlas)
     image = bpy.data.images.new("cass-atlas-normal-bake", SIZE, SIZE, alpha=False)
     image.colorspace_settings.name = "Non-Color"
     rgba = np.ones((SIZE, SIZE, 4), dtype=np.float32)
@@ -325,6 +328,9 @@ def build(face, palette_png, palette_json, out_png, out_json, skin_uvs):
     u, v = swatches["skin"]
     x, y = int(u * SIZE) - cell // 2, int(v * SIZE) - cell // 2
     atlas[y:y + cell, x:x + cell] = skin
+
+    # The swatches that are a kind of cloth, each as a patch of its pattern.
+    cloth.paint(atlas, swatches)
 
     image = bpy.data.images.new("cass-atlas-bake", SIZE, SIZE, alpha=False)
     rgba = np.ones((SIZE, SIZE, 4), dtype=np.float32)

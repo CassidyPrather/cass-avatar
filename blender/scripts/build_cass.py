@@ -32,7 +32,7 @@ from mathutils import Matrix, Vector
 
 import cass_spec
 import validate
-from kitbash import atlas, body, common, cyber, decals, extras, face, garments, hair, hat, rig, stamp
+from kitbash import atlas, body, cloth, common, cyber, decals, extras, face, garments, hair, hat, rig, stamp
 
 SOURCES = {
     "body": (cass_spec.SOURCES_DIR / "siroino-body.blend", "siroino-{level}", "siroino-armature"),
@@ -256,6 +256,8 @@ def build_scene(level, wardrobe):
     decals.build(context["head"], context["palette"], context["tiles"])
     for build in PARTS[wardrobe]:
         build(context)
+    # The clothes that are a kind of cloth wear its patch of the atlas in place of their swatch.
+    cloth.wear([obj for obj in collection.objects if obj.type == "MESH"], context["palette"], context["armature"])
     scale = context["scale"]
     joint = np.array(rig.head_of(context["armature"], "Head"))
     body.lead_neck(context["skin"], np.array(context["neck_seam"]), joint, joint[2] + NECK_LEAD_FROM * scale,

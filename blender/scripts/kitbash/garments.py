@@ -22,6 +22,7 @@ import bmesh
 
 import numpy as np
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 import cass_spec
 
@@ -42,6 +43,9 @@ SWEATER_SQUARE = 2.6       # the tube's cross-section: 2 is an ellipse, more is 
 SWEATER_HEM_RIB = 0.042    # the height of the ribbed band at the hem
 SWEATER_RIB = 0.955        # how far the ribbed band draws in from the tube above it
 SWEATER_EASE = 0.009       # room between the hem band and what is worn under it
+# Room between the body and the tube at the waist: at the sides, in front and behind. The tube
+# is drawn in to this from the chest, and opens again below it to pass round the hips.
+SWEATER_NIP = (0.030, 0.020, 0.034)
 SWEATER_HEM_FREE = 0.7     # how much of the thighs' pull on the hem is given to the hips instead
 
 
@@ -91,7 +95,7 @@ def top_shell(ctx, swatch):
     # has to be for the ribbed band to pass round what is worn underneath. Every vertex there is
     # put on it, in or out, so the body's shape cannot show and the hem has no ledge. A tube much
     # wider than this swamps the arms and the head.
-    top = np.array((0.146, chest[1] + 0.004, 0.098))                      # half-width, centre y, half-depth
+    top = np.array((0.140, chest[1] + 0.004, 0.096))                      # half-width, centre y, half-depth
     bottom = np.array((0.152, chest[1] + 0.004, 0.100))
     if ctx.get("shorts") is not None:
         under = common.coords(ctx["shorts"].data)
@@ -103,12 +107,22 @@ def top_shell(ctx, swatch):
             fit[0], fit[2] = fit[0] * rho + SWEATER_EASE, fit[2] * rho + SWEATER_EASE
             # The band is drawn in from the tube by SWEATER_RIB; the tube is that much bigger than the fit.
             bottom = np.array((max(bottom[0], fit[0] / SWEATER_RIB), fit[1], max(bottom[2], fit[2] / SWEATER_RIB)))
-    print(f"sweater: waist {waist:.3f}, hem {low:.3f}, tube at the hem {np.round(bottom, 3)}")
+    # At the waist the tube is the body's own outline and some room, not the hem's: a sweater as
+    # wide as the hips all the way up is a box.
+    skin = common.coords(ctx["skin"].data)
+    girth = skin[(np.abs(skin[:, 2] - waist) < 0.015) & (np.abs(skin[:, 0]) < 0.2)]
+    if ctx.get("shorts") is not None:
+        worn = common.coords(ctx["shorts"].data)
+        girth = np.concatenate([girth, worn[np.abs(worn[:, 2] - waist) < 0.015]])
+    front, back = girth[:, 1].min() - SWEATER_NIP[1], girth[:, 1].max() + SWEATER_NIP[2]
+    nip = np.array((np.abs(girth[:, 0]).max() + SWEATER_NIP[0], (front + back) / 2.0, (back - front) / 2.0))
+    nip[0], nip[2] = min(nip[0], bottom[0]), min(nip[2], bottom[2])
+    print(f"sweater: waist {waist:.3f}, hem {low:.3f}, tube at the waist {np.round(nip, 3)}, at the hem {np.round(bottom, 3)}")
 
     def tube(z):
         # 1 at the armpit, 0 at the waist.
         blend = smoothstep(waist - 0.02, armpit - 0.02, z)[:, None]
-        return bottom + (top - bottom) * blend
+        return nip + (top - nip) * blend
 
     def drape(co):
         out = co.copy()
@@ -137,8 +151,8 @@ def top_shell(ctx, swatch):
 
     # The neckline is a plane through the nape and a point on the chest, so it is an oval, lower in front.
     crew = NECKLINE == "crew"
-    nape = np.array((0.0, neck[1] + 0.060, neck[2] + (0.054 if crew else 0.056)))
-    front = np.array((0.0, neck[1] - (0.094 if crew else 0.108), neck[2] + (-0.012 if crew else -0.050)))
+    nape = np.array((0.0, neck[1] + (0.056 if crew else 0.060), neck[2] + (0.054 if crew else 0.056)))
+    front = np.array((0.0, neck[1] - (0.070 if crew else 0.108), neck[2] + (-0.002 if crew else -0.050)))
     slope = front - nape
     opening = np.array((0.0, slope[2], -slope[1]))
     opening = opening / np.linalg.norm(opening) * (1.0 if opening[2] > 0 else -1.0)
@@ -168,9 +182,12 @@ def top_shell(ctx, swatch):
     # What is worn over the sweater is shaped by the same drape and laid round the same neckline.
     ctx["sweater_drape"] = drape
     ctx["sweater_collar"] = shell.faired
+    # And stood off the sweater as it is now, a plain shell: the collar's ribbing, which comes
+    # next, is all small faces turned every way, and a layer pushed off those is crumpled.
+    ctx["sweater_plain"] = BVHTree.FromBMesh(shell.bm)
     rim = np.array([v.co[:] for v in collar])
     print(f"sweater: collar x {rim[:, 0].min():.3f}..{rim[:, 0].max():.3f}, y {rim[:, 1].min():.3f}..{rim[:, 1].max():.3f}, z {rim[:, 2].min():.3f}..{rim[:, 2].max():.3f}")
-    return types.SimpleNamespace(shell=shell, hem=hem, cuffs=cuffs, collar=collar, waist=waist, low=low, top=top, bottom=bottom,
+    return types.SimpleNamespace(shell=shell, hem=hem, cuffs=cuffs, collar=collar, waist=waist, low=low, top=top, bottom=bottom, nip=nip,
                                  armpit=armpit, opening=opening, middle=middle, neck_axis=neck_axis, shoulder=shoulder,
                                  wrist=wrist, crew=crew)
 
@@ -184,10 +201,20 @@ def lean_ring(co, opening, neck_axis, rise, inward):
     return out
 
 
+def hem_oval(nip, bottom, scale, drop):
+    """The top's oval `drop` below the waist: half-width, centre y, half-depth.
+
+    The hem's own oval, scaled, from the top of the ribbed band down; above
+    that it is drawn in towards the waist's, most of the way at first.
+    """
+    opened = min(1.0, max(0.0, drop / (SWEATER_HEM - SWEATER_HEM_RIB))) ** 1.5
+    return nip + (bottom * (scale, 1.0, scale) - nip) * opened
+
+
 def hem_ring(tube, scale, drop):
-    """A ring set on the tube's oval at the hem, scaled, `drop` below the waist."""
-    half_width, centre_y, half_depth = tube.bottom
-    return lambda co: _oval_ring(co, centre_y, half_width * scale, half_depth * scale, tube.waist - drop)
+    """A ring set on the hem's oval (hem_oval), `drop` below the waist."""
+    half_width, centre_y, half_depth = hem_oval(tube.nip, tube.bottom, scale, drop)
+    return lambda co: _oval_ring(co, centre_y, half_width, half_depth, tube.waist - drop)
 
 
 def finish_top(ctx, tube, name="Outfit_Sweater"):
@@ -209,7 +236,7 @@ def finish_top(ctx, tube, name="Outfit_Sweater"):
             table["Hips"] = table["Hips"] + given
     common.set_weights(obj, table)
     ctx["sweater"] = obj
-    ctx["sweater_tube"] = {"waist": tube.waist, "low": tube.low, "bottom": tube.bottom, "rib": SWEATER_RIB,
+    ctx["sweater_tube"] = {"waist": tube.waist, "low": tube.low, "bottom": tube.bottom, "nip": tube.nip, "rib": SWEATER_RIB,
                            "top": tube.top, "armpit": tube.armpit}
     return obj
 
@@ -264,7 +291,7 @@ def build_sweater(ctx):
         # with an edge that turns under.
         ribbing = [
             (lambda co: lean(co, 0.005, -0.003), "sweater-shade"),
-            (lambda co: lean(co, 0.013, 0.010), "sweater-shade"),
+            (lambda co: lean(co, 0.014, 0.016), "sweater-shade"),
         ]
         if detail >= 1.0:
             ribbing.append((lambda co: lean(co, -0.005, 0.006), "sweater-shade"))
@@ -510,8 +537,9 @@ def build_skirt(ctx, cut=None):
     tube = ctx.get("sweater_tube")
     if tube is not None:
         # Outside the sweater, which hangs on down inside the skirt.
-        waist_size = (tube["bottom"][0] * 1.03 + 0.005, tube["bottom"][2] * 1.03 + 0.005)
-        waist_y, band_low = tube["bottom"][1], tube["waist"] - SKIRT_SEAM
+        under = hem_oval(tube["nip"], tube["bottom"], 1.0, SKIRT_SEAM)
+        waist_size = (under[0] * 1.03 + 0.005, under[2] * 1.03 + 0.005)
+        waist_y, band_low = under[1], tube["waist"] - SKIRT_SEAM
     else:
         waist_size, waist_y, band_low = SKIRT_WAIST, hip[1] - 0.02, hip[2] + 0.171
     hem_y = hip[1] - 0.008
@@ -679,12 +707,16 @@ VEST_EASE = 0.007                 # room between the vest and the sweater under 
 VEST_STRAP_EASE = 0.006           # how much more room than that there is over the tops of the shoulders
 VEST_GAP = 0.034                  # half the width of the open front
 VEST_NECK = 0.078                 # half the width of the front opening where it reaches the shoulders
+VEST_NECK_OUT = 0.010             # how far outside the sweater's neckline the vest's neck edge lies
 VEST_DROP = 0.034                 # how far below the waist the vest's hem hangs
 VEST_FRINGE = 0.046               # the length of the fringe on the hem
 # The armhole, seen from the side: half its depth front to back, half its height, how far its
 # centre lies below the shoulder joint, and how far inboard of the joint the vest is cut away.
 VEST_ARMHOLE = (0.068, 0.078, 0.035, 0.035)
-BANDANA_ROLL = 0.012              # the radius of the neckerchief where it is rolled round the neck
+BANDANA_ROLL = 0.014              # the radius of the neckerchief where it is rolled round the neck
+# Where the roll's middle is from the sweater's neckline: out from it, and up. It sits on the
+# vest's neck edge as much as on the sweater's, so that neither shows as a ring of its own.
+BANDANA_SEAT = (0.008, 0.005)
 BANDANA_POINT = 0.125             # how far below the neckline its point hangs on the chest
 
 
@@ -747,15 +779,17 @@ def _build_bandana(ctx, under):
 
     # The roll: a ring round the neck, fatter at the front where the cloth is bunched.
     turns = 20 if full else 10
-    sides = 6 if full else 4
+    sides = 8 if full else 4
     rings = []
     for k in range(turns):
         bearing = 360.0 * k / turns
-        middle = collar(bearing, 0.004, 0.008)
+        middle = collar(bearing, *BANDANA_SEAT)
         outward = np.array((math.sin(math.radians(bearing)), -math.cos(math.radians(bearing)), 0.0))
         fat = BANDANA_ROLL * (0.85 + 0.25 * (0.5 + 0.5 * math.cos(math.radians(bearing))))
+        # A flat of the roll faces outwards, not a ridge: a ridge lay along the vest's surface, in
+        # and out of it from one face to the next.
         rings.append(part.verts([middle + outward * (fat * math.cos(a)) + np.array((0.0, 0.0, fat * 0.8 * math.sin(a)))
-                                 for a in np.arange(sides) * (2.0 * math.pi / sides)]))
+                                 for a in (np.arange(sides) + 0.5) * (2.0 * math.pi / sides)]))
     part.loft(rings + [rings[0]], lambda r, s: "bandana-shade" if s >= sides // 2 else "bandana", flip=True)
 
     # The point: a triangle of cloth from the roll down the chest, lying on the sweater.
@@ -783,9 +817,11 @@ def _build_bandana(ctx, under):
                 point = np.array(min(hits, key=lambda found: found[3])[0])
             line.append((point[2], outward, float(np.hypot(point[0], point[1] - axis[1]))))
         laid.append(line)
+    # The cloth comes out of the roll: its first row is the roll's own middle, so there is no
+    # gap between the two for the vest and the sweater to show through.
+    grid = [[part.vert(collar(-spread + 2.0 * spread * column / (columns - 1), *BANDANA_SEAT)) for column in range(columns)]]
     # The cloth cannot follow a step in what it lies on (the vest's edge over the sweater), so
     # each point stands as far out as the furthest of its neighbours, and a little more.
-    grid = []
     for row in range(rows + 1):
         line = []
         for column in range(columns):
@@ -795,15 +831,21 @@ def _build_bandana(ctx, under):
             reach = max(near) + 0.008
             line.append(part.vert((outward[0] * reach, axis[1] + outward[1] * reach, z)))
         grid.append(line)
-    for row in range(rows):
+    for row in range(len(grid) - 1):
         for column in range(columns - 1):
             quad = (grid[row][column], grid[row + 1][column], grid[row + 1][column + 1], grid[row][column + 1])
             # At the cloth's corners two of the four points are one place. Left as a quad that is a
             # polygon folded onto itself, which Unity throws away on import; it is a triangle.
             distinct = [index for at, index in enumerate(quad)
                         if all(np.linalg.norm(np.array(part.co[index]) - np.array(part.co[other])) > 1e-6 for other in quad[:at])]
-            if len(distinct) >= 3:
-                part.face(tuple(distinct), "bandana-shade" if row == rows - 1 and full else "bandana")
+            swatch = "bandana-shade" if row == len(grid) - 2 and full else "bandana"
+            if len(distinct) == 4 and row == 0:
+                # Out of the roll the cloth turns down over a step, and a quad there is far from
+                # flat: two triangles, which Unity cannot find fault with.
+                part.face((distinct[0], distinct[1], distinct[2]), swatch)
+                part.face((distinct[0], distinct[2], distinct[3]), swatch)
+            elif len(distinct) >= 3:
+                part.face(tuple(distinct), swatch)
 
     # The knot behind: two short ends hanging from the roll.
     for sign in (1.0, -1.0):
@@ -878,14 +920,15 @@ def build_vest(ctx, cut=None):
     shell.clear_skin(0.008)
     # Now it is the sweater's shape; stand it off the sweater.
     shell.inflate(VEST_EASE * 0.6)
+    plain = ctx.get("sweater_plain", sweater_tree)
     for _ in range(2):
-        shell.clear_of(sweater_tree, VEST_EASE)
+        shell.clear_of(plain, VEST_EASE)
     # Over the tops of the shoulders the two layers are drawn together whenever an arm moves, and
     # the usual room was a few millimetres short there. The straps stand a little further off.
     for vertex in shell.bm.verts:
         if vertex.co.z < shoulder[2] + 0.015:
             continue
-        location, normal, _index, _distance = sweater_tree.find_nearest(vertex.co)
+        location, normal, _index, _distance = plain.find_nearest(vertex.co)
         height = (vertex.co - location).dot(normal)
         if height < VEST_EASE + VEST_STRAP_EASE:
             vertex.co = vertex.co + normal * (VEST_EASE + VEST_STRAP_EASE - height)
@@ -932,7 +975,7 @@ def build_vest(ctx, cut=None):
         waist = waist + look.crop
         shell.cut((0.0, 0.0, waist), (0.0, 0.0, -1.0))
         blend = float(smoothstep(tube["waist"] - 0.02, tube["armpit"] - 0.02, waist))
-        half_width, tube_y, half_depth = tube["bottom"] + (tube["top"] - tube["bottom"]) * blend
+        half_width, tube_y, half_depth = tube["nip"] + (tube["top"] - tube["nip"]) * blend
     else:
         for vertex in hem:
             vertex.co.z = waist
@@ -950,15 +993,44 @@ def build_vest(ctx, cut=None):
         planes.append(((sign * look.gap, 0.0, low), (sign, 0.0, -lean)))
     shell.cut_out(planes, where=lambda c: c[1] < centre_y, inside=lambda c: abs(c[0]) < gap(c[2]))
 
+    # The neck edge again. Where the front's edges come up to the shoulders they meet the neck's
+    # cut at a corner, among the slivers the two cuts left, and that corner stood up through
+    # whatever was tied round the neck. The edge is laid as one even line round the sweater's own
+    # neckline, a little outside it, and the cloth next to it is settled.
+    collar_axis, collar_radius, collar_height = ctx["sweater_collar"]
+    opening = min(shell.open_loops(), key=lambda loop: min((v.co - Vector(nape)).length for v in loop))
+    laid = []
+    for vertex in opening:
+        bearing = math.atan2(vertex.co.x, -(vertex.co.y - collar_axis[1]))
+        below = collar_height(bearing) - vertex.co.z
+        beyond = math.hypot(vertex.co.x, vertex.co.y - collar_axis[1]) - collar_radius(bearing)
+        near = float((1.0 - smoothstep(0.012, 0.035, below)) * (1.0 - smoothstep(0.020, 0.045, abs(beyond))))
+        if near <= 0.0:
+            continue
+        reach = collar_radius(bearing) + VEST_NECK_OUT
+        location, normal, _index, _distance = plain.find_nearest(
+            Vector((reach * math.sin(bearing), collar_axis[1] - reach * math.cos(bearing), collar_height(bearing))))
+        vertex.co = vertex.co.lerp(location + normal * VEST_EASE, near)
+        laid.append(vertex)
+    shell.relax_near(laid, 0.030, 6)
+    shell.clear_of(plain, VEST_EASE)
+    # Moving the edge can fold a many-sided face next to it over itself, which Unity throws away
+    # on import; triangles cannot fold.
+    shell.bm.faces.index_update()
+    bmesh.ops.triangulate(shell.bm, faces=sorted({face for vertex in laid for face in vertex.link_faces}, key=lambda face: face.index))
+    shell.bm.normal_update()
+
     # The hem hangs a little below the waist, following the sweater's tube, and ends in fringe.
     edge = [v for v in shell.bm.verts if v.is_boundary and abs(v.co.z - waist) < 1e-4]
     # Wide enough to hang outside the top of the skirt as well, when that is worn.
-    scale = 1.012 + (VEST_EASE + 0.007) / half_width
+    def hang(drop, less=0.0):
+        """A ring of the hem `drop` below the vest's edge: the sweater's own oval there, and room."""
+        width, y, depth = (half_width, tube_y, half_depth) if look.crop else hem_oval(tube["nip"], tube["bottom"], 1.0, drop)
+        scale = 1.012 - less + (VEST_EASE + 0.007) / width
+        return lambda co: _oval_ring(co, y, width * scale, depth * scale, waist - drop)
+
     made = []
-    shell.band(edge, [
-        (lambda co: _oval_ring(co, tube_y, half_width * scale, half_depth * scale, waist - look.drop * 0.5), look.swatch),
-        (lambda co: _oval_ring(co, tube_y, half_width * (scale - 0.004), half_depth * (scale - 0.004), waist - look.drop), look.shade),
-    ], made)
+    shell.band(edge, [(hang(look.drop * 0.5), look.swatch), (hang(look.drop, 0.004), look.shade)], made)
     if look.fringe:
         shell.fringe(made[-1], look.swatch, look.fringe, 0.011 if full else 0.030, 0.008 if full else 0.020)
     obj = shell.to_object("Outfit_Vest", "outfit.vest.layer", ctx["collection"], armature, ctx["material"],
@@ -1000,6 +1072,7 @@ BOOT_OFFSET = 0.012       # leather thickness over the skin
 BOOT_TOE = 0.034          # how far the toe reaches past the toes
 HEEL_HEIGHT = 0.040       # the stacked heel
 HEEL_UNDERCUT = 0.016     # how far the heel's back slopes forward on its way to the ground
+HEEL_SEAT = 0.012         # how far up into the boot the heel's top stands
 FOOT = (0.050, 0.066)     # half-width of the boot at the ball of the foot, and the height of the vamp there
 TOE_HEIGHT = 0.030        # the height of the toe box near its tip
 HEEL_CUP = (0.041, 0.009)  # half-width of the boot round the heel, and how far its back stands behind the skin's
@@ -1327,7 +1400,10 @@ def build_boots(ctx, cut=None):
         # The stacked heel. Its top is the outline of the boot's own heel, so the two meet edge to
         # edge; it tapers to the ground, its back sloping forward under the boot, in layers of
         # leather that show as bands. It is cut square at the front.
-        seat = shape[(shape[..., 1] > heel_front) & (shape[..., 2] <= floor(shape[..., 1]) + 0.003)]
+        # The outline is taken a little way up the boot, above where its underside is rounded,
+        # and the heel's top stands in the boot that far: taken at the underside itself the heel
+        # was smaller than the boot over it, with a wedge of air round its top.
+        seat = shape[(shape[..., 1] > heel_front) & (shape[..., 2] <= floor(shape[..., 1]) + HEEL_SEAT)]
         hull = _hull(seat[:, :2] * (sign, 1.0)) if len(seat) >= 3 else np.zeros((0, 2))
         if len(hull) < 5:
             # A coarse boot has too few points under the heel to give an outline; use a plain one.
@@ -1340,9 +1416,9 @@ def build_boots(ctx, cut=None):
         bands = (1.0, 0.70, 0.66, 0.36, 0.32, 0.0) if full else (1.0, 0.0)
         for fraction in bands:
             taper = 1.0 - fraction
-            ring = middle + (outline - middle) * (1.03 - 0.20 * taper) + (0.0, -cut.undercut * taper)
+            ring = middle + (outline - middle) * (1.0 - 0.20 * taper) + (0.0, -cut.undercut * taper)
             ring[:, 1] = np.maximum(ring[:, 1], heel_front + 0.004 - cut.undercut * 0.35 * taper)
-            layers.append(part.verts([(x, y, cut.heel * fraction + (0.003 if fraction == 1.0 else 0.0)) for x, y in ring]))
+            layers.append(part.verts([(x, y, cut.heel * fraction + (HEEL_SEAT if fraction == 1.0 else 0.0)) for x, y in ring]))
         part.loft(layers, lambda r, i: "boot-shade" if r in (1, 3) else "boot-sole")
         part.face(layers[-1], "boot-sole")
     obj = part.to_object(ctx["collection"], armature, ctx["material"], ctx["palette"], ctx["tiles"], sharp_angle=50.0)

@@ -1340,3 +1340,49 @@ and nobody looks for the hole.
   hat were drawn for the owner (up from the seam, which is what is built;
   hanging under the brim), in `dist/model-review/ears/`. Nothing is
   uploaded until the owner has looked.
+
+### 2026-12-07: cloth, and a round of fit
+
+The owner looked at a mock-up of cloth textures and at screenshots, and
+sent a list. All of it is in renders only; nothing is uploaded.
+
+- **The clothes are cloth** (`kitbash/cloth.py`). Each western colour has
+  a patch of the atlas and of the normal map: knit, suede, leather, felt,
+  denim, cotton. The mock-up used tri-planar projection in the shader;
+  the shader here has none, and it would swim on a skinned mesh, so each
+  face is laid on its patch at rest, moved a whole number of repeats to
+  fit, as the gingham already was. The owner's taste, from the mock-up:
+  patterns larger than life (real-sized stitches read poorly), knit and
+  suede soft, the neckerchief bold.
+- **A flat region of the atlas is not a free one.** The first layout put
+  patches over the body's own square, which is one skin colour from edge
+  to edge, and the neck came out boot-brown. Caught in the first lit
+  picture from Unity, not by any check: the layout now has to stay inside
+  rectangles named as free (`cloth.FREE`).
+- **Coarser meshes lose cloth first.** A face has to fit in its patch.
+  The lite model fits except for its hat. This is the cost of one atlas
+  and no tiling texture, and the thing to remember if the triangle budget
+  is tightened.
+- **The jagged clipping round the neckerchief was three things.** The
+  roll and the cloth were separate pieces with a gap that showed the vest
+  and sweater between them (the cloth now comes out of the roll). The
+  vest's neck edge was a corner among slivers where its two cuts met, and
+  stood up through the roll (it is laid as one even line now, off the
+  sweater's plain shell and not its ribbed collar, which crumpled it).
+  And Akane's hair was being pushed out of the clothes vertex by vertex,
+  which tore its locks into shards. Three attempts to move it better
+  (neighbours together, lifted on the shoulders, locks shortened) were
+  each worse than not moving it at all; it is left as drawn.
+- **The sweater and vest were a box**: one tube as wide as the hips from
+  hem to chest. The tube is drawn in at the waist to the body's own
+  outline and some room (`SWEATER_NIP`) and opens again to pass the hips;
+  the vest's hem and the skirt's top follow it. The neckline is closer.
+- **The boots' heels did not meet the boots.** The heel's top was the
+  outline of the boot's underside, which is rounded, so the heel was
+  smaller than the boot over it; its top now stands 12 mm up into the
+  boot (`HEEL_SEAT`).
+- **Modelled detail a normal map could replace is 1,985 triangles** of
+  `cass`'s 63,500, more than half of it the boots' stitching (1,092);
+  the sweater's ribs are 386. The owner's bar was "more than a couple
+  thousand", so it stays geometry.
+- `cass` is 63,500 triangles and the shuffle 68,681, with 1,319 to spare.

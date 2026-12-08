@@ -75,6 +75,7 @@ wardrobes; `Hair` differs by where its long lengths hang clear of the top.
 | `kitbash/face.py` | The head: its parts told apart, set on the body's head joint, re-keyed to the spec's shape key names. |
 | `kitbash/decals.py` | Blush strokes, tears and the scribbled eyes, as geometry on the face. |
 | `kitbash/atlas.py` | The texture, `Textures/cass-atlas.png` (the painted face, the palette and a patch of gingham), and its normal map. |
+| `kitbash/cloth.py` | What the western clothes are made of: a patch of each material in the atlas and its normal map, and the coordinates that lay each face on its patch. |
 | `kitbash/rig.py` | The armature: the body base's skeleton under the spec's names, plus added bones. |
 | `kitbash/shell.py`, `garments.py` | Sweater, shorts and vest cut from the body's own mesh; boots lofted around the leg; the skirt lofted round the hips, with its dark lining and the bones it hangs on; the neckerchief. |
 | `kitbash/detail.py` | Stitching, seams, pockets and trims laid onto finished parts as geometry. |
@@ -328,7 +329,11 @@ Every mesh has exactly two UV layers, in this order.
    UVs, and the body its own, moved into its skin-coloured region. The
    skirt's cloth is the one painted pattern: each of its faces is laid on
    the atlas's patch of gingham by `atlas.gingham_uv`, at one scale, moved a
-   whole number of checks so that it fits the patch. Swatch UVs are in `Textures/cass-atlas.json`. To add a colour,
+   whole number of checks so that it fits the patch. A face of a garment
+   in `cloth.WORN` is laid on its swatch's patch of cloth the same way
+   (`cloth.patch_uv`), unless it is too big for the patch, when it keeps
+   the swatch; a garment with more than a tenth of its faces too big keeps
+   its swatches throughout, as the lite model's hat does. Swatch UVs are in `Textures/cass-atlas.json`. To add a colour,
    append a swatch to `cass-palette.toml`, re-bake with
    `python modules/wirenook-assets/tools/palette.py Packages/net.wirenook.cass/Textures/cass-palette.toml`
    and rebuild; the build bakes the palette into the atlas and reassigns

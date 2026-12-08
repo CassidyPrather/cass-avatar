@@ -197,16 +197,32 @@ contracts a hand-made replacement has to keep are in
 There is one texture, `Textures/cass-atlas.png`, baked by the model build.
 It holds the face's painted texture (recoloured: blue eyes, brown lashes
 and brows) and, beside it, the flat colours of
-`Textures/cass-palette.toml` as solid cells. Everything but the head and
-the skirt is flat-coloured: every face maps to the centre of one cell, so nothing is
-mirrored and mip-mapping cannot bleed. The body's skin cell is sampled from
+`Textures/cass-palette.toml` as solid cells. A flat-coloured face maps to
+the centre of one cell, so nothing is mirrored and mip-mapping cannot
+bleed. The body's skin cell is sampled from
 the face texture, so the two match. The body keeps its own UVs in a
 skin-coloured corner of the atlas. The skirt's gingham is a painted patch
 that repeats every two centimetres, and each of the skirt's faces is laid on
 it at one scale.
 
+The western clothes are cloth in the same way. Each of their colours has a
+patch of the atlas as well as its cell: the colour, lighter and darker as
+its material is. The sweater is knitted, the vest suede, the boots and the
+hat's band leather, the hat felt, the shorts denim and the neckerchief
+woven cotton. Each face is laid on its patch where it lies on the garment
+at rest, so the cloth does not swim when the avatar moves: round the body
+for the sweater, vest and shorts, round each arm for the sleeves (which
+leaves a seam where a sleeve is set in), and flat from the nearest side for
+the rest. The patterns are larger than life, a stitch of the knit 12 mm
+wide: at their real size they shimmered. All are drawn softly but the
+neckerchief's weave, which is bold. A face has to be smaller than its
+patch: the few that are not keep their flat colour, and the lite model's
+hat, most of whose faces are too big, is flat all over. The cyber wardrobe
+is flat.
+
 A second texture with the same layout, `Textures/cass-atlas-normal.png`,
-carries the body base's own normal map and is flat elsewhere. The face has
+carries the body base's own normal map and the relief of each patch of
+cloth, and is flat elsewhere. The face has
 none: its source ships no normal map, and its region of the atlas is flat.
 
 Detail that a texture would carry is geometry instead: stitching, seams,
@@ -533,7 +549,7 @@ What it costs, `cass-shuffle` against `cass`, both built for PC:
 | Performance rank | Good | Medium | |
 | Skinned meshes | 2 | 5 | 2 |
 | Material slots | 7 | 11 | 8 |
-| Triangles | 63,352 | 68,565 | 70,000 |
+| Triangles | 63,500 | 68,681 | 70,000 |
 | Bones | 113 | 119 | 150 |
 | Texture memory | 8.3 MB | 8.8 MB | 75 MB |
 | Download (packed here, see below) | 2.91 MB | 3.34 MB | |
@@ -548,7 +564,7 @@ booster flames in the hologram's material no longer joins the garments)
 and four more material slots (one on each of the first two and two on the
 shell). Neither can be had for less while the guests are
 meshes of their own, which is why this is a variant and not a part of
-`cass`. The triangles are the tight one: 1,435 are left before Very Poor,
+`cass`. The triangles are the tight one: 1,319 are left before Very Poor,
 and the party tricks it inherits from `cass` are counted in that.
 
 **It makes room at its own expense.** The shuffle is a joke, and nothing
@@ -2104,6 +2120,14 @@ Known gaps:
 - The open vowels show the upper row of teeth as one pale band.
 - Long hair turns rigidly with the head until physics moves it, and has no
   collider to keep it out of the shoulders.
+- The short hair's lower edge goes into the shoulders of the sweater and
+  the vest: it was drawn to touch barer ones. It is left so on purpose,
+  since moved out of the cloth it came apart in shards.
+- The cloth is laid on where each face is at rest. The knit changes
+  direction along a seam where each sleeve is set in, and the grains laid
+  on flat (boots, hat, neckerchief) do not line up from one side of a
+  thing to the next. A few faces too big for their patch are flat: under
+  the hat's brim, and inside the thighs of the shorts.
 - The sweater's collar stands a little, and a twist wrinkles its front.
 - With the hat on, the ears come out of the seam between crown and brim
   with no hole drawn. The poses under the hat were set from renders and

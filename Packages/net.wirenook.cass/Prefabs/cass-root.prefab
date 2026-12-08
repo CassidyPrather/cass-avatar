@@ -2190,7 +2190,7 @@ MonoBehaviour:
   rootTransform: {fileID: 3453767631835128787}
   ignoreTransforms: []
   ignoreOtherPhysBones: 1
-  endpointPosition: {x: 0, y: 0.23223752, z: 0}
+  endpointPosition: {x: 0, y: 0.23252852, z: 0}
   multiChildType: 0
   pull: 0.2
   pullCurve:
@@ -2466,7 +2466,7 @@ MonoBehaviour:
   rootTransform: {fileID: 8643690699836765586}
   ignoreTransforms: []
   ignoreOtherPhysBones: 1
-  endpointPosition: {x: 0, y: 0.23222116, z: 0}
+  endpointPosition: {x: 0, y: 0.2331499, z: 0}
   multiChildType: 0
   pull: 0.2
   pullCurve:
@@ -3592,7 +3592,7 @@ MonoBehaviour:
   rootTransform: {fileID: 5007797276560323747}
   ignoreTransforms: []
   ignoreOtherPhysBones: 1
-  endpointPosition: {x: 0, y: 0.23223746, z: 0}
+  endpointPosition: {x: 0, y: 0.23252855, z: 0}
   multiChildType: 0
   pull: 0.2
   pullCurve:
