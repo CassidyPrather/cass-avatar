@@ -1634,3 +1634,35 @@ always nearly right.
   roll with the camera unless they also stop facing it from above.
 - Not seen in a client: the icons at the wheel's own size, and the
   level cards and blocks in a headset. Nothing was uploaded.
+
+### 2026-12-08: the neck through the collar
+
+Cassidy, home and looking closer at `cass-fancy`'s editor picture, asked
+whether the neck went straight through the collar. It did: 2 to 7 mm of
+throat through the collar's front, and a centimetre of shoulder through
+its foot on each side.
+
+- **The level-by-level fit measured the wrong thing at the neck.** It
+  takes the extent of everything at a level, and at the collar's levels
+  that included the bow in front of it, so the collar was centred behind
+  the neck. There were also only two levels in the collar's height, one
+  of them shared with the shoulders.
+- **The neck was cut off face by face**, keeping any face with a vertex
+  above the line. The faces there are large, and the ones left whole
+  reached out over the shoulder and through the shirt.
+- **The collar is now stood clear of the neck directly**: the two are
+  measured from the neck's axis every ten degrees and four millimetres,
+  and the shirt moved out by what is missing, the same for everything at
+  a bearing and height so the collar keeps its shape. The neck is cut
+  along a plane that leans as the collar does, low at the throat and
+  high at the nape.
+- **The build fails if the neck comes through the shirt at all.** The
+  first build printed its fit and nothing checked it, and the pictures
+  it was looked at in were the size of a thumbnail. A check that can be
+  made by casting a ray is worth more than a picture that has to be
+  looked at closely.
+- With the head turned 60 degrees, tipped 40 either way and tilted 30,
+  the neck stays inside the collar (posed in Blender). Not seen in a
+  client.
+- Seen on the way and left: with the coat off, the shirt's sleeve is
+  creased about the armhole, where it was pressed under the coat.

@@ -17,7 +17,9 @@ are kept as switches: the tailcoat is on the vest's and the cape on the
 skirt's, and everything else is on `always`. The tail is shown with the
 cape off, as there is no way out from under a cape but through it. Under the outfit there is no
 body: the skin keeps only what no garment ever hides, the neck and the
-hands.
+hands. The neck is cut along a plane that leans as the collar does, low at
+the throat where the collar opens and high at the nape where the shoulders
+begin.
 
 The fit is a change of proportions, not a simulation. The two figures stand
 the same way (a T-pose, facing -Y), so:
@@ -30,6 +32,13 @@ the same way (a T-pose, facing -Y), so:
 - a leg is moved the same way about the line of its joints, and an arm
   along the line of its own;
 - a vertex takes each of these as far as its weights are on those bones.
+
+The collar is the one place where that is not near enough. The levels are
+measured across the whole trunk, a bow in front of the collar included, and
+a collar that is a few millimetres out shows the neck through it. So the
+collar is then stood clear of the neck directly, all the way round
+(`collar` in `dress`), and the build fails if the neck comes through it
+anyway.
 
 The outfit's own bones for cloth (the cape's, the coat tails', the tie's)
 do not exist on this skeleton. What they carried follows the trunk above
@@ -110,7 +119,16 @@ ARMHOLE = (0.10, 0.22, -0.18, 0.02)
 POSED_MOST = 0.012
 TAIL_TILE = "outfit.default.bottom"
 NECK_WIDTH = 0.3           # what of the skin is the neck: within this of the middle
-COLLAR_DEPTH = 0.05        # the neck is kept down to this far below the collar's top
+NECK_REACH = 0.12          # how far from the neck's axis the neck and the collar are looked for
+# Where the neck is cut under the collar: a plane through a point this far in front of the neck's
+# axis and this far below the foot of the collar's opening, and one this far behind the axis and
+# this far below the collar's top.
+THROAT = (0.03, 0.014)
+NAPE = (0.045, 0.023)
+COLLAR_GRID = (10.0, 0.004)    # the collar is measured against the neck every so many degrees and metres
+COLLAR_FADE = 0.03             # below the cut, what the collar was moved by dies away over this height
+COLLAR_AROUND = (0.07, 0.11)   # the shirt moves with its collar wholly this near the axis, and not at all this far
+THROUGH_MOST = 0.0005          # the neck may be this far through the collar before the build fails
 
 
 def _groups(table, names, count):
@@ -483,7 +501,126 @@ def dress(ctx):
         print(f"fancy: {source} is {name}, {common.triangle_count(mesh)} triangles, from {moved[:, 2].min():.3f} to {moved[:, 2].max():.3f} m")
         return obj
 
+    neck_line = np.array([ours["Neck"], ours["Head"]])
+
+    def neck_axis(z):
+        """Where the neck's axis is at a height."""
+        return Vector((0.0, float(np.interp(z, neck_line[:, 2], neck_line[:, 1])), float(z)))
+
+    def collar():
+        """Stands the shirt's collar clear of the neck, and returns the plane the neck is cut along under it.
+
+        The neck and the collar are measured from the neck's axis, every few degrees about it and
+        every few millimetres up it. Where the collar is nearer the neck than `COLLAR_EASE`, or
+        inside it, the shirt is moved out from the axis by what is missing: everything at that
+        bearing and height by the same, so that the collar keeps its thickness and its wings their
+        shape, and less the further from the neck it is.
+        """
+        co = fitted["shirts"][0]
+        cloth = BVHTree.FromPolygons([tuple(point) for point in co], pieces["shirts"]["faces"])
+        body = BVHTree.FromPolygons([tuple(point) for point in common.coords(skin.data)],
+                                    [tuple(polygon.vertices) for polygon in skin.data.polygons])
+        top = co[np.abs(co[:, 0]) < NECK_WIDTH][:, 2].max()
+        # The foot of the collar's opening: going down the front, the first height the shirt is closed at.
+        foot = top
+        for z in np.arange(top - 0.001, ours["Neck"][2], -0.001):
+            foot = z
+            if cloth.ray_cast(neck_axis(z) + Vector((0.002, 0.0, 0.0)), Vector((0.0, -1.0, 0.0)), NECK_REACH)[0] is not None:
+                break
+        low = np.array((0.0, neck_axis(foot)[1] - THROAT[0], foot - THROAT[1]))
+        high = np.array((0.0, neck_axis(top)[1] + NAPE[0], top - NAPE[1]))
+        slope = (high[2] - low[2]) / (high[1] - low[1])
+
+        def cut(y):
+            return low[2] + slope * (y - low[1])
+
+        step, rise = COLLAR_GRID
+        bearings = np.arange(0.0, 360.0, step)
+        rows = np.arange(low[2] - COLLAR_FADE, top + rise, rise)
+        need = np.full((len(rows), len(bearings)), np.nan)
+        opening = np.zeros(need.shape, dtype=bool)
+        for row, z in enumerate(rows):
+            origin = neck_axis(z)
+            for column_index, bearing in enumerate(np.radians(bearings)):
+                way = Vector((math.sin(bearing), -math.cos(bearing), 0.0))
+                hit, _normal, _index, distance = body.ray_cast(origin + NECK_REACH * way, -way, NECK_REACH)
+                if hit is None or z < cut(hit[1]):
+                    continue
+                neck = NECK_REACH - distance
+                hit, _normal, _index, distance = cloth.ray_cast(origin, way, NECK_REACH)
+                if hit is None:
+                    opening[row, column_index] = True
+                else:
+                    need[row, column_index] = max(0.0, neck + COLLAR_EASE - distance)
+        # Where the collar is open, its edges are moved as the collar is on either side of the opening.
+        for row in range(len(rows)):
+            known = ~np.isnan(need[row])
+            if known.any() and opening[row].any():
+                need[row, opening[row]] = np.interp(bearings[opening[row]], bearings[known], need[row, known], period=360.0)
+        # Below the cut there is no neck to clear: what was moved above dies away. Above the neck's last, it goes on.
+        for column_index in range(len(bearings)):
+            known = np.flatnonzero(~np.isnan(need[:, column_index]))
+            if len(known) == 0:
+                need[:, column_index] = 0.0
+                continue
+            values = np.interp(rows, rows[known], need[known, column_index])
+            first = rows[known[0]]
+            need[:, column_index] = values * smoothstep(first - COLLAR_FADE, first, rows)
+        # Each measure stands for what is about it, and the whole is then smoothed, which takes none of them below itself.
+        def beside(grid):
+            """A grid's neighbours and itself: about the neck, where the last bearing is beside the first, and then up it."""
+            yield np.stack([np.roll(grid, shift, axis=1) for shift in (-1, 0, 1)])
+            padded = np.pad(grid, ((1, 1), (0, 0)), mode="edge")
+            yield np.stack((padded[:-2], padded[1:-1], padded[2:]))
+
+        for about in (1, 2):
+            need = list(beside(need))[about - 1].max(axis=0)
+        for about in (1, 2):
+            need = np.tensordot((0.25, 0.5, 0.25), list(beside(need))[about - 1], axes=1)
+
+        middle = np.interp(co[:, 2], neck_line[:, 2], neck_line[:, 1])
+        out = np.stack((co[:, 0], co[:, 1] - middle), axis=1)
+        far = np.maximum(np.hypot(out[:, 0], out[:, 1]), 1e-9)
+        out /= far[:, None]
+        across = (np.degrees(np.arctan2(out[:, 0], -out[:, 1])) % 360.0) / step
+        up = np.clip((co[:, 2] - rows[0]) / rise, 0.0, len(rows) - 1.0)
+        left, below = np.floor(across).astype(int) % len(bearings), np.floor(up).astype(int)
+        right, above = (left + 1) % len(bearings), np.minimum(below + 1, len(rows) - 1)
+        along, higher = across - np.floor(across), up - below
+        move = ((need[below, left] * (1.0 - along) + need[below, right] * along) * (1.0 - higher)
+                + (need[above, left] * (1.0 - along) + need[above, right] * along) * higher)
+        move *= smoothstep(COLLAR_AROUND[1], COLLAR_AROUND[0], far) * (co[:, 2] >= rows[0])
+        co[:, :2] += move[:, None] * out
+        print(f"fancy: the collar opens down to {foot:.3f} m and stands to {top:.3f}; {np.count_nonzero(move > 1e-4)} vertices of the shirt "
+              f"are moved clear of the neck, by {move.max() * 1000.0:.1f} mm at the most")
+        return low, high
+
+    def comes_through():
+        """How far the neck that is kept comes through the shirt, at the most, and how near the shirt is to it at the least."""
+        co = fitted["shirts"][0]
+        cloth = BVHTree.FromPolygons([tuple(point) for point in co], pieces["shirts"]["faces"])
+        body = common.coords(skin.data)
+        points = [body[list(polygon.vertices)].mean(axis=0) for polygon in skin.data.polygons] + list(body)
+        worst, nearest = 0.0, NECK_REACH
+        for point in points:
+            origin = neck_axis(point[2])
+            way = Vector(point) - origin
+            far = way.length
+            if abs(point[0]) > NECK_WIDTH or far > NECK_REACH or far < 1e-6:
+                continue
+            way.normalize()
+            hit, _normal, _index, distance = cloth.ray_cast(origin, way, far)
+            if hit is not None:
+                worst = max(worst, far - distance)
+            hit, _normal, _index, distance = cloth.ray_cast(Vector(point), way, NECK_REACH)
+            if hit is not None:
+                nearest = min(nearest, distance)
+        return worst, nearest
+
     fitted = {source: fit(source) for source in PIECES}
+    # The collar first, as the layers over the shirt are then laid on it where it stands.
+    for _ in range(2):
+        neck_low, neck_high = collar()
     # The layers took the fit each by its own weights, which leaves them a little out of step
     # where a sleeve leaves the trunk: each is put back under what is worn over it, twice, as
     # moving one vertex can bring the face beside it through.
@@ -530,17 +667,24 @@ def dress(ctx):
     tile_of = np.floor(common.get_uv(mesh, cass_spec.UV_TILE)).astype(int)
     starts = np.array([polygon.loop_start for polygon in mesh.polygons])
     gone = (tile_of[starts, 0] != always["column"]) | (tile_of[starts, 1] != always["row"])
-    # Nor the foot of the neck, which the collar stands around.
-    body = common.coords(mesh)
-    collar = fitted["shirts"][0]
-    collar = collar[np.abs(collar[:, 0]) < NECK_WIDTH][:, 2].max() - COLLAR_DEPTH
-    gone |= np.array([all(abs(body[v][0]) < NECK_WIDTH and body[v][2] < collar for v in polygon.vertices) for polygon in mesh.polygons])
     gone = np.flatnonzero(gone)
     bm = bmesh.new()
     bm.from_mesh(mesh)
     bm.faces.ensure_lookup_table()
     bmesh.ops.delete(bm, geom=[bm.faces[int(index)] for index in gone], context="FACES")
+    # Nor the foot of the neck, which the collar stands around. It is cut where the plane goes
+    # and not face by face: a face left whole reaches out over the shoulder, through the shirt.
+    neck = [face for face in bm.faces if all(abs(vertex.co.x) < NECK_WIDTH for vertex in face.verts)]
+    parts = set(neck) | {edge for face in neck for edge in face.edges} | {vertex for face in neck for vertex in face.verts}
+    lean = neck_high - neck_low
+    bmesh.ops.bisect_plane(bm, geom=list(parts), dist=1e-6, plane_co=Vector(neck_low),
+                           plane_no=Vector((0.0, -lean[2], lean[1])).normalized(), clear_inner=True)
     bm.to_mesh(mesh)
     bm.free()
     mesh.update()
-    print(f"fancy: the skin keeps {common.triangle_count(mesh)} triangles, its neck above {collar:.3f} m and its hands")
+    print(f"fancy: the skin keeps {common.triangle_count(mesh)} triangles: its hands, and its neck above {neck_low[2]:.3f} m "
+          f"at the throat and {neck_high[2]:.3f} at the nape")
+    worst, nearest = comes_through()
+    print(f"fancy: the neck is {worst * 1000.0:.1f} mm through the collar at the most, and the collar {nearest * 1000.0:.1f} mm from it at the least")
+    if worst > THROUGH_MOST:
+        raise RuntimeError(f"fancy: the neck comes {worst * 1000.0:.1f} mm through the shirt's collar")
