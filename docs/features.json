@@ -114,11 +114,6 @@
       "icon": "vanish",
       "group": "looks",
       "label": "Vanishing act"
-    },
-    {
-      "icon": "world-anchor",
-      "group": "other",
-      "label": "Calabi\u2013Yau manifolds"
     }
   ],
   "variants": [
@@ -294,22 +289,6 @@
         "target": "pc",
         "contacts": "pc",
         "tricks": "pc"
-      }
-    },
-    {
-      "slug": "wirenook-manifolds",
-      "platforms": [
-        "pc"
-      ],
-      "cells": {
-        "hammer": "pc",
-        "vanish": "pc",
-        "censor": "pc",
-        "busy": "pc",
-        "campfire": "pc",
-        "locomotion": "pc",
-        "world-anchor": "pc",
-        "flight": "pc"
       }
     },
     {

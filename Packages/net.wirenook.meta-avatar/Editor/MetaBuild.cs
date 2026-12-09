@@ -405,7 +405,7 @@ namespace Wirenook.Meta.Editor
                 entry.Control.type == VRCExpressionsMenu.Control.ControlType.SubMenu);
             var menu = FeaturePrefab.Child(presence != null ? presence.gameObject : avatar, MaskMenuName);
             if (presence == null) FeaturePrefab.InstallMenu(menu);
-            FeaturePrefab.MenuToggle(menu, "Mask", "expressions", MaskParameter);
+            FeaturePrefab.MenuToggle(menu, "Mask", "mask", MaskParameter);
             var item = menu.GetComponent<nadena.dev.modular_avatar.core.ModularAvatarMenuItem>();
             item.isSaved = true;
             item.isDefault = true;

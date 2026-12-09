@@ -210,17 +210,17 @@ namespace Wirenook.Bot.Editor
                     .Prepend(FeaturePrefab.SyncedBool(Rock, true, saved: true))
                     .Prepend(FeaturePrefab.SyncedBool(Canopy, true, saved: true)).ToArray());
                 FeaturePrefab.InstallMenu(root);
-                FeaturePrefab.MenuFolder(root, "Hot Spring", "trait-water");
+                FeaturePrefab.MenuFolder(root, "Hot Spring", "hot-spring");
                 var aim = FeaturePrefab.Child(root, "Menu Set Down");
-                placer.MenuAim(aim, spring, "Place it");
+                placer.MenuAim(aim, spring, "Aim");
                 var set = FeaturePrefab.Child(root, "Menu Set");
                 placer.MenuSet(set);
                 var shown = FeaturePrefab.Child(root, "Menu Shown");
                 placer.MenuShown(shown, spring, "Shown");
                 var canopy = FeaturePrefab.Child(root, "Menu Canopy");
-                FeaturePrefab.MenuToggle(canopy, "Canopy", "outfit-hat", Canopy);
+                FeaturePrefab.MenuToggle(canopy, "Canopy", "canopy", Canopy);
                 var rock = FeaturePrefab.Child(root, "Menu Rock");
-                FeaturePrefab.MenuToggle(rock, "Rock Base", "zone", Rock);
+                FeaturePrefab.MenuToggle(rock, "Rock Base", "rock-base", Rock);
                 // In the menu in this order: aiming, setting down and turning, then the rest.
                 var order = new[] { aim.transform, set.transform, root.transform.Find("Menu Facing"), shown.transform, canopy.transform, rock.transform };
                 var first = order.Min(item => item.GetSiblingIndex());

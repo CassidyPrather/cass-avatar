@@ -6,6 +6,7 @@
 #   scripts/cass.sh rebuild           regenerate materials, animators, menus and prefabs
 #   scripts/cass.sh gaits             bake the walk for the avatar's own skeleton (after its legs or feet change)
 #   scripts/cass.sh gaits styles      bake every walk style into cass-gaits, the variant that switches between them
+#   scripts/cass.sh gaits menu        lay out cass-gaits' menu again without baking (after a label or icon changes)
 #   scripts/cass.sh gaits <style>     make one style the avatar's own and bake it (Weighty, Light, Sway, ...)
 #   scripts/cass.sh verify [slug] [platform]   build a variant as an upload would and check it
 #   scripts/cass.sh report [slug] [platform]   the same build, as JSON in dist/build-report/
@@ -150,6 +151,10 @@ case "$command" in
         case "${2:-}" in
             "")
                 unity --timeout 1800 invoke $bake.BakeFor "$model" "$fitted"
+                ;;
+            menu)
+                # Only the styles' menu, on what is already baked: for a changed label or icon.
+                unity invoke $bake.StylesMenu Packages/net.wirenook.cass/Generated/Gaits
                 ;;
             styles)
                 unity --timeout 3400 invoke $bake.BakeStyles "$model" Packages/net.wirenook.cass/Generated/Gaits

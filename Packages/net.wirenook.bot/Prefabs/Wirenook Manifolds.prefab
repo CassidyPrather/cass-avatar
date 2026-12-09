@@ -316,7 +316,7 @@ MonoBehaviour:
     MinimumVersion: 1.18.0
   Control:
     name: Turn it
-    icon: {fileID: 2800000, guid: 4c945459a12fd1748a255a0d0fec315d, type: 3}
+    icon: {fileID: 2800000, guid: 11d9194a5a9cc5741b45e71931dbb781, type: 3}
     type: 203
     parameter:
       name: 
@@ -1577,7 +1577,7 @@ MonoBehaviour:
     MinimumVersion: 1.18.0
   Control:
     name: Quartic
-    icon: {fileID: 2800000, guid: 7cff0d853bc538443a213b37d1231c5c, type: 3}
+    icon: {fileID: 2800000, guid: 9210b6284b45280478cec0d73654340e, type: 3}
     type: 102
     parameter:
       name: WN/Manifold/Aim
@@ -1642,7 +1642,7 @@ MonoBehaviour:
     MinimumVersion: 1.18.0
   Control:
     name: Cubic
-    icon: {fileID: 2800000, guid: 7cff0d853bc538443a213b37d1231c5c, type: 3}
+    icon: {fileID: 2800000, guid: c72554ca02afbff499db15e1d3526f5b, type: 3}
     type: 102
     parameter:
       name: WN/Manifold/Aim
@@ -1859,7 +1859,7 @@ MonoBehaviour:
     MinimumVersion: 1.18.0
   Control:
     name: Turning
-    icon: {fileID: 2800000, guid: 4c945459a12fd1748a255a0d0fec315d, type: 3}
+    icon: {fileID: 2800000, guid: 932a89dc452c8324e82cbb920958113a, type: 3}
     type: 102
     parameter:
       name: WN/Manifold/Turning
@@ -2177,7 +2177,7 @@ MonoBehaviour:
     MinimumVersion: 1.18.0
   Control:
     name: Quintic
-    icon: {fileID: 2800000, guid: 7cff0d853bc538443a213b37d1231c5c, type: 3}
+    icon: {fileID: 2800000, guid: 51d2ae84ee0616e4d87fb9ad164e0410, type: 3}
     type: 102
     parameter:
       name: WN/Manifold/Aim
@@ -3384,7 +3384,7 @@ MonoBehaviour:
     MinimumVersion: 1.18.0
   Control:
     name: Clear All
-    icon: {fileID: 2800000, guid: 6538cef9f2165dc48b07d5325d04c017, type: 3}
+    icon: {fileID: 2800000, guid: bb0444d643c71024281764db8355184e, type: 3}
     type: 101
     parameter:
       name: WN/Manifold/Clear
@@ -4308,7 +4308,7 @@ MonoBehaviour:
     MinimumVersion: 1.18.0
   Control:
     name: Manifolds
-    icon: {fileID: 2800000, guid: 124095e1296d3a846b52ef20647ec686, type: 3}
+    icon: {fileID: 2800000, guid: 3798da63b8683754f8371648585332bf, type: 3}
     type: 103
     parameter:
       name: 

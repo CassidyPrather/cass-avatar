@@ -824,6 +824,8 @@ namespace Wirenook.Cass.Editor
                     .FirstOrDefault(child => PrefabUtility.GetCorrespondingObjectFromOriginalSource(child) == feature ||
                                              PrefabUtility.GetCorrespondingObjectFromSource(child) == feature);
                 if (placed == null) placed = (GameObject)PrefabUtility.InstantiatePrefab(feature, root.transform);
+                // By the name its prefab has now, which may not be the one it was placed under.
+                if (placed.name != feature.name) placed.name = feature.name;
 
                 // Left out of this variant's Android and iOS builds, where the
                 // spec says so. The mark goes on the instance here, not on the

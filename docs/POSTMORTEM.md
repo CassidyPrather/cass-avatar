@@ -1597,3 +1597,40 @@ in the repository, nor is the wardrobe built from it.
 - Not seen in a client. The cape and the coat's tails hang from the
   skirt's chains and have not been watched moving; sitting and walking
   have not been looked at.
+
+### 2026-12-08: a picture for each thing the menu says
+
+About 210 controls across the avatars shared 85 icons: `drop` stood on
+twenty-nine of them, `seen` on sixteen, `censor` on fourteen. Each new
+feature had borrowed the nearest picture, which was always there and
+always nearly right.
+
+- **The rule is one icon, one meaning**, and a control shares a picture
+  only with a control of the same label. 126 icons were drawn for what
+  had borrowed (211 in all), in the family's own style, and `verify`
+  now refuses a menu in which one of our icons stands on two labels or a
+  control has none. That check is what will keep it: the reuse came from
+  nothing ever saying no.
+- **The check found what the rename left**. "Ghost" became "Backstage",
+  and a prefab built before kept its "Ghost" switch beside the new one,
+  because feature prefabs are edited where they are and nothing removed
+  it. A renamed control needs its old holder taken away by name.
+- **A bought asset's menu is not ours to redraw**: Quick Hack's brings
+  its own pictures and repeats them. The check holds only icons from
+  `net.wirenook.*` to the rule and notes a folder that has none.
+- **Rebuilding the kits for their icons changed a mesh that nothing had
+  touched**, differently each time. `ShapeMesh.Build` cleared a mesh but
+  kept its vertex layout, so the UV set the placer's hologram tags live
+  in came back unfilled, holding whatever was in memory; the crypt's
+  committed mesh had old tags on the pointer's vertices, which could
+  have drawn it as a hologram while one of the things was being placed.
+  It clears the layout too, and two builds in a row now give the same
+  file.
+- **Flat things in front of a viewer stay level**: the censor's blocks,
+  the notices and the beacon's pin took their up from the camera and so
+  turned with a head tilted sideways. They take it from the world. The
+  robot's spark and smoke squares still turn: they are VRChat's own
+  mobile particle shader, which Android needs, and Unity's billboards
+  roll with the camera unless they also stop facing it from above.
+- Not seen in a client: the icons at the wheel's own size, and the
+  level cards and blocks in a headset. Nothing was uploaded.

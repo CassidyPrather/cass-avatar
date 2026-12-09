@@ -382,7 +382,7 @@ namespace Wirenook.Cass.Editor
             FeaturePrefab.InstallMenu(entry);
             entry.GetComponent<ModularAvatarMenuInstaller>().installTargetMenu =
                 AssetDatabase.LoadAssetAtPath<VRC.SDK3.Avatars.ScriptableObjects.VRCExpressionsMenu>(CassMenus.OutfitMenuPath);
-            FeaturePrefab.MenuToggle(entry, "Shuffle", "reset", Switch);
+            FeaturePrefab.MenuToggle(entry, "Shuffle", "shuffle", Switch);
 
             FeaturePrefab.Parameters(root,
                 FeaturePrefab.SyncedBool(Switch, saved: true),

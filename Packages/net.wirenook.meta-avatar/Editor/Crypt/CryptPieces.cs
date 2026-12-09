@@ -103,9 +103,9 @@ namespace Wirenook.Meta.Crypt.Editor
 
         public static readonly Element[] Elements =
         {
-            new Element { Name = "Hot", Tag = SkillTags.Hot, Swatch = "orange", Mote = "glow-warm", Icon = "trait-fire", Tint = new Color(1f, 0.42f, 0.1f) },
+            new Element { Name = "Hot", Tag = SkillTags.Hot, Swatch = "orange", Mote = "glow-warm", Icon = "trait-hot", Tint = new Color(1f, 0.42f, 0.1f) },
             new Element { Name = "Cold", Tag = SkillTags.Cold, Swatch = "ice", Mote = "white", Icon = "trait-ice", Tint = new Color(0.45f, 0.78f, 1f) },
-            new Element { Name = "Windy", Tag = SkillTags.Wind, Swatch = "mint", Mote = "white", Icon = "trait-wind", Tint = new Color(0.62f, 1f, 0.82f) },
+            new Element { Name = "Windy", Tag = SkillTags.Wind, Swatch = "mint", Mote = "white", Icon = "windy", Tint = new Color(0.62f, 1f, 0.82f) },
         };
 
         public const float SmallestRadius = 0.75f;
@@ -235,12 +235,12 @@ namespace Wirenook.Meta.Crypt.Editor
         public void Menu(CryptSet crypt, GameObject parent)
         {
             var folder = FeaturePrefab.Child(parent, "Menu Elements");
-            FeaturePrefab.MenuFolder(folder, "Elements", "zone");
+            FeaturePrefab.MenuFolder(folder, "Elements", "elements");
             foreach (var element in Elements)
             {
                 var thing = crypt.Stage[ThingName(element)];
                 var own = crypt.MenuThing(folder, thing, element.Name, element.Icon);
-                crypt.Stage.MenuValue(FeaturePrefab.Child(own, "Menu Size"), thing, "Size", "zone");
+                crypt.Stage.MenuValue(FeaturePrefab.Child(own, "Menu Size"), thing, "Size", "size");
             }
         }
     }
@@ -390,12 +390,12 @@ namespace Wirenook.Meta.Crypt.Editor
             crypt.Kit.Parameters.Add(FeaturePrefab.SyncedBool(Striking(crypt.Prefix)));
             crypt.Kit.Parameters.Add(GameMasterBuild.Mine(Once(crypt.Prefix), ParameterSyncType.Bool));
 
-            var folder = crypt.MenuThing(parent, thing, "Danger", "target");
-            crypt.Stage.MenuValue(FeaturePrefab.Child(folder, "Menu Size"), thing, "Size", "zone");
+            var folder = crypt.MenuThing(parent, thing, "Danger", "danger");
+            crypt.Stage.MenuValue(FeaturePrefab.Child(folder, "Menu Size"), thing, "Size", "size");
             var button = FeaturePrefab.Child(folder, "Menu Once");
-            FeaturePrefab.MenuButton(button, "Strike once", "target", Once(crypt.Prefix));
+            FeaturePrefab.MenuButton(button, "Strike once", "strike", Once(crypt.Prefix));
             GameMasterBuild.Local(button);
-            FeaturePrefab.MenuToggle(FeaturePrefab.Child(folder, "Menu Keep"), "Keep striking", "target", Striking(crypt.Prefix));
+            FeaturePrefab.MenuToggle(FeaturePrefab.Child(folder, "Menu Keep"), "Keep striking", "strike-repeat", Striking(crypt.Prefix));
         }
     }
 
@@ -543,7 +543,7 @@ namespace Wirenook.Meta.Crypt.Editor
         {
             var thing = crypt.Stage[ThingName];
             crypt.Kit.Parameters.AddRange(AvatarSkillCheck.Parameters(Check));
-            var folder = crypt.MenuThing(parent, thing, "Barricade", "shield");
+            var folder = crypt.MenuThing(parent, thing, "Barricade", "barricade");
             CryptSet.MenuGone(folder, "Menu Turn");
         }
     }
@@ -743,10 +743,10 @@ namespace Wirenook.Meta.Crypt.Editor
             var key = crypt.Stage[KeyName];
             crypt.Kit.Parameters.AddRange(AvatarSkillCheck.Parameters(Found));
             crypt.Kit.Parameters.AddRange(AvatarSkillCheck.Parameters(Opened));
-            var folder = crypt.MenuThing(parent, chest, "Chest", "key");
+            var folder = crypt.MenuThing(parent, chest, "Chest", "chest");
             CryptSet.MenuGone(folder, "Menu Turn");
-            crypt.Stage.MenuAim(FeaturePrefab.Child(folder, "Menu Aim Key"), key, "Aim its key", "key");
-            crypt.Stage.MenuShown(FeaturePrefab.Child(folder, "Menu Key Shown"), key, "Key set out", "key");
+            crypt.Stage.MenuAim(FeaturePrefab.Child(folder, "Menu Aim Key"), key, "Aim its key", "aim-key");
+            crypt.Stage.MenuShown(FeaturePrefab.Child(folder, "Menu Key Shown"), key, "Key set out", "key-set-out");
         }
     }
 
@@ -891,7 +891,7 @@ namespace Wirenook.Meta.Crypt.Editor
         {
             var thing = crypt.Stage[ThingName];
             crypt.Kit.Parameters.Add(FeaturePrefab.SyncedBool(Swing(crypt.Prefix)));
-            var folder = crypt.MenuThing(parent, thing, "Pendulum", "hammer");
+            var folder = crypt.MenuThing(parent, thing, "Pendulum", "pendulum");
             CryptSet.MenuGone(folder, "Menu Turn");
         }
     }
@@ -1242,7 +1242,7 @@ namespace Wirenook.Meta.Crypt.Editor
         {
             var thing = crypt.Stage[ThingName];
             crypt.Kit.Parameters.AddRange(AvatarSkillCheck.Parameters(Sealed));
-            var folder = crypt.MenuThing(parent, thing, "Rift", "ring");
+            var folder = crypt.MenuThing(parent, thing, "Rift", "rift");
             CryptSet.MenuGone(folder, "Menu Turn");
         }
     }

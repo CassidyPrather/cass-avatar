@@ -40,20 +40,23 @@ namespace Wirenook.Validation.Editor
                 camera.CopyFrom(front);
 
                 var index = 0;
-                foreach (var (label, position, yaw, pitch) in new[]
+                foreach (var (label, position, yaw, pitch, roll) in new[]
                          {
-                             ("in view, near", new Vector3(0f, 1.3f, 5f), 180f, 0f),
-                             ("in view, far", new Vector3(0f, 1.6f, 45f), 180f, 0f),
-                             ("too close", new Vector3(0f, 1.3f, 1.5f), 180f, 0f),
-                             ("to the right", new Vector3(0f, 1.3f, 6f), 90f, 0f),
-                             ("to the left", new Vector3(0f, 1.3f, 6f), 270f, 0f),
-                             ("behind", new Vector3(0f, 1.3f, 6f), 0f, 0f),
-                             ("above", new Vector3(0f, 1.3f, 6f), 180f, 70f),
-                             ("below, right", new Vector3(0f, 9f, 6f), 110f, 0f),
-                             ("out of range", new Vector3(0f, 1.3f, 120f), 90f, 0f),
+                             ("in view, near", new Vector3(0f, 1.3f, 5f), 180f, 0f, 0f),
+                             ("in view, far", new Vector3(0f, 1.6f, 45f), 180f, 0f, 0f),
+                             ("too close", new Vector3(0f, 1.3f, 1.5f), 180f, 0f, 0f),
+                             ("to the right", new Vector3(0f, 1.3f, 6f), 90f, 0f, 0f),
+                             ("to the left", new Vector3(0f, 1.3f, 6f), 270f, 0f, 0f),
+                             ("behind", new Vector3(0f, 1.3f, 6f), 0f, 0f, 0f),
+                             ("above", new Vector3(0f, 1.3f, 6f), 180f, 70f, 0f),
+                             ("below, right", new Vector3(0f, 9f, 6f), 110f, 0f, 0f),
+                             ("out of range", new Vector3(0f, 1.3f, 120f), 90f, 0f, 0f),
+                             // The pin stays upright; the arrow still says which way this view has to turn.
+                             ("in view, near, head tilted", new Vector3(0f, 1.3f, 5f), 180f, 0f, 30f),
+                             ("to the right, head tilted", new Vector3(0f, 1.3f, 6f), 90f, 0f, 30f),
                          })
                 {
-                    camera.transform.SetPositionAndRotation(position, Quaternion.Euler(pitch, yaw, 0f));
+                    camera.transform.SetPositionAndRotation(position, Quaternion.Euler(pitch, yaw, roll));
                     ContactSheets.Capture(camera, Path.Combine(folder, "beacon", index++.ToString("000") + " " + label + ".png"));
                 }
             }

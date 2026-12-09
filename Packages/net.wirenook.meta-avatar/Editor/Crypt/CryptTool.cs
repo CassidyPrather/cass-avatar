@@ -145,7 +145,7 @@ namespace Wirenook.Meta.Crypt.Editor
             var folder = FeaturePrefab.Child(parent, "Menu " + label);
             FeaturePrefab.MenuFolder(folder, label, icon);
             Stage.MenuAim(FeaturePrefab.Child(folder, "Menu Aim"), thing, "Aim");
-            Stage.MenuShown(FeaturePrefab.Child(folder, "Menu Shown"), thing, "Set out");
+            Stage.MenuShown(FeaturePrefab.Child(folder, "Menu Shown"), thing, "Set out", "set-out");
             return folder;
         }
     }
@@ -223,7 +223,7 @@ namespace Wirenook.Meta.Crypt.Editor
 
         public void Menu(GameMaster kit)
         {
-            var folder = kit.Folder("Crypt", "game-master");
+            var folder = kit.Folder("Crypt", "crypt");
             kit.Stage.MenuLive(FeaturePrefab.Child(folder, "Menu Live"), "Course is live");
             kit.Stage.MenuSet(FeaturePrefab.Child(folder, "Menu Set"));
             foreach (var piece in Pieces) piece.Menu(_crypt, folder);

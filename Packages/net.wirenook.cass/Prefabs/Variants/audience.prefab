@@ -85,7 +85,7 @@ PrefabInstance:
     - target: {fileID: 7141496120231748227, guid: 81cba5fd691928946b43bbd59f48d21a,
         type: 3}
       propertyPath: m_Name
-      value: Wirenook Presence (Ghost)
+      value: Wirenook Presence (Audience)
       objectReference: {fileID: 0}
     - target: {fileID: 8693745906068807271, guid: 81cba5fd691928946b43bbd59f48d21a,
         type: 3}

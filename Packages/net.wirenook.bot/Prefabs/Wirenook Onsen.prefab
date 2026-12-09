@@ -1649,7 +1649,7 @@ MonoBehaviour:
     MinimumVersion: 1.18.0
   Control:
     name: Rock Base
-    icon: {fileID: 2800000, guid: 9f3c29fec47dcf94f8bffb8e98eb315c, type: 3}
+    icon: {fileID: 2800000, guid: 7b14efbceb49d184c97806af1c2e0303, type: 3}
     type: 102
     parameter:
       name: WN/Onsen/Rock
@@ -2194,7 +2194,7 @@ MonoBehaviour:
     MinimumVersion: 1.18.0
   Control:
     name: Canopy
-    icon: {fileID: 2800000, guid: 7c3e34af021f38a4bacefa70b0c3dc81, type: 3}
+    icon: {fileID: 2800000, guid: 808a8fca1894c9c47b4a4953cfa05ad5, type: 3}
     type: 102
     parameter:
       name: WN/Onsen/Canopy
@@ -8813,8 +8813,8 @@ MonoBehaviour:
     UpdatedAtVersion: 1.18.7
     MinimumVersion: 1.18.0
   Control:
-    name: Place it
-    icon: {fileID: 2800000, guid: 7cff0d853bc538443a213b37d1231c5c, type: 3}
+    name: Aim
+    icon: {fileID: 2800000, guid: 0b1ad2227a3d5364f8188305faad5803, type: 3}
     type: 102
     parameter:
       name: WN/Onsen/Aim
@@ -8829,7 +8829,7 @@ MonoBehaviour:
   isSaved: 0
   isDefault: 0
   automaticValue: 0
-  label: Place it
+  label: Aim
 --- !u!1 &8368347712604242851
 GameObject:
   m_ObjectHideFlags: 0
@@ -9610,7 +9610,7 @@ MonoBehaviour:
     MinimumVersion: 1.18.0
   Control:
     name: Hot Spring
-    icon: {fileID: 2800000, guid: 36a809ad06d0c8f448bbad078e6f29e1, type: 3}
+    icon: {fileID: 2800000, guid: ee89a7e2daa601c439e8260d5245b8c4, type: 3}
     type: 103
     parameter:
       name: 
@@ -9875,7 +9875,7 @@ MonoBehaviour:
     MinimumVersion: 1.18.0
   Control:
     name: Turn it
-    icon: {fileID: 2800000, guid: 4c945459a12fd1748a255a0d0fec315d, type: 3}
+    icon: {fileID: 2800000, guid: 11d9194a5a9cc5741b45e71931dbb781, type: 3}
     type: 203
     parameter:
       name: 

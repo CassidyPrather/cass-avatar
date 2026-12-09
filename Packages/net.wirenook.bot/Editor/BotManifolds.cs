@@ -150,12 +150,12 @@ namespace Wirenook.Bot.Editor
                 FeaturePrefab.Parameters(root, placer.Parameters().Concat(ray.Parameters())
                     .Append(FeaturePrefab.SyncedBool(Turning, true, saved: true)).ToArray());
                 FeaturePrefab.InstallMenu(root);
-                FeaturePrefab.MenuFolder(root, "Manifolds", "world-anchor");
+                FeaturePrefab.MenuFolder(root, "Manifolds", "manifolds");
                 var order = new List<Transform>();
                 for (var index = 0; index < Things.Length; index++)
                 {
                     var aim = FeaturePrefab.Child(root, "Menu " + Things[index].name);
-                    placer.MenuAim(aim, placer.Things[index], Things[index].name);
+                    placer.MenuAim(aim, placer.Things[index], Things[index].name, "manifold-" + Things[index].name.ToLowerInvariant());
                     order.Add(aim.transform);
                 }
 
@@ -164,7 +164,7 @@ namespace Wirenook.Bot.Editor
                 order.Add(set.transform);
                 order.Add(root.transform.Find("Menu Facing"));
                 var turns = FeaturePrefab.Child(root, "Menu Turning");
-                FeaturePrefab.MenuToggle(turns, "Turning", "reset", Turning);
+                FeaturePrefab.MenuToggle(turns, "Turning", "spin", Turning);
                 order.Add(turns.transform);
                 var clear = FeaturePrefab.Child(root, "Menu Clear");
                 placer.MenuClear(clear, "Clear All");

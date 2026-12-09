@@ -23,6 +23,7 @@ namespace Wirenook.Validation.Editor
 
             var scene = ValidationScene.Open(out _);
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Prefab), scene);
+            Camera tilted = null;
             try
             {
                 var card = instance.GetComponentInChildren<MeshRenderer>(true);
@@ -43,9 +44,19 @@ namespace Wirenook.Validation.Editor
                     ContactSheets.Capture(cameras[camera],
                         Path.Combine(folder, "notice", index++.ToString("000") + " " + camera + " card " + notice + " show " + show + ".png"));
                 }
+
+                // A viewer with their head on one side: the card stays level with the ground.
+                tilted = new GameObject("Notice Preview Camera").AddComponent<Camera>();
+                tilted.CopyFrom(cameras["Front"]);
+                tilted.transform.rotation *= Quaternion.Euler(0f, 0f, 30f);
+                block.SetFloat("_Index", 0);
+                block.SetFloat("_Show", 1f);
+                card.SetPropertyBlock(block);
+                ContactSheets.Capture(tilted, Path.Combine(folder, "notice", index.ToString("000") + " Front, head tilted, card 0.png"));
             }
             finally
             {
+                if (tilted != null) Object.DestroyImmediate(tilted.gameObject);
                 Object.DestroyImmediate(instance);
             }
 

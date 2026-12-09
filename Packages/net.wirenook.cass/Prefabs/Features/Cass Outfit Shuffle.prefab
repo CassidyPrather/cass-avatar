@@ -576,7 +576,7 @@ MonoBehaviour:
     MinimumVersion: 1.18.0
   Control:
     name: Shuffle
-    icon: {fileID: 2800000, guid: 4c945459a12fd1748a255a0d0fec315d, type: 3}
+    icon: {fileID: 2800000, guid: c5db2cd0f1a7a86428563f14cf21d1c9, type: 3}
     type: 102
     parameter:
       name: Outfit/Shuffle

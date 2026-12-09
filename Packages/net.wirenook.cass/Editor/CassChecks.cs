@@ -73,6 +73,7 @@ namespace Wirenook.Cass.Editor
                 Away(variant, built, problems);
                 Unseen(built, problems);
                 Presence(built, problems);
+                MenuIcons(built, problems, notes);
                 Budgets(built, report, problems);
                 Brightness(built, problems);
                 RestPose(built, problems);
@@ -181,6 +182,70 @@ namespace Wirenook.Cass.Editor
             return built.GetComponent<VRCAvatarDescriptor>().baseAnimationLayers
                 .FirstOrDefault(layer => layer.type == VRCAvatarDescriptor.AnimLayerType.FX).animatorController as AnimatorController;
         }
+
+        /// <summary>
+        /// One icon, one meaning: every control of the menu has a picture,
+        /// and within the menu a picture stands on one label only. "Aim" may
+        /// look the same in every folder; "Aim" and "Set down" may not look
+        /// alike, because the wearer picks by the picture before they read.
+        ///
+        /// The rule is for the icons of this family (net.wirenook.*). A
+        /// folder with none of them on it or on anything inside it is a menu
+        /// somebody else made (a bought asset's own), and is only noted.
+        /// </summary>
+        private static void MenuIcons(GameObject built, List<string> problems, List<string> notes)
+        {
+            var descriptor = built.GetComponent<VRC.SDK3.Avatars.Components.VRCAvatarDescriptor>();
+            if (descriptor == null || descriptor.expressionsMenu == null) return;
+            var bare = new List<string>();
+            var foreign = new List<string>();
+            var labels = new Dictionary<Texture2D, SortedSet<string>>();
+            MenuIcons(descriptor.expressionsMenu, "", bare, foreign, labels, new HashSet<UnityEngine.Object>());
+            if (bare.Count > 0)
+                problems.Add("Menu controls without an icon: " + string.Join(", ", bare.Take(8)) + (bare.Count > 8 ? ", and " + (bare.Count - 8) + " more" : "") + ".");
+            var shared = labels.Where(pair => pair.Value.Count > 1)
+                .Select(pair => pair.Key.name + " (" + string.Join(", ", pair.Value) + ")").OrderBy(text => text, StringComparer.Ordinal).ToList();
+            if (shared.Count > 0)
+                problems.Add("Menu icons that stand for more than one thing; give each label its own (net.wirenook.assets, Icons/README.md): " +
+                             string.Join("; ", shared.Take(8)) + (shared.Count > 8 ? "; and " + (shared.Count - 8) + " more" : "") + ".");
+            if (foreign.Count > 0)
+                notes.Add("menus with none of our icons, taken to be an asset's own: " + string.Join(", ", foreign));
+        }
+
+        private static void MenuIcons(VRC.SDK3.Avatars.ScriptableObjects.VRCExpressionsMenu menu, string path, List<string> bare, List<string> foreign,
+            Dictionary<Texture2D, SortedSet<string>> labels, HashSet<UnityEngine.Object> seen)
+        {
+            if (menu == null || !seen.Add(menu)) return;
+            foreach (var control in menu.controls)
+            {
+                var name = path + control.name;
+                if (!Ours(control.icon) && control.subMenu != null && !AnyIcon(control.subMenu, new HashSet<UnityEngine.Object>()))
+                {
+                    foreign.Add(name);
+                    continue;
+                }
+
+                if (control.icon == null) bare.Add(name);
+                else if (Ours(control.icon))
+                {
+                    if (!labels.TryGetValue(control.icon, out var known)) labels[control.icon] = known = new SortedSet<string>(StringComparer.Ordinal);
+                    known.Add(control.name);
+                }
+
+                MenuIcons(control.subMenu, name + " / ", bare, foreign, labels, seen);
+            }
+
+            seen.Remove(menu);
+        }
+
+        private static bool AnyIcon(VRC.SDK3.Avatars.ScriptableObjects.VRCExpressionsMenu menu, HashSet<UnityEngine.Object> seen)
+        {
+            if (menu == null || !seen.Add(menu)) return false;
+            return menu.controls.Any(control => Ours(control.icon) || AnyIcon(control.subMenu, seen));
+        }
+
+        private static bool Ours(Texture2D icon) =>
+            icon != null && UnityEditor.AssetDatabase.GetAssetPath(icon).StartsWith("Packages/net.wirenook.", StringComparison.Ordinal);
 
         private static int Switches(VRC.SDK3.Avatars.ScriptableObjects.VRCExpressionsMenu menu, string parameter, HashSet<UnityEngine.Object> seen)
         {

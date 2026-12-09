@@ -227,6 +227,20 @@ namespace Wirenook.Validation.Editor
                     Shoot("body, from " + metres.ToString("0.00") + " m", close, true, 0, 0f, 0f);
                 }
 
+                // A viewer with their head on one side, then nearly upside down: the blocks stay level with the
+                // ground, as the avatar does, while the board (which turns with the camera) stays square to the picture.
+                foreach (var roll in new[] { 30f, 160f })
+                {
+                    Stand(head + front * 0.9f, head);
+                    close.transform.rotation *= Quaternion.Euler(0f, 0f, roll);
+                    Shoot("head, from 0.90 m, the viewer's head tilted " + roll.ToString("0") + " degrees", close, false, 0, 0f, 0f);
+                }
+
+                // And from straight above, where the ground has no level to give and the blocks square up with the picture.
+                close.transform.position = head + Vector3.up * 1.1f;
+                close.transform.rotation = Quaternion.LookRotation(Vector3.down, front) * Quaternion.Euler(0f, 0f, 30f);
+                Shoot("head, from straight above, the view turned 30 degrees", close, false, 0, 0f, 0f);
+
                 // The last of those, as the wearer's own client draws it: they are always inside their own volume, and see nothing of it.
                 Shoot("body, from 0.30 m, on the wearer's own client", close, true, 0, 0f, 0f, wearer: true);
             }

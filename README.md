@@ -920,7 +920,7 @@ loads hidden from players.
   are everyone working behind the scenes, with the whole kit. They
   always see and hear each other, whatever anyone has chosen, and the
   invisible switch does not hide them from each other either. They first
-  load as Ghost: seen and heard by no player. Under Presence ▸ Settings,
+  load Backstage: seen and heard by no player. Under Presence ▸ Settings,
   two switches face the audience: **See the audience** (on at first) and
   **Seen by the audience** (off at first).
 - **The audience** (`audience`) is for watching. It first loads seen and
@@ -930,7 +930,7 @@ loads hidden from players.
   cues, no audio source of its own.
 - **Shown to** and **Heard by**, for a tragedian, are each one of
   everyone, no one, or the chosen. Five pairs are presets: Everyone,
-  Ghost (no one for both), Narrate (heard by all, seen by no one),
+  Backstage (no one for both), Narrate (heard by all, seen by no one),
   Whisper (heard by the chosen) and Appear (seen and heard by the
   chosen). The menu's switches stay lit for whichever is in force.
 - **Presence loads as it was left, unless that was shown to everyone**,
@@ -1335,6 +1335,7 @@ The package names six (Weighty, Light, Sway, Bouncy, Swagger, Dainty), and
 
 ```bash
 scripts/cass.sh gaits styles          # bake all six for the sampler (minutes; about 90 MB, not committed)
+scripts/cass.sh gaits menu            # lay the sampler's menu out again without baking (a label or an icon changed)
 scripts/cass.sh upload cass-gaits     # then try them in game: Walk style in the menu
 scripts/cass.sh gaits Sway            # make the one you chose the avatar's own, and bake it
 scripts/cass.sh verify cass           # the variants pick the new bake up as they are
@@ -1619,6 +1620,12 @@ switch reaches every renderer the optimiser left, and, on a variant with
 presence, that the head's mover found the humanoid head bone, that
 nothing hangs under that bone, and that no animation swaps in a material
 a mobile build may not use.
+It checks the menu's pictures too: every control has an icon, and no icon
+stands on two different labels in one avatar's menu ("Aim" may look the
+same in every folder; "Aim" and "Set down" may not look alike). A folder
+that came with no icons at all is taken for a bought asset's own menu and
+only noted. The rule and the icons' vocabulary are in `net.wirenook.assets`,
+`Icons/README.md`.
 With the SDK control panel open it also runs the SDK's own upload
 validation on the result. Anything that fails stops an upload after the
 build, so it is cheaper to hear about it here (it is how sound effects
