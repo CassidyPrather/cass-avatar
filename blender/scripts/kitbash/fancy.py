@@ -91,6 +91,11 @@ HANGING = ("Manto ", "Coat ")
 
 SHOE = 1.25                # how much larger the shoes are than the source's
 LEG = 1.45                 # how much thicker a trouser leg is
+# The top of the thigh is moved as the trunk is, and the rest of the leg about its own line, with
+# the one giving way to the other over this much of the source's height below the hip joint. Taken
+# by the skin's weights instead, which change from the hips to the thigh within a centimetre or two
+# of the crease, the two moves met in a step there: the trunk is widened more than a leg is.
+THIGH_BLEND = 0.14
 SLEEVE = (1.32, 1.18)      # and a sleeve, at the shoulder and at the cuff
 # The skirt's chains, which carry what hangs below the waist: (row, side).
 CHAINS = tuple((row, side) for row in ("Front", "Thigh", "Side", "Rear", "Back") for side in "LR")
@@ -254,6 +259,13 @@ def dress(ctx):
         scale = SHOE + (LEG - SHOE) * smoothstep(theirs["Foot.L"][2], theirs["Foot.L"][2] + 0.10, z)
         return np.stack([np.interp(z, at, our_line[:, axis]) + scale * (co[:, axis] - np.interp(z, at, their_line[:, axis])) for axis in (0, 1)]
                         + [heights(z)], axis=1)
+
+    their_hip = (theirs["Upper Leg.L"][2] + theirs["Upper Leg.R"][2]) / 2.0
+
+    def thigh(co, side):
+        """The leg's move, given way to the trunk's at the top of the thigh (THIGH_BLEND)."""
+        into = smoothstep(their_hip, their_hip - THIGH_BLEND, co[:, 2])[:, None]
+        return column(co) * (1.0 - into) + leg(co, side) * into
 
     def arm(co, side):
         sign = 1.0 if side == "L" else -1.0
@@ -455,7 +467,7 @@ def dress(ctx):
         arms = {side: _groups(table, [f"{part}.{side}" for part in ("Upper Arm", "Lower Arm", "Hand")], count) for side in "LR"}
         rest = np.clip(1.0 - sum(legs.values()) - sum(arms.values()), 0.0, 1.0)
         total = (rest + sum(legs.values()) + sum(arms.values()))[:, None]
-        moved = (column(co) * rest[:, None] + sum(leg(co, side) * legs[side][:, None] for side in "LR")
+        moved = (column(co) * rest[:, None] + sum(thigh(co, side) * legs[side][:, None] for side in "LR")
                  + sum(arm(co, side) * arms[side][:, None] for side in "LR")) / total
 
         weights = {}
