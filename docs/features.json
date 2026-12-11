@@ -101,19 +101,24 @@
       "label": "Tragedian's kit"
     },
     {
-      "icon": "info",
-      "group": "game master",
-      "label": "Selective animation probe"
-    },
-    {
       "icon": "presence",
       "group": "game master",
       "label": "Presence"
     },
     {
+      "icon": "probe",
+      "group": "game master",
+      "label": "Selective animation probe"
+    },
+    {
       "icon": "vanish",
       "group": "looks",
       "label": "Vanishing act"
+    },
+    {
+      "icon": "walk",
+      "group": "other",
+      "label": "Walk styles to choose between"
     }
   ],
   "variants": [
@@ -235,10 +240,26 @@
       "platforms": [
         "pc"
       ],
-      "cells": {}
+      "cells": {
+        "walk": "pc"
+      }
     },
     {
       "slug": "cass-cyber",
+      "platforms": [
+        "pc",
+        "android",
+        "ios"
+      ],
+      "cells": {
+        "hammer": "pc",
+        "vanish": "pc",
+        "censor": "pc",
+        "busy": "pc"
+      }
+    },
+    {
+      "slug": "cass-casual",
       "platforms": [
         "pc",
         "android",
@@ -328,7 +349,7 @@
         "android"
       ],
       "cells": {
-        "info": "all"
+        "probe": "all"
       }
     }
   ]

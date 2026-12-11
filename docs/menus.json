@@ -38,9 +38,9 @@
             "entries": null
           },
           {
-            "name": "Long Hair",
+            "name": "Short Hair",
             "type": "Toggle",
-            "icon": "hair-long",
+            "icon": "hair-short",
             "entries": null
           }
         ]
@@ -98,9 +98,9 @@
             "entries": null
           },
           {
-            "name": "Long Hair",
+            "name": "Short Hair",
             "type": "Toggle",
-            "icon": "hair-long",
+            "icon": "hair-short",
             "entries": null
           },
           {
@@ -270,9 +270,9 @@
             "entries": null
           },
           {
-            "name": "Long Hair",
+            "name": "Short Hair",
             "type": "Toggle",
-            "icon": "hair-long",
+            "icon": "hair-short",
             "entries": null
           },
           {
@@ -604,9 +604,9 @@
             "entries": null
           },
           {
-            "name": "Long Hair",
+            "name": "Short Hair",
             "type": "Toggle",
-            "icon": "hair-long",
+            "icon": "hair-short",
             "entries": null
           },
           {
@@ -907,9 +907,9 @@
             "entries": null
           },
           {
-            "name": "Long Hair",
+            "name": "Short Hair",
             "type": "Toggle",
-            "icon": "hair-long",
+            "icon": "hair-short",
             "entries": null
           },
           {
@@ -1210,9 +1210,9 @@
             "entries": null
           },
           {
-            "name": "Long Hair",
+            "name": "Short Hair",
             "type": "Toggle",
-            "icon": "hair-long",
+            "icon": "hair-short",
             "entries": null
           },
           {
@@ -1593,9 +1593,9 @@
             "entries": null
           },
           {
-            "name": "Long Hair",
+            "name": "Short Hair",
             "type": "Toggle",
-            "icon": "hair-long",
+            "icon": "hair-short",
             "entries": null
           },
           {
@@ -1765,9 +1765,9 @@
             "entries": null
           },
           {
-            "name": "Long Hair",
+            "name": "Short Hair",
             "type": "Toggle",
-            "icon": "hair-long",
+            "icon": "hair-short",
             "entries": null
           }
         ]
@@ -1868,9 +1868,9 @@
             "entries": null
           },
           {
-            "name": "Long Hair",
+            "name": "Short Hair",
             "type": "Toggle",
-            "icon": "hair-long",
+            "icon": "hair-short",
             "entries": null
           },
           {
@@ -1997,6 +1997,178 @@
         "name": "AFK",
         "type": "Toggle",
         "icon": "away",
+        "entries": null
+      }
+    ]
+  },
+  {
+    "slug": "cass-casual",
+    "menu": [
+      {
+        "name": "Face Tracking",
+        "type": "Toggle",
+        "icon": "face-tracking",
+        "entries": null
+      },
+      {
+        "name": "Outfit",
+        "type": "SubMenu",
+        "icon": "outfit",
+        "entries": [
+          {
+            "name": "Boots",
+            "type": "Toggle",
+            "icon": "outfit-boots",
+            "entries": null
+          },
+          {
+            "name": "Hat",
+            "type": "Toggle",
+            "icon": "outfit-hat",
+            "entries": null
+          },
+          {
+            "name": "Skirt",
+            "type": "Toggle",
+            "icon": "outfit-skirt",
+            "entries": null
+          },
+          {
+            "name": "Vest",
+            "type": "Toggle",
+            "icon": "outfit-vest",
+            "entries": null
+          },
+          {
+            "name": "Short Hair",
+            "type": "Toggle",
+            "icon": "hair-short",
+            "entries": null
+          },
+          {
+            "name": "Shuffle",
+            "type": "Toggle",
+            "icon": "shuffle",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "Tricks",
+        "type": "SubMenu",
+        "icon": "tricks",
+        "entries": [
+          {
+            "name": "Bonk Hammer",
+            "type": "Toggle",
+            "icon": "hammer",
+            "entries": null
+          },
+          {
+            "name": "Vanish",
+            "type": "Toggle",
+            "icon": "vanish",
+            "entries": null
+          },
+          {
+            "name": "Censor",
+            "type": "SubMenu",
+            "icon": "censor",
+            "entries": [
+              {
+                "name": "Head",
+                "type": "SubMenu",
+                "icon": "censor-head",
+                "entries": [
+                  {
+                    "name": "Always",
+                    "type": "Toggle",
+                    "icon": "when-always",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Mirrors",
+                    "type": "Toggle",
+                    "icon": "when-mirrors",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Photos",
+                    "type": "Toggle",
+                    "icon": "when-photos",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors Or Photos",
+                    "type": "Toggle",
+                    "icon": "when-mirrors-or-photos",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors In Photos",
+                    "type": "Toggle",
+                    "icon": "when-mirrors-in-photos",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Whole Body",
+                "type": "SubMenu",
+                "icon": "censor-body",
+                "entries": [
+                  {
+                    "name": "Always",
+                    "type": "Toggle",
+                    "icon": "when-always",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Mirrors",
+                    "type": "Toggle",
+                    "icon": "when-mirrors",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Photos",
+                    "type": "Toggle",
+                    "icon": "when-photos",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors Or Photos",
+                    "type": "Toggle",
+                    "icon": "when-mirrors-or-photos",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors In Photos",
+                    "type": "Toggle",
+                    "icon": "when-mirrors-in-photos",
+                    "entries": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Busy",
+            "type": "Toggle",
+            "icon": "busy",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "AFK",
+        "type": "Toggle",
+        "icon": "away",
+        "entries": null
+      },
+      {
+        "name": "Invisible",
+        "type": "Toggle",
+        "icon": "unseen",
         "entries": null
       }
     ]

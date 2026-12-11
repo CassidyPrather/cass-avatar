@@ -2016,7 +2016,14 @@ hat. The ear poses are about half what they were. The PhysBone numbers
 are in `Spec/physics.json` and are checked in pictures before a client
 sees them (`scripts/cass.sh sway`). `cass-casual`, Cor's clothes, is new
 and has no avatar yet. The two private trials, `cass-bunny-test` and
-`cass-fancy-bunny-test`, are deprecated. None of the tables of triangles,
+`cass-fancy-bunny-test`, are deprecated. What did go up on 2026-12-11 is
+every uploaded variant's description and tags (`scripts/cass.sh
+publish`): a description is now the licence, this repository's address
+and the credits, and nothing else. No build and no picture went up with
+them: every upload stops for the rights agreement, which is the owner's
+to give. `tragedian-probe` could not be read on VRChat that day
+(`scripts/cass.sh live tragedian-probe` fails as it does for an avatar
+that is gone), so its description is as it was, if it is there at all. None of the tables of triangles,
 bones, material slots and ranks on this page had been measured since;
 those under [Platforms](#platforms) and the one of every `cass` variant on PC
 were measured again on 2026-12-11, with Cor's hair, from
