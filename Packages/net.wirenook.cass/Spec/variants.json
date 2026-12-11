@@ -164,6 +164,36 @@
       ]
     },
     {
+      "slug": "cass-bunny-test",
+      "extends": "cass",
+      "wardrobe": "bunny",
+      "unreleased": true,
+      "about": "A trial of Cor's bunny hair, ears and tail (blender/cass-new-hair.blend, kitbash/bunny.py) on the everyday build: the same in every way but those three meshes, which are drawn from one 4096 picture of their own. Private until the hair is settled.",
+      "worstRank": "Good",
+      "features": [],
+      "worstRankMobile": "Medium"
+    },
+    {
+      "slug": "cass-fancy-bunny-test",
+      "extends": "cass",
+      "wardrobe": "fancy-bunny",
+      "about": "cass-fancy with Cor's bunny hair, ears and tail, as cass-bunny-test is cass with them. Private, as cass-fancy is. PC only.",
+      "worstRank": "Medium",
+      "features": [],
+      "local": [
+        {
+          "guid": "7b4da2c712c831b4c91a1cc08a909596",
+          "name": "Romantic Oath",
+          "author": "Zorra Arce",
+          "url": "rytshop.booth.pm",
+          "source": true
+        }
+      ],
+      "platforms": [
+        "pc"
+      ]
+    },
+    {
       "slug": "wirenook-bot",
       "root": "Packages/net.wirenook.bot/Prefabs/bot-root.prefab",
       "description": "A low-poly robot from wirenook.net, with a sprite face. AGPLv3. github.com/CassidyPrather/cass-avatar",

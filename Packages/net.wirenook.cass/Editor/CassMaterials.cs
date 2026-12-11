@@ -68,6 +68,12 @@ namespace Wirenook.Cass.Editor
 
         public static Material Body => AssetDatabase.LoadAssetAtPath<Material>(PathFor("cass"));
 
+        /// <summary>The picture Cor's bunny hair, ears and tail are painted on (blender/scripts/kitbash/bunny.py).</summary>
+        public const string BunnyHairPath = CassSpec.Package + "/Textures/cass-hair-bunny.png";
+
+        /// <summary>The material they are drawn with, which a model that has them brings with its meshes.</summary>
+        public const string BunnyHair = "cass-hair-bunny";
+
         /// <summary>
         /// What makes the avatar read as drawn rather than rendered, on top
         /// of the shared toon set-up. Each effect is kept gentle: these are
@@ -214,6 +220,46 @@ namespace Wirenook.Cass.Editor
             // (CassModelImporter).
             var screen = layout.Get(ScreenTile);
             material.SetFloat(ToonMaterial.ScreenTile, screen.Column + ToonMaterial.TileColumns * screen.Row);
+            material.SetFloat(ToonMaterial.Screen, 0f);
+            material.SetFloat(ToonMaterial.Glitch, 0f);
+            EditorUtility.SetDirty(material);
+            AssetDatabase.SaveAssetIfDirty(material);
+
+            RebuildBunnyHair(layout, shown);
+        }
+
+        /// <summary>
+        /// The material of Cor's bunny hair, ears and tail: their own
+        /// picture, with what every surface of the avatar has (tiles that
+        /// can be hidden, the stencil mark, the shared shading and an
+        /// outline), and none of the atlas's masks, which are laid out for
+        /// other coordinates. Their shadow is painted into the picture.
+        /// </summary>
+        private static void RebuildBunnyHair(Wirenook.Cass.Core.TileLayout layout, System.Collections.Generic.IReadOnlyDictionary<string, bool> shown)
+        {
+            if (!(AssetImporter.GetAtPath(BunnyHairPath) is TextureImporter importer)) return;
+            // Painted at 4096 and shown at that on PC; VRChat refuses pictures that cannot be streamed.
+            var changed = !importer.streamingMipmaps || importer.maxTextureSize != 4096;
+            importer.streamingMipmaps = true;
+            importer.maxTextureSize = 4096;
+            foreach (var platform in new[] { "Android", "iPhone" })
+            {
+                var settings = importer.GetPlatformTextureSettings(platform);
+                if (settings.overridden && settings.maxTextureSize == 2048) continue;
+                settings.overridden = true;
+                settings.maxTextureSize = 2048;
+                importer.SetPlatformTextureSettings(settings);
+                changed = true;
+            }
+            if (changed) importer.SaveAndReimport();
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(BunnyHairPath);
+            if (picture == null) return;
+            var material = AssetFolders.LoadOrCreate(PathFor(BunnyHair), () => new Material(Shader.Find(ToonMaterial.ShaderName)));
+            ToonMaterial.Configure(material, picture, null, doubleSided: true);
+            Outline(material, picture);
+            RimLight(material);
+            foreach (var tile in layout.Tiles)
+                ToonMaterial.SetTileShown(material, tile.Column, tile.Row, shown[tile.Id]);
             material.SetFloat(ToonMaterial.Screen, 0f);
             material.SetFloat(ToonMaterial.Glitch, 0f);
             EditorUtility.SetDirty(material);

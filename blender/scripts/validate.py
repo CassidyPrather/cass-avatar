@@ -303,8 +303,9 @@ def check_materials(report, meshes):
             report.error(f"{obj.name}: needs exactly one material slot with a material, has {len(slots)}")
             continue
         materials.add(slots[0].material)
-    # A wardrobe made from a bought outfit draws its garments with materials of its own.
-    own = set(cass_spec.LOCAL_WARDROBES.get(bpy.context.scene.get(cass_spec.WARDROBE_PROP, ""), ()))
+    # A wardrobe made from a bought outfit draws its garments with materials of its own, and Cor's
+    # bunny hair has one of its own.
+    own = set(cass_spec.own_materials(bpy.context.scene.get(cass_spec.WARDROBE_PROP, "")))
     shared = {material for material in materials if material.name not in own}
     if len(shared) > 1:
         report.error(f"meshes use different materials: {_few(sorted(m.name for m in shared))}")

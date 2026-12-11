@@ -102,13 +102,13 @@ verify() {
 }
 
 # The wardrobes Blender builds (blender/scripts/cass_spec.py, WARDROBES). The first is the one the prefabs hold.
-WARDROBES="western cyber"
+WARDROBES="western cyber bunny"
 
 # The wardrobes made from a bought outfit (LOCAL_WARDROBES there), each with the GUID of the file
 # it is made from (LOCAL_SOURCES): built only where the Unity project has that file, at the full
 # level only, and what is built is ignored by git.
 local_wardrobes() {
-    if grep -rlsF --include='*.meta' "guid: 7b4da2c712c831b4c91a1cc08a909596" Assets | grep -q .; then echo fancy; fi
+    if grep -rlsF --include="*.meta" "guid: 7b4da2c712c831b4c91a1cc08a909596" Assets | grep -q .; then echo fancy fancy-bunny; fi
 }
 
 command=${1:-}

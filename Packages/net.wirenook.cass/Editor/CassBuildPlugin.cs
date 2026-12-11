@@ -249,6 +249,13 @@ namespace Wirenook.Cass.Editor
                         throw new InvalidOperationException("\"" + renderer.name + "\" in " + modelPath + " is not drawn with the wardrobe's materials; rebuild (scripts/cass.sh rebuild).");
                     renderer.sharedMaterials = source.sharedMaterials;
                 }
+                // So does a model with Cor's bunny hair, ears and tail.
+                else if (source.sharedMaterials.Any(material => material != null && material.name == CassMaterials.BunnyHair))
+                {
+                    if (source.sharedMaterials.Any(material => material == null || AssetDatabase.GetAssetPath(material) != CassMaterials.PathFor(CassMaterials.BunnyHair)))
+                        throw new InvalidOperationException("\"" + renderer.name + "\" in " + modelPath + " is not drawn with " + CassMaterials.PathFor(CassMaterials.BunnyHair) + "; rebuild (scripts/cass.sh rebuild).");
+                    renderer.sharedMaterials = source.sharedMaterials;
+                }
             }
         }
     }
