@@ -283,6 +283,11 @@ namespace Wirenook.Cass.Editor
         /// </summary>
         public static async Task<string> Picture(string slug)
         {
+            using (new ConsoleKeptShut()) return await PictureBehindThePanel(slug);
+        }
+
+        private static async Task<string> PictureBehindThePanel(string slug)
+        {
             NotABase(slug);
             WirenookPlatform.Pretend("");
             var platform = WirenookPlatform.Active;
@@ -363,6 +368,39 @@ namespace Wirenook.Cass.Editor
 
         /// <summary>Builds and uploads a variant. Needs an account signed in through the SDK control panel.</summary>
         public static async Task<string> Upload(string slug)
+        {
+            using (new ConsoleKeptShut()) return await UploadBehindThePanel(slug);
+        }
+
+        /// <summary>
+        /// Keeps the build framework's console (NDMF Console) from opening
+        /// for as long as it lives. Every build ends by showing that window
+        /// if anything at all was reported, and Avatar Optimizer reports its
+        /// results and any newer release of itself on every build. Docked
+        /// beside the VRChat SDK's control panel, as it is by default, the
+        /// console takes the panel's tab. The SDK asks for the rights
+        /// agreement inside that panel: hidden, the question is put where
+        /// nobody sees it and the upload waits for good, and the panel's own
+        /// leaving can throw (VRCSdkControlPanelBuilder, on detaching),
+        /// which ends the build that caused it. What a build reports is
+        /// still in the editor's log and in what the build returns.
+        /// </summary>
+        private sealed class ConsoleKeptShut : IDisposable
+        {
+            private readonly bool _was = nadena.dev.ndmf.ui.ErrorReportWindow.DISABLE_WINDOW;
+
+            public ConsoleKeptShut()
+            {
+                nadena.dev.ndmf.ui.ErrorReportWindow.DISABLE_WINDOW = true;
+            }
+
+            public void Dispose()
+            {
+                nadena.dev.ndmf.ui.ErrorReportWindow.DISABLE_WINDOW = _was;
+            }
+        }
+
+        private static async Task<string> UploadBehindThePanel(string slug)
         {
             NotABase(slug);
             // The SDK builds for the editor's active target, whatever a build

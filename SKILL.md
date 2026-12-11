@@ -154,5 +154,5 @@ python tools/thumbnail/test_thumbnail.py
 - `main` is the only long-lived branch. Commit to it; work that runs beside other work (a cloud session, a parallel task) goes on a short-lived branch of its own and comes back by pull request, and GitHub deletes the branch once it is merged.
 - The linking exception in `LICENSE_ADDENDUM` is load-bearing legal text. Don't reword it casually.
 - Never weaken the `Packages/.gitignore` allowlist.
-- Uploading asks the person uploading to confirm they hold the rights to the content. That confirmation is theirs; do not automate it.
+- Uploading asks the person uploading to confirm they hold the rights to the content. That confirmation is theirs; do not automate it. Since the SDK update of December 2026 the question is drawn inside the SDK control panel's Builder tab and not in a window of its own, and it is lost (the upload then waits for good) if that panel is hidden or its tab headers are clicked while it is up; `CassUpload.Asks <slug>` says beforehand whether an upload would ask.
 - Whenever PhysBones, their limits, colliders or the ear poses change, run `scripts/cass.sh sway` and look at the pictures for resting positions at full running speed in each direction before trying it in game.

@@ -2004,8 +2004,8 @@ variants go up again, VRChat has the old ears, and so do the pictures
 there. The short hair has all its triangles again. The tables of
 triangles and ranks below are as of the last upload, except the shuffle's.
 
-**The hair, the ears and the tail are Cor's since 2026-12-11, and are not
-uploaded either.** Cor modelled, rigged and painted them by hand (pull
+**The hair, the ears and the tail are Cor's since 2026-12-11, and went up
+that afternoon.** Cor modelled, rigged and painted them by hand (pull
 requests #1 and #2), and every wardrobe wears them: the ears modelled in
 code that the paragraph above describes are gone, and so is the long
 hair, for good. Cor's hair is what the avatar rests in, with a parting
@@ -2015,15 +2015,31 @@ wider at the foot than Cor drew them and still pinch to a neck under the
 hat. The ear poses are about half what they were. The PhysBone numbers
 are in `Spec/physics.json` and are checked in pictures before a client
 sees them (`scripts/cass.sh sway`). `cass-casual`, Cor's clothes, is new
-and has no avatar yet. The two private trials, `cass-bunny-test` and
-`cass-fancy-bunny-test`, are deprecated. What did go up on 2026-12-11 is
-every uploaded variant's description and tags (`scripts/cass.sh
-publish`): a description is now the licence, this repository's address
-and the credits, and nothing else. No build and no picture went up with
-them: every upload stops for the rights agreement, which is the owner's
-to give. `tragedian-probe` could not be read on VRChat that day
+and has an avatar of its own. The two private trials, `cass-bunny-test`
+and `cass-fancy-bunny-test`, are deprecated and still on VRChat, as are
+`tragedian-desktop` and `cass-shapes` (`scripts/cass.sh obsolete`).
+
+Every variant went up on 2026-12-11 for every platform it is built for,
+thirty-nine uploads, with descriptions that are the licence, this
+repository's address and the credits and nothing else. The ranks VRChat
+holds afterwards (`RankProbe.Live`) are the ones measured here:
+`tragedian` Medium on all three platforms, `tragedian-crypt` Poor, and
+`cass-contacts`, `wirenook-contacts` and `wirenook-manifolds` Medium,
+where the placer's bounds had made them Very Poor. The one that did not
+go up is `tragedian-probe`: VRChat cannot read the avatar its id names
 (`scripts/cass.sh live tragedian-probe` fails as it does for an avatar
-that is gone), so its description is as it was, if it is there at all. None of the tables of triangles,
+that is gone), so there is nothing to upload onto. Giving it a new
+avatar means clearing the id on its prefab first.
+
+The rights agreement that day was the owner's, given in words for every
+avatar as configured, and recorded for them through the SDK's own call
+(`VRC.SDKBase.VRCCopyrightAgreement.Agree`); that was for the one run.
+The SDK no longer asks in a window of its own: the question is drawn
+inside its control panel's Builder tab, and is lost, with the upload left
+waiting, if the panel is hidden or its tabs are clicked meanwhile. The
+build framework's console used to take that panel's tab at the end of
+every build, which is why an upload now keeps the console shut
+(`CassUpload.ConsoleKeptShut`). None of the tables of triangles,
 bones, material slots and ranks on this page had been measured since;
 those under [Platforms](#platforms) and the one of every `cass` variant on PC
 were measured again on 2026-12-11, with Cor's hair, from
@@ -2083,6 +2099,7 @@ apart.
 | `cass-shuffle` | `avtr_3c5130fb-ca48-4958-81ae-1c1087e9eff0` | PC |
 | `cass-gaits` | `avtr_05927e20-4f35-4d3f-a94a-bacbef962f89` | PC |
 | `cass-cyber` | `avtr_6e4d8fa5-248c-49c2-ab94-f95251452992` | PC, Android, iOS |
+| `cass-casual` | `avtr_203aa514-e2df-4544-bbff-7006622921be` | PC, Android, iOS |
 | `cass-quickhack` (private) | `avtr_03ae9d5a-620a-4000-a0a0-8ad4dae77823` | PC |
 | `wirenook-bot` | `avtr_bf5b646b-a4a3-4ea7-85e4-e8985c7e8dd0` | PC, Android, iOS |
 | `wirenook-bot-priv` (private) | `avtr_076d1071-d8e9-44b1-8f4e-06cc024ab217` | PC |
