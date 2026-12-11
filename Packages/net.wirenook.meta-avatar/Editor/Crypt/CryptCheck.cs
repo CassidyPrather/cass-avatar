@@ -222,6 +222,9 @@ namespace Wirenook.Meta.Crypt.Editor
             if (counted > 32) problems.Add("The kit alone has " + counted + " contacts that count; an avatar with more than thirty-two is Very Poor.");
             if (bits > 256) problems.Add("The kit syncs " + bits + " bits; an avatar may sync 256.");
 
+            // A game master at a desk has the course too: the kit's ray has its two homes, and every piece's page its "Set down".
+            text.AppendLine("At a desk as well as in VR: \"Set down\" is the last entry on each of the " + GameMasterCheck.DeskParts(prefab, problems) + ".");
+
             foreach (var name in new[] { CryptSet.SolidName, CryptSet.EffectsName })
             {
                 var holder = prefab.transform.Find(name);

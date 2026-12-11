@@ -72,6 +72,7 @@ namespace Wirenook.Cass.Editor
 
                 Away(variant, built, problems);
                 Unseen(built, problems);
+                Spectres(variant, built, problems);
                 Presence(built, problems);
                 MenuIcons(built, problems, notes);
                 Budgets(built, report, problems);
@@ -94,7 +95,8 @@ namespace Wirenook.Cass.Editor
             var summary = slug + " (" + report.platform + "): " + report.performanceRank + ", " + report.triangles + " triangles, " +
                           report.skinnedMeshes + " skinned + " + report.meshes + " static meshes, " +
                           report.materialSlots + " material slots, " + report.bones + " bones, " +
-                          report.syncedParameterBits + " synced bits\n";
+                          report.syncedParameterBits + " synced bits, bounds " + report.bounds + " m" +
+                          (report.boundsSettled != report.bounds ? " (" + report.boundsSettled + " m with its constraints settled)" : "") + "\n";
             foreach (var note in notes) summary += "  note: " + note + "\n";
             if (problems.Count == 0) return summary + "ok";
             return summary + "FAILED\n  " + string.Join("\n  ", problems);
@@ -376,6 +378,57 @@ namespace Wirenook.Cass.Editor
         }
 
         /// <summary>
+        /// What the invisible switch's layer draws for the few who may see
+        /// the wearer while most cannot. A PC build draws a spectre in the
+        /// look its variant names (the hologram when it names none), and,
+        /// where the avatar has the vanishing act, has the state that hides
+        /// a wearer who has vanished and draws them as mist for themself:
+        /// without it the smoke comes, the log comes, and the wearer stands
+        /// there. Android and iOS have one spectre, a material, and no looks.
+        /// </summary>
+        private static void Spectres(Variant variant, GameObject built, List<string> problems)
+        {
+            var layer = Fx(built)?.layers.FirstOrDefault(candidate => candidate.name == UnseenLayer);
+            if (layer == null) return;
+
+            int? Look(string stateName)
+            {
+                var clip = layer.stateMachine.states.FirstOrDefault(state => state.state.name == stateName).state?.motion as AnimationClip;
+                if (clip == null) return null;
+                var looks = UnityEditor.AnimationUtility.GetCurveBindings(clip)
+                    .Where(binding => binding.propertyName == "material." + Wirenook.Assets.Editor.SpectralLook.Property)
+                    .Select(binding => Mathf.RoundToInt(UnityEditor.AnimationUtility.GetEditorCurve(clip, binding).Evaluate(0f)))
+                    .Distinct().ToList();
+                // No curve at all is the material's own value, which is the hologram.
+                return looks.Count == 0 ? Wirenook.Assets.Editor.SpectralLook.Hologram : looks.Count == 1 ? looks[0] : -1;
+            }
+
+            if (!WirenookPlatform.IsMobile)
+            {
+                var wanted = variant.InvisibleLook == null
+                    ? Wirenook.Assets.Editor.SpectralLook.Default
+                    : Wirenook.Assets.Editor.SpectralLook.Named(variant.InvisibleLook);
+                foreach (var state in new[] { "Drawn as a spectre", "Drawn as an apparition" })
+                {
+                    var look = Look(state);
+                    if (look != wanted)
+                        problems.Add("The invisible switch's \"" + state + "\" draws the figure in " +
+                                     (look == null ? "no state of that name" : look < 0 ? "several looks at once" : "look " + look) +
+                                     "; the variant's is " + Wirenook.Assets.Editor.SpectralLook.Names[wanted] + " (" + wanted + ").");
+                }
+            }
+
+            var vanishes = Fx(built).layers.Any(candidate => candidate.name == "Vanish Body");
+            if (!vanishes) return;
+            var mist = Look("Drawn as mist");
+            if (mist == null)
+                problems.Add("The build has the vanishing act and the invisible switch's layer has no \"Drawn as mist\" to hide its wearer by: " +
+                             "the smoke would come and the wearer would stand there.");
+            else if (!WirenookPlatform.IsMobile && mist != Wirenook.Assets.Editor.SpectralLook.Mist)
+                problems.Add("A wearer who has vanished is drawn to themself in look " + mist + " and not as mist (" + Wirenook.Assets.Editor.SpectralLook.Mist + ").");
+        }
+
+        /// <summary>
         /// Where a variant carries presence (who sees and who hears the
         /// wearer, net.wirenook.adventure-tools): the build has pointed the
         /// mover of the head at the humanoid head bone, nothing hangs under
@@ -471,7 +524,11 @@ namespace Wirenook.Cass.Editor
             if (actual <= worst) return;
             problems.Add("Ranks " + actual + " on " + WirenookPlatform.Name(WirenookPlatform.Current) +
                          ", but this variant must be " + worst + " or better there. Worse than Excellent: " +
-                         string.Join(", ", report.belowExcellent.Select(pair => pair.Key + " " + pair.Value)));
+                         string.Join(", ", report.belowExcellent.Select(pair => pair.Key + " " + pair.Value)) +
+                         (report.belowExcellent.ContainsKey(nameof(AvatarPerformanceCategory.AABB))
+                             ? ". Its bounds are " + report.bounds + " m as it rests and " + report.boundsSettled +
+                               " m once its constraints have run, which is how VRChat measures it"
+                             : ""));
         }
 
         /// <summary>

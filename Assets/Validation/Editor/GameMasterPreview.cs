@@ -177,7 +177,9 @@ namespace Wirenook.Validation.Editor
                 animator.SetBool(Prefix + "/Finger", false);
 
                 // The wearer aiming: the mark, with which way the thing will face, and the button over the aiming wrist (the kit stands at its origin here, so the wrist is there too).
+                // In VR: the button is not out for a wearer at a desk, who sets down from the menu.
                 animator.SetBool("IsLocal", true);
+                animator.SetInteger("VRMode", 1);
                 animator.SetInteger(Stage + "/Aim", 2);
                 Play(0.6f);
                 Shot("aiming a zone, the wearer's view of it and of the mark", new Vector3(2.6f, 2.2f, 3.4f), new Vector3(0f, 0.3f, 0f), 50f);
@@ -186,6 +188,9 @@ namespace Wirenook.Validation.Editor
                 Play(0.3f);
                 Shot("aiming, the button pressed, sunk and lit", new Vector3(0.25f, 0.4f, -0.35f), new Vector3(0f, 0.12f, 0f), 40f);
                 animator.SetFloat(Stage + "/Push", 0f);
+                animator.SetInteger("VRMode", 0);
+                Play(0.6f);
+                Shot("aiming at a desk, where there is no button", new Vector3(0.25f, 0.4f, -0.35f), new Vector3(0f, 0.12f, 0f), 40f);
                 animator.SetInteger(Stage + "/Aim", 0);
                 animator.SetBool("IsLocal", false);
                 Play(0.4f);

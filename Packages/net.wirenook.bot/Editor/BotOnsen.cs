@@ -225,7 +225,8 @@ namespace Wirenook.Bot.Editor
                 var order = new[] { aim.transform, set.transform, root.transform.Find("Menu Facing"), shown.transform, canopy.transform, rock.transform };
                 var first = order.Min(item => item.GetSiblingIndex());
                 for (var i = 0; i < order.Length; i++) order[i].SetSiblingIndex(first + i);
-                FeaturePrefab.Describe(root, "onsen", "Hot spring", "trait-water", "hot_spring", 40);
+                // Its menu folder's icon, which is also what stands for it on the avatar's picture.
+                FeaturePrefab.Describe(root, "onsen", "Hot spring", "hot-spring", "hot_spring", 40);
             });
         }
 

@@ -123,9 +123,9 @@ MonoBehaviour:
   id: locomotion-styles
   label: Walk styles to choose between
   icon: {fileID: 2800000, guid: 1e164e79e79a80944b2a7cf469faaac7, type: 3}
-  summaryIcon: {fileID: 2800000, guid: 1e164e79e79a80944b2a7cf469faaac7, type: 3}
-  tag: 
-  tagPriority: 0
+  summaryIcon: {fileID: 2800000, guid: 864aad2612af5ce489c61a620c460dfe, type: 3}
+  tag: walk styles
+  tagPriority: 5
   joinAvatarMesh: 0
 --- !u!114 &186904508450055502
 MonoBehaviour:

@@ -1666,3 +1666,53 @@ its foot on each side.
   client.
 - Seen on the way and left: with the coat off, the shirt's sleeve is
   creased about the armhole, where it was pressed under the coat.
+
+### 2026-12-11: Very Poor on VRChat, Medium here
+
+Cassidy found several avatars ranked Very Poor that had no business
+being, and suspected the placer. Six were: `tragedian` and
+`tragedian-desktop` on all three platforms, and `tragedian-crypt`,
+`cass-contacts`, `wirenook-contacts` and `wirenook-manifolds` on PC.
+Every one of them verified Medium or Poor here, before and after.
+
+- **The cause was one constraint.** The placer draws its meshes with
+  bounds that are the bus's whole range (1,024 m a side), measured from
+  an object, `Extent`, that rests at a ten-thousandth of its size. On
+  2026-12-06 a scale constraint was put on that object to hold it whole
+  from the moment the avatar loads, so that a late arrival's animator
+  would run without their having to look at the wearer (the entry of
+  that day). VRChat ranks an upload with its constraints at work; the
+  SDK and the editor do not run them. So VRChat measured bounds of
+  1,024 m, Very Poor on that line alone, and the check measured a
+  speck.
+- **Nothing here could have seen it**, which is the finding that
+  matters more than the constraint. The rank is now taken twice on every
+  build, as the avatar rests and again with its constraints settled
+  (`CassBuild.Settle` stands in for VRChat's parent, position and scale
+  constraints), and the worse of the two is the rank. Against the
+  uploads of 12-07 it gives 1,024 m and Very Poor for exactly the six,
+  and for every other upload that was read the rank VRChat holds.
+  `RankProbe.Live <slug>` reads the rank VRChat holds for an upload,
+  which nothing read before: the README's table was the check's word.
+- **The constraint is gone, and the bounds latch.** Only the animator
+  grows them. Once a thing is on show (or the wearer aims) they are
+  whole and stay whole until the avatar is loaded again, where before
+  12-06 they shrank whenever nothing was on show. So a viewer's copy
+  needs the wearer in view once after there is something to show, and
+  not again for each thing set down after a clear.
+- **What is given up**: a late arrival who has not yet looked at the
+  wearer is shown nothing placed until they do. That is what the
+  constraint was for, and it cannot be had without bounds that hold the
+  world from the moment the avatar loads, which is what Very Poor means.
+  Other ways were weighed and left: bounds measured from the avatar
+  (they would have to reach as far as anything can be set down), a
+  constraint whose weight the animator raises (an animator that does not
+  run raises nothing), and renderers of kinds the rank does not measure
+  (dodging the rank, and none allowed on mobile).
+- Not seen in a client: the new uploads' rank (the six have to be sent
+  again, and `RankProbe.Live` read afterwards), the latch, and how long
+  a late arrival goes without the stage in practice. Not known either:
+  whether a client that measures an avatar for itself does so with
+  constraints at work and the avatar away from the world's origin; if
+  it does, anything held at the origin stretches the bounds by the
+  distance (`RankProbe.Bounds <slug> 300` shows what that would be).

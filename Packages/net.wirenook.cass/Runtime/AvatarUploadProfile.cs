@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Wirenook.Assets;
 
@@ -9,6 +10,11 @@ namespace Wirenook.Cass
     /// VRChat. It sits on the root of each variant prefab; the uploader reads
     /// it instead of anyone typing into the SDK panel, so a variant uploads
     /// the same way every time. Stripped from the upload itself.
+    ///
+    /// There is no description to type here. A description is the licence,
+    /// where the source is and the credits, and is made of those
+    /// (<see cref="Core.UploadPolicy.Description"/>); what the avatar is and
+    /// does is said by its name, its tags and the icons on its picture.
     /// </summary>
     [DisallowMultipleComponent]
     [AddComponentMenu("Wirenook/Avatar Upload Profile")]
@@ -17,11 +23,12 @@ namespace Wirenook.Cass
         [Tooltip("The avatar's name on VRChat: \"cass\", or \"cass-\" plus a short variant slug.")]
         public string avatarName = "cass";
 
-        [TextArea(3, 8)]
-        [Tooltip("The description. It has to say where the avatar's source can be found.")]
-        public string description = "";
+        [Tooltip("One line for each asset of the model that is someone else's work and part of the avatar's source: " +
+                 "\"what: name by author\". The description credits them.")]
+        public List<string> credits = new List<string>();
 
-        [Tooltip("Tags beyond the required ones and those the variant's features contribute.")]
+        [Tooltip("Tags beyond the required ones and those the variant's features contribute: what the avatar is, " +
+                 "which no feature says. They are kept before any feature's tag when there are more than VRChat takes.")]
         public List<string> extraTags = new List<string>();
 
         [Tooltip("One line for each asset the variant carries that is not part of the avatar's source, such as a bought prop: " +
@@ -32,19 +39,17 @@ namespace Wirenook.Cass
                  "Clear it and publish to make the avatar public.")]
         public bool unreleased;
 
-        /// <summary>The description as it is sent to VRChat.</summary>
-        public string ComposeDescription()
-        {
-            var text = (description ?? "").Trim();
-            if (carries.Count > 0) text += " Carries, not from that source or under its licence: " + string.Join("; ", carries) + ".";
-            return text;
-        }
+        /// <summary>The description as it is sent to VRChat: the licence, the source and the credits.</summary>
+        public string ComposeDescription() => Policy().Description();
 
         /// <summary>What an upload of this variant has to satisfy.</summary>
         public Core.UploadPolicy Policy()
         {
-            if (carries.Count > 0) return Core.UploadPolicy.Carrying(carries);
-            return new Core.UploadPolicy { ReleaseStatus = unreleased ? "private" : "public" };
+            var policy = carries.Count > 0
+                ? Core.UploadPolicy.Carrying(carries)
+                : new Core.UploadPolicy { ReleaseStatus = unreleased ? "private" : "public" };
+            policy.Credits = credits.ToList();
+            return policy;
         }
     }
 }

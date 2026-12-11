@@ -20,5 +20,14 @@ on `UpperArm.L`, arms up is `Y` negative, an elbow bends with `Z` negative on
 bends with `X` positive on `LowerLeg.L`, and the spine bows forward with `X`
 positive.
 
-`hair.json` names the 42 deforming hair bones as they are in
-`blender/cass-rigged-clothes.blend`.
+These lists are for Cor's working file, `blender/cass-rigged-clothes.blend`,
+which is where the generator takes the hair, the ears, the tail and the
+casual wardrobe from (`blender/scripts/kitbash/bunny.py`, `casual.py`).
+`body.json` and `ears.json` name bones the generated model has too.
+`hair.json` does not: it names the 42 deforming hair bones of that file
+(fourteen chains of three, `Hair_Back1_1.L` and so on). The generated model
+hangs the same hair from six chains of three under `HairRoot`
+(`HairFront1` to `3`, `HairSide1` to `3` and `HairBack1` to `3`, each `.L`
+and `.R`; `Spec/skeleton.json`), so `hair.json` poses nothing there. No
+script in this repository reads these lists; the generated model's chains
+are checked with `scripts/cass.sh sway`.

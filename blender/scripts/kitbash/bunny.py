@@ -1,67 +1,210 @@
-"""Cor's bunny hair, ears and tail, in place of the modelled ones.
+"""Cor's hair, ears and tail: what every wardrobe wears on the head and behind.
 
-Cor modelled a hairstyle (strands swept from curves, with a cap of scalp
-under them), bunny ears and a tail by hand in `blender/cass-new-hair.blend`,
-and painted them all on one 4096 picture (`art/hair/hair-color.png`, copied
-into the package as `Textures/cass-hair-bunny.png`). This module takes those
-meshes from that file into a model the generator has already built, under
-the names of the parts they replace: `Hair` (the hair and its cap), `Ears`
-and `Tail`. Unity exchanges meshes by name on one skeleton, so they keep
-what each replaced part has that the rest of the avatar relies on:
+Cor modelled a hairstyle (locks swept from curves, over a cap of scalp),
+rabbit ears and a tail by hand, and painted them on one 4096 picture
+(`art/hair/`). They are kept in `blender/cass-rigged-clothes.blend`, on a copy
+of this generator's own skeleton, and this module takes them from there into
+the model as `Hair`, `Ears` and `Tail`.
 
-- the bones. Cor's file has a skeleton of its own for the hair and none
-  for the ears or tail; each piece is weighted here from the part it
-  replaces, sampled at its nearest surface, so the hair hangs from the same
-  chains, and the ears and tail from `Ear1`-`3` and `Tail1`-`2`;
-- the shape keys (`HairUnderHat`, `EarsUnderHat`), carried over the same
-  way, as the replaced part's movement at the nearest point of its surface;
-- the tiles. All of it is on `always`: it is one hairstyle, with nothing
-  for the switch between the short and long hair to change.
+The hair. Cor's locks are tubes of four-sided rings. Three of them lay
+across the top of the head from one temple to the other, like bands, and
+nothing parted them. Here each is pressed down to the scalp where it
+crosses the middle, so that a parting runs from the forehead to the crown
+and the hair comes away from it to both sides (`_part`).
 
-They are drawn with their own material (MATERIAL), which Unity makes from
-the picture (CassMaterials) and gives the renderer with the mesh
+The locks hang from six chains of three bones under `HairRoot` (`CHAINS`):
+at the front, the side and the back of each side of the head. A lock, or
+the half of a parted one, belongs to the chain it hangs nearest, and each of
+its rings to the bone it hangs beside: a ring is only ever given to a bone
+whose joint is above it. (Cor's file has fourteen chains, which is more
+PhysBone transforms than VRChat allows an avatar ranked Good. It also hung
+both halves of the lock that frames the face from one chain on the right,
+so the left half swung about a joint on the other side of the head.)
+
+Akane's short hair (hair.py) is the other hairstyle. It is on the tile
+`hair.short`, hidden at rest, and Cor's is on `hair.locks`: one switch
+exchanges them. It hangs from the same chains and is drawn with the same
+material, in three flat colours taken from Cor's picture.
+
+The ears keep Cor's shape, bones and weights, moved the 6 mm it takes to
+stand them evenly about the middle of the head. Cor's ears narrowed towards
+the foot. Here the foot is as wide as the ear's widest, all the way down
+into the hair. The hat has no holes for them: while it is worn Unity moves
+each ear's first bone to where the crown meets the brim (hat.py, `ear_seat`;
+Spec/gestures.json, `movesWhile`) and turns up the shape key `EAR_SHAPE`,
+which pinches the foot to a neck where it comes through and gathers what is
+below the root into that point.
+
+The tail is Cor's as it is, on Cor's two bones.
+
+All three are drawn with a material of their own (`sheet`), which Unity
+makes from the picture (CassMaterials) and gives the renderer with the mesh
 (CassBuildPlugin.UseModel). The same meshes serve both levels.
 """
+
+import json
 
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Vector
-from mathutils.bvhtree import BVHTree
+from mathutils import Matrix, Vector
 
 import cass_spec
 
-from . import common
+from . import common, hair, hat, rig
+from .common import smoothstep
 
-SOURCE = cass_spec.REPO / "blender" / "cass-new-hair.blend"
-TEXTURE = cass_spec.PACKAGE / "Textures" / "cass-hair-bunny.png"
-# The material's name, in Blender and in Unity (Materials/cass-hair-bunny.mat).
-MATERIAL = "cass-hair-bunny"
-# Each part it replaces, and the objects of Cor's file that are joined to make it.
-PIECES = {"Hair": ("Hair", "Hair Cap"), "Ears": ("Bunny Ears",), "Tail": ("Bunny Tail Mesh",)}
-TILE = "always"
+SOURCE = cass_spec.REPO / "blender" / "cass-rigged-clothes.blend"
+# What blender/scripts/make_hair_sheets.py lays out: per material, where on its picture the hair's
+# own painting is and where the flat colours of the short hair are.
+SHEETS = cass_spec.PACKAGE / "Textures" / "cass-hair-sheets.json"
+LOCKS_TILE = "hair.locks"
+CAP_SWATCH = "hair-inner"
+SHORT_TILE = "hair.short"
+
+# Where the Head and Hips joints are in Cor's file. The pieces are placed by them, so they stay
+# on the head and the hips if the figure's proportions change.
+SOURCE_JOINTS = {"Head": np.array((0.0, -0.0145, 1.5269)), "Hips": np.array((0.0, -0.053, 1.0162))}
+# Cor's ears stand this far to the right of the middle of the head.
+EAR_OFFSET = 0.00565
+
+# The hair's chains on the left side, in Cor's file's own coordinates: the joints of the three
+# bones and the tip of the last. The right side mirrors them.
+CHAINS = {
+    "Front": ((0.112, -0.050, 1.600), (0.120, -0.070, 1.500), (0.128, -0.092, 1.410), (0.135, -0.105, 1.310)),
+    "Side": ((0.122, 0.010, 1.640), (0.135, 0.030, 1.560), (0.145, 0.045, 1.480), (0.150, 0.055, 1.385)),
+    "Back": ((0.055, 0.085, 1.640), (0.058, 0.098, 1.555), (0.058, 0.106, 1.470), (0.055, 0.110, 1.345)),
+}
+# How far below a chain's first joint a lock is all the chain's, and half the length of the
+# blend between one bone and the next.
+SWING_FROM = 0.05
+JOINT_BLEND = 0.03
+
+# The parting. A lock that crosses the middle of the head above PART_ABOVE (from the head joint)
+# is parted: within PART_WIDTH of the middle it is drawn in to PART_KEEP of its thickness and
+# let down PART_DROP of it towards the scalp, most at the middle. PART_CUTS new rings are put
+# between each pair of the lock's own there, so the valley has a floor and sides.
+PART_ABOVE = 0.16
+PART_WIDTH = 0.040
+PART_KEEP = 0.30
+PART_DROP = 0.80
+PART_CUTS = 2
+PART_SHARPNESS = 0.7
+
+# The ears. Below the height where the ear is widest it keeps that width, down into the hair;
+# no part of it is widened by more than EAR_WIDEN_MOST.
+EAR_SHAPE = "EarsUnderHat"
+EAR_FRONT = np.array((0.30, -0.95, 0.0))
+EAR_WIDEN_MOST = 1.8
+EAR_BAND = 0.02        # the heights the ear's width is measured over
+# The pinch of the ears' shape key for the hat: how much of its width and of its depth the ear
+# keeps at the root, and how far along the ear (as a fraction) it is before it has all of both.
+EAR_PINCH = (0.24, 0.50, 0.24)
+HAT_TILE = "outfit.default.hat"
 
 
-def _append(names):
-    """Cor's objects' meshes, as they stand in the world of Cor's file, keyed by object name.
+def sheet(wardrobe):
+    """The material a wardrobe draws the hair, ears and tail with, and how its picture is laid out."""
+    name = cass_spec.hair_material(wardrobe)
+    if not SHEETS.is_file():
+        raise RuntimeError(f"{SHEETS} is missing; run blender/scripts/make_hair_sheets.py")
+    layout = json.loads(SHEETS.read_text(encoding="utf-8"))[name]
+    picture = cass_spec.PACKAGE / "Textures" / f"{name}.png"
+    if not picture.is_file():
+        raise RuntimeError(f"{picture} is missing; run blender/scripts/make_hair_sheets.py")
+    return {"name": name, "picture": picture, "hair": layout["hair"], "swatches": {key: tuple(uv) for key, uv in layout["swatches"].items()},
+            "layout": layout}
 
-    An object brings what it hangs from (Cor's armature) with it. Everything brought in is put
-    in the scene long enough for Blender to work out where it stands, then taken out again.
+
+def material(ctx):
+    """The hair's material, made once for a build."""
+    if "hair_material" not in ctx:
+        layout = sheet(ctx["wardrobe"])
+        made = bpy.data.materials.new(layout["name"])
+        if made.node_tree is None:
+            made.use_nodes = True
+        # For pictures in Blender only; Unity draws it with a material of its own by this name.
+        tree = made.node_tree
+        shader = next(node for node in tree.nodes if node.type == "BSDF_PRINCIPLED")
+        picture = tree.nodes.new("ShaderNodeTexImage")
+        picture.image = bpy.data.images.load(str(layout["picture"]), check_existing=True)
+        tree.links.new(picture.outputs["Color"], shader.inputs["Base Color"])
+        shader.inputs["Roughness"].default_value = 1.0
+        tree.nodes.active = picture
+        ctx["hair_material"], ctx["hair_sheet"] = made, layout
+    return ctx["hair_material"]
+
+
+class _Piece:
+    """One of Cor's meshes in the model's own space, with the weights Cor gave it.
+
+    `face_materials` is the name of the material each face had in Cor's file, and
+    `keys` the positions of each of its shape keys but the first.
+    """
+
+    def __init__(self, mesh, weights, face_materials, keys):
+        self.mesh, self.weights, self.face_materials, self.keys = mesh, weights, face_materials, keys
+
+
+# The kinds of data an object of Cor's file brings with it besides itself, in the order they are let go.
+_BROUGHT_ALONG = ("materials", "node_groups", "textures", "images", "actions")
+
+
+def take(names):
+    """Cor's objects as (pieces by name, bones): meshes in the space of Cor's skeleton, and its bones' (head, tail).
+
+    An object brings what it hangs from (Cor's armature) and what it is drawn with. Everything
+    brought in is put in the scene long enough for Blender to work out where it stands, then
+    taken out again.
     """
     before = set(bpy.data.objects)
+    had = {kind: set(getattr(bpy.data, kind)) for kind in _BROUGHT_ALONG}
     with bpy.data.libraries.load(str(SOURCE), link=False) as (source, target):
         missing = [name for name in names if name not in source.objects]
         if missing:
             raise RuntimeError(f"{SOURCE} has no object(s) {missing}")
         target.objects = list(names)
-    pieces = dict(zip(names, target.objects))
+    found = dict(zip(names, target.objects))
     brought = set(bpy.data.objects) - before
     holding = bpy.data.collections.new("bunny-source")
     bpy.context.scene.collection.children.link(holding)
     for obj in brought:
         holding.objects.link(obj)
     bpy.context.view_layer.update()
-    meshes = {name: _world_mesh(obj) for name, obj in pieces.items()}
+    pieces, bones = {}, {}
+    for name, obj in found.items():
+        skeleton = obj.parent
+        if skeleton is None or skeleton.type != "ARMATURE":
+            raise RuntimeError(f"{SOURCE}: {name} does not hang from a skeleton")
+        place = skeleton.matrix_world.inverted() @ obj.matrix_world
+        # A mesh of its own with none of the shape keys: a copy would bring its keys along, and
+        # they cannot be taken off it again without leaving Blender a key that belongs to nothing.
+        mesh = bpy.data.meshes.new(name)
+        work = bmesh.new()
+        work.from_mesh(obj.data)
+        work.to_mesh(mesh)
+        work.free()
+        # Cor's paint layers (colour, occlusion, polypaint) stay behind: they would be exported as
+        # vertex colours, and the mobile shaders multiply those into the picture.
+        while mesh.color_attributes:
+            mesh.color_attributes.remove(mesh.color_attributes[0])
+        keys = {}
+        if obj.data.shape_keys:
+            blocks = obj.data.shape_keys.key_blocks
+            for block in list(blocks)[1:]:
+                keys[block.name] = np.array([place @ point.co for point in block.data])
+            # The mesh rests as its first key has it, whatever the keys were set to when the file was saved.
+            common.set_coords(mesh, np.array([point.co[:] for point in blocks[0].data]))
+        mesh.transform(place)
+        if place.determinant() < 0.0:
+            # A mirrored object is drawn inside out once its place is the mesh's own.
+            mesh.flip_normals()
+        slots = [slot.name if slot is not None else None for slot in obj.data.materials]
+        face_materials = [slots[polygon.material_index] if slots else None for polygon in mesh.polygons]
+        mesh.materials.clear()
+        pieces[name] = _Piece(mesh, common.weights_of(obj), face_materials, keys)
+        for bone in skeleton.data.bones:
+            bones[bone.name] = (np.array(bone.head_local), np.array(bone.tail_local))
     for obj in brought:
         data = obj.data
         bpy.data.objects.remove(obj)
@@ -71,113 +214,507 @@ def _append(names):
             elif isinstance(data, bpy.types.Armature):
                 bpy.data.armatures.remove(data)
     bpy.data.collections.remove(holding)
-    return meshes
+    # What the objects were drawn with came too: Cor's materials and the pictures packed into
+    # Cor's file, tens of megabytes that a saved model would carry and never use. The materials
+    # go, then whatever nothing uses once they are gone.
+    for kind in _BROUGHT_ALONG:
+        blocks = getattr(bpy.data, kind)
+        for block in [block for block in blocks if block not in had[kind]]:
+            if kind == "materials" or block.users == 0:
+                blocks.remove(block)
+    return pieces, bones
 
 
-def _world_mesh(obj):
-    """The object's mesh as it rests, in world space, with nothing of Cor's rig or look on it."""
-    mesh = obj.data.copy()
-    mesh.transform(obj.matrix_world)
-    if mesh.shape_keys:
-        holder = bpy.data.objects.new("bunny-holder", mesh)
-        holder.shape_key_clear()
-        bpy.data.objects.remove(holder)
-    mesh.materials.clear()
-    for name in [layer.name for layer in mesh.uv_layers][1:]:
+def _keep_layer(mesh, layer):
+    """Leaves the mesh the one UV layer, under the contract's name for the layer that says what a face looks like."""
+    for name in [entry.name for entry in mesh.uv_layers if entry.name != layer]:
         mesh.uv_layers.remove(mesh.uv_layers[name])
     mesh.uv_layers[0].name = cass_spec.UV_PALETTE
-    return mesh
 
 
-def _joined(meshes, name):
-    joined = bmesh.new()
-    for mesh in meshes:
-        joined.from_mesh(mesh)
-    # Unity fans a many-sided face from one corner; leave it nothing bigger than a quad.
-    bmesh.ops.triangulate(joined, faces=[face for face in joined.faces if len(face.verts) > 4])
-    mesh = bpy.data.meshes.new(name)
-    joined.to_mesh(mesh)
-    joined.free()
-    return mesh
+def _on_sheet(mesh, rect):
+    """Moves a mesh's UVs from the whole of Cor's picture to the part of the sheet it is on."""
+    scale_u, scale_v, left, bottom = rect
+    uv = common.get_uv(mesh, cass_spec.UV_PALETTE)
+    common.set_uv(mesh, cass_spec.UV_PALETTE, uv * (scale_u, scale_v) + (left, bottom))
 
 
-class _Surface:
-    """A mesh's surface, for reading what it carries (weights, shape movement) at the point nearest another."""
-
-    def __init__(self, obj):
-        mesh = obj.data
-        mesh.calc_loop_triangles()
-        self.co = common.coords(mesh)
-        self.triangles = np.array([tri.vertices[:] for tri in mesh.loop_triangles], dtype=np.int64)
-        self.tree = BVHTree.FromPolygons([tuple(v) for v in self.co], [tuple(t) for t in self.triangles])
-
-    def weights(self, points):
-        """For each point, its nearest triangle's corners and how much each counts."""
-        corners = np.zeros((len(points), 3), dtype=np.int64)
-        shares = np.zeros((len(points), 3))
-        for row, point in enumerate(points):
-            location, _normal, index, _distance = self.tree.find_nearest(Vector(point))
-            corners[row] = self.triangles[index]
-            shares[row] = common._barycentric(np.array(location), *self.co[self.triangles[index]])
-        return corners, shares
+def _finish(ctx, mesh, name, tile, weights, smooth=True):
+    """A piece as an object of the model: tiles, the hair's material, the skeleton and its weights."""
+    common.ensure_uv_layers(mesh)
+    obj = common.finish_object(mesh, name, ctx["collection"], ctx["armature"], material(ctx), None, ctx["tiles"], None,
+                               [tile] * len(mesh.polygons), smooth=smooth)
+    common.set_weights(obj, weights)
+    return obj
 
 
-def _material():
-    material = bpy.data.materials.new(MATERIAL)
-    if material.node_tree is None:
-        material.use_nodes = True
-    # For pictures in Blender only; Unity draws it with a material of its own by this name.
-    tree = material.node_tree
-    shader = next(node for node in tree.nodes if node.type == "BSDF_PRINCIPLED")
-    picture = tree.nodes.new("ShaderNodeTexImage")
-    picture.image = bpy.data.images.load(str(TEXTURE), check_existing=True)
-    tree.links.new(picture.outputs["Color"], shader.inputs["Base Color"])
-    return material
+def _quads(mesh):
+    """Unity fans a many-sided face from one corner; leave it nothing bigger than a quad."""
+    work = bmesh.new()
+    work.from_mesh(mesh)
+    many = [face for face in work.faces if len(face.verts) > 4]
+    if many:
+        bmesh.ops.triangulate(work, faces=many)
+        work.to_mesh(mesh)
+    work.free()
 
 
-def apply(ctx):
-    """Puts Cor's pieces in place of the hair, ears and tail of the model built so far."""
-    if not TEXTURE.is_file():
-        raise RuntimeError(f"{TEXTURE} is missing; it is art/hair/hair-color.png")
-    collection, armature, tiles = ctx["collection"], ctx["armature"], ctx["tiles"]
-    material = _material()
-    pieces = _append([name for names in PIECES.values() for name in names])
-    tile = cass_spec.tile_uv(tiles["by_id"][TILE])
-    for part, names in PIECES.items():
-        old = collection.objects[part]
-        mesh = _joined([pieces[name] for name in names], part)
-        for name in names:
-            bpy.data.meshes.remove(pieces[name])
+# --- the hair ----------------------------------------------------------------
 
-        # What the replaced part carries, read at the nearest point of its surface.
-        points = common.coords(mesh)
-        surface = _Surface(old)
-        corners, shares = surface.weights(points)
-        table = {group: (values[corners] * shares).sum(axis=1) for group, values in common.weights_of(old).items()}
-        moves = {}
-        if old.data.shape_keys:
-            blocks = old.data.shape_keys.key_blocks
-            basis = common.key_coords(blocks[0])
-            for block in list(blocks)[1:]:
-                offset = common.key_coords(block) - basis
-                moves[block.name] = points + (offset[corners] * shares[..., None]).sum(axis=1)
-        smooth = old.data.polygons[0].use_smooth if old.data.polygons else True
 
-        old_data = old.data
-        bpy.data.objects.remove(old)
-        if old_data.users == 0:
-            bpy.data.meshes.remove(old_data)
+def chains(shift):
+    """The chains' joints by name ("Front.L"), in the model's space."""
+    out = {}
+    for stem, joints in CHAINS.items():
+        for side, sign in (("L", 1.0), ("R", -1.0)):
+            out[f"{stem}.{side}"] = np.array(joints) * (sign, 1.0, 1.0) + shift
+    return out
 
-        common.ensure_uv_layers(mesh)
-        common.paint_faces(mesh, cass_spec.UV_TILE, np.repeat([tile], len(mesh.polygons), axis=0))
-        mesh.polygons.foreach_set("use_smooth", [smooth] * len(mesh.polygons))
-        mesh.materials.append(material)
-        mesh.polygons.foreach_set("material_index", [0] * len(mesh.polygons))
-        obj = bpy.data.objects.new(part, mesh)
-        collection.objects.link(obj)
-        common.attach(obj, armature)
-        common.set_weights(obj, table)
-        for name, positions in moves.items():
-            common.add_shape(obj, name, positions)
-        if obj.name != part:
-            raise RuntimeError(f"{part}: the new object came out named {obj.name}")
+
+def bone_table(armature, shift):
+    """The hair bones as rig.add_bones rows: HairRoot under Head, then the chains."""
+    centre = hair.skull_centre(armature)
+    rows = [("HairRoot", centre, centre + (0.0, 0.0, 0.05), "Head", (0.0, -1.0, 0.0))]
+    for name, joints in chains(shift).items():
+        stem, side = name.split(".")
+        # Each bone's Z axis points out from the head, so a limit can be leant that way.
+        out = joints[0] - centre
+        out[2] = 0.0
+        out = out / np.linalg.norm(out)
+        for number in range(1, len(joints)):
+            parent = "HairRoot" if number == 1 else f"Hair{stem}{number - 1}.{side}"
+            rows.append((f"Hair{stem}{number}.{side}", joints[number - 1], joints[number], parent, tuple(out)))
+    return rows
+
+
+def _along(points, joints):
+    """How far along a chain each point hangs: the length down the chain of the nearest place on it, and how far off it is."""
+    points = np.asarray(points, dtype=np.float64)
+    best = np.full(len(points), np.inf)
+    along = np.zeros(len(points))
+    start = 0.0
+    for a, b in zip(joints[:-1], joints[1:]):
+        length = np.linalg.norm(b - a)
+        share = np.clip((points - a) @ (b - a) / (length * length), 0.0, 1.0)
+        distance = np.linalg.norm(points - (a + np.outer(share, b - a)), axis=1)
+        nearer = distance < best
+        best[nearer] = distance[nearer]
+        along[nearer] = start + share[nearer] * length
+        start += length
+    return along, best
+
+
+def _chain_weights(along, joints):
+    """The head's share and each bone's, for points that hang `along` a chain."""
+    lengths = np.cumsum([np.linalg.norm(b - a) for a, b in zip(joints[:-1], joints[1:])])
+    swing = smoothstep(0.0, SWING_FROM, along)
+    shares = [np.asarray(swing, dtype=np.float64)]
+    for joint in lengths[:-1]:
+        # Each bone takes over from the one above it across a short blend round its joint.
+        take_over = smoothstep(joint - JOINT_BLEND, joint + JOINT_BLEND, along)
+        shares.append(shares[-1] * take_over)
+        shares[-2] = shares[-2] * (1.0 - take_over)
+    return 1.0 - swing, shares
+
+
+def _islands(work):
+    """The mesh's loose parts, each a sorted list of vertex indices, in the order of their first vertex."""
+    seen, parts = set(), []
+    for vertex in work.verts:
+        if vertex.index in seen:
+            continue
+        seen.add(vertex.index)
+        stack, part = [vertex], []
+        while stack:
+            current = stack.pop()
+            part.append(current.index)
+            for edge in current.link_edges:
+                other = edge.other_vert(current)
+                if other.index not in seen:
+                    seen.add(other.index)
+                    stack.append(other)
+        parts.append(sorted(part))
+    return parts
+
+
+def _locks(mesh, shift, skull):
+    """Cor's locks, parted, as (mesh, per-vertex lock number, per-vertex centre of the ring it is on, the parted locks).
+
+    A lock is a loose part of the mesh, made of rings of four vertices that
+    were numbered in order as it was swept. Each vertex is given the middle of
+    its ring. The mesh is moved by `shift` first; `skull` is the middle of the
+    head, which the parting is pressed towards.
+    """
+    work = bmesh.new()
+    work.from_mesh(mesh)
+    work.verts.ensure_lookup_table()
+    for vertex in work.verts:
+        vertex.co += Vector(shift)
+    lock_of = work.verts.layers.float.new("lock")
+    cx, cy, cz = (work.verts.layers.float.new(name) for name in ("ring-x", "ring-y", "ring-z"))
+    radius = work.verts.layers.float.new("ring-radius")
+    head = SOURCE_JOINTS["Head"] + shift
+    parted = []
+    for number, part in enumerate(_islands(work)):
+        if len(part) % 4:
+            raise RuntimeError(f"hair: lock {number} has {len(part)} vertices, which is not whole rings of four")
+        rings = [part[start:start + 4] for start in range(0, len(part), 4)]
+        centres = []
+        for ring in rings:
+            inside = set(ring)
+            sides = sum(1 for index in ring for edge in work.verts[index].link_edges if edge.other_vert(work.verts[index]).index in inside)
+            if sides != 8:
+                raise RuntimeError(f"hair: lock {number} is not made of rings of four vertices in order")
+            centre = np.mean([work.verts[index].co for index in ring], axis=0)
+            reach = max(np.linalg.norm(np.array(work.verts[index].co) - centre) for index in ring)
+            centres.append(centre)
+            for index in ring:
+                vertex = work.verts[index]
+                vertex[lock_of] = float(number)
+                vertex[cx], vertex[cy], vertex[cz] = centre
+                vertex[radius] = reach
+        centres = np.array(centres)
+        across = centres[:, 0]
+        high = centres[np.abs(across) < PART_WIDTH]
+        if across.min() < -0.06 and across.max() > 0.06 and len(high) and high[:, 2].min() > head[2] + PART_ABOVE:
+            parted.append((number, rings, centres))
+
+    # More rings where a parted lock crosses the middle: the edges that run along it there are cut.
+    cut = []
+    for number, rings, centres in parted:
+        near = {index for ring, centre in zip(rings, centres) if abs(centre[0]) < PART_WIDTH + 0.035 for index in ring}
+        ring_of = {index: place for place, ring in enumerate(rings) for index in ring}
+        for index in near:
+            for edge in work.verts[index].link_edges:
+                other = edge.other_vert(work.verts[index]).index
+                if other in near and ring_of[other] != ring_of[index] and edge not in cut:
+                    cut.append(edge)
+    if cut:
+        bmesh.ops.subdivide_edges(work, edges=cut, cuts=PART_CUTS, use_grid_fill=False)
+    work.verts.ensure_lookup_table()
+
+    # The parting itself. A new vertex has, like everything it carries, the middle of its ring
+    # as a mix of the rings it lies between.
+    numbers = {number for number, _rings, _centres in parted}
+    for vertex in work.verts:
+        if int(round(vertex[lock_of])) not in numbers:
+            continue
+        centre = np.array((vertex[cx], vertex[cy], vertex[cz]))
+        near = abs(centre[0]) / PART_WIDTH
+        if near >= 1.0:
+            continue
+        open_ = near ** PART_SHARPNESS
+        keep = PART_KEEP + (1.0 - PART_KEEP) * open_
+        up = centre - skull
+        up = up / np.linalg.norm(up)
+        lowered = centre - up * (vertex[radius] * PART_DROP * (1.0 - open_))
+        vertex.co = Vector(lowered + (np.array(vertex.co) - centre) * keep)
+        vertex[cx], vertex[cy], vertex[cz] = lowered
+
+    made = bpy.data.meshes.new("HairLocks")
+    work.to_mesh(made)
+    work.verts.ensure_lookup_table()
+    locks = np.array([int(round(vertex[lock_of])) for vertex in work.verts])
+    centres = np.array([(vertex[cx], vertex[cy], vertex[cz]) for vertex in work.verts])
+    work.free()
+    print(f"hair: {len(set(locks))} locks, {len(numbers)} of them parted down the middle of the head")
+    return made, locks, centres, numbers
+
+
+def _lock_weights(locks, centres, parted, shift):
+    """Weights for Cor's locks: each lock, or each half of a parted one, on the chain it hangs nearest.
+
+    A lock that is not parted is all on one side's chains, the side most of it hangs on,
+    although it may cross the middle of the back on its way down.
+    """
+    count = len(locks)
+    table = {"Head": np.ones(count)}
+    every = chains(shift)
+    for name, joints in every.items():
+        stem, side = name.split(".")
+        for number in range(1, len(joints)):
+            table[f"Hair{stem}{number}.{side}"] = np.zeros(count)
+    hung = {}
+    for lock in sorted(set(locks)):
+        whole = np.flatnonzero(locks == lock)
+        leans = 1.0 if centres[whole, 0].mean() >= 0.0 else -1.0
+        for side, sign in (("L", 1.0), ("R", -1.0)):
+            if lock in parted:
+                chosen = whole[centres[whole, 0] * sign >= 0.0]
+            else:
+                chosen = whole if sign == leans else whole[:0]
+            if chosen.size == 0:
+                continue
+            best, best_score = None, np.inf
+            for name, joints in every.items():
+                if not name.endswith(side):
+                    continue
+                along, off = _along(centres[chosen], joints)
+                hanging = along > 1e-4
+                if not hanging.any():
+                    continue
+                score = off[hanging].mean()
+                if score < best_score:
+                    best, best_score = name, score
+            if best is None:
+                continue
+            joints = every[best]
+            along, _off = _along(centres[chosen], joints)
+            still, shares = _chain_weights(along, joints)
+            stem = best.split(".")[0]
+            table["Head"][chosen] = still
+            for number, share in enumerate(shares, start=1):
+                table[f"Hair{stem}{number}.{side}"][chosen] = share
+            hung.setdefault(best, []).append(int(lock))
+    for name in sorted(hung):
+        print(f"hair: {name} carries locks {hung[name]}")
+    return table
+
+
+def place_weights(points, swinging, shift):
+    """Weights for hair that is not made of locks: each point on the chains it is nearest, as far as it swings."""
+    points = np.asarray(points, dtype=np.float64)
+    count = len(points)
+    table = {"Head": np.ones(count) - swinging}
+    every = chains(shift)
+    offs, parts = {}, {}
+    for name, joints in every.items():
+        along, off = _along(points, joints)
+        offs[name] = off
+        parts[name] = _chain_weights(np.maximum(along, SWING_FROM), joints)[1]
+    # The two nearest chains share a point, the nearer taking more: hair between two chains goes with both.
+    names = list(every)
+    stacked = np.stack([offs[name] for name in names], axis=1)
+    order = np.argsort(stacked, axis=1)
+    first, second = order[:, 0], order[:, 1]
+    d1, d2 = stacked[np.arange(count), first], stacked[np.arange(count), second]
+    nearer = smoothstep(0.0, 1.0, np.clip(0.5 + (d2 - d1) / 0.08, 0.0, 1.0))
+    for column, name in enumerate(names):
+        share = np.where(first == column, nearer, 0.0) + np.where(second == column, 1.0 - nearer, 0.0)
+        stem, side = name.split(".")
+        for number, part in enumerate(parts[name], start=1):
+            table[f"Hair{stem}{number}.{side}"] = part * share * swinging
+    return table
+
+
+def build_hair(ctx):
+    armature = ctx["armature"]
+    shift = np.array(rig.head_of(armature, "Head")) - SOURCE_JOINTS["Head"]
+    ctx["hair_shift"] = shift
+    rig.add_bones(armature, bone_table(armature, shift))
+    centre = hair.skull_centre(armature)
+    layout = sheet(ctx["wardrobe"])
+    pieces, _bones = take(["Hair", "Hair Cap"])
+
+    for piece in pieces.values():
+        _keep_layer(piece.mesh, "UVMap")
+        _on_sheet(piece.mesh, layout["hair"])
+    locks_mesh, locks, centres, parted = _locks(pieces["Hair"].mesh, shift, centre)
+    bpy.data.meshes.remove(pieces["Hair"].mesh)
+    obj = _finish(ctx, locks_mesh, "Hair", LOCKS_TILE, _lock_weights(locks, centres, parted, shift))
+
+    # The cap of scalp shows in the parting. Cor painted it the orange the locks end in, which made
+    # a row of orange diamonds of it there; it is the hair's own darker gold instead.
+    cap = pieces["Hair Cap"].mesh
+    cap.transform(Matrix.Translation(shift))
+    _quads(cap)
+    common.paint_faces(cap, cass_spec.UV_PALETTE, np.repeat([layout["swatches"][CAP_SWATCH]], len(cap.polygons), axis=0))
+    cap_obj = _finish(ctx, cap, "HairCap", LOCKS_TILE, {"Head": np.ones(len(cap.vertices))})
+    common.join(obj, cap_obj)
+
+    # Under the hat nothing may stand through the crown or the brim.
+    common.add_shape(obj, hat.HAIR_SHAPE, hat.tuck(common.coords(obj.data), centre))
+
+    short = hair.short_hair(ctx, centre, material(ctx), layout["swatches"], SHORT_TILE,
+                            lambda points, swinging: place_weights(points, swinging, shift))
+    common.join(obj, short)
+    print(f"hair: Cor's locks and cap, and Akane's short hair on {SHORT_TILE}: {common.triangle_count(obj.data)} triangles")
+    return obj
+
+
+# --- the ears ----------------------------------------------------------------
+
+
+def _ear_joints(bones, shift, sign):
+    """An ear's three joints and its tip. The right ear mirrors the left one."""
+    joints = [bones[f"Ear{number}.L"][0] for number in (1, 2, 3)] + [bones["Ear3.L"][1]]
+    return (np.array(joints) + (EAR_OFFSET, 0.0, 0.0)) * (sign, 1.0, 1.0) + shift
+
+
+def _ear_frame(joints, sign):
+    """Across the ear and through it (towards its back), for an ear that stands along its first bone."""
+    up = joints[1] - joints[0]
+    up = up / np.linalg.norm(up)
+    front = EAR_FRONT * (sign, 1.0, 1.0)
+    through = -(front - up * (front @ up))
+    through = through / np.linalg.norm(through)
+    return np.cross(up, through), through
+
+
+def _ear_place(points, joints):
+    """Each point's height up the ear (in metres along its bones, below zero under the root) and the place on its centre line there."""
+    points = np.asarray(points, dtype=np.float64)
+    best = np.full(len(points), np.inf)
+    height = np.zeros(len(points))
+    nearest = np.zeros((len(points), 3))
+    start = 0.0
+    last = len(joints) - 2
+    for number, (a, b) in enumerate(zip(joints[:-1], joints[1:])):
+        length = np.linalg.norm(b - a)
+        share = (points - a) @ (b - a) / (length * length)
+        # The first bone's line goes on below the root, and the last one's past the tip.
+        share = np.clip(share, -np.inf if number == 0 else 0.0, np.inf if number == last else 1.0)
+        on = a + np.outer(share, b - a)
+        distance = np.linalg.norm(points - on, axis=1)
+        nearer = distance < best
+        best[nearer], height[nearer], nearest[nearer] = distance[nearer], start + share[nearer] * length, on[nearer]
+        start += length
+    return height, nearest
+
+
+def _widen(co, joints, sign):
+    """Makes the foot of an ear as wide as the ear's widest, all the way down. Returns the new positions and what was done.
+
+    The ear's two edges are measured at every height, and below the widest
+    height each is put where it is there. Between its edges the ear is
+    stretched evenly, so its rim and its hollow keep their shares of it. The
+    edges are measured as smooth curves (a parabola through the heights below
+    the widest): measured ring by ring, the unevenness of the rings came out
+    as steps in the outline.
+    """
+    height, on = _ear_place(co, joints)
+    across, _through = _ear_frame(joints, sign)
+    wide = (co - on) @ across
+    length = sum(np.linalg.norm(b - a) for a, b in zip(joints[:-1], joints[1:]))
+    edges = np.arange(height.min() - 1e-6, length + EAR_BAND, EAR_BAND)
+    middles, lows, highs = [], [], []
+    for low, high in zip(edges[:-1], edges[1:]):
+        inside = (height >= low) & (height < high)
+        if inside.sum() >= 6:
+            middles.append((low + high) / 2.0)
+            lows.append(wide[inside].min())
+            highs.append(wide[inside].max())
+    middles, lows, highs = np.array(middles), np.array(lows), np.array(highs)
+    widest = int(np.argmax(highs - lows))
+    top = middles[widest]
+    below = middles <= top + 1e-9
+    if below.sum() < 3:
+        return co, (highs[0] - lows[0]) / 2.0, (highs[widest] - lows[widest]) / 2.0, top
+    low_fit = np.polynomial.Polynomial.fit(middles[below], lows[below], 2)
+    high_fit = np.polynomial.Polynomial.fit(middles[below], highs[below], 2)
+    out = co.copy()
+    under = height < top
+    was_low, was_high = low_fit(height[under]), high_fit(height[under])
+    span = np.maximum(was_high - was_low, 1e-4)
+    # No part is widened by more than EAR_WIDEN_MOST, and the widening comes in over the last of the way up.
+    grow = np.clip((high_fit(top) - low_fit(top)) / span, 1.0, EAR_WIDEN_MOST)
+    grow = 1.0 + (grow - 1.0) * smoothstep(0.0, EAR_BAND * 1.5, top - height[under])
+    middle_was, middle_now = (was_low + was_high) / 2.0, (low_fit(top) + high_fit(top)) / 2.0
+    eased = smoothstep(0.0, EAR_BAND * 1.5, top - height[under])
+    target = (middle_was + (middle_now - middle_was) * eased) + (wide[under] - middle_was) * grow
+    out[under] = co[under] + np.outer(target - wide[under], across)
+    return out, (highs[0] - lows[0]) / 2.0, (highs[widest] - lows[widest]) / 2.0, top
+
+
+def _ears_under_hat(armature, positions, joints_of, of_head):
+    """Where the ears' vertices are while the hat is worn, before the bones move them.
+
+    From the root up the ear is pinched about its centre line, most at the
+    root. Whatever is below the root is gathered into the root: the head's
+    share of each vertex stays where the head is while the ear's first bone
+    goes to its seat on the hat, so each is put where the two shares will
+    meet at that seat.
+    """
+    centre = hair.skull_centre(armature)
+    keep_width, keep_depth, reach = EAR_PINCH
+    worn = np.array(positions, dtype=np.float64)
+    for sign, joints in joints_of.items():
+        mine = np.flatnonzero(worn[:, 0] * sign > 0.0)
+        height, on = _ear_place(worn[mine], joints)
+        across, through = _ear_frame(joints, sign)
+        length = sum(np.linalg.norm(b - a) for a, b in zip(joints[:-1], joints[1:]))
+        root = joints[0]
+        move = hat.ear_seat(centre, sign) - root
+        if sign > 0:
+            _check_move(move)
+        for row, index in enumerate(mine):
+            if height[row] <= 0.0:
+                worn[index] = root + of_head[index] * move
+                continue
+            eased = float(smoothstep(0.0, reach * length, height[row]))
+            offset = worn[index] - on[row]
+            wide, deep = offset @ across, offset @ through
+            worn[index] = (worn[index] - across * wide * (1.0 - keep_width) * (1.0 - eased)
+                           - through * deep * (1.0 - keep_depth) * (1.0 - eased))
+    return worn
+
+
+def _check_move(move):
+    """Unity moves the ear's root by the numbers in gestures.json; they have to be the ones the hat was made with."""
+    given = cass_spec.load_gestures().get("movesWhile", {}).get(HAT_TILE, {}).get("Ear1")
+    # [out, forward, up] of the left ear: +x is its out, -y the way the avatar faces.
+    made = [round(float(move[0]), 3), round(float(-move[1]), 3), round(float(move[2]), 3)]
+    if given is None or any(abs(a - b) > 0.0006 for a, b in zip(given, made)):
+        raise RuntimeError(f"ears: the hat seats the ears at {made} from their roots, but Spec/gestures.json moves them by {given}; "
+                           f"set movesWhile.\"{HAT_TILE}\".Ear1 to {made}")
+
+
+def build_ears(ctx):
+    armature = ctx["armature"]
+    shift = np.array(rig.head_of(armature, "Head")) - SOURCE_JOINTS["Head"]
+    pieces, bones = take(["Bunny Ears"])
+    piece = pieces["Bunny Ears"]
+    joints_of = {sign: _ear_joints(bones, shift, sign) for sign in (1.0, -1.0)}
+    rows = []
+    for side, sign in (("L", 1.0), ("R", -1.0)):
+        joints = joints_of[sign]
+        for number in range(3):
+            rows.append((f"Ear{number + 1}.{side}", joints[number], joints[number + 1], "Head" if number == 0 else f"Ear{number}.{side}",
+                         tuple(EAR_FRONT * (sign, 1.0, 1.0))))
+    rig.add_bones(armature, rows)
+
+    mesh = piece.mesh
+    _keep_layer(mesh, "UVMap")
+    _on_sheet(mesh, sheet(ctx["wardrobe"])["hair"])
+    _quads(mesh)
+    co = common.coords(mesh) + (EAR_OFFSET, 0.0, 0.0) + shift
+    for sign, joints in joints_of.items():
+        mine = np.flatnonzero(co[:, 0] * sign > 0.0)
+        co[mine], foot, widest, at = _widen(co[mine], joints, sign)
+        if sign > 0:
+            print(f"ears: the foot was {foot * 2000:.0f} mm wide and the ear {widest * 2000:.0f} mm at its widest, "
+                  f"{at * 1000:.0f} mm up; the foot is that wide now")
+    common.set_coords(mesh, co)
+    mesh.update()
+    known = {"Head"} | {row[0] for row in rows}
+    stray = sorted(name for name, values in piece.weights.items() if name not in known and np.any(values > 1e-6))
+    if stray:
+        raise RuntimeError(f"ears: Cor's ears are weighted to bones the model does not have: {stray}")
+    obj = _finish(ctx, mesh, "Ears", "always", piece.weights)
+    of_head = common.weights_of(obj).get("Head", np.zeros(len(co)))
+    common.add_shape(obj, EAR_SHAPE, _ears_under_hat(armature, co, joints_of, of_head))
+    return obj
+
+
+# --- the tail ----------------------------------------------------------------
+
+
+def build_tail(ctx):
+    armature = ctx["armature"]
+    shift = np.array(rig.head_of(armature, "Hips")) - SOURCE_JOINTS["Hips"]
+    pieces, bones = take(["Bunny Tail Mesh"])
+    piece = pieces["Bunny Tail Mesh"]
+    rig.add_bones(armature, [
+        ("Tail1", bones["Tail1"][0] + shift, bones["Tail1"][1] + shift, "Hips", (0.0, 0.0, 1.0)),
+        ("Tail2", bones["Tail2"][0] + shift, bones["Tail2"][1] + shift, "Tail1", (0.0, 0.0, 1.0)),
+    ])
+    mesh = piece.mesh
+    _keep_layer(mesh, "UVMap")
+    _on_sheet(mesh, sheet(ctx["wardrobe"])["hair"])
+    _quads(mesh)
+    common.set_coords(mesh, common.coords(mesh) + shift)
+    mesh.update()
+    stray = sorted(name for name, values in piece.weights.items() if name not in ("Hips", "Tail1", "Tail2") and np.any(values > 1e-6))
+    if stray:
+        raise RuntimeError(f"tail: Cor's tail is weighted to bones the model does not have: {stray}")
+    return _finish(ctx, mesh, "Tail", "always", piece.weights)

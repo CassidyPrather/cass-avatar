@@ -392,6 +392,10 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 52411873375921658}
+    - targetCorrespondingSourceObject: {fileID: 1607394804881633038, guid: 28af8ed83ce51ed47b9283b27486c1dc,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8738377295719929654}
   m_SourcePrefab: {fileID: 100100000, guid: 28af8ed83ce51ed47b9283b27486c1dc, type: 3}
 --- !u!4 &7487301417413550596 stripped
 Transform:
@@ -418,8 +422,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   avatarName: meta
-  description: A hooded low-poly figure from wirenook.net, with trim in a colour
-    its wearer chooses. AGPLv3. github.com/CassidyPrather/cass-avatar
+  credits: []
   extraTags: []
   carries: []
   unreleased: 0
@@ -437,3 +440,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   flavour: nap
   mobileFlavour: nap
+--- !u!114 &8738377295719929654
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7828360425598548158}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e48e32f1534cb4e4aa8d0ff07b052ca9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  look: 1

@@ -494,8 +494,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   avatarName: cass
-  description: 'Cassidy''s avatar. AGPLv3. github.com/CassidyPrather/cass-avatar
-    Body: SiroinoSotai by Siroino. Face and hair: Akane by Akayama Minto.'
+  credits:
+  - 'Body: SiroinoSotai by Siroino'
+  - 'Face and short hair: Akane by Akayama Minto'
+  - Hair, ears and tail by Cor
   extraTags: []
   carries: []
   unreleased: 0

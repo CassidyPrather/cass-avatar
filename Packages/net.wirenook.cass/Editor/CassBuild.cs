@@ -189,16 +189,129 @@ namespace Wirenook.Cass.Editor
                 renderers = renderers.Select(renderer => renderer.name).ToList(),
             };
 
+            // VRChat ranks an upload with its constraints at work, and the
+            // editor's are not: a renderer whose root a constraint moves or
+            // sizes is measured there by its bounds as they rest and by
+            // VRChat as the constraint leaves them. (The placer's bounds were
+            // a speck here and the whole world there, and six variants that
+            // verified Medium or Poor were Very Poor on VRChat.) So the build is
+            // measured a second time on a copy with its constraints settled,
+            // and each category counts as the worse of the two.
+            var settled = UnityEngine.Object.Instantiate(built);
+            var after = new AvatarPerformanceStats(false);
+            try
+            {
+                Settle(settled);
+                AvatarPerformance.CalculatePerformanceStats(slug, settled, after, WirenookPlatform.IsMobile);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(settled);
+            }
+
+            report.bounds = Metres(stats.aabb);
+            report.boundsSettled = Metres(after.aabb);
+            var overall = (PerformanceRating)Math.Max(
+                (int)stats.GetPerformanceRatingForCategory(AvatarPerformanceCategory.Overall),
+                (int)after.GetPerformanceRatingForCategory(AvatarPerformanceCategory.Overall));
+            report.performanceRank = overall.ToString();
+
             foreach (AvatarPerformanceCategory category in Enum.GetValues(typeof(AvatarPerformanceCategory)))
             {
                 if (category == AvatarPerformanceCategory.None || category == AvatarPerformanceCategory.Overall ||
                     category == AvatarPerformanceCategory.AvatarPerformanceCategoryCount) continue;
-                var rating = stats.GetPerformanceRatingForCategory(category);
+                var rating = (PerformanceRating)Math.Max(
+                    (int)stats.GetPerformanceRatingForCategory(category), (int)after.GetPerformanceRatingForCategory(category));
                 // Only what costs rank is worth reading; everything else is Excellent.
                 if (rating > PerformanceRating.Excellent) report.belowExcellent[category.ToString()] = rating.ToString();
             }
 
             return report;
+        }
+
+        private static string Metres(Bounds? bounds)
+        {
+            var size = (bounds ?? new Bounds()).size;
+            return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.##} x {1:0.##} x {2:0.##}", size.x, size.y, size.z);
+        }
+
+        /// <summary>
+        /// Puts what VRChat's constraints hold where they would have it as
+        /// the avatar rests: places, turns of a parent, and sizes. The
+        /// constraints do not run in the editor, and VRChat ranks an upload
+        /// with them at work, so a build is not measured as VRChat will
+        /// measure it until this has been done to it. A renderer whose root
+        /// a constraint moves or sizes has its bounds wherever that leaves
+        /// them. It stands in for the constraints only as far as bounds go:
+        /// each is taken at its resting weights, aim and look-at constraints
+        /// and ones solved in local space are left alone, and a parent
+        /// constraint turns its object the way its heaviest source is turned.
+        /// </summary>
+        /// <returns>How many constraints moved something.</returns>
+        public static int Settle(GameObject avatar)
+        {
+            var constraints = avatar.GetComponentsInChildren<VRC.Dynamics.VRCConstraintBase>(true);
+            var moved = new HashSet<VRC.Dynamics.VRCConstraintBase>();
+            // A source can be held by a constraint of its own; nothing here chains deeper than this.
+            for (var pass = 0; pass < 4; pass++)
+            {
+                foreach (var constraint in constraints)
+                {
+                    if (!constraint.IsActive || !constraint.enabled || constraint.GlobalWeight <= 0f || constraint.SolveInLocalSpace) continue;
+                    var target = constraint.GetEffectiveTargetTransform();
+                    if (target == null) continue;
+
+                    var total = 0f;
+                    var place = Vector3.zero;
+                    var size = Vector3.zero;
+                    Transform heaviest = null;
+                    var heaviestOffset = Vector3.zero;
+                    var heaviestWeight = 0f;
+                    var isParent = constraint is VRC.SDK3.Dynamics.Constraint.Components.VRCParentConstraint;
+                    for (var index = 0; index < constraint.Sources.Count; index++)
+                    {
+                        var source = constraint.Sources[index];
+                        if (source.SourceTransform == null || source.Weight <= 0f) continue;
+                        total += source.Weight;
+                        place += source.Weight * (isParent
+                            ? source.SourceTransform.TransformPoint(source.ParentPositionOffset)
+                            : source.SourceTransform.position);
+                        size += source.Weight * source.SourceTransform.lossyScale;
+                        if (source.Weight <= heaviestWeight) continue;
+                        heaviest = source.SourceTransform;
+                        heaviestOffset = source.ParentRotationOffset;
+                        heaviestWeight = source.Weight;
+                    }
+
+                    if (total <= 0f) continue;
+                    var before = (target.position, target.lossyScale);
+                    switch (constraint)
+                    {
+                        case VRC.SDK3.Dynamics.Constraint.Components.VRCParentConstraint _:
+                            target.SetPositionAndRotation(place / total, heaviest.rotation * Quaternion.Euler(heaviestOffset));
+                            break;
+                        case VRC.SDK3.Dynamics.Constraint.Components.VRCPositionConstraint position:
+                            target.position = place / total + position.PositionOffset;
+                            break;
+                        case VRC.SDK3.Dynamics.Constraint.Components.VRCScaleConstraint scale:
+                            var whole = Vector3.Scale(size / total, scale.ScaleOffset);
+                            var parent = target.parent != null ? target.parent.lossyScale : Vector3.one;
+                            target.localScale = new Vector3(
+                                parent.x != 0f ? whole.x / parent.x : 0f,
+                                parent.y != 0f ? whole.y / parent.y : 0f,
+                                parent.z != 0f ? whole.z / parent.z : 0f);
+                            break;
+                    }
+
+                    if ((target.position - before.position).sqrMagnitude > 1e-8f ||
+                        (target.lossyScale - before.lossyScale).sqrMagnitude > 1e-10f) moved.Add(constraint);
+                }
+            }
+
+            // A skinned mesh keeps the bounds it last drew with until it is told its own have changed.
+            foreach (var skin in avatar.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                skin.localBounds = skin.localBounds;
+            return moved.Count;
         }
 
         private static int SyncedBits(GameObject avatar)
@@ -271,6 +384,10 @@ namespace Wirenook.Cass.Editor
         public float textureMegabytes;
         public int faceTrackingOperations;
         public int syncedParameterBits;
+
+        /// <summary>The avatar's bounds in metres as the build rests, and once its constraints have run (<see cref="CassBuild.Settle"/>). The rank goes by the larger.</summary>
+        public string bounds;
+        public string boundsSettled;
         public List<string> renderers = new List<string>();
 
         /// <summary>Performance categories ranked worse than Excellent, with their rank.</summary>

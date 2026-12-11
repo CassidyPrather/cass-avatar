@@ -10,7 +10,7 @@ It has no holes for the ears. They root under the crown, and while the hat
 is worn Unity moves their roots to where the crown meets the brim
 (`ear_seat`; Spec/gestures.json, `movesWhile`), holds them in poses of
 their own, and turns up a shape key of the ears that pinches them where
-they come through (extras.py). Nobody looks for the hole. At the full
+they come through (bunny.py). Nobody looks for the hole. At the full
 level the brim has an underside of its own, a bound edge and a line of
 stitching, and the band carries a buckle; at lite the brim is a single
 sheet. The hat follows the head rigidly.

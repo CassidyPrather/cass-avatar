@@ -521,10 +521,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   avatarName: wirenook-contacts
-  description: 'A low-poly robot from wirenook.net, carrying the contact toys: it
-    reacts to VRChat''s standard contact tags, emits each of them, and sets down
-    targets and a collect-the-shapes course. AGPLv3. github.com/CassidyPrather/cass-avatar'
-  extraTags: []
+  credits: []
+  extraTags:
+  - robot
   carries: []
   unreleased: 0
 --- !u!114 &5862921052836261748

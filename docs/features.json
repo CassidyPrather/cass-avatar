@@ -21,11 +21,6 @@
       "label": "Stepladder"
     },
     {
-      "icon": "locomotion",
-      "group": "moving",
-      "label": "Weighty locomotion / Walk styles to choose between / Machine locomotion / Flying"
-    },
-    {
       "icon": "ring",
       "group": "moving",
       "label": "Seats"
@@ -96,9 +91,14 @@
       "label": "Shape collector"
     },
     {
+      "icon": "crypt",
+      "group": "game master",
+      "label": "Tragedian's kit for The Sunken Crypt"
+    },
+    {
       "icon": "game-master",
       "group": "game master",
-      "label": "Tragedian's kit / Tragedian's kit for The Sunken Crypt"
+      "label": "Tragedian's kit"
     },
     {
       "icon": "info",
@@ -124,9 +124,7 @@
         "android",
         "ios"
       ],
-      "cells": {
-        "locomotion": "all"
-      }
+      "cells": {}
     },
     {
       "slug": "cass",
@@ -136,7 +134,6 @@
         "ios"
       ],
       "cells": {
-        "locomotion": "all",
         "hammer": "pc",
         "vanish": "pc",
         "censor": "pc",
@@ -151,7 +148,6 @@
         "ios"
       ],
       "cells": {
-        "locomotion": "all",
         "hammer": "pc",
         "vanish": "pc",
         "censor": "pc",
@@ -174,7 +170,6 @@
         "ios"
       ],
       "cells": {
-        "locomotion": "all",
         "hammer": "pc",
         "vanish": "pc",
         "censor": "pc",
@@ -195,7 +190,6 @@
         "ios"
       ],
       "cells": {
-        "locomotion": "all",
         "hammer": "pc",
         "vanish": "pc",
         "censor": "pc",
@@ -214,7 +208,6 @@
         "pc"
       ],
       "cells": {
-        "locomotion": "pc",
         "hammer": "pc",
         "vanish": "pc",
         "censor": "pc",
@@ -231,7 +224,6 @@
         "pc"
       ],
       "cells": {
-        "locomotion": "pc",
         "hammer": "pc",
         "vanish": "pc",
         "censor": "pc",
@@ -243,9 +235,7 @@
       "platforms": [
         "pc"
       ],
-      "cells": {
-        "locomotion": "pc"
-      }
+      "cells": {}
     },
     {
       "slug": "cass-cyber",
@@ -255,7 +245,6 @@
         "ios"
       ],
       "cells": {
-        "locomotion": "all",
         "hammer": "pc",
         "vanish": "pc",
         "censor": "pc",
@@ -274,8 +263,7 @@
         "vanish": "pc",
         "censor": "pc",
         "busy": "pc",
-        "campfire": "pc",
-        "locomotion": "all"
+        "campfire": "pc"
       }
     },
     {
@@ -284,7 +272,6 @@
         "pc"
       ],
       "cells": {
-        "locomotion": "pc",
         "contact-kit": "pc",
         "target": "pc",
         "contacts": "pc",
@@ -299,7 +286,6 @@
         "ios"
       ],
       "cells": {
-        "locomotion": "all",
         "presence": "all",
         "flight": "pc"
       }
@@ -312,7 +298,6 @@
         "ios"
       ],
       "cells": {
-        "locomotion": "all",
         "presence": "all",
         "game-master": "all",
         "megaphone": "pc",
@@ -327,30 +312,13 @@
         "pc"
       ],
       "cells": {
-        "locomotion": "pc",
         "presence": "pc",
         "game-master": "pc",
         "megaphone": "pc",
         "flight": "pc",
         "carry": "pc",
-        "run": "pc"
-      }
-    },
-    {
-      "slug": "tragedian-desktop",
-      "platforms": [
-        "pc",
-        "android",
-        "ios"
-      ],
-      "cells": {
-        "locomotion": "all",
-        "presence": "all",
-        "game-master": "all",
-        "megaphone": "pc",
-        "flight": "pc",
-        "carry": "pc",
-        "run": "pc"
+        "run": "pc",
+        "crypt": "pc"
       }
     },
     {
@@ -360,7 +328,6 @@
         "android"
       ],
       "cells": {
-        "locomotion": "all",
         "info": "all"
       }
     }

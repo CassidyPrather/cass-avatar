@@ -469,8 +469,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   avatarName: wirenook-bot
-  description: A low-poly robot from wirenook.net, with a sprite face. AGPLv3. github.com/CassidyPrather/cass-avatar
-  extraTags: []
+  credits: []
+  extraTags:
+  - robot
   carries: []
   unreleased: 0
 --- !u!114 &1906882588086508653

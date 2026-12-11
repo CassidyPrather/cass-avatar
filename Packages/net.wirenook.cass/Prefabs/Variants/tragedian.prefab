@@ -189,10 +189,13 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6185939343966061372, guid: a1c4a6b2ca73a5141ab79b38478af94a,
         type: 3}
-      propertyPath: description
-      value: 'A hooded low-poly tragedian from wirenook.net, for anyone behind the
-        scenes of a game: dice, a pause, zone markers, a pointer, a portal and a
-        key, and a say in who sees and hears them. Loads unseen. AGPLv3. github.com/CassidyPrather/cass-avatar'
+      propertyPath: extraTags.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6185939343966061372, guid: a1c4a6b2ca73a5141ab79b38478af94a,
+        type: 3}
+      propertyPath: extraTags.Array.data[0]
+      value: tragedian
       objectReference: {fileID: 0}
     - target: {fileID: 7487301417413550596, guid: a1c4a6b2ca73a5141ab79b38478af94a,
         type: 3}

@@ -102,13 +102,13 @@ verify() {
 }
 
 # The wardrobes Blender builds (blender/scripts/cass_spec.py, WARDROBES). The first is the one the prefabs hold.
-WARDROBES="western cyber bunny"
+WARDROBES="western cyber casual"
 
 # The wardrobes made from a bought outfit (LOCAL_WARDROBES there), each with the GUID of the file
 # it is made from (LOCAL_SOURCES): built only where the Unity project has that file, at the full
 # level only, and what is built is ignored by git.
 local_wardrobes() {
-    if grep -rlsF --include="*.meta" "guid: 7b4da2c712c831b4c91a1cc08a909596" Assets | grep -q .; then echo fancy fancy-bunny; fi
+    if grep -rlsF --include="*.meta" "guid: 7b4da2c712c831b4c91a1cc08a909596" Assets | grep -q .; then echo fancy; fi
 }
 
 command=${1:-}
@@ -125,6 +125,8 @@ case "$command" in
         for wardrobe in $(local_wardrobes); do
             scripts/blender-build.sh --wardrobe "$wardrobe" --level full
         done
+        # The mobile sheets are the atlas the builds have just painted beside the hair's own.
+        python blender/scripts/make_hair_sheets.py
         ;;
     export)
         for wardrobe in $WARDROBES; do
@@ -139,6 +141,18 @@ case "$command" in
     rebuild)
         scripts/unity-refresh.sh
         unity invoke Wirenook.Cass.Editor.CassBuild.Rebuild
+        ;;
+    sway)
+        # Every PhysBone chain held at its limit, blown each way a run can blow it, in pictures and
+        # counted (blender/scripts/sway.py), and every ear pose bare-headed and under the hat
+        # (gesture_poses.py). For whenever Spec/physics.json, the poses in Spec/gestures.json, a
+        # chain's bones or a collider change: before the change is tried in game.
+        out=${2:-dist/validation/sway}
+        blender=${BLENDER:-blender}
+        "$blender" -b --factory-startup blender/cass.blend --python blender/scripts/sway.py -- --out "$out" | grep "^sway:"
+        "$blender" -b --factory-startup blender/cass.blend --python blender/scripts/gesture_poses.py -- --out "$out" > /dev/null
+        "$blender" -b --factory-startup blender/cass.blend --python blender/scripts/gesture_poses.py -- --out "$out" --worn outfit.default.hat > /dev/null
+        echo "pictures in $out"
         ;;
     gaits)
         # The gaits are baked on the model's own skeleton, so stride, hip

@@ -8,7 +8,9 @@ namespace Wirenook.Cass.Tests
     public class UploadGuardTests
     {
         private static readonly string[] Tags = { "author_tag_ai", "author_tag_agplv3" };
-        private const string Description = "Source: github.com/CassidyPrather/cass-avatar";
+        private const string Source = "github.com/CassidyPrather/cass-avatar";
+        private const string Description = "AGPLv3. " + Source;
+        private static readonly string[] ModelCredits = { "Body: SiroinoSotai by Siroino", "Face and hair: Akane by Akayama Minto" };
 
         [Test]
         public void AcceptsACompliantRecord()
@@ -18,28 +20,114 @@ namespace Wirenook.Cass.Tests
         }
 
         [Test]
+        public void ADescriptionIsTheLicenceTheSourceAndTheCredits()
+        {
+            Assert.AreEqual(Description, new UploadPolicy().Description());
+            Assert.AreEqual(
+                "AGPLv3. " + Source + " Body: SiroinoSotai by Siroino. Face and hair: Akane by Akayama Minto.",
+                new UploadPolicy { Credits = ModelCredits }.Description());
+        }
+
+        [Test]
+        public void ADescriptionOfAnAvatarCarryingSomeoneElsesAssetCreditsItAndDoesNotNameTheLicence()
+        {
+            var policy = UploadPolicy.Carrying(new[] { Credit });
+            policy.Credits = ModelCredits;
+            Assert.AreEqual(
+                Source + " Body: SiroinoSotai by Siroino. Face and hair: Akane by Akayama Minto. " +
+                "Carries, not from that source or under its licence: " + Credit + ".",
+                policy.Description());
+        }
+
+        [Test]
+        public void EveryDescriptionMadeHerePassesItsOwnPolicy()
+        {
+            var carrying = UploadPolicy.Carrying(new[] { Credit, "Romantic Oath by Zorra Arce (zorra.booth.pm/items/1)" });
+            carrying.Credits = ModelCredits;
+            foreach (var policy in new[] { new UploadPolicy(), new UploadPolicy { Credits = ModelCredits }, carrying, UploadPolicy.Carrying(new[] { Credit }) })
+            {
+                var problems = UploadGuard.Check(policy, "cass", policy.Description(), policy.RequiredTags, policy.ReleaseStatus);
+                Assert.AreEqual(0, problems.Count, policy.Description() + ": " + string.Join(" ", problems));
+                Assert.AreEqual("", UploadGuard.Besides(policy, policy.Description()));
+            }
+        }
+
+        [Test]
         public void RejectsADescriptionWithoutTheSourceLink()
         {
-            var problems = UploadGuard.Check(new UploadPolicy(), "cass", "A rabbit in a hat.", Tags, "public");
+            var problems = UploadGuard.Check(new UploadPolicy(), "cass", "AGPLv3.", Tags, "public");
             Assert.AreEqual(1, problems.Count);
-            StringAssert.Contains("github.com/CassidyPrather/cass-avatar", problems[0]);
+            StringAssert.Contains(Source, problems[0]);
+        }
+
+        [Test]
+        public void RejectsADescriptionWithoutTheLicence()
+        {
+            var problems = UploadGuard.Check(new UploadPolicy(), "cass", Source, Tags, "public");
+            Assert.AreEqual(1, problems.Count);
+            StringAssert.Contains("AGPLv3", problems[0]);
+        }
+
+        [Test]
+        public void RejectsADescriptionThatSaysWhatTheAvatarIs()
+        {
+            // The descriptions the avatars went up with until 2026-12-11.
+            var problems = UploadGuard.Check(new UploadPolicy(), "wirenook-bot",
+                "A low-poly robot from wirenook.net, with a sprite face. AGPLv3. " + Source, Tags, "public");
+            Assert.AreEqual(1, problems.Count, string.Join(" ", problems));
+            StringAssert.Contains("A low-poly robot from wirenook.net, with a sprite face", problems[0]);
+
+            problems = UploadGuard.Check(new UploadPolicy { Credits = ModelCredits }, "cass",
+                "Cassidy's avatar. AGPLv3. " + Source + " Body: SiroinoSotai by Siroino. Face and hair: Akane by Akayama Minto.", Tags, "public");
+            Assert.AreEqual(1, problems.Count, string.Join(" ", problems));
+            StringAssert.Contains("\"Cassidy's avatar\"", problems[0]);
+        }
+
+        [Test]
+        public void RejectsADescriptionThatSaysWhatTheAvatarIsAsVRChatStoresIt()
+        {
+            // As VRChat's avatar details show one: its own characters for the full stop, the comma and the colon.
+            const string stored =
+                "A low-poly robot from wirenook\u2024net\u201A carrying the contact toys\u02F8 it reacts to VRChat's standard contact tags\u2024 " +
+                "AGPLv3\u2024 github\u2024com\u2044CassidyPrather\u2044cass-avatar";
+            var problems = UploadGuard.Check(new UploadPolicy(), "wirenook-contacts", stored, Tags, "public");
+            Assert.AreEqual(1, problems.Count, string.Join(" ", problems));
+            StringAssert.Contains("carrying the contact toys", problems[0]);
+        }
+
+        [Test]
+        public void RejectsADescriptionThatLeavesOutAModelCredit()
+        {
+            var policy = new UploadPolicy { Credits = ModelCredits };
+            var problems = UploadGuard.Check(policy, "cass", Description + " Body: SiroinoSotai by Siroino.", Tags, "public");
+            Assert.AreEqual(1, problems.Count, string.Join(" ", problems));
+            StringAssert.Contains("Akane by Akayama Minto", problems[0]);
+        }
+
+        [Test]
+        public void ACreditThePolicyDoesNotKnowIsSomethingElse()
+        {
+            var problems = UploadGuard.Check(new UploadPolicy(), "wirenook-bot", Description + " Body: SiroinoSotai by Siroino.", Tags, "public");
+            Assert.AreEqual(1, problems.Count, string.Join(" ", problems));
+            StringAssert.Contains("SiroinoSotai", problems[0]);
         }
 
         [Test]
         public void AcceptsAnAlternativeDistributionMarker()
         {
-            var policy = new UploadPolicy { DistributionMarkers = new[] { "github.com/CassidyPrather/cass-avatar", "wirenook.net/vrchat" } };
-            var problems = UploadGuard.Check(policy, "cass", "Get it at WIRENOOK.NET/vrchat", Tags, "public");
+            var policy = new UploadPolicy { DistributionMarkers = new[] { Source, "wirenook.net/vrchat" } };
+            var problems = UploadGuard.Check(policy, "cass", "AGPLv3. WIRENOOK.NET/vrchat", Tags, "public");
             Assert.AreEqual(0, problems.Count, string.Join(" ", problems));
         }
 
         [Test]
-        public void AcceptsTheLinkAsVRChatStoresIt()
+        public void AcceptsTheDescriptionAsVRChatStoresIt()
         {
-            // Copied from a record read back after an upload.
+            // VRChat swaps punctuation for lookalikes in stored descriptions.
             const string stored =
-                "Source\u201A licence \uFF08AGPLv3\uFF09 and downloads\u02F8 github\u2024com\u2044CassidyPrather\u2044cass-avatar";
-            var problems = UploadGuard.Check(new UploadPolicy(), "cass", stored, Tags, "public");
+                "AGPLv3\u2024 github\u2024com\u2044CassidyPrather\u2044cass-avatar Body\u02F8 SiroinoSotai by Siroino\u2024 " +
+                "Face and hair\u02F8 Akane by Akayama Minto\u2024";
+            var problems = UploadGuard.Check(new UploadPolicy { Credits = ModelCredits }, "cass", stored, Tags, "public");
             Assert.AreEqual(0, problems.Count, string.Join(" ", problems));
         }
 
@@ -62,8 +150,9 @@ namespace Wirenook.Cass.Tests
         [Test]
         public void ReportsEveryProblemAtOnce()
         {
+            // No name, no source, no licence, two tags missing, not public.
             var problems = UploadGuard.Check(new UploadPolicy(), "", null, null, null);
-            Assert.AreEqual(5, problems.Count);
+            Assert.AreEqual(6, problems.Count);
         }
 
         private const string Credit = "Quick Hack by DiNe Shop (dineshop.booth.pm/items/9153292)";
@@ -72,8 +161,7 @@ namespace Wirenook.Cass.Tests
         public void AnAvatarCarryingSomeoneElsesAssetGoesUpPrivateWithoutTheLicenceTag()
         {
             var policy = UploadPolicy.Carrying(new[] { Credit });
-            var description = Description + " Carries, not from that source: " + Credit + ".";
-            var problems = UploadGuard.Check(policy, "cass-quickhack", description, new[] { "author_tag_ai" }, "private");
+            var problems = UploadGuard.Check(policy, "cass-quickhack", policy.Description(), new[] { "author_tag_ai" }, "private");
             Assert.AreEqual(0, problems.Count, string.Join(" ", problems));
         }
 
@@ -81,31 +169,41 @@ namespace Wirenook.Cass.Tests
         public void AnAvatarCarryingSomeoneElsesAssetMayNotGoUpPublic()
         {
             var policy = UploadPolicy.Carrying(new[] { Credit });
-            var description = Description + " Carries, not from that source: " + Credit + ".";
-            var problems = UploadGuard.Check(policy, "cass-quickhack", description, new[] { "author_tag_ai" }, "public");
+            var problems = UploadGuard.Check(policy, "cass-quickhack", policy.Description(), new[] { "author_tag_ai" }, "public");
             Assert.AreEqual(1, problems.Count);
             StringAssert.Contains("private", problems[0]);
+        }
+
+        [Test]
+        public void AnAvatarCarryingSomeoneElsesAssetMayNotNameTheLicence()
+        {
+            var policy = UploadPolicy.Carrying(new[] { Credit });
+            var problems = UploadGuard.Check(policy, "cass-quickhack", "AGPLv3. " + policy.Description(), new[] { "author_tag_ai" }, "private");
+            Assert.AreEqual(1, problems.Count, string.Join(" ", problems));
+            StringAssert.Contains("must not name AGPLv3", problems[0]);
         }
 
         [Test]
         public void WhatAnAvatarCarriesHasToBeCreditedAndTheSourceStillLinked()
         {
             var policy = UploadPolicy.Carrying(new[] { Credit });
-            var problems = UploadGuard.Check(policy, "cass-quickhack", Description, new[] { "author_tag_ai" }, "private");
+            var problems = UploadGuard.Check(policy, "cass-quickhack", Source, new[] { "author_tag_ai" }, "private");
             Assert.AreEqual(1, problems.Count);
             StringAssert.Contains("Quick Hack", problems[0]);
 
-            problems = UploadGuard.Check(policy, "cass-quickhack", "Carries " + Credit, new[] { "author_tag_ai" }, "private");
+            problems = UploadGuard.Check(policy, "cass-quickhack", UploadPolicy.CarriesLead + " " + Credit, new[] { "author_tag_ai" }, "private");
             Assert.AreEqual(1, problems.Count);
-            StringAssert.Contains("github.com/CassidyPrather/cass-avatar", problems[0]);
+            StringAssert.Contains(Source, problems[0]);
         }
 
         [Test]
         public void TheCreditIsFoundAsVRChatStoresIt()
         {
             // VRChat swaps punctuation for lookalikes in stored descriptions.
-            var stored = (Description + " Carries, not from that source: " + Credit + ".").Replace('.', '\u2024').Replace('/', '\u2044');
-            var problems = UploadGuard.Check(UploadPolicy.Carrying(new[] { Credit }), "cass-quickhack", stored, new[] { "author_tag_ai" }, "private");
+            var policy = UploadPolicy.Carrying(new[] { Credit });
+            var stored = policy.Description().Replace('.', '\u2024').Replace('/', '\u2044').Replace(':', '\u02F8').Replace(',', '\u201A')
+                .Replace('(', '\uFF08').Replace(')', '\uFF09');
+            var problems = UploadGuard.Check(policy, "cass-quickhack", stored, new[] { "author_tag_ai" }, "private");
             Assert.AreEqual(0, problems.Count, string.Join(" ", problems));
         }
     }

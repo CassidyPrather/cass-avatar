@@ -2711,6 +2711,12 @@
                     "type": "RadialPuppet",
                     "icon": "size",
                     "entries": null
+                  },
+                  {
+                    "name": "Set down",
+                    "type": "Button",
+                    "icon": "drop",
+                    "entries": null
                   }
                 ]
               },
@@ -2742,6 +2748,12 @@
                     "type": "RadialPuppet",
                     "icon": "size",
                     "entries": null
+                  },
+                  {
+                    "name": "Set down",
+                    "type": "Button",
+                    "icon": "drop",
+                    "entries": null
                   }
                 ]
               },
@@ -2772,6 +2784,12 @@
                     "name": "Size",
                     "type": "RadialPuppet",
                     "icon": "size",
+                    "entries": null
+                  },
+                  {
+                    "name": "Set down",
+                    "type": "Button",
+                    "icon": "drop",
                     "entries": null
                   }
                 ]
@@ -2830,6 +2848,18 @@
                 "name": "Leads there (off: to me)",
                 "type": "Toggle",
                 "icon": "portal-leads",
+                "entries": null
+              },
+              {
+                "name": "Set down",
+                "type": "Button",
+                "icon": "drop",
+                "entries": null
+              },
+              {
+                "name": "Turn it",
+                "type": "RadialPuppet",
+                "icon": "turn",
                 "entries": null
               }
             ]
@@ -3431,6 +3461,12 @@
                     "type": "RadialPuppet",
                     "icon": "size",
                     "entries": null
+                  },
+                  {
+                    "name": "Set down",
+                    "type": "Button",
+                    "icon": "drop",
+                    "entries": null
                   }
                 ]
               },
@@ -3461,6 +3497,12 @@
                     "name": "Size",
                     "type": "RadialPuppet",
                     "icon": "size",
+                    "entries": null
+                  },
+                  {
+                    "name": "Set down",
+                    "type": "Button",
+                    "icon": "drop",
                     "entries": null
                   }
                 ]
@@ -3493,907 +3535,11 @@
                     "type": "RadialPuppet",
                     "icon": "size",
                     "entries": null
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "name": "Pointer",
-            "type": "SubMenu",
-            "icon": "pointer",
-            "entries": [
-              {
-                "name": "Finger light",
-                "type": "Toggle",
-                "icon": "finger-light",
-                "entries": null
-              },
-              {
-                "name": "Laser",
-                "type": "Toggle",
-                "icon": "laser-pointer",
-                "entries": null
-              },
-              {
-                "name": "Light when I point",
-                "type": "Toggle",
-                "icon": "point-light",
-                "entries": null
-              }
-            ]
-          },
-          {
-            "name": "Portal",
-            "type": "SubMenu",
-            "icon": "teleport",
-            "entries": [
-              {
-                "name": "Aim the door",
-                "type": "Toggle",
-                "icon": "aim-door",
-                "entries": null
-              },
-              {
-                "name": "Door open",
-                "type": "Toggle",
-                "icon": "door-open",
-                "entries": null
-              },
-              {
-                "name": "Aim the way out",
-                "type": "Toggle",
-                "icon": "aim-exit",
-                "entries": null
-              },
-              {
-                "name": "Leads there (off: to me)",
-                "type": "Toggle",
-                "icon": "portal-leads",
-                "entries": null
-              }
-            ]
-          },
-          {
-            "name": "Key",
-            "type": "SubMenu",
-            "icon": "key",
-            "entries": [
-              {
-                "name": "Skeleton key",
-                "type": "Toggle",
-                "icon": "skeleton-key",
-                "entries": null
-              },
-              {
-                "name": "Send",
-                "type": "SubMenu",
-                "icon": "send",
-                "entries": [
-                  {
-                    "name": "Heat",
-                    "type": "SubMenu",
-                    "icon": "heat",
-                    "entries": [
-                      {
-                        "name": "Fire",
-                        "type": "Toggle",
-                        "icon": "trait-fire",
-                        "entries": null
-                      },
-                      {
-                        "name": "Hot",
-                        "type": "Toggle",
-                        "icon": "trait-hot",
-                        "entries": null
-                      }
-                    ]
-                  },
-                  {
-                    "name": "Cold",
-                    "type": "SubMenu",
-                    "icon": "trait-ice",
-                    "entries": [
-                      {
-                        "name": "Cold",
-                        "type": "Toggle",
-                        "icon": "trait-ice",
-                        "entries": null
-                      },
-                      {
-                        "name": "Freezer",
-                        "type": "Toggle",
-                        "icon": "trait-freezer",
-                        "entries": null
-                      }
-                    ]
-                  },
-                  {
-                    "name": "Water",
-                    "type": "SubMenu",
-                    "icon": "trait-water",
-                    "entries": [
-                      {
-                        "name": "Water",
-                        "type": "Toggle",
-                        "icon": "trait-water",
-                        "entries": null
-                      },
-                      {
-                        "name": "Wet",
-                        "type": "Toggle",
-                        "icon": "trait-wet",
-                        "entries": null
-                      }
-                    ]
-                  },
-                  {
-                    "name": "Wind",
-                    "type": "Toggle",
-                    "icon": "trait-wind",
-                    "entries": null
-                  },
-                  {
-                    "name": "Harm",
-                    "type": "SubMenu",
-                    "icon": "harm",
-                    "entries": [
-                      {
-                        "name": "Damage",
-                        "type": "Toggle",
-                        "icon": "trait-damage",
-                        "entries": null
-                      },
-                      {
-                        "name": "DamageBlunt",
-                        "type": "Toggle",
-                        "icon": "trait-bonk",
-                        "entries": null
-                      },
-                      {
-                        "name": "DamageSharp",
-                        "type": "Toggle",
-                        "icon": "trait-sharp",
-                        "entries": null
-                      },
-                      {
-                        "name": "Weapon",
-                        "type": "Toggle",
-                        "icon": "trait-weapon",
-                        "entries": null
-                      },
-                      {
-                        "name": "Projectile",
-                        "type": "Toggle",
-                        "icon": "trait-projectile",
-                        "entries": null
-                      }
-                    ]
-                  },
-                  {
-                    "name": "Gear",
-                    "type": "SubMenu",
-                    "icon": "equipment",
-                    "entries": [
-                      {
-                        "name": "Shield",
-                        "type": "Toggle",
-                        "icon": "shield",
-                        "entries": null
-                      },
-                      {
-                        "name": "Ammunition",
-                        "type": "Toggle",
-                        "icon": "trait-ammunition",
-                        "entries": null
-                      }
-                    ]
-                  },
-                  {
-                    "name": "Food",
-                    "type": "SubMenu",
-                    "icon": "food",
-                    "entries": [
-                      {
-                        "name": "Consumable",
-                        "type": "Toggle",
-                        "icon": "trait-snack",
-                        "entries": null
-                      },
-                      {
-                        "name": "ConsumableFood",
-                        "type": "Toggle",
-                        "icon": "trait-food",
-                        "entries": null
-                      },
-                      {
-                        "name": "ConsumableDrink",
-                        "type": "Toggle",
-                        "icon": "trait-drink",
-                        "entries": null
-                      }
-                    ]
-                  },
-                  {
-                    "name": "Craft",
-                    "type": "SubMenu",
-                    "icon": "craft",
-                    "entries": [
-                      {
-                        "name": "Brush",
-                        "type": "Toggle",
-                        "icon": "trait-brush",
-                        "entries": null
-                      },
-                      {
-                        "name": "Dye",
-                        "type": "Toggle",
-                        "icon": "trait-dye",
-                        "entries": null
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "name": "More",
-            "type": "SubMenu",
-            "icon": "icon-more-a",
-            "entries": [
-              {
-                "name": "Crypt",
-                "type": "SubMenu",
-                "icon": "crypt",
-                "entries": [
-                  {
-                    "name": "Course is live",
-                    "type": "Toggle",
-                    "icon": "course-live",
-                    "entries": null
-                  },
-                  {
-                    "name": "Elements",
-                    "type": "SubMenu",
-                    "icon": "elements",
-                    "entries": [
-                      {
-                        "name": "Hot",
-                        "type": "SubMenu",
-                        "icon": "trait-hot",
-                        "entries": [
-                          {
-                            "name": "Aim",
-                            "type": "Toggle",
-                            "icon": "aim",
-                            "entries": null
-                          },
-                          {
-                            "name": "Set out",
-                            "type": "Toggle",
-                            "icon": "set-out",
-                            "entries": null
-                          },
-                          {
-                            "name": "Size",
-                            "type": "RadialPuppet",
-                            "icon": "size",
-                            "entries": null
-                          }
-                        ]
-                      },
-                      {
-                        "name": "Cold",
-                        "type": "SubMenu",
-                        "icon": "trait-ice",
-                        "entries": [
-                          {
-                            "name": "Aim",
-                            "type": "Toggle",
-                            "icon": "aim",
-                            "entries": null
-                          },
-                          {
-                            "name": "Set out",
-                            "type": "Toggle",
-                            "icon": "set-out",
-                            "entries": null
-                          },
-                          {
-                            "name": "Size",
-                            "type": "RadialPuppet",
-                            "icon": "size",
-                            "entries": null
-                          }
-                        ]
-                      },
-                      {
-                        "name": "Windy",
-                        "type": "SubMenu",
-                        "icon": "windy",
-                        "entries": [
-                          {
-                            "name": "Aim",
-                            "type": "Toggle",
-                            "icon": "aim",
-                            "entries": null
-                          },
-                          {
-                            "name": "Set out",
-                            "type": "Toggle",
-                            "icon": "set-out",
-                            "entries": null
-                          },
-                          {
-                            "name": "Size",
-                            "type": "RadialPuppet",
-                            "icon": "size",
-                            "entries": null
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "name": "Danger",
-                    "type": "SubMenu",
-                    "icon": "danger",
-                    "entries": [
-                      {
-                        "name": "Aim",
-                        "type": "Toggle",
-                        "icon": "aim",
-                        "entries": null
-                      },
-                      {
-                        "name": "Set out",
-                        "type": "Toggle",
-                        "icon": "set-out",
-                        "entries": null
-                      },
-                      {
-                        "name": "Size",
-                        "type": "RadialPuppet",
-                        "icon": "size",
-                        "entries": null
-                      },
-                      {
-                        "name": "Strike once",
-                        "type": "Button",
-                        "icon": "strike",
-                        "entries": null
-                      },
-                      {
-                        "name": "Keep striking",
-                        "type": "Toggle",
-                        "icon": "strike-repeat",
-                        "entries": null
-                      }
-                    ]
-                  },
-                  {
-                    "name": "Barricade",
-                    "type": "SubMenu",
-                    "icon": "barricade",
-                    "entries": [
-                      {
-                        "name": "Aim",
-                        "type": "Toggle",
-                        "icon": "aim",
-                        "entries": null
-                      },
-                      {
-                        "name": "Set out",
-                        "type": "Toggle",
-                        "icon": "set-out",
-                        "entries": null
-                      }
-                    ]
-                  },
-                  {
-                    "name": "Chest",
-                    "type": "SubMenu",
-                    "icon": "chest",
-                    "entries": [
-                      {
-                        "name": "Aim",
-                        "type": "Toggle",
-                        "icon": "aim",
-                        "entries": null
-                      },
-                      {
-                        "name": "Set out",
-                        "type": "Toggle",
-                        "icon": "set-out",
-                        "entries": null
-                      },
-                      {
-                        "name": "Aim its key",
-                        "type": "Toggle",
-                        "icon": "aim-key",
-                        "entries": null
-                      },
-                      {
-                        "name": "Key set out",
-                        "type": "Toggle",
-                        "icon": "key-set-out",
-                        "entries": null
-                      }
-                    ]
-                  },
-                  {
-                    "name": "Pendulum",
-                    "type": "SubMenu",
-                    "icon": "pendulum",
-                    "entries": [
-                      {
-                        "name": "Aim",
-                        "type": "Toggle",
-                        "icon": "aim",
-                        "entries": null
-                      },
-                      {
-                        "name": "Set out",
-                        "type": "Toggle",
-                        "icon": "set-out",
-                        "entries": null
-                      }
-                    ]
-                  },
-                  {
-                    "name": "Rift",
-                    "type": "SubMenu",
-                    "icon": "rift",
-                    "entries": [
-                      {
-                        "name": "Aim",
-                        "type": "Toggle",
-                        "icon": "aim",
-                        "entries": null
-                      },
-                      {
-                        "name": "Set out",
-                        "type": "Toggle",
-                        "icon": "set-out",
-                        "entries": null
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "name": "Say",
-                "type": "SubMenu",
-                "icon": "say",
-                "entries": [
-                  {
-                    "name": "Cards up",
-                    "type": "Toggle",
-                    "icon": "say-cards-up",
-                    "entries": null
-                  },
-                  {
-                    "name": "Cards down",
-                    "type": "Toggle",
-                    "icon": "say-cards-down",
-                    "entries": null
-                  },
-                  {
-                    "name": "Your turn",
-                    "type": "Toggle",
-                    "icon": "say-your-turn",
-                    "entries": null
-                  },
-                  {
-                    "name": "One at a time",
-                    "type": "Toggle",
-                    "icon": "say-one-at-a-time",
-                    "entries": null
-                  },
-                  {
-                    "name": "Time passes",
-                    "type": "Toggle",
-                    "icon": "say-time-passes",
-                    "entries": null
-                  },
-                  {
-                    "name": "Short break",
-                    "type": "Toggle",
-                    "icon": "say-short-break",
-                    "entries": null
-                  },
-                  {
-                    "name": "Gather round",
-                    "type": "Toggle",
-                    "icon": "regroup",
-                    "entries": null
-                  }
-                ]
-              },
-              {
-                "name": "Clear all",
-                "type": "Button",
-                "icon": "clear-all",
-                "entries": null
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "slug": "tragedian-desktop",
-    "menu": [
-      {
-        "name": "Colour",
-        "type": "RadialPuppet",
-        "icon": "signature",
-        "entries": null
-      },
-      {
-        "name": "AFK",
-        "type": "Toggle",
-        "icon": "away",
-        "entries": null
-      },
-      {
-        "name": "Presence",
-        "type": "SubMenu",
-        "icon": "presence",
-        "entries": [
-          {
-            "name": "Everyone",
-            "type": "Toggle",
-            "icon": "on-stage",
-            "entries": null
-          },
-          {
-            "name": "Backstage",
-            "type": "Toggle",
-            "icon": "backstage",
-            "entries": null
-          },
-          {
-            "name": "Narrate",
-            "type": "Toggle",
-            "icon": "narrate",
-            "entries": null
-          },
-          {
-            "name": "Whisper",
-            "type": "Toggle",
-            "icon": "whisper",
-            "entries": null
-          },
-          {
-            "name": "Appear",
-            "type": "Toggle",
-            "icon": "appear",
-            "entries": null
-          },
-          {
-            "name": "Choose",
-            "type": "SubMenu",
-            "icon": "choose",
-            "entries": [
-              {
-                "name": "Aim",
-                "type": "Toggle",
-                "icon": "aim",
-                "entries": null
-              },
-              {
-                "name": "Mark (hold)",
-                "type": "Button",
-                "icon": "mark",
-                "entries": null
-              },
-              {
-                "name": "Unmark (hold)",
-                "type": "Button",
-                "icon": "unmark",
-                "entries": null
-              },
-              {
-                "name": "Clear all",
-                "type": "Button",
-                "icon": "clear-all",
-                "entries": null
-              },
-              {
-                "name": "Fists as buttons",
-                "type": "Toggle",
-                "icon": "fists",
-                "entries": null
-              }
-            ]
-          },
-          {
-            "name": "Settings",
-            "type": "SubMenu",
-            "icon": "settings",
-            "entries": [
-              {
-                "name": "Shown to everyone",
-                "type": "Toggle",
-                "icon": "shown-everyone",
-                "entries": null
-              },
-              {
-                "name": "Shown to no one",
-                "type": "Toggle",
-                "icon": "shown-no-one",
-                "entries": null
-              },
-              {
-                "name": "Shown to the chosen",
-                "type": "Toggle",
-                "icon": "shown-chosen",
-                "entries": null
-              },
-              {
-                "name": "Heard by everyone",
-                "type": "Toggle",
-                "icon": "heard-everyone",
-                "entries": null
-              },
-              {
-                "name": "Heard by no one",
-                "type": "Toggle",
-                "icon": "heard-no-one",
-                "entries": null
-              },
-              {
-                "name": "Heard by the chosen",
-                "type": "Toggle",
-                "icon": "heard-chosen",
-                "entries": null
-              },
-              {
-                "name": "See the audience",
-                "type": "Toggle",
-                "icon": "see-audience",
-                "entries": null
-              },
-              {
-                "name": "Seen by the audience",
-                "type": "Toggle",
-                "icon": "seen-by-audience",
-                "entries": null
-              }
-            ]
-          },
-          {
-            "name": "Mask",
-            "type": "Toggle",
-            "icon": "mask",
-            "entries": null
-          }
-        ]
-      },
-      {
-        "name": "Tragedian",
-        "type": "SubMenu",
-        "icon": "game-master",
-        "entries": [
-          {
-            "name": "Dice",
-            "type": "SubMenu",
-            "icon": "dice",
-            "entries": [
-              {
-                "name": "Coin",
-                "type": "Button",
-                "icon": "coin",
-                "entries": null
-              },
-              {
-                "name": "1d6",
-                "type": "Button",
-                "icon": "roll-d6",
-                "entries": null
-              },
-              {
-                "name": "2d6",
-                "type": "Button",
-                "icon": "roll-2d6",
-                "entries": null
-              },
-              {
-                "name": "1d20",
-                "type": "Button",
-                "icon": "roll-d20",
-                "entries": null
-              },
-              {
-                "name": "2d20",
-                "type": "Button",
-                "icon": "roll-2d20",
-                "entries": null
-              },
-              {
-                "name": "Roll in secret",
-                "type": "Toggle",
-                "icon": "roll-secret",
-                "entries": null
-              },
-              {
-                "name": "Backstage sees secrets",
-                "type": "Toggle",
-                "icon": "secrets-backstage",
-                "entries": null
-              },
-              {
-                "name": "Take it down",
-                "type": "Button",
-                "icon": "pick-up",
-                "entries": null
-              }
-            ]
-          },
-          {
-            "name": "Pause",
-            "type": "SubMenu",
-            "icon": "pause-zone",
-            "entries": [
-              {
-                "name": "Pause here",
-                "type": "Button",
-                "icon": "pause-here",
-                "entries": null
-              },
-              {
-                "name": "Paused",
-                "type": "Toggle",
-                "icon": "pause",
-                "entries": null
-              },
-              {
-                "name": "Size",
-                "type": "RadialPuppet",
-                "icon": "size",
-                "entries": null
-              }
-            ]
-          },
-          {
-            "name": "Block obnoxious effects",
-            "type": "Toggle",
-            "icon": "block-effects",
-            "entries": null
-          },
-          {
-            "name": "Zones",
-            "type": "SubMenu",
-            "icon": "zones",
-            "entries": [
-              {
-                "name": "Zone 1",
-                "type": "SubMenu",
-                "icon": "zone-1",
-                "entries": [
-                  {
-                    "name": "Aim",
-                    "type": "Toggle",
-                    "icon": "aim",
-                    "entries": null
                   },
                   {
                     "name": "Set down",
                     "type": "Button",
                     "icon": "drop",
-                    "entries": null
-                  },
-                  {
-                    "name": "Turn it",
-                    "type": "RadialPuppet",
-                    "icon": "turn",
-                    "entries": null
-                  },
-                  {
-                    "name": "Shown",
-                    "type": "Toggle",
-                    "icon": "seen",
-                    "entries": null
-                  },
-                  {
-                    "name": "Backstage only",
-                    "type": "Toggle",
-                    "icon": "backstage-only",
-                    "entries": null
-                  },
-                  {
-                    "name": "Size",
-                    "type": "RadialPuppet",
-                    "icon": "size",
-                    "entries": null
-                  }
-                ]
-              },
-              {
-                "name": "Zone 2",
-                "type": "SubMenu",
-                "icon": "zone-2",
-                "entries": [
-                  {
-                    "name": "Aim",
-                    "type": "Toggle",
-                    "icon": "aim",
-                    "entries": null
-                  },
-                  {
-                    "name": "Set down",
-                    "type": "Button",
-                    "icon": "drop",
-                    "entries": null
-                  },
-                  {
-                    "name": "Turn it",
-                    "type": "RadialPuppet",
-                    "icon": "turn",
-                    "entries": null
-                  },
-                  {
-                    "name": "Shown",
-                    "type": "Toggle",
-                    "icon": "seen",
-                    "entries": null
-                  },
-                  {
-                    "name": "Backstage only",
-                    "type": "Toggle",
-                    "icon": "backstage-only",
-                    "entries": null
-                  },
-                  {
-                    "name": "Size",
-                    "type": "RadialPuppet",
-                    "icon": "size",
-                    "entries": null
-                  }
-                ]
-              },
-              {
-                "name": "Zone 3",
-                "type": "SubMenu",
-                "icon": "zone-3",
-                "entries": [
-                  {
-                    "name": "Aim",
-                    "type": "Toggle",
-                    "icon": "aim",
-                    "entries": null
-                  },
-                  {
-                    "name": "Set down",
-                    "type": "Button",
-                    "icon": "drop",
-                    "entries": null
-                  },
-                  {
-                    "name": "Turn it",
-                    "type": "RadialPuppet",
-                    "icon": "turn",
-                    "entries": null
-                  },
-                  {
-                    "name": "Shown",
-                    "type": "Toggle",
-                    "icon": "seen",
-                    "entries": null
-                  },
-                  {
-                    "name": "Backstage only",
-                    "type": "Toggle",
-                    "icon": "backstage-only",
-                    "entries": null
-                  },
-                  {
-                    "name": "Size",
-                    "type": "RadialPuppet",
-                    "icon": "size",
                     "entries": null
                   }
                 ]
@@ -4657,6 +3803,298 @@
             "icon": "icon-more-a",
             "entries": [
               {
+                "name": "Crypt",
+                "type": "SubMenu",
+                "icon": "crypt",
+                "entries": [
+                  {
+                    "name": "Course is live",
+                    "type": "Toggle",
+                    "icon": "course-live",
+                    "entries": null
+                  },
+                  {
+                    "name": "Elements",
+                    "type": "SubMenu",
+                    "icon": "elements",
+                    "entries": [
+                      {
+                        "name": "Hot",
+                        "type": "SubMenu",
+                        "icon": "trait-hot",
+                        "entries": [
+                          {
+                            "name": "Aim",
+                            "type": "Toggle",
+                            "icon": "aim",
+                            "entries": null
+                          },
+                          {
+                            "name": "Set out",
+                            "type": "Toggle",
+                            "icon": "set-out",
+                            "entries": null
+                          },
+                          {
+                            "name": "Size",
+                            "type": "RadialPuppet",
+                            "icon": "size",
+                            "entries": null
+                          },
+                          {
+                            "name": "Set down",
+                            "type": "Button",
+                            "icon": "drop",
+                            "entries": null
+                          }
+                        ]
+                      },
+                      {
+                        "name": "Cold",
+                        "type": "SubMenu",
+                        "icon": "trait-ice",
+                        "entries": [
+                          {
+                            "name": "Aim",
+                            "type": "Toggle",
+                            "icon": "aim",
+                            "entries": null
+                          },
+                          {
+                            "name": "Set out",
+                            "type": "Toggle",
+                            "icon": "set-out",
+                            "entries": null
+                          },
+                          {
+                            "name": "Size",
+                            "type": "RadialPuppet",
+                            "icon": "size",
+                            "entries": null
+                          },
+                          {
+                            "name": "Set down",
+                            "type": "Button",
+                            "icon": "drop",
+                            "entries": null
+                          }
+                        ]
+                      },
+                      {
+                        "name": "Windy",
+                        "type": "SubMenu",
+                        "icon": "windy",
+                        "entries": [
+                          {
+                            "name": "Aim",
+                            "type": "Toggle",
+                            "icon": "aim",
+                            "entries": null
+                          },
+                          {
+                            "name": "Set out",
+                            "type": "Toggle",
+                            "icon": "set-out",
+                            "entries": null
+                          },
+                          {
+                            "name": "Size",
+                            "type": "RadialPuppet",
+                            "icon": "size",
+                            "entries": null
+                          },
+                          {
+                            "name": "Set down",
+                            "type": "Button",
+                            "icon": "drop",
+                            "entries": null
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Danger",
+                    "type": "SubMenu",
+                    "icon": "danger",
+                    "entries": [
+                      {
+                        "name": "Aim",
+                        "type": "Toggle",
+                        "icon": "aim",
+                        "entries": null
+                      },
+                      {
+                        "name": "Set out",
+                        "type": "Toggle",
+                        "icon": "set-out",
+                        "entries": null
+                      },
+                      {
+                        "name": "Size",
+                        "type": "RadialPuppet",
+                        "icon": "size",
+                        "entries": null
+                      },
+                      {
+                        "name": "Strike once",
+                        "type": "Button",
+                        "icon": "strike",
+                        "entries": null
+                      },
+                      {
+                        "name": "Keep striking",
+                        "type": "Toggle",
+                        "icon": "strike-repeat",
+                        "entries": null
+                      },
+                      {
+                        "name": "Set down",
+                        "type": "Button",
+                        "icon": "drop",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Barricade",
+                    "type": "SubMenu",
+                    "icon": "barricade",
+                    "entries": [
+                      {
+                        "name": "Aim",
+                        "type": "Toggle",
+                        "icon": "aim",
+                        "entries": null
+                      },
+                      {
+                        "name": "Set out",
+                        "type": "Toggle",
+                        "icon": "set-out",
+                        "entries": null
+                      },
+                      {
+                        "name": "Set down",
+                        "type": "Button",
+                        "icon": "drop",
+                        "entries": null
+                      },
+                      {
+                        "name": "Turn it",
+                        "type": "RadialPuppet",
+                        "icon": "turn",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Chest",
+                    "type": "SubMenu",
+                    "icon": "chest",
+                    "entries": [
+                      {
+                        "name": "Aim",
+                        "type": "Toggle",
+                        "icon": "aim",
+                        "entries": null
+                      },
+                      {
+                        "name": "Set out",
+                        "type": "Toggle",
+                        "icon": "set-out",
+                        "entries": null
+                      },
+                      {
+                        "name": "Aim its key",
+                        "type": "Toggle",
+                        "icon": "aim-key",
+                        "entries": null
+                      },
+                      {
+                        "name": "Key set out",
+                        "type": "Toggle",
+                        "icon": "key-set-out",
+                        "entries": null
+                      },
+                      {
+                        "name": "Set down",
+                        "type": "Button",
+                        "icon": "drop",
+                        "entries": null
+                      },
+                      {
+                        "name": "Turn it",
+                        "type": "RadialPuppet",
+                        "icon": "turn",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Pendulum",
+                    "type": "SubMenu",
+                    "icon": "pendulum",
+                    "entries": [
+                      {
+                        "name": "Aim",
+                        "type": "Toggle",
+                        "icon": "aim",
+                        "entries": null
+                      },
+                      {
+                        "name": "Set out",
+                        "type": "Toggle",
+                        "icon": "set-out",
+                        "entries": null
+                      },
+                      {
+                        "name": "Set down",
+                        "type": "Button",
+                        "icon": "drop",
+                        "entries": null
+                      },
+                      {
+                        "name": "Turn it",
+                        "type": "RadialPuppet",
+                        "icon": "turn",
+                        "entries": null
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Rift",
+                    "type": "SubMenu",
+                    "icon": "rift",
+                    "entries": [
+                      {
+                        "name": "Aim",
+                        "type": "Toggle",
+                        "icon": "aim",
+                        "entries": null
+                      },
+                      {
+                        "name": "Set out",
+                        "type": "Toggle",
+                        "icon": "set-out",
+                        "entries": null
+                      },
+                      {
+                        "name": "Set down",
+                        "type": "Button",
+                        "icon": "drop",
+                        "entries": null
+                      },
+                      {
+                        "name": "Turn it",
+                        "type": "RadialPuppet",
+                        "icon": "turn",
+                        "entries": null
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
                 "name": "Say",
                 "type": "SubMenu",
                 "icon": "say",
@@ -4712,43 +4150,6 @@
                 "entries": null
               }
             ]
-          }
-        ]
-      },
-      {
-        "name": "Flight",
-        "type": "Toggle",
-        "icon": "flight",
-        "entries": null
-      },
-      {
-        "name": "Carry Seat",
-        "type": "Toggle",
-        "icon": "carry",
-        "entries": null
-      },
-      {
-        "name": "Dash",
-        "type": "SubMenu",
-        "icon": "run",
-        "entries": [
-          {
-            "name": "Dash on jump",
-            "type": "Toggle",
-            "icon": "dash-jump",
-            "entries": null
-          },
-          {
-            "name": "Hold to dash",
-            "type": "Button",
-            "icon": "dash-hold",
-            "entries": null
-          },
-          {
-            "name": "Dash speed",
-            "type": "RadialPuppet",
-            "icon": "dash-speed",
-            "entries": null
           }
         ]
       }

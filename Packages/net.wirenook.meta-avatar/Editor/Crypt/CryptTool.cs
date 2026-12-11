@@ -148,6 +148,16 @@ namespace Wirenook.Meta.Crypt.Editor
             Stage.MenuShown(FeaturePrefab.Child(folder, "Menu Shown"), thing, "Set out", "set-out");
             return folder;
         }
+
+        /// <summary>
+        /// The last entries of a piece's page: "Set down", which is how a
+        /// game master at a desk leaves what they aim from that page (in VR
+        /// the button over the wrist does, and this does too), and for a
+        /// piece with a front the dial that turns it. Call it after the
+        /// page's other entries, which stay where they were.
+        /// </summary>
+        /// <param name="turns">The piece has a front. A round one has no dial.</param>
+        public void MenuSet(GameObject folder, bool turns) => Stage.MenuSet(FeaturePrefab.Child(folder, "Menu Set"), dial: turns);
     }
 
     /// <summary>
@@ -225,7 +235,7 @@ namespace Wirenook.Meta.Crypt.Editor
         {
             var folder = kit.Folder("Crypt", "crypt");
             kit.Stage.MenuLive(FeaturePrefab.Child(folder, "Menu Live"), "Course is live");
-            kit.Stage.MenuSet(FeaturePrefab.Child(folder, "Menu Set"));
+            // "Set down" is on each piece's own page, where it is aimed from (CryptSet.MenuSet): two more entries here would be a ninth.
             foreach (var piece in Pieces) piece.Menu(_crypt, folder);
         }
     }

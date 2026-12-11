@@ -168,10 +168,13 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6185939343966061372, guid: a1c4a6b2ca73a5141ab79b38478af94a,
         type: 3}
-      propertyPath: description
-      value: 'A hooded low-poly audience member from wirenook.net: seen and heard
-        by the rest of the audience, and by whoever is backstage and chooses to,
-        but not by the players unless its wearer says so. AGPLv3. github.com/CassidyPrather/cass-avatar'
+      propertyPath: extraTags.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6185939343966061372, guid: a1c4a6b2ca73a5141ab79b38478af94a,
+        type: 3}
+      propertyPath: extraTags.Array.data[0]
+      value: audience
       objectReference: {fileID: 0}
     - target: {fileID: 7487301417413550596, guid: a1c4a6b2ca73a5141ab79b38478af94a,
         type: 3}

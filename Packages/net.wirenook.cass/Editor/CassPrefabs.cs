@@ -199,14 +199,30 @@ namespace Wirenook.Cass.Editor
                     var built = ConfigureCollider(root, collider);
                     // One that stands for a garment rests as the garment does (CassFx.OutfitLayers switches it).
                     built.enabled = collider.Tile == null || tiles.Get(collider.Tile).Shown;
-                    return built;
+                    return (spec: collider, built);
                 }).ToList();
-                var bone = ConfigurePhysBone(Find(root, chain.Name), chain.Physics, colliders);
-                // A chain that carries one garment rests as that garment does, and the
-                // FX layer that shows the garment switches it on (CassFx.OutfitLayers).
-                // Nobody pays for the physics of cloth they cannot see.
-                bone.enabled = chain.Tile == null || tiles.Get(chain.Tile).Shown;
-                bone.resetWhenDisabled = chain.Tile != null;
+                var chainRoot = Find(root, chain.Name);
+                // A capsule kept to some of the chains under the root (`chains`) makes two components of
+                // them: the chains it can reach, which it pushes, and the rest, which are spared the checks.
+                var reached = colliders.Where(collider => collider.spec.Chains != null).SelectMany(collider => collider.spec.Chains).Distinct().ToList();
+                var near = chainRoot.Cast<Transform>().Where(child => reached.Any(start => child.name.StartsWith(start, System.StringComparison.Ordinal))).ToList();
+                var far = chainRoot.Cast<Transform>().Except(near).ToList();
+                var split = near.Count > 0 && far.Count > 0;
+                var components = chainRoot.GetComponents<VRCPhysBone>().ToList();
+                while (components.Count < (split ? 2 : 1)) components.Add(chainRoot.gameObject.AddComponent<VRCPhysBone>());
+                foreach (var surplus in components.Skip(split ? 2 : 1)) UnityEngine.Object.DestroyImmediate(surplus, true);
+                components = components.Take(split ? 2 : 1).ToList();
+                for (var part = 0; part < components.Count; part++)
+                {
+                    var pushing = colliders.Where(collider => collider.spec.Chains == null || (split && part == 1) || !split).Select(collider => collider.built).ToList();
+                    var bone = ConfigurePhysBone(chainRoot, chain.Physics, pushing, components[part]);
+                    bone.ignoreTransforms = !split ? new List<Transform>() : part == 0 ? near : far;
+                    // A chain that carries one garment rests as that garment does, and the
+                    // FX layer that shows the garment switches it on (CassFx.OutfitLayers).
+                    // Nobody pays for the physics of cloth they cannot see.
+                    bone.enabled = chain.Tile == null || tiles.Get(chain.Tile).Shown;
+                    bone.resetWhenDisabled = chain.Tile != null;
+                }
             }
 
             foreach (var twist in skeleton.TwistBones())
@@ -430,9 +446,8 @@ namespace Wirenook.Cass.Editor
         /// Stiffness only acts under Advanced integration; it is set so that
         /// a chain switched over starts from a sensible value.
         /// </summary>
-        private static VRCPhysBone ConfigurePhysBone(Transform chainRoot, string physics, List<VRCPhysBoneColliderBase> colliders)
+        private static VRCPhysBone ConfigurePhysBone(Transform chainRoot, string physics, List<VRCPhysBoneColliderBase> colliders, VRCPhysBone bone)
         {
-            var bone = Ensure<VRCPhysBone>(chainRoot.gameObject);
             bone.rootTransform = chainRoot;
             bone.integrationType = VRCPhysBoneBase.IntegrationType.Simplified;
             bone.limitType = VRCPhysBoneBase.LimitType.Angle;
@@ -451,17 +466,10 @@ namespace Wirenook.Cass.Editor
                     // straight back, without the wobble a soft ear has. Still grabbable,
                     // posable and stretchy; these are for friends to play with. The
                     // narrow limit also keeps them off the brim of the hat.
-                    bone.pull = 0.7f;
-                    bone.spring = 0.2f;
-                    bone.stiffness = 0.75f;
-                    bone.gravity = 0f;
-                    bone.immobile = 0.4f;
-                    bone.radius = 0.03f;
                     // An ear turns where it meets the head and stays nearly
-                    // straight above that: the base may swing this far, the
-                    // tip a third of it.
-                    bone.maxAngleX = 30f;
-                    bone.maxAngleXCurve = AnimationCurve.Linear(0f, 1f, 1f, 0.35f);
+                    // straight above that: the tip may swing a third as far
+                    // as the base (physics.json).
+                    bone.stiffness = 0.75f;
                     Touchable(bone, true);
                     bone.grabMovement = 0.6f;
                     bone.maxStretch = 0.5f;
@@ -473,13 +481,7 @@ namespace Wirenook.Cass.Editor
                     break;
                 case "tail":
                     // Short and springy; it should flick, not dangle.
-                    bone.pull = 0.35f;
-                    bone.spring = 0.6f;
                     bone.stiffness = 0.35f;
-                    bone.gravity = 0f;
-                    bone.immobile = 0f;
-                    bone.radius = 0.049f;
-                    bone.maxAngleX = 40f;
                     Touchable(bone, true);
                     bone.grabMovement = 0.5f;
                     bone.maxStretch = 0.2f;
@@ -489,14 +491,13 @@ namespace Wirenook.Cass.Editor
                     break;
                 case "hair":
                     // The root does not move; each chain under it swings on its own.
-                    // Mostly follows the head, with enough lag to read as hair.
-                    bone.pull = 0.18f;
-                    bone.spring = 0.35f;
+                    // It follows the head, with enough lag to read as hair. Each
+                    // bone may turn only a little from the one above it, and
+                    // further out from the head than in towards it, so the locks
+                    // bend along their length and stay off the face and the
+                    // neck; the wearer's travel is mostly left out, so a run
+                    // does not hold them against that limit (physics.json).
                     bone.stiffness = 0.15f;
-                    bone.gravity = 0.12f;
-                    bone.immobile = 0.35f;
-                    bone.radius = 0.025f;
-                    bone.maxAngleX = 35f;
                     Touchable(bone, false);
                     bone.maxStretch = 0f;
                     bone.maxSquish = 0f;
@@ -530,6 +531,23 @@ namespace Wirenook.Cass.Editor
                     break;
                 default:
                     throw new InvalidDataException("skeleton.json: \"" + physics + "\" (on " + chainRoot.name + ") is not a known set of physics settings.");
+            }
+
+            // The numbers that Blender poses the chains by as well (blender/scripts/sway.py).
+            bone.immobileType = VRCPhysBoneBase.ImmobileType.AllMotion;
+            if (CassSpec.Physics().TryGetValue(physics, out var numbers))
+            {
+                bone.pull = numbers.Pull;
+                bone.spring = numbers.Spring;
+                bone.gravity = numbers.Gravity;
+                bone.immobile = numbers.Immobile;
+                bone.immobileType = numbers.World ? VRCPhysBoneBase.ImmobileType.World : VRCPhysBoneBase.ImmobileType.AllMotion;
+                bone.radius = numbers.Radius;
+                bone.maxAngleX = numbers.MaxAngle;
+                bone.maxAngleXCurve = Mathf.Approximately(numbers.TipAngle, 1f) ? null : AnimationCurve.Linear(0f, 1f, 1f, numbers.TipAngle);
+                // Bones are exported with Y along their length and, for these chains, Z pointing out
+                // from the head or the body: a turn about X leans the limit outward.
+                bone.limitRotation = new Vector3(numbers.Lean * Outward(chainRoot, numbers.Lean), 0f, 0f);
             }
 
             return bone;
@@ -614,6 +632,35 @@ namespace Wirenook.Cass.Editor
             collider.position = from + along * 0.5f;
             collider.rotation = Quaternion.FromToRotation(Vector3.up, along);
             return collider;
+        }
+
+        /// <summary>
+        /// Which way round a turn about a chain bone's X axis leans it out
+        /// from what the chain hangs from: 1 or -1. Blender points the Z
+        /// axis of these bones outward, and which hand the export leaves
+        /// that on is found here and not assumed. Every bone of the chain
+        /// has to agree, or one number could not lean them all outward.
+        /// </summary>
+        private static float Outward(Transform chainRoot, float lean)
+        {
+            if (Mathf.Approximately(lean, 0f)) return 1f;
+            var up = chainRoot.root.up;
+            var centre = chainRoot.parent.position;
+            int outward = 0, inward = 0;
+            foreach (var bone in chainRoot.GetComponentsInChildren<Transform>(true))
+            {
+                if (bone == chainRoot || bone.childCount == 0) continue;
+                var away = Vector3.ProjectOnPlane(bone.position - centre, up);
+                if (away.magnitude < 0.01f) continue;
+                var leant = bone.rotation * Quaternion.Euler(Mathf.Abs(lean), 0f, 0f) * Vector3.up - bone.rotation * Vector3.up;
+                if (Vector3.Dot(leant, away.normalized) > 0f) outward++;
+                else inward++;
+            }
+
+            if (outward > 0 && inward > 0)
+                throw new InvalidDataException("The bones under " + chainRoot.name + " are not all rolled the same way out: " + outward +
+                                               " lean out with a turn about X and " + inward + " lean in. Their roll is set in Blender (kitbash/bunny.py).");
+            return inward > 0 ? -1f : 1f;
         }
 
         private static void Touchable(VRCPhysBone bone, bool touchable)
@@ -757,11 +804,14 @@ namespace Wirenook.Cass.Editor
 
         private static void ConfigureVariant(GameObject root, Variant variant, VariantSpec spec)
         {
+            var profile = Ensure<AvatarUploadProfile>(root);
+            // Before anything here is changed: it puts back whatever has been changed and not yet saved.
+            ForgetOverride(root, profile, "description");
             root.name = variant.Slug;
 
-            var profile = Ensure<AvatarUploadProfile>(root);
             profile.avatarName = variant.Slug;
-            profile.description = variant.Description ?? spec.Description;
+            profile.credits = variant.Credits.ToList();
+            profile.extraTags = variant.Tags.ToList();
             profile.carries = variant.Local.Select(asset => asset.Credit).ToList();
             profile.unreleased = variant.Unreleased;
 
@@ -787,6 +837,14 @@ namespace Wirenook.Cass.Editor
             {
                 UnityEngine.Object.DestroyImmediate(away, true);
             }
+
+            // Which look a spectre of this variant is drawn in (net.wirenook.assets
+            // gives it to every animation that draws one and names no look of its own).
+            var look = root.GetComponent<Wirenook.Assets.WirenookSpectralLook>();
+            if (variant.InvisibleLook != null)
+                Ensure<Wirenook.Assets.WirenookSpectralLook>(root).look = Wirenook.Assets.Editor.SpectralLook.Named(variant.InvisibleLook);
+            else if (look != null)
+                UnityEngine.Object.DestroyImmediate(look, true);
 
             // A feature this variant used to list was placed here by an
             // earlier rebuild, and is taken out again. Only what was added
@@ -882,6 +940,24 @@ namespace Wirenook.Cass.Editor
             return root.transform.Cast<Transform>().Select(child => child.gameObject)
                 .FirstOrDefault(child => PrefabUtility.GetCorrespondingObjectFromOriginalSource(child) == feature ||
                                          PrefabUtility.GetCorrespondingObjectFromSource(child) == feature);
+        }
+
+        /// <summary>
+        /// Takes a field a component no longer has out of what a variant
+        /// overrides. Unity keeps such an override in the prefab for good,
+        /// text and all: every variant that had a description of its own
+        /// would go on holding it (the profile had one until 2026-12-11).
+        /// Setting a prefab's overrides undoes every change to it that is
+        /// not among them yet, so this comes before any other.
+        /// </summary>
+        private static void ForgetOverride(GameObject root, Component component, string property)
+        {
+            var overrides = PrefabUtility.GetPropertyModifications(root);
+            if (overrides == null) return;
+            var source = PrefabUtility.GetCorrespondingObjectFromSource(component);
+            var kept = overrides.Where(change => !(change.propertyPath == property && change.target != null &&
+                                                   (change.target == source || change.target.GetType() == component.GetType()))).ToArray();
+            if (kept.Length != overrides.Length) PrefabUtility.SetPropertyModifications(root, kept);
         }
 
         private static T Ensure<T>(GameObject target) where T : Component

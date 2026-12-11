@@ -6,8 +6,9 @@
 VRChat shows this picture a couple of hundred pixels wide, beside the
 avatar's name, tags, description and performance rank. So it carries no
 text and repeats none of that: it is the avatar's head and shoulders over a
-wirenook.net backdrop, and one icon per kind of feature the variant has.
-README.md beside this file documents the manifest.
+wirenook.net backdrop, and one icon per kind of feature the variant has, in
+columns down the picture's left and right edges.
+README.md beside this file documents the manifest and the layout.
 
 Pillow only: no network, no Inkscape. Feature icons are the PNG
 exports in net.wirenook.assets' Icons/ directory.
@@ -36,10 +37,17 @@ DEFAULT_ICONS = REPO / "modules" / "wirenook-assets" / "Packages" / "net.wirenoo
 CANVAS = (1200, 900)
 # The bust stands on the bottom edge and may use nearly the whole picture.
 AVATAR_FIT = Box(70, 36, 1130, 900)
-# The icons sit in one row along the bottom, over the avatar's chest.
-ICON_ROW = Box(36, 0, 1164, 868)
-ICON_MAX = 196
-ICON_GAP = 18
+# The icons stand in columns down the left and right edges of this band, from
+# its top. The avatar is in the middle of the picture, and no icon goes there.
+ICON_BAND = Box(30, 30, 1170, 870)
+CLEAR = Box(CANVAS[0] / 3, 0, CANVAS[0] * 2 / 3, CANVAS[1])
+# Five tiles of this size fill a column.
+ICON_MAX = 156
+ICON_GAP = 14
+# One column a side for as long as its tiles can be this large, which is six
+# rows; past that, two a side. VRChat lists avatars at about a fifth of this
+# size, where a smaller tile is under two dozen pixels.
+ICON_MIN = 120
 
 
 class ThumbnailError(Exception):
@@ -158,15 +166,15 @@ def load_cutout(path: pathlib.Path) -> tuple[Image.Image, bool]:
     return image.crop(visible), visible[1] == 0
 
 
-def stamp_cutout(painter: Painter, cutout: Image.Image, cut_at_top: bool = False) -> Placement:
+def stamp_cutout(painter: Painter, cutout: Image.Image, cut_at_top: bool = False,
+                 fit: Box = AVATAR_FIT) -> Placement:
     """The avatar's bust in front of a moon ring, standing on the bottom edge.
 
-    The cut-out is scaled to fit AVATAR_FIT whole: it is never cropped, so a
+    The cut-out is scaled to fit `fit` whole: it is never cropped, so a
     tall hat makes the avatar smaller rather than losing its top. One that
     arrives already cut along its top goes up to the canvas's own edge, so
     that the cut is not seen.
     """
-    fit = AVATAR_FIT
     if cut_at_top:
         fit = Box(fit.left, 0, fit.right, fit.bottom)
     centre = (fit.left + fit.right) / 2
@@ -207,26 +215,71 @@ def load_icon(icons: pathlib.Path, name: str) -> Image.Image | None:
         return None
 
 
-def stamp_icons(painter: Painter, names: tuple[str, ...], icons: pathlib.Path, warnings: list[str]) -> list[Placement]:
-    """One tile per icon, in a single centred row that shrinks to fit them all.
+def icon_layout(count: int) -> list[Box]:
+    """Where `count` icons go, first to last: columns down the left and right edges.
+
+    One column a side, filled from the top and from side to side, so the
+    first icon is top left, the second top right, and the two sides never
+    differ by more than one. A column takes as many rows as its tiles can
+    be ICON_MIN large for; more icons than that go two columns a side, the
+    outer pair of a row before the inner, in tiles the size a full column
+    has, so that a second column never makes them larger and stays as far
+    from the avatar as it can. Past what four columns hold at that size
+    the tiles shrink: there is never a fifth column, and none reaches into
+    CLEAR.
+    """
+    if count <= 0:
+        return []
+    band = ICON_BAND
+
+    def fitting(rows: int) -> float:
+        return min(ICON_MAX, (band.height - ICON_GAP * (rows - 1)) / rows)
+
+    a_side = 1
+    tile = fitting(math.ceil(count / 2))
+    if tile < ICON_MIN:
+        a_side = 2
+        full = int((band.height + ICON_GAP) // (ICON_MIN + ICON_GAP))
+        tile = min(fitting(full), fitting(math.ceil(count / 4)), (CLEAR.left - band.left) / 2 - ICON_GAP)
+    pitch = tile + ICON_GAP
+
+    boxes = []
+    for index in range(count):
+        row, place = divmod(index, 2 * a_side)
+        inward = (place // 2) * pitch
+        left = band.left + inward if place % 2 == 0 else band.right - tile - inward
+        top = band.top + row * pitch
+        boxes.append(Box(left, top, left + tile, top + tile))
+    return boxes
+
+
+def avatar_fit(tiles: list[Box]) -> Box:
+    """The room the bust has: all of AVATAR_FIT, less the outermost column of icons a side.
+
+    A bust is rarely wide enough to reach them. One that is (arms out, a
+    wide hat) is drawn smaller so that no icon stands on it. The inner
+    columns of a picture with four are not kept clear: they would leave the
+    avatar a third of the picture.
+    """
+    if not tiles:
+        return AVATAR_FIT
+    reach = min(tile.right for tile in tiles) + ICON_GAP
+    return Box(max(AVATAR_FIT.left, reach), AVATAR_FIT.top, min(AVATAR_FIT.right, CANVAS[0] - reach), AVATAR_FIT.bottom)
+
+
+def stamp_icons(painter: Painter, names: tuple[str, ...], tiles: list[Box], icons: pathlib.Path,
+                warnings: list[str]) -> list[Placement]:
+    """One tile per icon, in the places `icon_layout` gave.
 
     The tile is the expression menu's own dark wheel in miniature: the icons
     were drawn to sit on dark, and the light rim sets a tile off from
-    whatever part of the avatar is behind it.
+    whatever is behind it.
     """
-    if not names:
-        return []
-    row = ICON_ROW
-    count = len(names)
-    tile = min(ICON_MAX, (row.width - ICON_GAP * (count - 1)) / count)
-    left = (row.left + row.right) / 2 - (tile * count + ICON_GAP * (count - 1)) / 2
-    top = row.bottom - tile
-    radius = tile * 0.2
-    rim = max(3.0, tile * 0.035)
-
     placements = []
-    for name in names:
-        box = Box(left, top, left + tile, top + tile)
+    for name, box in zip(names, tiles):
+        tile = box.width
+        radius = tile * 0.2
+        rim = max(3.0, tile * 0.035)
         painter.rect(Box(box.left + rim, box.top + 2 * rim, box.right + rim, box.bottom + 2 * rim),
                      fill=rgba(INK, 0.45), radius=radius)
         painter.rect(box, fill=PANEL_STRONG, radius=radius)
@@ -238,7 +291,6 @@ def stamp_icons(painter: Painter, names: tuple[str, ...], icons: pathlib.Path, w
             warnings.append(f"icons: no icon {name!r} in {icons}; its tile is drawn with a placeholder")
             painter.polygon(_sparkle((box.left + box.right) / 2, (box.top + box.bottom) / 2, tile * 0.26), fill=ICE)
         placements.append(Placement("icon", box))
-        left += tile + ICON_GAP
     return placements
 
 
@@ -251,10 +303,11 @@ def compose(manifest: Manifest, *, icons: pathlib.Path = DEFAULT_ICONS) -> Resul
     placements: list[Placement] = []
     warnings: list[str] = []
 
+    tiles = icon_layout(len(manifest.icons))
     stamp_background(painter)
     if manifest.cutout:
-        placements.append(stamp_cutout(painter, *load_cutout(manifest.cutout)))
-    placements.extend(stamp_icons(painter, manifest.icons, icons, warnings))
+        placements.append(stamp_cutout(painter, *load_cutout(manifest.cutout), fit=avatar_fit(tiles)))
+    placements.extend(stamp_icons(painter, manifest.icons, tiles, icons, warnings))
     return Result(painter.finish(), placements, warnings)
 
 

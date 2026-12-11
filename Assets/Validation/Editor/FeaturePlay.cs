@@ -26,6 +26,10 @@ namespace Wirenook.Validation.Editor
     ///                     Campfire, from 1.6 m (1.2 m when left out)
     ///     read Name       put the parameter's value in the report
     ///     read @Object    put that object's scale, and whether it is on, in the report
+    ///     read #Object    put what that object's renderer is drawn with in the report:
+    ///                     its materials, and what the animator has set of the
+    ///                     properties a spectre and a one-piece prop go by
+    ///                     (#* for every renderer of the avatar)
     ///     layer Name=1    give a layer of the controller that weight, as a
     ///                     layer-control behaviour would in VRChat
     ///     pose Assets/x.controller#clip@0.5
@@ -102,6 +106,31 @@ namespace Wirenook.Validation.Editor
                                 .FirstOrDefault(transform => transform.name == name.Substring(1) || transform.name.Split('$').Contains(name.Substring(1)));
                             if (found == null) return "The built avatar has nothing named " + name.Substring(1);
                             report.AppendLine(name + " scale " + found.localScale.ToString("0.00") + (found.gameObject.activeInHierarchy ? ", on" : ", off"));
+                            continue;
+                        }
+
+                        // What a renderer is drawn with, for a figure that is hidden by its materials and never switched off.
+                        if (name.StartsWith("#"))
+                        {
+                            var wanted = name.Substring(1);
+                            var renderers = built.GetComponentsInChildren<Renderer>(true)
+                                .Where(renderer => wanted == "*" || renderer.name == wanted || renderer.name.Split('$').Contains(wanted)).ToList();
+                            if (renderers.Count == 0) return "The built avatar has no renderer named " + wanted;
+                            var block = new MaterialPropertyBlock();
+                            foreach (var renderer in renderers)
+                            {
+                                renderer.GetPropertyBlock(block);
+                                var set = new[] { "_WirenookSpectral", "_WirenookSpectralLook" }
+                                    .Where(property => block.HasFloat(property))
+                                    .Select(property => property + " " + block.GetFloat(property).ToString("0.##", CultureInfo.InvariantCulture)).ToList();
+                                if (block.HasVector("_WirenookParts")) set.Add("_WirenookParts " + block.GetVector("_WirenookParts").ToString("0.00"));
+                                report.AppendLine("#" + renderer.name + ": " +
+                                                  string.Join(", ", renderer.sharedMaterials.Select(material => material == null ? "none" : material.name)) +
+                                                  (set.Count > 0 ? "; " + string.Join(", ", set) : "") +
+                                                  "; scale " + renderer.transform.lossyScale.x.ToString("0.00", CultureInfo.InvariantCulture) +
+                                                  (renderer.enabled && renderer.gameObject.activeInHierarchy ? "" : "; SWITCHED OFF"));
+                            }
+
                             continue;
                         }
 

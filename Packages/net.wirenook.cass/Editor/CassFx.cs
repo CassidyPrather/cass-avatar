@@ -245,18 +245,19 @@ namespace Wirenook.Cass.Editor
         }
 
         /// <summary>
-        /// Paths of every renderer wearing the body material. Tile switches
-        /// animate all of them identically even where a renderer has no faces
-        /// in that tile: renderers with matching animation are the ones the
-        /// optimiser is allowed to merge into a single mesh at build time.
+        /// Paths of every renderer wearing a material that has the tiles:
+        /// the body's, or the hair's, which the hair switch has to reach.
+        /// Tile switches animate all of them identically even where a
+        /// renderer has no faces in that tile: renderers with matching
+        /// animation are the ones the optimiser is allowed to merge into a
+        /// single mesh at build time.
         /// </summary>
         private static List<string> BodyMaterialRenderers()
         {
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(CassSpec.ModelPath);
             if (model == null) throw new System.IO.FileNotFoundException("Export the model from Blender first: " + CassSpec.ModelPath);
-            var material = CassMaterials.Body;
             return model.GetComponentsInChildren<SkinnedMeshRenderer>(true)
-                .Where(renderer => renderer.sharedMaterials.Contains(material))
+                .Where(renderer => renderer.sharedMaterials.Any(CassMaterials.HasTiles))
                 .Select(renderer => AnimationUtility.CalculateTransformPath(renderer.transform, model.transform))
                 .ToList();
         }

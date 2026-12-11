@@ -194,6 +194,35 @@ namespace Wirenook.Cass.Editor
             return layout;
         }
 
+        /// <summary>
+        /// The PhysBone numbers Blender and Unity share (Spec/physics.json),
+        /// by the name a chain root carries in skeleton.json. A kind that is
+        /// not listed keeps what CassPrefabs gives it.
+        /// </summary>
+        public static Dictionary<string, ChainPhysics> Physics()
+        {
+            var json = JObject.Parse(File.ReadAllText(Package + "/Spec/physics.json"));
+            var kinds = new Dictionary<string, ChainPhysics>();
+            foreach (var entry in json.Properties().Where(property => property.Value is JObject))
+            {
+                var token = (JObject)entry.Value;
+                kinds[entry.Name] = new ChainPhysics
+                {
+                    Pull = (float)token["pull"],
+                    Spring = (float)token["spring"],
+                    Gravity = (float)token["gravity"],
+                    Immobile = (float)token["immobile"],
+                    World = (bool?)token["world"] ?? false,
+                    Radius = (float)token["radius"],
+                    MaxAngle = (float)token["maxAngle"],
+                    TipAngle = (float?)token["tipAngle"] ?? 1f,
+                    Lean = (float?)token["lean"] ?? 0f,
+                };
+            }
+
+            return kinds;
+        }
+
         public static SkeletonSpec Skeleton()
         {
             var json = Read("skeleton.json");
@@ -234,6 +263,7 @@ namespace Wirenook.Cass.Editor
                     Radius = (float)token["radius"],
                     Physics = (token["physics"] ?? new JArray()).Select(name => (string)name).ToList(),
                     Tile = (string)token["tile"],
+                    Chains = token["chains"]?.Select(name => (string)name).ToList(),
                 };
                 if ((collider.To == null) == (collider.Span == null) ||
                     (collider.Span != null && (collider.Span.Count != 2 || collider.Span.Any(point => point.Length != 3))))
@@ -248,7 +278,7 @@ namespace Wirenook.Cass.Editor
         public static VariantSpec Variants()
         {
             var json = Read("variants.json");
-            var spec = new VariantSpec { Description = (string)json["description"] };
+            var spec = new VariantSpec { Credits = Credits(json, "variants.json") ?? new List<string>() };
             foreach (var token in json["variants"])
             {
                 spec.Variants.Add(new Variant
@@ -256,13 +286,15 @@ namespace Wirenook.Cass.Editor
                     Slug = (string)token["slug"],
                     Extends = (string)token["extends"],
                     Root = (string)token["root"],
-                    Description = (string)token["description"],
+                    Credits = Credits(token, "variants.json: " + (string)token["slug"]),
+                    Tags = token["tags"]?.Select(tag => (string)tag).ToList() ?? new List<string>(),
                     Unreleased = (bool?)token["unreleased"] ?? false,
                     Base = (bool?)token["base"] ?? false,
                     Lite = (string)token["model"] == "lite",
                     LiteParts = (token["liteParts"] ?? new JArray()).Select(name => (string)name).ToList(),
                     Wardrobe = (string)token["wardrobe"],
                     Afk = (string)token["afk"],
+                    InvisibleLook = (string)token["invisibleLook"],
                     WorstRank = (string)token["worstRank"] ?? "Good",
                     WorstRankMobile = (string)token["worstRankMobile"] ?? (string)token["worstRank"] ?? "Good",
                     Platforms = token["platforms"]?.Select(name => WirenookPlatform.Parse((string)name)).ToList()
@@ -290,6 +322,11 @@ namespace Wirenook.Cass.Editor
             // first). The features that takes are the variant's like any other.
             foreach (var variant in spec.Variants)
             {
+                // The look of its spectre comes down the same way; the names are net.wirenook.assets' (SpectralLook.Named says no to others).
+                if (variant.InvisibleLook == null && variant.Extends != null)
+                    variant.InvisibleLook = spec.Variants.First(candidate => candidate.Slug == variant.Extends).InvisibleLook;
+                if (variant.InvisibleLook != null) Wirenook.Assets.Editor.SpectralLook.Named(variant.InvisibleLook);
+
                 if (variant.Afk == null && variant.Extends != null)
                     variant.Afk = spec.Variants.First(candidate => candidate.Slug == variant.Extends).Afk;
                 if (variant.Afk == null) continue;
@@ -297,6 +334,16 @@ namespace Wirenook.Cass.Editor
                     throw new InvalidDataException("Variant " + variant.Slug + " has afk \"" + variant.Afk + "\"; it is one of " +
                                                    string.Join(", ", Variant.AfkFeatures.Keys) + ".");
                 foreach (var feature in features.Where(feature => !variant.Features.Contains(feature))) variant.Features.Add(feature);
+            }
+
+            // Credits and tags come down the same way. The shared credits are
+            // of cass's model; a variant on another root is another model.
+            foreach (var variant in spec.Variants)
+            {
+                var parent = variant.Extends != null ? spec.Variants.First(candidate => candidate.Slug == variant.Extends) : null;
+                if (variant.Credits == null)
+                    variant.Credits = parent != null ? parent.Credits : variant.Root != null ? new List<string>() : spec.Credits;
+                if (parent != null) variant.Tags = parent.Tags.Concat(variant.Tags).Distinct().ToList();
             }
 
             // Every avatar carries the invisible switch, as every avatar has
@@ -319,6 +366,26 @@ namespace Wirenook.Cass.Editor
         }
 
         private static string FeaturePath(JToken feature) => feature is JObject ? (string)feature["path"] : (string)feature;
+
+        /// <summary>
+        /// The `credits` of the spec or of one variant, or null where there
+        /// are none listed. A `description` is refused: a description is
+        /// the licence and the credits and is made of those
+        /// (<see cref="Core.UploadPolicy.Description"/>), so there is nowhere
+        /// to write a sentence about the avatar, which belongs in its slug,
+        /// its `tags` and its features' icons.
+        /// </summary>
+        private static List<string> Credits(JToken token, string where)
+        {
+            if (token["description"] != null)
+                throw new InvalidDataException(where + " has a `description`. A description is made of the licence, the source's address and `credits`; " +
+                                               "say what the avatar is with its slug and `tags`.");
+            var credits = token["credits"]?.Select(credit => (string)credit).ToList();
+            foreach (var credit in credits ?? new List<string>())
+                if (credit.IndexOf(" by ", StringComparison.Ordinal) < 0)
+                    throw new InvalidDataException(where + ": the credit \"" + credit + "\" does not say whose work it is; write \"what: name by author\".");
+            return credits;
+        }
 
         private static void Require(List<string> problems, string file)
         {
@@ -428,6 +495,21 @@ namespace Wirenook.Cass.Editor
     /// A capsule that follows a bone: along it, from its joint to the joint
     /// of the next, or between two points given from its joint.
     /// </summary>
+    /// <summary>One entry of Spec/physics.json: how a kind of chain swings.</summary>
+    public sealed class ChainPhysics
+    {
+        public float Pull, Spring, Gravity, Immobile, Radius;
+
+        /// <summary>Whether <see cref="Immobile"/> leaves out only the wearer's travel through the world.</summary>
+        public bool World;
+
+        /// <summary>The most a bone may turn from how it rests on its parent, in degrees, and the share of it the last bone has.</summary>
+        public float MaxAngle, TipAngle;
+
+        /// <summary>How far the middle of the limit is turned outward, in degrees about the bone's X axis.</summary>
+        public float Lean;
+    }
+
     public sealed class BoneCollider
     {
         public string Bone;
@@ -454,12 +536,24 @@ namespace Wirenook.Cass.Editor
 
         /// <summary>The physics settings (<see cref="ExtraBone.Physics"/>) whose chains it pushes.</summary>
         public List<string> Physics = new List<string>();
+
+        /// <summary>
+        /// Which of the chains under a root it pushes, by how their first
+        /// bones' names begin; null is all of them. Every bone a capsule can
+        /// push is a check VRChat counts against the rank, so a capsule is
+        /// kept to the chains that can reach it.
+        /// </summary>
+        public List<string> Chains;
     }
 
     public sealed class VariantSpec
     {
-        /// <summary>Description text shared by every variant; it carries the source link.</summary>
-        public string Description;
+        /// <summary>
+        /// The assets of cass's model that are other people's work, each as
+        /// "what: name by author". Every variant of cass credits them in its
+        /// description.
+        /// </summary>
+        public List<string> Credits;
 
         public List<Variant> Variants = new List<Variant>();
 
@@ -495,8 +589,20 @@ namespace Wirenook.Cass.Editor
         /// </summary>
         public string Root;
 
-        /// <summary>The description this variant uploads with, where the shared one's credits are not its own.</summary>
-        public string Description;
+        /// <summary>
+        /// The model assets this variant's description credits: its own
+        /// where the spec lists any, or those of the variant it extends, or
+        /// cass's. A variant on another <see cref="Root"/> is another model
+        /// and has none it does not list.
+        /// </summary>
+        public List<string> Credits;
+
+        /// <summary>
+        /// Tags that say what the avatar is, which no feature says ("robot"):
+        /// its own after those of the variant it extends. They are kept
+        /// before any feature's tag when VRChat's ten do not hold them all.
+        /// </summary>
+        public List<string> Tags = new List<string>();
 
         /// <summary>
         /// Uploads private until this is taken away: an avatar nobody has
@@ -532,6 +638,16 @@ namespace Wirenook.Cass.Editor
         /// has named stay on its prefab, and the build keeps this one.
         /// </summary>
         public string Afk;
+
+        /// <summary>
+        /// The look the variant's spectre has: what its wearer sees of
+        /// themself while they are invisible, and what the people backstage
+        /// with them see ("hologram", "utility" or "mist":
+        /// Wirenook.Assets.Editor.SpectralLook). Left out in the spec, it
+        /// is that of the variant it extends, and with none named anywhere
+        /// the hologram.
+        /// </summary>
+        public string InvisibleLook;
 
         /// <summary>
         /// What Android and iOS builds do instead. Vanishing is the

@@ -59,7 +59,7 @@ MonoBehaviour:
     useCustomLerpDuration: 0
     customLerpDuration: 0
     flippedRepresentation: 0
-  - name: Hair/Long
+  - name: Hair/Short
     valueType: 2
     saved: 1
     defaultValue: 0

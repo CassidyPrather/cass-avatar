@@ -9961,7 +9961,7 @@ MonoBehaviour:
   id: water-sparks
   label: Sparks in water
   icon: {fileID: 2800000, guid: 36a809ad06d0c8f448bbad078e6f29e1, type: 3}
-  summaryIcon: {fileID: 2800000, guid: 36a809ad06d0c8f448bbad078e6f29e1, type: 3}
+  summaryIcon: {fileID: 2800000, guid: ee89a7e2daa601c439e8260d5245b8c4, type: 3}
   tag: 
   tagPriority: 0
   joinAvatarMesh: 0

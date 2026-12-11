@@ -241,6 +241,7 @@ namespace Wirenook.Meta.Crypt.Editor
                 var thing = crypt.Stage[ThingName(element)];
                 var own = crypt.MenuThing(folder, thing, element.Name, element.Icon);
                 crypt.Stage.MenuValue(FeaturePrefab.Child(own, "Menu Size"), thing, "Size", "size");
+                crypt.MenuSet(own, turns: false);
             }
         }
     }
@@ -396,6 +397,7 @@ namespace Wirenook.Meta.Crypt.Editor
             FeaturePrefab.MenuButton(button, "Strike once", "strike", Once(crypt.Prefix));
             GameMasterBuild.Local(button);
             FeaturePrefab.MenuToggle(FeaturePrefab.Child(folder, "Menu Keep"), "Keep striking", "strike-repeat", Striking(crypt.Prefix));
+            crypt.MenuSet(folder, turns: false);
         }
     }
 
@@ -545,6 +547,7 @@ namespace Wirenook.Meta.Crypt.Editor
             crypt.Kit.Parameters.AddRange(AvatarSkillCheck.Parameters(Check));
             var folder = crypt.MenuThing(parent, thing, "Barricade", "barricade");
             CryptSet.MenuGone(folder, "Menu Turn");
+            crypt.MenuSet(folder, turns: true);
         }
     }
 
@@ -747,6 +750,7 @@ namespace Wirenook.Meta.Crypt.Editor
             CryptSet.MenuGone(folder, "Menu Turn");
             crypt.Stage.MenuAim(FeaturePrefab.Child(folder, "Menu Aim Key"), key, "Aim its key", "aim-key");
             crypt.Stage.MenuShown(FeaturePrefab.Child(folder, "Menu Key Shown"), key, "Key set out", "key-set-out");
+            crypt.MenuSet(folder, turns: true);
         }
     }
 
@@ -893,6 +897,7 @@ namespace Wirenook.Meta.Crypt.Editor
             crypt.Kit.Parameters.Add(FeaturePrefab.SyncedBool(Swing(crypt.Prefix)));
             var folder = crypt.MenuThing(parent, thing, "Pendulum", "pendulum");
             CryptSet.MenuGone(folder, "Menu Turn");
+            crypt.MenuSet(folder, turns: true);
         }
     }
 
@@ -1244,6 +1249,7 @@ namespace Wirenook.Meta.Crypt.Editor
             crypt.Kit.Parameters.AddRange(AvatarSkillCheck.Parameters(Sealed));
             var folder = crypt.MenuThing(parent, thing, "Rift", "rift");
             CryptSet.MenuGone(folder, "Menu Turn");
+            crypt.MenuSet(folder, turns: true);
         }
     }
 }

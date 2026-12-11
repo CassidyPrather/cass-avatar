@@ -81,11 +81,11 @@ namespace Wirenook.Cass.Editor
             ("hat", new[] { ("Outfit/Hat", true) }),
             ("shorts", new[] { ("Outfit/Skirt", false) }),
             ("no vest", new[] { ("Outfit/Vest", false) }),
-            ("long hair", new[] { ("Hair/Long", true) }),
-            ("long hair and hat", new[] { ("Hair/Long", true), ("Outfit/Hat", true) }),
+            ("short hair", new[] { ("Hair/Short", true) }),
+            ("short hair and hat", new[] { ("Hair/Short", true), ("Outfit/Hat", true) }),
             ("shorts and hat, no vest", new[] { ("Outfit/Skirt", false), ("Outfit/Vest", false), ("Outfit/Hat", true) }),
-            ("shorts, long hair", new[] { ("Outfit/Skirt", false), ("Hair/Long", true) }),
-            ("barefoot, long hair", new[] { ("Outfit/Shoes", false), ("Hair/Long", true) }),
+            ("shorts, short hair", new[] { ("Outfit/Skirt", false), ("Hair/Short", true) }),
+            ("barefoot, short hair", new[] { ("Outfit/Shoes", false), ("Hair/Short", true) }),
             ("shorts, no vest", new[] { ("Outfit/Skirt", false), ("Outfit/Vest", false) }),
         };
 
@@ -132,13 +132,13 @@ namespace Wirenook.Cass.Editor
             return tiles.Tiles.Where(tile => tile.Toggle != null).Concat(tiles.Zones()).Distinct().ToList();
         }
 
-        /// <summary>Paths, from the avatar's root, of the model's renderers that wear the body material (the ones the build merges).</summary>
+        /// <summary>Paths, from the avatar's root, of the model's renderers that wear a material with the tiles: the body's (the ones the build merges) and the hair's.</summary>
         public static List<string> BodyRenderers()
         {
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(CassSpec.ModelPath);
             if (model == null) throw new System.IO.FileNotFoundException("Export the model from Blender first: " + CassSpec.ModelPath);
             return model.GetComponentsInChildren<SkinnedMeshRenderer>(true)
-                .Where(renderer => renderer.sharedMaterials.Contains(CassMaterials.Body))
+                .Where(renderer => renderer.sharedMaterials.Any(CassMaterials.HasTiles))
                 .Select(renderer => AnimationUtility.CalculateTransformPath(renderer.transform, model.transform))
                 .ToList();
         }
@@ -152,12 +152,17 @@ namespace Wirenook.Cass.Editor
         public static void Watch(GameObject root)
         {
             // Something for the inner animator to be culled by: a renderer
-            // that draws nothing and has bounds the size of the figure.
+            // that draws nothing and has bounds the size of the figure. Its
+            // mesh has those bounds and no submesh, and the renderer no
+            // material: a camera sees and culls it all the same, and VRChat,
+            // which counts a material slot for every submesh whether it has
+            // a material or not, counts none for it (RankProbe.Seen shows
+            // both). A triangle of no size cost every build a slot.
             var bounds = AssetFolders.LoadOrCreate(BoundsMesh, () => new Mesh());
             bounds.Clear();
             bounds.name = "shuffle-bounds";
             bounds.vertices = new[] { Vector3.zero, Vector3.zero, Vector3.zero };
-            bounds.triangles = new[] { 0, 1, 2 };
+            bounds.subMeshCount = 0;
             bounds.bounds = new Bounds(new Vector3(0f, 0.1f, 0f), new Vector3(1.4f, 2.4f, 1.4f));
             EditorUtility.SetDirty(bounds);
 
@@ -180,7 +185,7 @@ namespace Wirenook.Cass.Editor
             var drawn = FeaturePrefab.Child(inner, "Bounds");
             FeaturePrefab.Ensure<MeshFilter>(drawn).sharedMesh = bounds;
             var renderer = FeaturePrefab.Ensure<MeshRenderer>(drawn);
-            renderer.sharedMaterial = CassMaterials.Body;
+            renderer.sharedMaterials = new Material[0];
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
 

@@ -73,10 +73,10 @@ namespace Wirenook.Bot.Editor
         {
             ("cyber", new (string, bool)[0], new[] { Top, Vest, Skirt, Boots }),
             ("cyber with headset", new[] { ("Outfit/Hat", true) }, new[] { Top, Vest, Skirt, Boots, Hat }),
-            ("cyber in shorts, long hair", new[] { ("Outfit/Skirt", false), ("Hair/Long", true) }, new[] { Top, Vest, Shorts, Boots }),
+            ("cyber in shorts, short hair", new[] { ("Outfit/Skirt", false), ("Hair/Short", true) }, new[] { Top, Vest, Shorts, Boots }),
             ("cyber jacket, gingham skirt", new (string, bool)[0], new[] { Top, Vest }),
             ("sweater, cyber skirt and boots", new (string, bool)[0], new[] { Skirt, Boots }),
-            ("cyber, no vest, headset, long hair", new[] { ("Outfit/Vest", false), ("Outfit/Hat", true), ("Hair/Long", true) }, new[] { Top, Skirt, Boots, Hat }),
+            ("cyber, no vest, headset, short hair", new[] { ("Outfit/Vest", false), ("Outfit/Hat", true), ("Hair/Short", true) }, new[] { Top, Skirt, Boots, Hat }),
             ("everyday with headset", new[] { ("Outfit/Hat", true) }, new[] { Hat }),
         };
 

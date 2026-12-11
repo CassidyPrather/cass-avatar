@@ -1,6 +1,6 @@
 {
-  "$comment": "Upload variants. Each is a prefab variant of the root avatar prefab (or of the variant it `extends`) with feature prefabs added as children; `features` lists the ones the generator makes sure are present. Slugs are the names the avatar is uploaded under. `about` is for whoever reads this file and is not sent anywhere. Features whose package is not installed are skipped with a warning. `worstRank` is the worst VRChat performance rank the variant may build to on PC and `worstRankMobile` on Android and iOS; the checks fail if it ranks lower. `model` is the fidelity level a variant is built from: left out, the full model on PC and the lite one on Android and iOS; \"lite\", the lite one everywhere. `liteParts` names meshes a variant takes from the lite model while the rest of it is the full one: a variant that carries more than the others makes room this way, at its own expense, and the shared model is never thinned for it. `platforms` (pc, android, ios; all three when left out) says what the variant is built for. `wardrobe` names another set of clothes the variant is built wearing: Blender exports each wardrobe as a model of its own on the same skeleton (BlenderExports/cass-<wardrobe>.fbx and its -lite), and the build exchanges the meshes by name. `afk` says how the avatar shows that its wearer is away (VRChat's own AFK, or the \"AFK\" switch every avatar has in its menu): \"nap\" (it stands asleep; net.wirenook.locomotion), \"crash\" (it locks, glitches and puts up an error window; net.wirenook.party-tricks) or \"vanish\" (the vanishing act of the party tricks, worked by being away). Left out, it is what the variant it extends does. The generator places the features the flavour takes, so they are not listed under `features`; a variant cannot take off what it inherits, so the build keeps the one flavour the variant names and leaves the others out. Android and iOS builds of a variant that vanishes nap instead, having no vanishing act. Features that cannot work on mobile say so themselves and are left out of those builds. `local` lists prefabs a variant adds that are not in the repository, each by the GUID its author shipped it with, with the name, author and address it is credited by; `atView` stands it at the avatar's view position; `into` names an object a feature of the variant provides to stand it under instead of the root (a slot in a prop set down in the world), and `materials` lists materials of this repository to draw it with, one per material slot, for an asset whose geometry is used and not its look. They are bought assets whose terms forbid passing them on. A variant with any is only made, built or uploaded in a project where all of them have been imported (every command skips it elsewhere and says why), its description credits them, and it uploads private and without the licence tag. A feature may be given as an object, {\"path\": ..., \"pcOnly\": true}: the variant then leaves it out of its Android and iOS builds (its parameters stay, so the list is the same on every platform), for something that works there but that the variant cannot afford under the mobile ranks. How much a variant carries goes by the rank it is held to and what it is for: cass-lite carries nothing it can do without, a variant at Good everything that fits at Good, and a variant that is Medium anyway everything that is of use to it. `deprecated` lists variants that are no longer made: the slug, the avatar id it was uploaded under, which variant has what it had, and why. Their prefabs are gone from the repository; scripts/cass.sh retire <slug> takes the avatar down from VRChat. `root` names the root prefab a variant stands on where that is not cass's own: another avatar built by this pipeline (the wirenook bot, net.wirenook.bot), whose variants are given features and are built, checked and uploaded like any other. `description` replaces the shared description for such a variant, whose credits are not cass's. `base` marks a variant that is built and checked but never uploaded: the base others extend, with no avatar of its own on VRChat (upload, publish and reserve refuse it, and `scripts/cass.sh upload` passes over it). `unreleased` makes a variant upload private although nothing it carries asks for that; take it away, rebuild and run `scripts/cass.sh publish <slug>` to make the avatar public.",
-  "description": "Cassidy's avatar. AGPLv3. github.com/CassidyPrather/cass-avatar Body: SiroinoSotai by Siroino. Face and hair: Akane by Akayama Minto.",
+  "$comment": "Upload variants. Each is a prefab variant of the root avatar prefab (or of the variant it `extends`) with feature prefabs added as children; `features` lists the ones the generator makes sure are present. Slugs are the names the avatar is uploaded under. `about` is for whoever reads this file and is not sent anywhere. Features whose package is not installed are skipped with a warning. `worstRank` is the worst VRChat performance rank the variant may build to on PC and `worstRankMobile` on Android and iOS; the checks fail if it ranks lower. `model` is the fidelity level a variant is built from: left out, the full model on PC and the lite one on Android and iOS; \"lite\", the lite one everywhere. `liteParts` names meshes a variant takes from the lite model while the rest of it is the full one: a variant that carries more than the others makes room this way, at its own expense, and the shared model is never thinned for it. `platforms` (pc, android, ios; all three when left out) says what the variant is built for. `wardrobe` names another set of clothes the variant is built wearing: Blender exports each wardrobe as a model of its own on the same skeleton (BlenderExports/cass-<wardrobe>.fbx and its -lite), and the build exchanges the meshes by name. `afk` says how the avatar shows that its wearer is away (VRChat's own AFK, or the \"AFK\" switch every avatar has in its menu): \"nap\" (it stands asleep; net.wirenook.locomotion), \"crash\" (it locks, glitches and puts up an error window; net.wirenook.party-tricks) or \"vanish\" (the vanishing act of the party tricks, worked by being away). Left out, it is what the variant it extends does. The generator places the features the flavour takes, so they are not listed under `features`; a variant cannot take off what it inherits, so the build keeps the one flavour the variant names and leaves the others out. Android and iOS builds of a variant that vanishes nap instead, having no vanishing act. `invisibleLook` names the look of the variant's spectre, which is what its wearer sees of themself while invisible and what the people backstage with them see: \"hologram\" (bands of light; what a variant gets when no look is named), \"utility\" (dots of stage black with level marks) or \"mist\" (drifting cloud and motes); left out, it is that of the variant it extends. PC only: Android and iOS have one spectre. Features that cannot work on mobile say so themselves and are left out of those builds. `local` lists prefabs a variant adds that are not in the repository, each by the GUID its author shipped it with, with the name, author and address it is credited by; `atView` stands it at the avatar's view position; `into` names an object a feature of the variant provides to stand it under instead of the root (a slot in a prop set down in the world), and `materials` lists materials of this repository to draw it with, one per material slot, for an asset whose geometry is used and not its look. They are bought assets whose terms forbid passing them on. A variant with any is only made, built or uploaded in a project where all of them have been imported (every command skips it elsewhere and says why), its description credits them, and it uploads private and without the licence tag. A feature may be given as an object, {\"path\": ..., \"pcOnly\": true}: the variant then leaves it out of its Android and iOS builds (its parameters stay, so the list is the same on every platform), for something that works there but that the variant cannot afford under the mobile ranks. How much a variant carries goes by the rank it is held to and what it is for: cass-lite carries nothing it can do without, a variant at Good everything that fits at Good, and a variant that is Medium anyway everything that is of use to it. `deprecated` lists variants that are no longer made: the slug, the avatar id it was uploaded under, which variant has what it had, and why. Their prefabs are gone from the repository; scripts/cass.sh retire <slug> takes the avatar down from VRChat. `root` names the root prefab a variant stands on where that is not cass's own: another avatar built by this pipeline (the wirenook bot, net.wirenook.bot), whose variants are given features and are built, checked and uploaded like any other. A description is not written here: every variant's is made of the licence (AGPLv3; left out of a variant with anything under `local`), the address of this repository and the credits, and of nothing else, and the upload policy refuses a description that says more. `credits` at the top lists the assets of cass's model that are other people's work, each as \"what: name by author\"; a variant may list its own, which it and the variants that extend it then credit instead, and a variant on another `root` is another model and credits none it does not list. What an avatar is and does is said by its slug, by the tags and thumbnail icons its features give it, and by `tags`: words for what no feature says (\"robot\"), which the variants that extend it carry too and which are kept before any feature's tag when VRChat's ten do not hold them all. `base` marks a variant that is built and checked but never uploaded: the base others extend, with no avatar of its own on VRChat (upload, publish and reserve refuse it, and `scripts/cass.sh upload` passes over it). `unreleased` makes a variant upload private although nothing it carries asks for that; take it away, rebuild and run `scripts/cass.sh publish <slug>` to make the avatar public.",
+  "credits": ["Body: SiroinoSotai by Siroino", "Face and short hair: Akane by Akayama Minto", "Hair, ears and tail by Cor"],
   "variants": [
     {
       "slug": "cass-lite",
@@ -122,6 +122,16 @@
       "worstRankMobile": "Medium"
     },
     {
+      "slug": "cass-casual",
+      "extends": "cass",
+      "wardrobe": "casual",
+      "about": "cass in the casual wardrobe, which is Cor's: a high-necked knitted sweater, denim shorts, socks and heeled lace-up boots (blender/scripts/kitbash/casual.py). The same avatar and switches; the clothes are exchanged by mesh name at build time like every wardrobe's. The boots have a heel, so the figure stands 8 cm taller, on a skeleton raised to match. Only the sweater comes off (the Top switch): the Skirt, Vest, Hat and Shoes switches have nothing to change here.",
+      "credits": ["Body: SiroinoSotai by Siroino", "Face and short hair: Akane by Akayama Minto", "Hair, ears, tail and clothes by Cor", "Boots: CoatSet by ShimaeWorkShop"],
+      "worstRank": "Good",
+      "features": [],
+      "worstRankMobile": "Medium"
+    },
+    {
       "slug": "cass-quickhack",
       "extends": "cass",
       "wardrobe": "cyber",
@@ -164,39 +174,9 @@
       ]
     },
     {
-      "slug": "cass-bunny-test",
-      "extends": "cass",
-      "wardrobe": "bunny",
-      "unreleased": true,
-      "about": "A trial of Cor's bunny hair, ears and tail (blender/cass-new-hair.blend, kitbash/bunny.py) on the everyday build: the same in every way but those three meshes, which are drawn from one 4096 picture of their own. Private until the hair is settled.",
-      "worstRank": "Good",
-      "features": [],
-      "worstRankMobile": "Medium"
-    },
-    {
-      "slug": "cass-fancy-bunny-test",
-      "extends": "cass",
-      "wardrobe": "fancy-bunny",
-      "about": "cass-fancy with Cor's bunny hair, ears and tail, as cass-bunny-test is cass with them. Private, as cass-fancy is. PC only.",
-      "worstRank": "Medium",
-      "features": [],
-      "local": [
-        {
-          "guid": "7b4da2c712c831b4c91a1cc08a909596",
-          "name": "Romantic Oath",
-          "author": "Zorra Arce",
-          "url": "rytshop.booth.pm",
-          "source": true
-        }
-      ],
-      "platforms": [
-        "pc"
-      ]
-    },
-    {
       "slug": "wirenook-bot",
       "root": "Packages/net.wirenook.bot/Prefabs/bot-root.prefab",
-      "description": "A low-poly robot from wirenook.net, with a sprite face. AGPLv3. github.com/CassidyPrather/cass-avatar",
+      "tags": ["robot"],
       "about": "Another avatar altogether, on the same pipeline: a low-poly robot with pixel textures, a face made of sprites, and rabbit ears and a tail projected in light (net.wirenook.bot). It carries the features cass carries, unchanged, which is what it is for: the crash while away, with its window and sounds, and the party tricks on PC. Its screen shorts out in water (anything sending the standard Water tag), which is the face's own layer and costs nothing; the sparks and smoke that go with it are a feature it has no material slots for at Good.",
       "worstRank": "Good",
       "afk": "crash",
@@ -213,7 +193,6 @@
     {
       "slug": "wirenook-bot-priv",
       "extends": "wirenook-bot",
-      "description": "A low-poly robot from wirenook.net, with a sprite face, that shorts out in water, and a hot spring to set down for it to short out in. github.com/CassidyPrather/cass-avatar",
       "about": "wirenook-bot with a hot spring to set down in the world (BotOnsen, net.wirenook.bot): set down as everything left in the world is, by world-sync's placer (aimed with the right hand in VR or the head at a desk, a hologram while it is being put down, set down with the button over the wrist or from the menu), held in place for everyone, its water giving off VRChat's standard Water contact tag, with switches for its canopy and the rock under it. The robot shorts out in water, which every variant of it does with the screen; this one has the room for sparks, smoke and a crackle as well (Bot Water Sparks). The spring's model is Portable Onsen by Dinny's Emporium, a bought asset whose terms forbid passing it on: it is not in the repository, only its geometry is used (its author's prefab, animator, menu and materials are not), and the variant is only made where the package has been imported and uploads private. Medium, and carrying what fits beside it in the 256 synced bits (it uses 241) and 16 material slots (all of them): flight, the stepladder and the hand tools (a laser pointer, a megaphone, the glowing flashlight and lantern, notices and a beacon). PC only.",
       "worstRank": "Medium",
       "features": [
@@ -244,7 +223,7 @@
     {
       "slug": "wirenook-contacts",
       "root": "Packages/net.wirenook.bot/Prefabs/bot-root.prefab",
-      "description": "A low-poly robot from wirenook.net, carrying the contact toys: it reacts to VRChat's standard contact tags, emits each of them, and sets down targets and a collect-the-shapes course. AGPLv3. github.com/CassidyPrather/cass-avatar",
+      "tags": ["robot"],
       "about": "The robot as the build for playing with contacts, for whoever would sooner not wear cass to do it: what cass-contacts carries (everything from net.wirenook.contacts, and the shape collector) on the wirenook bot. It stands on the robot's root and not on wirenook-bot, which is full: that variant's party tricks and campfire are left behind to make room in the 256 synced bits, and it naps when its wearer is away, since the crash is one of the party tricks. PC only, like cass-contacts.",
       "worstRank": "Medium",
       "afk": "nap",
@@ -261,8 +240,7 @@
     {
       "slug": "wirenook-manifolds",
       "extends": "wirenook-bot",
-      "description": "A low-poly robot from wirenook.net that sets down Calabi-Yau manifolds: three of them, turning slowly, held in place for everyone. AGPLv3. github.com/CassidyPrather/cass-avatar",
-      "about": "wirenook-bot with three Calabi–Yau manifolds to set down in the world (BotManifolds, net.wirenook.bot): the pictures of z1^n + z2^n = 1 for n = 3, 4 and 5, which are slices of a torus, a K3 surface and the quintic threefold, a metre across, hung at chest height and turning slowly. They are set down as everything left in the world is, by world-sync's placer (aimed with the right hand in VR or the head at a desk, a hologram while one is being put down, set down with the button over the wrist or from the menu) and held in place for everyone, latecomers included. The graphics are net.wirenook.assets' (CalabiYau), kept there as mesh assets too for anything else that wants them. It carries what wirenook-bot carries, and flight, which its boosters burn for. Medium for the manifolds' mesh, which is a third skinned mesh and 9,888 triangles. PC only.",
+      "about": "wirenook-bot with three Calabi–Yau manifolds to set down in the world (BotManifolds, net.wirenook.bot): the pictures of z1^n + z2^n = 1 for n = 3, 4 and 5, which are slices of a torus, a K3 surface and the quintic threefold, a metre across, hung at chest height and turning slowly, about the vertical and through the dimension their pictures leave out (two blendshapes each, exact at every angle), so that each flows through itself. They are set down as everything left in the world is, by world-sync's placer (aimed with the right hand in VR or the head at a desk, a hologram while one is being put down, set down with the button over the wrist or from the menu) and held in place for everyone, latecomers included. The graphics are net.wirenook.assets' (CalabiYau), kept there as mesh assets too for anything else that wants them. It carries what wirenook-bot carries, and flight, which its boosters burn for. Medium for the manifolds' mesh, which is a third skinned mesh and 9,888 triangles. PC only.",
       "worstRank": "Medium",
       "unreleased": true,
       "features": [
@@ -277,10 +255,10 @@
     {
       "slug": "meta",
       "root": "Packages/net.wirenook.meta-avatar/Prefabs/meta-root.prefab",
-      "description": "A hooded low-poly figure from wirenook.net, with trim in a colour its wearer chooses. AGPLv3. github.com/CassidyPrather/cass-avatar",
       "about": "A third avatar on the pipeline, and the base of the ones that run a game or watch one (net.wirenook.meta-avatar): a low-poly figure in a hooded robe with nothing in the hood, one mesh, one material, the dial for its signature colour and the nap while its wearer is away. It is built and checked, so that what the others add is measured against it, and never uploaded: the variants that extend it are the avatars.",
       "worstRank": "Excellent",
       "afk": "nap",
+      "invisibleLook": "utility",
       "features": [
         "Packages/net.wirenook.assets/Prefabs/Wirenook Signature.prefab",
         "Packages/net.wirenook.meta-avatar/Prefabs/Meta Locomotion.prefab"
@@ -291,7 +269,7 @@
     {
       "slug": "audience",
       "extends": "meta",
-      "description": "A hooded low-poly audience member from wirenook.net: seen and heard by the rest of the audience, and by whoever is backstage and chooses to, but not by the players unless its wearer says so. AGPLv3. github.com/CassidyPrather/cass-avatar",
+      "tags": ["audience"],
       "about": "The audience: meta for watching a game. It loads unseen and unheard by the players. The rest of the audience see and hear it, as a spectre in its wearer's colour, and so does each tragedian who has \"See the audience\" on, which they have unless they turn it off. Its wearer can be shown to everyone and heard by everyone instead, separately (presence, net.wirenook.adventure-tools). Over the head of everyone else who carries presence, it sees an eye and an ear that say whether that person sees and hears it. No game master's kit. Flight on PC.",
       "worstRank": "Good",
       "features": [
@@ -304,8 +282,8 @@
     {
       "slug": "tragedian",
       "extends": "meta",
-      "description": "A hooded low-poly tragedian from wirenook.net, for anyone behind the scenes of a game: dice, a pause, zone markers, a pointer, a portal and a key, and a say in who sees and hears them. Loads unseen. AGPLv3. github.com/CassidyPrather/cass-avatar",
-      "about": "The tragedian: meta carrying the kit of net.wirenook.adventure-tools behind one menu entry, for anyone who works behind the scenes, with nothing held back. Dice rolled for everyone or in secret; a pause dropped where it stands; three zone markers and a portal with two ends, aimed with the finger and set down in the world for everyone (all on one anchor bus, so together they sync what one position costs); a light and a laser on the fingertip; a skeleton key that sends or feels any of VRChat's contact traits; notices for running a scene. With presence: it loads unseen and unheard by everyone but the people backstage, sees the audience (a switch turns that off), is not seen by the audience (a switch turns that on), and its wearer chooses who sees and who hears them. Flight, and a seat to carry someone on. It has to stay clear of Very Poor everywhere: a tragedian hidden by someone's performance filter spoils the scene. Android and iOS builds leave out what needs a shader of the kit's own, the key's contacts and the seat.",
+      "tags": ["tragedian"],
+      "about": "The tragedian: meta carrying the kit of net.wirenook.adventure-tools behind one menu entry, for anyone who works behind the scenes, with nothing held back. Dice rolled for everyone or in secret; a pause dropped where it stands; three zone markers and a portal with two ends, aimed with the finger in VR or the head at a desk, and set down in the world for everyone (all on one anchor bus, so together they sync what one position costs); a light and a laser on the fingertip; a skeleton key that sends or feels any of VRChat's contact traits; notices for running a scene. With presence: it loads unseen and unheard by everyone but the people backstage, sees the audience (a switch turns that off), is not seen by the audience (a switch turns that on), and its wearer chooses who sees and who hears them. Flight, and a seat to carry someone on. It has to stay clear of Very Poor everywhere: a tragedian hidden by someone's performance filter spoils the scene. Android and iOS builds leave out what needs a shader of the kit's own, the key's contacts and the seat.",
       "worstRank": "Medium",
       "features": [
         "Packages/net.wirenook.adventure-tools/Prefabs/Wirenook Presence.prefab",
@@ -323,7 +301,7 @@
     {
       "slug": "tragedian-crypt",
       "extends": "tragedian",
-      "description": "A hooded low-poly tragedian from wirenook.net, fitted out for one adventure, The Sunken Crypt: zones of heat, cold and wind, a danger zone, a barricade, a locked chest, a pendulum and a rift. AGPLv3. github.com/CassidyPrather/cass-avatar",
+      "tags": ["sunken crypt"],
       "about": "An example of a game master made over for one module, The Sunken Crypt (net.wirenook.meta-avatar, Editor/Crypt): tragedian with one more tool in its kit. It sets out zones that are hot, cold or windy and give off the contact trait they look like; a danger zone that shows where it will strike before it does; a barricade that comes apart under hands or burns; a chest whose padlock opens to a hand once its key has been found; a swinging blade; and a rift, a stencil window on somewhere else that hands seal. The pieces that react are skill checks from net.wirenook.contacts. The whole course is laid out behind the scenes, seen as spectres by the people backstage, and one switch makes it live. Fifteen things stand on one anchor bus, which also carries a value for each (sizes and headings) for eight synced bits between them. A demonstration and priced like one: the key and the course together are thirty contacts, which is Poor. PC only: the rift and the tints need shaders of their own.",
       "worstRank": "Poor",
       "features": [
@@ -336,28 +314,9 @@
       "wardrobe": "comedy"
     },
     {
-      "slug": "tragedian-desktop",
-      "extends": "meta",
-      "description": "A hooded low-poly tragedian from wirenook.net, for running a scene from a desktop: dice, a pause, zone markers, a pointer, a portal and a key, aimed with the head. Loads unseen. AGPLv3. github.com/CassidyPrather/cass-avatar",
-      "about": "The tragedian for someone at a desktop: tragedian's kit built with GameMasterOptions.Desktop (net.wirenook.adventure-tools), which aims what it sets down with the head and sets it down from the menu, with a dial to turn it. The VR tragedian has no desktop controls; this has no hand controls.",
-      "worstRank": "Medium",
-      "features": [
-        "Packages/net.wirenook.adventure-tools/Prefabs/Wirenook Presence.prefab",
-        "Packages/net.wirenook.adventure-tools/Prefabs/Wirenook Game Master (Desktop).prefab",
-        "Packages/net.wirenook.locomotion/Prefabs/Wirenook Flight.prefab",
-        "Packages/net.wirenook.locomotion/Prefabs/Wirenook Dash.prefab",
-        {
-          "path": "Packages/net.wirenook.avatar-stations/Prefabs/Wirenook Carry Seat.prefab",
-          "pcOnly": true
-        }
-      ],
-      "worstRankMobile": "Medium",
-      "wardrobe": "comedy"
-    },
-    {
       "slug": "tragedian-probe",
       "extends": "meta",
-      "description": "A test rig from wirenook.net: lamps over the head that show what each viewer's client worked out. AGPLv3. github.com/CassidyPrather/cass-avatar",
+      "tags": ["test rig"],
       "about": "Not for wearing: meta with the probe of net.wirenook.selective-animation, five lamps over the head that are each lit separately on each viewer's client. Two people wearing it find out in two minutes whether the mechanisms under presence work in a VRChat client: the pointer that finds one viewer, the latch that keeps them selected, the circle that knows its own, and whether parameter drivers run on other people's copies. PC and Android.",
       "worstRank": "Good",
       "features": [
@@ -388,6 +347,24 @@
       "avatarId": "avtr_01467232-af45-4db8-b1ef-288077548fbe",
       "replacedBy": "cass-contacts",
       "why": "The shape collector is a contact game; it lives with the other contact toys."
+    },
+    {
+      "slug": "tragedian-desktop",
+      "avatarId": "avtr_42ad4287-43c1-466e-83b3-8667c479a561",
+      "replacedBy": "tragedian",
+      "why": "The one kit serves a desk and a headset, told apart by VRChat's VRMode: at a desk tragedian aims with the head, sets down from the menu and turns with a dial, as this did."
+    },
+    {
+      "slug": "cass-bunny-test",
+      "avatarId": "avtr_c1f4eff7-cec5-43d4-af1c-613a75ff1c67",
+      "replacedBy": "cass",
+      "why": "It was a trial of Cor's hair, ears and tail. Every cass variant wears them now."
+    },
+    {
+      "slug": "cass-fancy-bunny-test",
+      "avatarId": "avtr_3308b2a5-fd46-4604-bf0b-9bc923bb663d",
+      "replacedBy": "cass-fancy",
+      "why": "It was cass-fancy with Cor's hair, ears and tail, which cass-fancy now has."
     }
   ]
 }

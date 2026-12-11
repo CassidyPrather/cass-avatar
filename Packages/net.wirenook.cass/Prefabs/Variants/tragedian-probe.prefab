@@ -94,9 +94,13 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6185939343966061372, guid: a1c4a6b2ca73a5141ab79b38478af94a,
         type: 3}
-      propertyPath: description
-      value: 'A test rig from wirenook.net: lamps over the head that show what each
-        viewer''s client worked out. AGPLv3. github.com/CassidyPrather/cass-avatar'
+      propertyPath: extraTags.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6185939343966061372, guid: a1c4a6b2ca73a5141ab79b38478af94a,
+        type: 3}
+      propertyPath: extraTags.Array.data[0]
+      value: test rig
       objectReference: {fileID: 0}
     - target: {fileID: 7487301417413550596, guid: a1c4a6b2ca73a5141ab79b38478af94a,
         type: 3}

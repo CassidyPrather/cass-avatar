@@ -59,6 +59,7 @@ namespace Wirenook.Cass.Editor
                 if (WirenookPlatform.IsMobile)
                 {
                     HideMobileTiles(root);
+                    ShareOneSheet(root);
                     RemoveMobilePhysics(root);
                 }
             });
@@ -150,6 +151,67 @@ namespace Wirenook.Cass.Editor
                 }
 
                 renderer.sharedMaterials = materials;
+            }
+        }
+
+        /// <summary>
+        /// Draws the whole figure with one material in a mobile build. The
+        /// hair, the ears and the tail are painted on a sheet of their own
+        /// (CassMaterials.HairMaterials), which is a second material and, on
+        /// the part of the figure that has no blendshapes, a second slot;
+        /// with the face's that is three, and Android and iOS allow two at
+        /// Medium. So this build takes one picture that holds both, the
+        /// atlas in its left half and the hair's sheet in its right
+        /// (<see cref="CassMaterials.MobileSheetPath"/>), and moves every
+        /// mesh's coordinates into its half, on copies that only this build
+        /// sees. The mobile shaders read nothing but that picture, so the
+        /// atlas's masks need no such treatment.
+        /// </summary>
+        public static void ShareOneSheet(GameObject avatar)
+        {
+            bool OfBody(Material material) => material != null && material.name == CassMaterials.Body.name;
+            bool OfHair(Material material) => material != null && material.name.StartsWith(CassMaterials.HairPrefix, StringComparison.Ordinal);
+
+            var renderers = avatar.GetComponentsInChildren<Renderer>(true)
+                .Where(renderer => renderer.sharedMaterials.Any(material => OfBody(material) || OfHair(material))).ToList();
+            var sheets = renderers.SelectMany(renderer => renderer.sharedMaterials).Where(OfHair).Select(material => material.name).Distinct().ToList();
+            if (sheets.Count == 0) return;
+            if (sheets.Count > 1)
+                throw new InvalidOperationException("The avatar wears hair from more than one sheet (" + string.Join(", ", sheets) + "); a mobile build has room for one.");
+            var path = CassMaterials.MobileSheetPath(sheets[0]);
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (picture == null)
+                throw new InvalidOperationException("The mobile sheet is missing; run blender/scripts/make_hair_sheets.py and rebuild: " + path);
+            var body = renderers.SelectMany(renderer => renderer.sharedMaterials).FirstOrDefault(OfBody);
+            if (body == null) return;
+            var shared = new Material(body) { name = body.name, mainTexture = picture };
+
+            var moved = new Dictionary<Mesh, Mesh>();
+            foreach (var renderer in renderers)
+            {
+                var materials = renderer.sharedMaterials;
+                var onHair = materials.Any(OfHair);
+                if (materials.Any(material => !OfBody(material) && !OfHair(material)) || (onHair && materials.Any(OfBody)))
+                    throw new InvalidOperationException("\"" + renderer.name + "\" is drawn with more than one of the figure's materials, or with another beside it; its coordinates cannot be moved to one half of the mobile sheet.");
+                var skinned = renderer as SkinnedMeshRenderer;
+                var filter = renderer.GetComponent<MeshFilter>();
+                var mesh = skinned != null ? skinned.sharedMesh : filter != null ? filter.sharedMesh : null;
+                if (mesh == null) continue;
+                if (!moved.TryGetValue(mesh, out var copy))
+                {
+                    copy = UnityEngine.Object.Instantiate(mesh);
+                    copy.name = mesh.name;
+                    var places = new List<Vector2>();
+                    copy.GetUVs(0, places);
+                    for (var i = 0; i < places.Count; i++)
+                        places[i] = new Vector2(places[i].x * 0.5f + (onHair ? 0.5f : 0f), places[i].y);
+                    copy.SetUVs(0, places);
+                    moved[mesh] = copy;
+                }
+
+                if (skinned != null) skinned.sharedMesh = copy;
+                else filter.sharedMesh = copy;
+                renderer.sharedMaterials = materials.Select(material => shared).ToArray();
             }
         }
 
@@ -249,14 +311,53 @@ namespace Wirenook.Cass.Editor
                         throw new InvalidOperationException("\"" + renderer.name + "\" in " + modelPath + " is not drawn with the wardrobe's materials; rebuild (scripts/cass.sh rebuild).");
                     renderer.sharedMaterials = source.sharedMaterials;
                 }
-                // So does a model with Cor's bunny hair, ears and tail.
-                else if (source.sharedMaterials.Any(material => material != null && material.name == CassMaterials.BunnyHair))
+                // And every model brings the sheet its hair, ears and tail are painted for, and whatever
+                // else of it is on that sheet (the casual wardrobe's shorts).
+                else if (source.sharedMaterials.Any(material => material != null && material.name.StartsWith(CassMaterials.HairPrefix, StringComparison.Ordinal)))
                 {
-                    if (source.sharedMaterials.Any(material => material == null || AssetDatabase.GetAssetPath(material) != CassMaterials.PathFor(CassMaterials.BunnyHair)))
-                        throw new InvalidOperationException("\"" + renderer.name + "\" in " + modelPath + " is not drawn with " + CassMaterials.PathFor(CassMaterials.BunnyHair) + "; rebuild (scripts/cass.sh rebuild).");
+                    if (source.sharedMaterials.Any(material => material == null || AssetDatabase.GetAssetPath(material) != CassMaterials.PathFor(material.name)))
+                        throw new InvalidOperationException("\"" + renderer.name + "\" in " + modelPath + " is not drawn with the hair's generated material; rebuild (scripts/cass.sh rebuild).");
+                    renderer.sharedMaterials = source.sharedMaterials;
+                }
+                // A mesh that had one of those and has the body's material now takes that.
+                else if (renderer.sharedMaterials.Any(material => material != null && material.name.StartsWith(CassMaterials.HairPrefix, StringComparison.Ordinal)))
+                {
                     renderer.sharedMaterials = source.sharedMaterials;
                 }
             }
+
+            Stand(avatar, lite, bones);
+        }
+
+        /// <summary>
+        /// Stands the avatar as the model it now wears stands. Every export
+        /// has the same bones, but not at the same height: a wardrobe in
+        /// heels (the casual one; blender/scripts/kitbash/casual.py) is
+        /// built with the whole skeleton raised by the height of its soles,
+        /// so that the figure stands on the ground in them. Exchanging the
+        /// meshes alone would leave the avatar on the other export's
+        /// skeleton, with its soles under the floor. So where the hips rest
+        /// at another height in the model, the avatar takes that rest, the
+        /// model's own description of the skeleton (which is where VRChat
+        /// and the animator have the height of the hips and the feet from),
+        /// and a viewpoint raised as far.
+        /// </summary>
+        private static void Stand(GameObject avatar, GameObject model, Dictionary<string, Transform> bones)
+        {
+            var hipsName = CassSpec.Skeleton().Humanoid[HumanBodyBones.Hips];
+            var theirs = model.GetComponentsInChildren<Transform>(true).FirstOrDefault(bone => bone.name == hipsName);
+            if (theirs == null || !bones.TryGetValue(hipsName, out var mine)) return;
+            var lift = model.transform.InverseTransformPoint(theirs.position).y - avatar.transform.InverseTransformPoint(mine.position).y;
+            if (Mathf.Abs(lift) < 1e-4f) return;
+
+            mine.position += avatar.transform.TransformVector(new Vector3(0f, lift, 0f));
+            var animator = avatar.GetComponent<Animator>();
+            var described = model.GetComponent<Animator>();
+            if (animator == null || described == null || described.avatar == null)
+                throw new InvalidOperationException(AssetDatabase.GetAssetPath(model) + " stands " + lift.ToString("0.000") + " m higher than the avatar and has no skeleton description to take.");
+            animator.avatar = described.avatar;
+            var descriptor = avatar.GetComponent<VRCAvatarDescriptor>();
+            if (descriptor != null) descriptor.ViewPosition += new Vector3(0f, lift, 0f);
         }
     }
 }

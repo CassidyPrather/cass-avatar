@@ -164,10 +164,13 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5678142935526714962, guid: 93aac3eb41c79594bb932c5dde56e2d5,
         type: 3}
-      propertyPath: description
-      value: 'A hooded low-poly tragedian from wirenook.net, fitted out for one adventure,
-        The Sunken Crypt: zones of heat, cold and wind, a danger zone, a barricade,
-        a locked chest, a pendulum and a rift. AGPLv3. github.com/CassidyPrather/cass-avatar'
+      propertyPath: extraTags.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5678142935526714962, guid: 93aac3eb41c79594bb932c5dde56e2d5,
+        type: 3}
+      propertyPath: extraTags.Array.data[1]
+      value: sunken crypt
       objectReference: {fileID: 0}
     - target: {fileID: 8626613963909862864, guid: 93aac3eb41c79594bb932c5dde56e2d5,
         type: 3}

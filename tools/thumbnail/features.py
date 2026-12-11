@@ -25,10 +25,10 @@ OUT = ROOT / "docs/features.json"
 
 # How the table groups its columns, by icon; an icon not named here goes in "other".
 GROUPS = {
-    "moving": ["locomotion", "flight", "run", "ladder", "carry", "ring", "catch-up"],
+    "moving": ["flight", "run", "ladder", "carry", "ring", "catch-up"],
     "showing": ["flashlight", "lantern", "megaphone", "beacon", "censor", "busy"],
     "contacts": ["contact-kit", "target", "contacts", "tricks", "campfire", "hammer"],
-    "game master": ["game-master", "presence", "info"],
+    "game master": ["crypt", "game-master", "presence", "probe", "info"],
     "looks": ["vanish", "outfit"],
 }
 ORDER = ["moving", "showing", "contacts", "game master", "looks", "other"]

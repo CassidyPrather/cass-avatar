@@ -1,7 +1,8 @@
 # Blender side of the cass avatar
 
 The model is a kitbash, assembled by script: a CC0 body base, a CC0 face,
-and hair, ears, tail and outfit modelled in code around them. Headless
+the hair, ears and tail that Cor modelled by hand
+(`cass-rigged-clothes.blend`), and an outfit modelled in code around them. Headless
 Blender 5.0 scripts build it into `cass.blend`, validate it against the JSON
 contracts in `Packages/net.wirenook.cass/Spec/`, and export it to
 `Packages/net.wirenook.cass/BlenderExports/`, which Unity imports. There is
@@ -16,12 +17,15 @@ It is built at two fidelity levels from the same generator, on one skeleton:
 
 Both have the same objects, bones, shape keys and UV tiles, which is what
 lets Unity exchange one for the other at build time. The garments cut from
-the body follow its level; hair, ears, tail, boots, skirt and hat are divided
+the body follow its level; boots, skirt and hat are divided
 more coarsely in `lite`, which also leaves out the stitched details, the
 knit lines of the sweater's ribbing and the folds of the skirt's gathers.
-The face is the same mesh in both. Akane's short hair is thinned for `lite`
-(`SOURCE_KEEP` in `kitbash/hair.py`), which keeps 32 in 100 of its 9,900
-triangles; `full` keeps them all.
+The face is the same mesh in both, and so are Cor's hair, ears and tail
+(`kitbash/bunny.py`). Akane's short hair, the other hairstyle, is thinned
+for `lite` (`SOURCE_KEEP` in `kitbash/hair.py`), which keeps 32 in 100 of
+its 9,900 triangles; `full` keeps them all. The triangle counts in the
+table were measured before the hair, ears and tail became Cor's
+(2026-12-11) and have not been taken again.
 
 ## Wardrobes
 
@@ -58,8 +62,52 @@ shorts' cut exactly (the top's tube is sized round them, and the skirt's
 chains are placed by that tube), its short skirt hangs on the upper two
 bones of the long skirt's chains (`build_skirt(ctx, cut)`), and its boots
 close their shafts at the height the cowboy boots do, which keeps the skin's
-tiles the same. `Body`, `Skin`, `Ears` and `Tail` come out identical in both
-wardrobes; `Hair` differs by where its long lengths hang clear of the top.
+tiles the same. `Body`, `Skin`, `Hair`, `Ears` and `Tail` are built the
+same way in both wardrobes: none of them is fitted to the clothes.
+
+`--wardrobe casual` (`kitbash/casual.py`) is Cor's clothes: a high-necked
+sweater, shorts, socks and heeled boots, which Cor fitted and weighted to
+this body in `cass-rigged-clothes.blend`. The sweater, the shorts and the
+socks are Cor's own; the boots are from ShimaeWorkShop's CoatSet, which is
+CC0 (`CREDITS.md`). It builds `cass-casual.blend` and
+`cass-casual-lite.blend` and exports `cass-casual.fbx` and
+`cass-casual-lite.fbx`, which belong in the repository as the cyber
+wardrobe's do: nothing in it is bought. Like `fancy` it is built as the
+western wardrobe, which makes every bone, and each `Outfit_` object is then
+replaced under its own name (`casual.dress`). Unity exchanges meshes by
+name, so every garment name has to be some piece of it:
+
+| Mesh | Tile | casual |
+| --- | --- | --- |
+| `Outfit_Sweater` | `outfit.default.top` | the sweater's knit |
+| `Outfit_Skirt` | `outfit.default.top` | the sweater's ribbing: neck, cuffs and hem |
+| `Outfit_Shorts` | `always` | the shorts |
+| `Outfit_Boots` | `always` | the boots' uppers and laces |
+| `Outfit_Hat` | `always` | the boots' soles and heels |
+| `Outfit_Vest` | `always` | the socks |
+
+Where it differs from the wardrobes above:
+
+- Only the sweater comes off. Nothing can be worn in place of the shorts
+  or the boots, so they are on `always`, and the other switches change
+  nothing. There is no hat (`plainWardrobes` in `Spec/gestures.json`).
+- The boots are short, so the skin from just under the top of the socks
+  upward is moved from `body.feet` to the leg's tile (`SOCK_COVER`).
+- The sweater, the socks and the boots are painted with the palette's
+  swatches and wear its cloth, as the western clothes do. The shorts keep
+  the picture Cor baked for them (`art/casual/shorts-color.png`), which
+  shares a sheet with the hair (`cass-hair-casual`, below), so this
+  wardrobe has no more materials than any other.
+- Cor's garments are modelled once, finely. The lite level keeps a part of
+  each (`KEEP`: about a fifth to a third of the triangles); the socks are a
+  few faces as they are.
+- The boots have a block heel and a platform. The feet are drawn down into
+  them by Cor's shape key `High Heels`, which is this wardrobe's resting
+  shape, and the whole figure, skeleton included, is stood up by the height
+  of the sole (`casual.stand`): 81 mm. This is the one wardrobe that moves
+  bones. Unity takes the skeleton's rest, the Avatar description and a
+  raised viewpoint from this wardrobe's own export for a variant that wears
+  it (`CassBuildPlugin.Stand`).
 
 ## Files
 
@@ -67,6 +115,9 @@ wardrobes; `Hair` differs by where its long lengths hang clear of the top.
 | --- | --- |
 | `cass.blend`, `cass-lite.blend` | The model at each level. One collection, `Export`, holds what is exported. |
 | `sources/` | The trimmed third-party assets the build starts from (see below). |
+| `cass-rigged-clothes.blend` | Cor's working file: the hair and its cap, the ears, the tail and the casual wardrobe, modelled by hand on a copy of this generator's skeleton. `kitbash/bunny.py` and `casual.py` take their meshes from it. Not generator output; never overwritten by a build. |
+| `cass-new-hair.blend` | Cor's earlier working file for the hair, ears and tail. The generator no longer reads it; it is kept as their source. |
+| `poses/` | Cor's lists of bone rotations for testing that file by hand (`poses/README.md`). |
 | `scripts/intake.py` | Trims the downloaded source archives into `sources/`. |
 | `scripts/build_cass.py` | Builds a level from `sources/` and the modules in `scripts/kitbash/`. |
 | `scripts/kitbash/` | The generator's modules; each has a docstring that says what it decides. |
@@ -75,6 +126,9 @@ wardrobes; `Hair` differs by where its long lengths hang clear of the top.
 | `scripts/export.py` | Validates, exports the FBX, reads it back and compares it with the scene. |
 | `scripts/preview.py` | Renders flat-lit PNG previews for checking a headless session by eye. |
 | `scripts/poke.py` | Measures, pose by pose, how far one garment comes out through the one worn over it. |
+| `scripts/sway.py` | Holds every PhysBone chain of `Spec/physics.json` at its limit, blown each of the four ways a run can blow it, renders each and counts what the chains then go through. |
+| `scripts/gesture_poses.py` | Renders every ear and tail pose of `Spec/gestures.json` on a built model, bare-headed, and with `--worn outfit.default.hat` under the hat. |
+| `scripts/make_hair_sheets.py` | Lays out the pictures the hair, ears and tail are drawn with, from `art/hair/` and `art/casual/`. Plain Python with Pillow; no Blender. |
 
 | Module | What it makes |
 | --- | --- |
@@ -86,7 +140,10 @@ wardrobes; `Hair` differs by where its long lengths hang clear of the top.
 | `kitbash/rig.py` | The armature: the body base's skeleton under the spec's names, plus added bones. |
 | `kitbash/shell.py`, `garments.py` | Sweater, shorts and vest cut from the body's own mesh; boots lofted around the leg; the skirt lofted round the hips, with its dark lining and the bones it hangs on; the neckerchief. |
 | `kitbash/detail.py` | Stitching, seams, pockets and trims laid onto finished parts as geometry. |
-| `kitbash/sweep.py`, `hair.py`, `extras.py`, `hat.py` | Swept strands; the hair, Akane's short and the long modelled under it; ears and tail; the hat. |
+| `kitbash/bunny.py` | Cor's hair, ears and tail, taken from `cass-rigged-clothes.blend` into every wardrobe as `Hair`, `Ears` and `Tail`: the hair's parting, its six chains and their weights, the ears widened at the foot, their shape key for the hat, and the material of their own they are drawn with. |
+| `kitbash/hair.py` | Akane's short hair, the alternative hairstyle (`short_hair`), and the middle of the skull that head-wear is placed by (`skull_centre`). |
+| `kitbash/sweep.py`, `hat.py` | Swept strands (the neckerchief's ends); the hat. |
+| `kitbash/casual.py` | The casual wardrobe: Cor's sweater, shorts, socks and heeled boots put in place of the western garments, thinned for `lite`, and the figure stood up on its heels. |
 | `kitbash/stamp.py` | Marks a `.blend` as generator output and detects hand edits. |
 
 ## Commands
@@ -94,8 +151,10 @@ wardrobes; `Hair` differs by where its long lengths hang clear of the top.
 Run from the repository root. `BLENDER` overrides the `blender` found on PATH.
 
 ```bash
-scripts/cass.sh build                            # both levels -> blender/cass.blend, cass-lite.blend
-scripts/cass.sh export                           # validate, export and verify both FBX files, refresh Unity
+scripts/cass.sh build                            # every wardrobe (western, cyber, casual; fancy where its outfit is) at both levels
+scripts/cass.sh export                           # validate, export and verify every FBX file, refresh Unity
+scripts/cass.sh sway [DIR]                       # every chain at its limit and every ear pose, in pictures (default dist/validation/sway)
+python blender/scripts/make_hair_sheets.py       # the hair's sheets again, after a picture in art/hair/ or art/casual/ changes
 scripts/blender-build.sh --level lite            # one level; --force overwrites a hand-edited file
 scripts/blender-export.sh --level lite
 scripts/blender-build.sh --wardrobe cyber --level full    # the other wardrobe -> blender/cass-cyber.blend (and -lite)
@@ -132,8 +191,38 @@ of the spec's leg colliders, and is then turned out until it is clear. It
 is a stand-in for the constraints and the PhysBones, not a simulation of
 them. `--stiff` shows the skirt as a mobile build holds it, with the lifts
 and no physics. And
-`--tiles outfit.skirt.bottom=0,outfit.default.bottom=1,hair.long=1,hair.short=0,outfit.vest.layer=0`
+`--tiles outfit.skirt.bottom=0,outfit.default.bottom=1,hair.locks=0,hair.short=1,outfit.vest.layer=0`
 shows the alternatives to what rests on.
+
+What swings on PhysBones (the hair, the ears, the tail) cannot be run
+outside VRChat either, but the worst it can do can be seen. A chain that
+lags behind a wearer running flat out, or is thrown by a turn of the head,
+comes to rest against its angle limit. `sway.py` holds every bone of every
+chain that `Spec/physics.json` gives numbers for at that limit, leant the
+way the spec leans it, blown towards the back, the front, the left and the
+right in turn (running forwards, backwards and to each side). For each it
+renders the figure from the front, the side and the back
+(`sway_<way>_<view>.png`, and the tail close up in `sway_<way>_tail.png`)
+and prints how many of the vertices of `Hair`, `Ears` and `Tail` that
+swing are then more than 4 mm inside the head, the body or a garment, and
+how deep the deepest is. The count at rest is printed first, and what
+matters is how much worse a direction is than rest: Cor's hair lies on the
+head and its ends on the chest, so some of it is inside something as it
+rests. It is not a simulation. Colliders are not applied, so where a chain
+has one the game stops it sooner than the picture shows.
+
+`gesture_poses.py` turns the ear and tail bones as Unity's animator does
+(`CassFx.PoseLayer`) for every pose of `Spec/gestures.json` and writes
+`pose_<name>_<view>.png`, or with `--worn outfit.default.hat`
+`pose_<name>_worn_<view>.png`: the hat on, the ears moved and the shapes
+held as `posesWhile`, `movesWhile` and `shapesWhile` have them. A pose that
+folds an ear over itself, twists its tip or puts it through the head or
+the hat is seen there before it is seen in game.
+
+`scripts/cass.sh sway [DIR]` runs `sway.py` and then `gesture_poses.py`
+bare-headed and under the hat, on `blender/cass.blend`. Run it whenever
+`Spec/physics.json`, the poses, a chain's bones or a collider change, and
+look at the pictures before the change is tried in game.
 
 `poke.py` puts numbers on what the pictures show: for each pose, how many
 vertices of one garment stand outside the garment worn over it, and how
@@ -145,7 +234,7 @@ in the model.
 
 ## Source assets
 
-Both are CC0 and credited in `CREDITS.md`. The downloads are kept out of
+The body base and Akane are CC0 and credited in `CREDITS.md`. The downloads are kept out of
 the repository (`ref/*.zip` is ignored); `intake.py` extracts only what the
 build needs into `sources/`, which is committed, so a clone builds without
 them. Akane is taken from its FBX, which carries no scripts; of the
@@ -164,6 +253,17 @@ stay behind.
 To take a new version of either, replace the archive in `ref/` and run
 `blender -b --factory-startup --python blender/scripts/intake.py`
 (`-- --only akane --akane FOLDER-OR-ZIP` takes one of them, from anywhere).
+
+Cor's hair, ears, tail and clothes are not trimmed into `sources/`.
+`bunny.py` and `casual.py` read `cass-rigged-clothes.blend` itself, by
+object name (`Hair`, `Hair Cap`, `Bunny Ears`, `Bunny Tail Mesh`; `Sweater
+High`, `Pants`, `Boots`, `Socks`, `Skin`), and place the pieces by where
+the Head and Hips joints are in that file (`SOURCE_JOINTS`), so they stay
+on the head and the hips if the figure's proportions change. Cor painted
+the hair, its cap, the ears and the tail on one 4096 picture
+(`art/hair/hair-color.png`, with highlights on a layer of their own). To
+take a new version of the meshes, replace the file and build; after a
+repaint, run `make_hair_sheets.py` first.
 
 What the build changes about them:
 
@@ -184,23 +284,46 @@ What the build changes about them:
   neck's surface all the way round (`body.neck_cover`). The parts of the mesh are told apart by which of the
   source's shape keys move them (`PIECES` in `face.py`). The human ears,
   the blush and pallor cards and the joke eyes nothing here uses are
-  deleted; the cap of scalp goes to the hair. The source's red eyes are
+  deleted; the cap of scalp goes to the short hair. The source's red eyes are
   recoloured blue and its lashes and brows brown in the atlas; its heart
   and star pupils, its highlights and its crossed eyes are flat-coloured
   from the palette.
-- **Head-wear.** The face is small and Akane's hair stands well off it.
-  The rabbit ears and the long hair are fitted to a larger skull that is
-  not in the model: the same head at `WORN_SCALE`, its top `CROWN_RISE`
-  above the head joint. That is where the head they were made for was.
-  The hat was fitted to it too and floated above Akane's hair; since
-  2026-12-07 it is seated down over the hair itself (`SEAT` and `CROWN`
-  in `hat.py`, measured against the hair). The hair is modelled as it
-  grows, and how the hat presses it down is a shape key of `Hair`
-  (`HairUnderHat`, from `hat.tuck`). The ears root under the crown. The
-  hat has no holes for them: Unity moves their roots to `hat.ear_seat`
+- **Hair.** The hair the avatar rests in is Cor's (`bunny.build_hair`):
+  locks swept from curves, tubes of four-sided rings, over a cap of scalp.
+  Three of the locks lay across the top of the head from temple to temple,
+  like bands, and nothing parted them. The generator presses each down to
+  the scalp where it crosses the middle (the `PART_` constants: drawn in
+  to `PART_KEEP` of its thickness and let down `PART_DROP` of it, within
+  `PART_WIDTH` of the middle, with `PART_CUTS` new rings between its own
+  there), so a parting runs from the forehead to the crown. The cap shows
+  in the parting and is painted the hair's darker gold, not the orange
+  Cor's picture has there. Cor's file hangs the hair from fourteen chains;
+  here it hangs from six (`CHAINS`; see Skeleton below). Akane's short
+  hair (`hair.short_hair`) is joined to the same mesh on a tile of its
+  own, as the other hairstyle. It hangs from the same chains by where each
+  part of it is (`bunny.place_weights`), and its lengths are drawn up to
+  end on the shoulders (`SOURCE_DRAWN`). The long hair that `hair.py` used
+  to model under it is retired.
+- **Ears.** Cor's, with Cor's bones and weights (`bunny.build_ears`),
+  moved the 6 mm it takes to stand them evenly about the middle of the
+  head (`EAR_OFFSET`). Cor's ears narrowed towards the foot. Here the foot
+  is as wide as the ear's widest, all the way down into the hair
+  (`_widen`; no part is widened by more than `EAR_WIDEN_MOST`), so
+  bare-headed an ear is at its widest where it goes into the hair. The
+  build stops if the ears are weighted to a bone the model does not have.
+- **Tail.** Cor's as it is, on Cor's two bones (`bunny.build_tail`).
+- **Head-wear.** The face is small and the hair stands well off it. The
+  hat is placed by a larger skull that is not in the model: the same head
+  at `WORN_SCALE`, its top `CROWN_RISE` above the head joint
+  (`hair.skull_centre` is its middle). Since 2026-12-07 the hat is seated
+  down over the hair (`SEAT` and `CROWN` in `hat.py`). The hair is
+  modelled as it grows, and how the hat presses it down is a shape key of
+  `Hair` (`HairUnderHat`, from `hat.tuck`). The ears root under the crown.
+  The hat has no holes for them: Unity moves their roots to `hat.ear_seat`
   while it is worn (`Spec/gestures.json`, `movesWhile`; `build_ears`
   stops if those numbers are not the hat's), and a shape key of `Ears`
-  (`EarsUnderHat`) pinches each to a neck there. Both keys rest at 0 and
+  (`EarsUnderHat`, `EAR_PINCH`) pinches each to a neck there and gathers
+  what is below the root into that point. Both keys rest at 0 and
   are in every wardrobe and level. The capsule in `Spec/skeleton.json`
   that stands for the crown follows `SEAT`, `TILT` and `CROWN` by hand.
 - **Figure.** Body and head together are scaled so that the top of that
@@ -223,13 +346,14 @@ Validation and export do not depend on the generator, only on the contracts
 below, so a hand-edited or hand-made file exports the same way.
 
 The generator is deterministic: what looks random in it (the grain of a
-cloth, which tips of the hair fade, how each strip of the fringe hangs) is
+cloth, how each strip of the vest's fringe hangs) is
 drawn from a fixed seed, so the same sources and Spec files give the same
 model.
 
 To change how something looks, the numbers are at the top of its module:
-the long hair is the `LENGTHS` table in `hair.py` and how the short hair is coloured, thinned and cut is the `SOURCE_` constants there,
-the ears and tail are the guides and profiles in `extras.py`, the hat's
+the hair's parting, its chains and the ears' width are the `PART_`, `CHAINS` and `EAR_` constants in `bunny.py`
+(the shapes themselves are Cor's, and are changed in `cass-rigged-clothes.blend`),
+how the short hair is coloured, thinned and cut is the `SOURCE_` constants in `hair.py`, the hat's
 dimensions are in `hat.py`, and each garment's cut and its stitched details
 are its function in `garments.py`, under the constants named for it
 (`NECKLINE` switches the sweater between a crew neck and a scoop). A new
@@ -269,9 +393,11 @@ the skirt and the vest (`PARTS` in `build_cass.py`).
   bone name for each Unity `HumanBodyBones` entry, and `extra` lists every
   other bone with its parent. The armature must contain exactly those bones,
   with those parents, all with Deform enabled.
-- At most 150 bones (VRChat's Good on PC and Medium on mobile). The model
-  has 111, of which 31 are the skirt's; a mobile build cuts the skirt out
-  and is left with 77. No leaf or helper bones.
+- At most 150 bones (VRChat's Good on PC and Medium on mobile). The spec
+  lists 117, of which 33 are the skirt's (its root, its two lifts and the
+  thirty in its chains) and 19 the hair's. A mobile build cuts the skirt
+  out; it was left with 77 before the hair gained four bones (2026-12-11),
+  and has not been counted since. No leaf or helper bones.
 - To add or rename a bone, change `skeleton.json` first. Unity configures the
   humanoid rig from the same file.
 - The extra bones:
@@ -279,14 +405,40 @@ the skirt and the vest (`PARTS` in `build_cass.py`).
     helpers. They carry weights; Unity gives each a rotation constraint
     from the `twist` entry beside it in the spec.
   - `Ear1` to `Ear3` (both sides), `Tail1`, `Tail2`: physics chains that
-    the gesture poses also turn.
-  - `HairRoot` and four chains under it, `HairSide1` to `3` and `HairBack1`
-    to `4` on each side: one PhysBone on the root swings all four. Of the
-    short hair, what its own skeleton lets swing (the back and the long
-    locks beside the face) ends on the third bone of each chain, and the
-    fringe, the crown and the tuft follow the head; the long hair uses
-    them all, the side chains for what falls forward over the chest and
-    the back chains for what hangs down the back.
+    the gesture poses also turn. They are Cor's bones, where Cor's file
+    has them, and the ears and the tail keep Cor's weights.
+  - `HairRoot` under the head, and six chains of three bones under it:
+    `HairFront1` to `3`, `HairSide1` to `3` and `HairBack1` to `3`, each
+    `.L` and `.R` (`CHAINS` in `bunny.py`), at the front, the side and
+    the back of each side of the parting. One PhysBone on the root swings
+    all six. A lock of Cor's hair is weighted wholly to the chains on the
+    side it hangs on, to the one it hangs nearest; a parted lock is split
+    down the middle, a half to each side. Each ring of a lock goes to the
+    bone it hangs beside, and only ever to a bone whose joint is above it.
+    (Cor's file has fourteen chains, which is more PhysBone transforms
+    than VRChat allows an avatar ranked Good. It also hung both halves of
+    the lock that frames the face from one chain on the right, so the left
+    half swung about a joint on the other side of the head.) Each bone's Z
+    axis points out from the head, so that its limit can be leant that
+    way. Of the short hair, what its own skeleton lets swing (the back and
+    the long locks beside the face) is shared between the two chains it
+    is nearest, and the fringe, the scalp and the tuft follow the head.
+  - How far a chain of the hair, the ears or the tail may swing is in
+    `Spec/physics.json`, by the name its root carries here (`physics`).
+    Unity sets the PhysBones from it (`CassPrefabs.ConfigurePhysBone`) and
+    `sway.py` poses every chain as far as it lets it go. `pull`, `spring`,
+    `gravity`, `immobile` and `radius` are the component's own. `world`
+    makes `immobile` leave out only the wearer's travel through the world
+    (VRChat's World immobile type): a run does not hold the chain against
+    its limit, and a turn of the head still swings it. `maxAngle` is the
+    most a bone may turn from how it rests on its parent, and `tipAngle`
+    the share of that the last bone has. `lean` turns the middle of the
+    limit away from the head by so many degrees, about the bone's X axis
+    towards its Z axis, so a bone may swing further out than in; Unity
+    finds which hand the export leaves that on (`CassPrefabs.Outward`).
+    The skirt's numbers are not there. One of the spec's `colliders` is a
+    capsule on `Chest` that lies across both shoulders, for the hair: a
+    turned or tilted head would otherwise sweep the locks through them.
   - `SkirtRoot` under the hips, and five chains of three under it on each
     side: `SkirtFront` and `SkirtThigh` in front of the leg, then
     `SkirtSide`, `SkirtRear` and `SkirtBack` round to behind it
@@ -316,12 +468,17 @@ the skirt and the vest (`PARTS` in `build_cass.py`).
   `Outfit_Vest`, `Outfit_Boots` and `Outfit_Hat`; `preview.py --bare` treats
   the `Outfit_` prefix as "garment". Both levels must have the same mesh
   names.
-- One material slot per mesh, the same material everywhere, named `cass`. Its
-  base colour is `Textures/cass-atlas.png`.
+- One material slot per mesh. The material is the same one everywhere,
+  named `cass`, with `Textures/cass-atlas.png` as its base colour, except
+  on `Hair`, `Ears` and `Tail`, which are drawn with the wardrobe's hair
+  sheet (`cass_spec.hair_material`): `cass-hair-bunny`, or
+  `cass-hair-casual` in the casual wardrobe, whose shorts are on that
+  sheet too. `validate.py` allows a wardrobe those and, for `fancy`, the
+  bought outfit's three (`cass_spec.own_materials`).
 - At most 70,000 triangles at the full level, everything counted, before the
   build removes anything. At lite the tiles that are shown at rest may have
-  17,000 between them and the tiles hidden at rest (the alternative skirt,
-  long hair and vest) 8,000: the mobile build cuts hidden tiles out of the
+  17,000 between them and the tiles hidden at rest (the shorts, the hat,
+  the short hair, and the vest, which mobile leaves out) 8,000: the mobile build cuts hidden tiles out of the
   mesh, so an alternative costs it nothing, and the second limit is only
   there to keep the alternatives coarse. What binds the lite level is
   VRChat's 15,000 for Medium on mobile after the build, which
@@ -359,6 +516,19 @@ Every mesh has exactly two UV layers, in this order.
    and rebuild; the build bakes the palette into the atlas and reassigns
    every swatch UV. The `skin` swatch is not the palette's: it is the
    median skin tone of the face texture, so head and body match.
+   `Hair`, `Ears` and `Tail` are not on the atlas. Their `UVMap` is Cor's
+   own, moved onto the part of the wardrobe's hair sheet that holds Cor's
+   picture (`bunny._on_sheet`), and the faces of the short hair and of the
+   cap of scalp sit on flat squares in a corner of it (`hair`,
+   `hair-shade`, `hair-inner`). `make_hair_sheets.py` makes the sheets
+   from `art/hair/hair-color.png` and `hair-highlights.png`:
+   `Textures/cass-hair-bunny.png` is that picture with the squares, and
+   `cass-hair-casual.png` has it in the left three quarters and the
+   casual shorts' baked picture (`art/casual/shorts-color.png`) in the
+   right quarter. Where each part is on each sheet is
+   `Textures/cass-hair-sheets.json`, which `bunny.py` and `casual.py`
+   place UVs by. Unity makes a material for each sheet
+   (`CassMaterials.HairMaterials`).
 2. `Tile` selects the toggle group. All loops of a face sit inside one tile of
    `Spec/uv-tiles.json`, clear of the tile borders: the whole part of the
    coordinates is (column, row). The fraction is (0.5, 0.5), except on a
@@ -371,7 +541,7 @@ checked):
 
 | Faces | Tile |
 | --- | --- |
-| Head, neck and collarbones (`Chest_01`), wrists, hands, the short hair's scalp, fringe, crown, tuft and the locks beside the face, ears, tail, blush and tear marks | `always` |
+| Head, neck and collarbones (`Chest_01`), wrists, hands, ears, tail, blush and tear marks | `always` |
 | Skin of the chest and waist (segments `Chest_02`, `Spine`) | `body.torso` |
 | Skin from the caps of the shoulders to the forearms (`Shoulder`, `UpperArm` to `LowerArm`) | `body.arms` |
 | Skin of the pelvis (`Hips`) | `body.hips` |
@@ -380,8 +550,8 @@ checked):
 | Irises, highlights, heart and star pupils, the round and the crossed eyes | `face.eyes` |
 | Scribbled eyes | `face.eyes_scribble` |
 | Sweater, shorts, boots, hat | `outfit.default.top`, `.bottom`, `.shoes`, `.hat` |
-| The lengths of the short hair: its back, below the mouth | `hair.short` |
-| The long hair, which comes out from under the short hair to the middle of the back (hidden at rest; instead of `hair.short`) | `hair.long` |
+| Cor's hair: the locks and the cap of scalp under them | `hair.locks` |
+| Akane's short hair, all of it, with its own scalp (hidden at rest; instead of `hair.locks`) | `hair.short` |
 | Tiered gingham skirt and its dark lining (hidden at rest; instead of `outfit.default.bottom`) | `outfit.skirt.bottom` |
 | Suede vest and neckerchief (hidden at rest; over `outfit.default.top`) | `outfit.vest.layer` |
 

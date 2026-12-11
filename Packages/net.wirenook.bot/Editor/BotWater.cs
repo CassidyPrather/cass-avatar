@@ -253,7 +253,8 @@ namespace Wirenook.Bot.Editor
 
                 FeaturePrefab.Merge(root, fx.Controller);
                 // Particles are two material slots: PC only, and only where the variant has room.
-                FeaturePrefab.Describe(root, "water-sparks", "Sparks in water", "trait-water", "", pcOnly: true);
+                // On an avatar's picture it is shown with the hot spring, the water it comes with.
+                FeaturePrefab.Describe(root, "water-sparks", "Sparks in water", "trait-water", "", summaryIcon: "hot-spring", pcOnly: true);
             });
         }
 

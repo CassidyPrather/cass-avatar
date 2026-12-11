@@ -689,12 +689,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2157754860210057862, guid: fe26fd2c5e473a54a911fafc1bb92438,
         type: 3}
-      propertyPath: description
-      value: A low-poly robot from wirenook.net, with a sprite face, that shorts
-        out in water, and a hot spring to set down for it to short out in. github.com/CassidyPrather/cass-avatar
-      objectReference: {fileID: 0}
-    - target: {fileID: 2157754860210057862, guid: fe26fd2c5e473a54a911fafc1bb92438,
-        type: 3}
       propertyPath: carries.Array.size
       value: 1
       objectReference: {fileID: 0}

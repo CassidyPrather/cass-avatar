@@ -17,13 +17,27 @@ _KEYS = ("icons", "cutout")
 _ICON_NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
 # Icons a thumbnail leaves out because nearly every avatar has what they
-# stand for, so they tell avatars apart no better than a blank tile: how it
-# looks while its wearer is away (nap, away), the invisible switch (unseen),
-# the outfit switches and the signature colour.
-RETIRED = frozenset({"nap", "away", "unseen", "outfit", "signature"})
+# stand for, so they tell avatars apart no better than a blank tile: a walk
+# of its own (locomotion), how it looks while its wearer is away (nap, away),
+# the invisible switch (unseen), the outfit switches and the signature colour.
+RETIRED = frozenset({"locomotion", "nap", "away", "unseen", "outfit", "signature"})
 
 # Icons drawn as another: features that only come together, shown as one.
 FOLDED = {"tester": "contact-kit", "shield": "contact-kit"}
+
+# The order icons are drawn in, whatever order the build lists them in: what
+# an avatar is for first, then what it takes out with it, then the everyday
+# tricks most avatars here have. The first is nearest the top of the picture,
+# so the same icon is in or near the same place on every avatar that has it.
+# An icon not named here follows these, in the manifest's order.
+ORDER = (
+    "crypt", "game-master", "presence", "probe", "info",
+    "contact-kit", "contacts", "target", "tricks",
+    "hot-spring", "trait-water", "manifolds", "world-anchor", "walk",
+    "flight", "run", "carry", "catch-up", "ring", "ladder",
+    "megaphone", "flashlight", "lantern", "beacon",
+    "hammer", "vanish", "censor", "busy", "campfire",
+)
 
 
 class ManifestError(ValueError):
@@ -32,7 +46,7 @@ class ManifestError(ValueError):
 
 @dataclasses.dataclass(frozen=True)
 class Manifest:
-    # One per group of like features, in the order they are drawn.
+    # One per group of like features, in the order they are drawn (ORDER).
     icons: tuple[str, ...] = ()
     # Absolute once loaded: a relative path in the file is relative to the file.
     cutout: pathlib.Path | None = None
@@ -72,6 +86,8 @@ def parse(data: object, base: pathlib.Path) -> Manifest:
         # The same icon twice says nothing the first one did not.
         if name not in seen:
             seen.append(name)
+    # A stable sort: icons ORDER does not name keep the manifest's order, after the rest.
+    seen.sort(key=lambda name: ORDER.index(name) if name in ORDER else len(ORDER))
 
     cutout = data.get("cutout")
     if cutout is not None and not isinstance(cutout, str):

@@ -42,6 +42,9 @@ namespace Wirenook.Meta.Crypt.Editor
 
         public const string FeatureId = "game-master-crypt";
 
+        /// <summary>The icon that stands for the kit on an avatar's picture: the one its menu folder has.</summary>
+        public const string SummaryIcon = "crypt";
+
         /// <summary>The stencil bit the rift marks its window with: the one below the three the stage's volumes count in.</summary>
         public const int RiftBit = 0x08;
 
@@ -77,6 +80,9 @@ namespace Wirenook.Meta.Crypt.Editor
             GameMasterBuild.Materials();
             Materials();
             GameMasterBuild.Build(KitPrefab, KitController, KitMeshes, Options());
+            // On an avatar's picture this kit is the crypt's door. The plain kit it replaces is on
+            // the variant as well and shows the game master's icon, so the two are told apart there.
+            FeaturePrefab.Edit(KitPrefab, root => root.GetComponent<Wirenook.Assets.WirenookFeature>().summaryIcon = WirenookIcons.Get(SummaryIcon));
             AssetDatabase.SaveAssets();
             Debug.Log("[meta] Rebuilt the game master's kit for the crypt.");
         }

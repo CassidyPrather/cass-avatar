@@ -68,11 +68,42 @@ namespace Wirenook.Cass.Editor
 
         public static Material Body => AssetDatabase.LoadAssetAtPath<Material>(PathFor("cass"));
 
-        /// <summary>The picture Cor's bunny hair, ears and tail are painted on (blender/scripts/kitbash/bunny.py).</summary>
-        public const string BunnyHairPath = CassSpec.Package + "/Textures/cass-hair-bunny.png";
+        /// <summary>
+        /// What the materials of Cor's hair, ears and tail are called: one for
+        /// each sheet blender/scripts/make_hair_sheets.py lays out
+        /// (Textures/cass-hair-sheets.json), each drawn from the picture of
+        /// its own name. A model brings the one it is painted for with its
+        /// meshes (CassBuildPlugin.UseModel).
+        /// </summary>
+        public const string HairPrefix = "cass-hair-";
 
-        /// <summary>The material they are drawn with, which a model that has them brings with its meshes.</summary>
+        /// <summary>The sheet every wardrobe but the casual one is painted for.</summary>
         public const string BunnyHair = "cass-hair-bunny";
+
+        private const string HairSheets = CassSpec.Package + "/Textures/cass-hair-sheets.json";
+
+        /// <summary>The names of the hair's materials.</summary>
+        public static System.Collections.Generic.List<string> HairMaterials()
+        {
+            return Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText(HairSheets)).Properties().Select(sheet => sheet.Name).ToList();
+        }
+
+        /// <summary>
+        /// The picture an Android or iOS build draws the whole figure with
+        /// where its hair is on the sheet a hair material is named for: the
+        /// atlas in its left half and that sheet in its right
+        /// (blender/scripts/make_hair_sheets.py, CassBuildPlugin.ShareOneSheet).
+        /// </summary>
+        public static string MobileSheetPath(string hairMaterial)
+        {
+            return CassSpec.Package + "/Textures/cass-mobile-" + hairMaterial.Substring(HairPrefix.Length) + ".png";
+        }
+
+        /// <summary>Whether a material is one the avatar's tiles are switched on: the body's, or one of the hair's.</summary>
+        public static bool HasTiles(Material material)
+        {
+            return material != null && (material == Body || material.name.StartsWith(HairPrefix, System.StringComparison.Ordinal));
+        }
 
         /// <summary>
         /// What makes the avatar read as drawn rather than rendered, on top
@@ -225,19 +256,21 @@ namespace Wirenook.Cass.Editor
             EditorUtility.SetDirty(material);
             AssetDatabase.SaveAssetIfDirty(material);
 
-            RebuildBunnyHair(layout, shown);
+            foreach (var sheet in HairMaterials()) RebuildHair(sheet, layout, shown);
         }
 
         /// <summary>
-        /// The material of Cor's bunny hair, ears and tail: their own
-        /// picture, with what every surface of the avatar has (tiles that
-        /// can be hidden, the stencil mark, the shared shading and an
-        /// outline), and none of the atlas's masks, which are laid out for
-        /// other coordinates. Their shadow is painted into the picture.
+        /// A material of Cor's hair, ears and tail: their own picture, with
+        /// what every surface of the avatar has (tiles that can be hidden,
+        /// the stencil mark, the shared shading and an outline), and none of
+        /// the atlas's masks, which are laid out for other coordinates.
+        /// Their shadow is painted into the picture.
         /// </summary>
-        private static void RebuildBunnyHair(Wirenook.Cass.Core.TileLayout layout, System.Collections.Generic.IReadOnlyDictionary<string, bool> shown)
+        private static void RebuildHair(string name, Wirenook.Cass.Core.TileLayout layout, System.Collections.Generic.IReadOnlyDictionary<string, bool> shown)
         {
-            if (!(AssetImporter.GetAtPath(BunnyHairPath) is TextureImporter importer)) return;
+            var picturePath = CassSpec.Package + "/Textures/" + name + ".png";
+            if (!(AssetImporter.GetAtPath(picturePath) is TextureImporter importer))
+                throw new System.IO.FileNotFoundException("The hair's picture is missing; run blender/scripts/make_hair_sheets.py.", picturePath);
             // Painted at 4096 and shown at that on PC; VRChat refuses pictures that cannot be streamed.
             var changed = !importer.streamingMipmaps || importer.maxTextureSize != 4096;
             importer.streamingMipmaps = true;
@@ -252,9 +285,31 @@ namespace Wirenook.Cass.Editor
                 changed = true;
             }
             if (changed) importer.SaveAndReimport();
-            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(BunnyHairPath);
+            // The mobile sheet is two 2048 pictures side by side, and is to stay that.
+            if (AssetImporter.GetAtPath(MobileSheetPath(name)) is TextureImporter both)
+            {
+                var resized = !both.streamingMipmaps || both.maxTextureSize != 4096;
+                both.streamingMipmaps = true;
+                both.maxTextureSize = 4096;
+                foreach (var platform in new[] { "Android", "iPhone" })
+                {
+                    var settings = both.GetPlatformTextureSettings(platform);
+                    if (settings.overridden && settings.maxTextureSize == 4096) continue;
+                    settings.overridden = true;
+                    settings.maxTextureSize = 4096;
+                    both.SetPlatformTextureSettings(settings);
+                    resized = true;
+                }
+                if (resized) both.SaveAndReimport();
+            }
+            else
+            {
+                throw new System.IO.FileNotFoundException("The mobile sheet is missing; run blender/scripts/make_hair_sheets.py.", MobileSheetPath(name));
+            }
+
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(picturePath);
             if (picture == null) return;
-            var material = AssetFolders.LoadOrCreate(PathFor(BunnyHair), () => new Material(Shader.Find(ToonMaterial.ShaderName)));
+            var material = AssetFolders.LoadOrCreate(PathFor(name), () => new Material(Shader.Find(ToonMaterial.ShaderName)));
             ToonMaterial.Configure(material, picture, null, doubleSided: true);
             Outline(material, picture);
             RimLight(material);

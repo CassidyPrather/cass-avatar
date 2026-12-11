@@ -1,4 +1,4 @@
 {
-  "icons": ["locomotion", "flight", "carry", "catch-up", "megaphone", "flashlight"],
+  "icons": ["flight", "carry", "catch-up", "megaphone", "flashlight"],
   "cutout": null
 }

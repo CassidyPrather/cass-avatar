@@ -1,5 +1,5 @@
 {
-  "$comment": "Bone contract for the shared armature: `humanoid` maps UnityEngine.HumanBodyBones names to the bone names in the exported FBX, `extra` lists the non-humanoid bones with their parents. Blender validates the armature against it on export; Unity configures the humanoid rig from it by name. The FBX rest pose is the T-pose. An extra bone with `twist` is a twist helper: Unity gives it a rotation constraint that follows `source` about the bone's own long axis at `weight` (the body base's own setup). An extra bone with `physics` is the root of a chain; the value names the PhysBone settings Unity gives it (see CassPrefabs). A chain root with `tile` carries only what is on that UV tile (uv-tiles.json): its physics runs while the tile is shown, and a build that cuts the tile out of the mesh leaves the physics out with it. A chain root with `pcOnly` has physics that Android and iOS have no room for: those builds leave it out and the chain's bones stay as they rest on their root. An extra bone with `follow` is turned by a rotation constraint: it takes `weight` of however far `source` has turned from rest, both measured against their shared parent, so what hangs from it is carried part of the way with a limb. `weightAlone` is the share it takes instead in a build that leaves its physics out, where nothing else keeps the limb from coming through. `colliders` lists the capsules that keep chains off the body: each lies along `bone` from its joint to the joint of `to`, is `radius` metres thick, and pushes the chains whose `physics` it names. One with `span` in place of `to` lies between two points, each [left, forward, up] in metres from the bone's joint along the avatar's axes. One with `tile` stands for a garment and not for the body: it pushes only while that tile is shown, and builds that do not have the garment leave it out. The one on the head is the hat's crown (SEAT, TILT and CROWN in blender/scripts/kitbash/hat.py), wider than it is by an ear's half-width less the chain's own radius, so that an ear that swings in stops with its edge at the crown and not its middle.",
+  "$comment": "Bone contract for the shared armature: `humanoid` maps UnityEngine.HumanBodyBones names to the bone names in the exported FBX, `extra` lists the non-humanoid bones with their parents. Blender validates the armature against it on export; Unity configures the humanoid rig from it by name. The FBX rest pose is the T-pose. An extra bone with `twist` is a twist helper: Unity gives it a rotation constraint that follows `source` about the bone's own long axis at `weight` (the body base's own setup). An extra bone with `physics` is the root of a chain; the value names the PhysBone settings Unity gives it (see CassPrefabs). A chain root with `tile` carries only what is on that UV tile (uv-tiles.json): its physics runs while the tile is shown, and a build that cuts the tile out of the mesh leaves the physics out with it. A chain root with `pcOnly` has physics that Android and iOS have no room for: those builds leave it out and the chain's bones stay as they rest on their root. An extra bone with `follow` is turned by a rotation constraint: it takes `weight` of however far `source` has turned from rest, both measured against their shared parent, so what hangs from it is carried part of the way with a limb. `weightAlone` is the share it takes instead in a build that leaves its physics out, where nothing else keeps the limb from coming through. `colliders` lists the capsules that keep chains off the body: each lies along `bone` from its joint to the joint of `to`, is `radius` metres thick, and pushes the chains whose `physics` it names. One with `span` in place of `to` lies between two points, each [left, forward, up] in metres from the bone's joint along the avatar's axes. One with `tile` stands for a garment and not for the body: it pushes only while that tile is shown, and builds that do not have the garment leave it out. The one on the head is the hat's crown (SEAT, TILT and CROWN in blender/scripts/kitbash/hat.py), wider than it is by an ear's half-width less the chain's own radius, so that an ear that swings in stops with its edge at the crown and not its middle. The one on the chest lies across both shoulders, for the hair: the locks hang from the head and know nothing of the body, so a turned or tilted head would sweep them through the shoulders; it is a centimetre thinner than the shoulders are, which with the hair's own radius leaves the locks where they rest. `chains` keeps a capsule to some of the chains under a root, by how their first bones' names begin: every bone a capsule can push is a check VRChat counts against the rank, and with the skirt's own the avatar has four to spare at Good, which is the two locks at the sides, the ones that hang on the shoulders. The chains it names then get a PhysBone component of their own on the root, and the rest another. The hair is six chains under HairRoot, a front, a side and a back one on each side of the parting, three bones each (blender/scripts/kitbash/bunny.py); how far a chain may swing is in physics.json.",
   "armature": "Armature",
   "humanoid": {
     "Hips": "Hips",
@@ -74,6 +74,12 @@
     { "name": "Tail1", "parent": "Hips", "physics": "tail" },
     { "name": "Tail2", "parent": "Tail1" },
     { "name": "HairRoot", "parent": "Head", "physics": "hair" },
+    { "name": "HairFront1.L", "parent": "HairRoot" },
+    { "name": "HairFront2.L", "parent": "HairFront1.L" },
+    { "name": "HairFront3.L", "parent": "HairFront2.L" },
+    { "name": "HairFront1.R", "parent": "HairRoot" },
+    { "name": "HairFront2.R", "parent": "HairFront1.R" },
+    { "name": "HairFront3.R", "parent": "HairFront2.R" },
     { "name": "HairSide1.L", "parent": "HairRoot" },
     { "name": "HairSide2.L", "parent": "HairSide1.L" },
     { "name": "HairSide3.L", "parent": "HairSide2.L" },
@@ -83,11 +89,9 @@
     { "name": "HairBack1.L", "parent": "HairRoot" },
     { "name": "HairBack2.L", "parent": "HairBack1.L" },
     { "name": "HairBack3.L", "parent": "HairBack2.L" },
-    { "name": "HairBack4.L", "parent": "HairBack3.L" },
     { "name": "HairBack1.R", "parent": "HairRoot" },
     { "name": "HairBack2.R", "parent": "HairBack1.R" },
     { "name": "HairBack3.R", "parent": "HairBack2.R" },
-    { "name": "HairBack4.R", "parent": "HairBack3.R" },
     { "name": "SkirtRoot", "parent": "Hips", "physics": "skirt", "tile": "outfit.skirt.bottom", "pcOnly": true },
     { "name": "SkirtLift.L", "parent": "Hips", "physics": "skirt", "tile": "outfit.skirt.bottom", "pcOnly": true,
       "follow": { "source": "UpperLeg.L", "weight": 0.5, "weightAlone": 0.8 } },
@@ -129,6 +133,7 @@
     { "bone": "UpperLeg.R", "to": "LowerLeg.R", "radius": 0.085, "physics": ["skirt"] },
     { "bone": "LowerLeg.L", "to": "Foot.L", "radius": 0.065, "physics": ["skirt"] },
     { "bone": "LowerLeg.R", "to": "Foot.R", "radius": 0.065, "physics": ["skirt"] },
-    { "bone": "Head", "span": [[0, 0.001, 0.256], [0, -0.007, 0.295]], "radius": 0.158, "physics": ["ears"], "tile": "outfit.default.hat" }
+    { "bone": "Head", "span": [[0, 0.001, 0.256], [0, -0.007, 0.295]], "radius": 0.158, "physics": ["ears"], "tile": "outfit.default.hat" },
+    { "bone": "Chest", "span": [[0.15, -0.057, 0.18], [-0.15, -0.057, 0.18]], "radius": 0.04, "physics": ["hair"], "chains": ["HairSide"] }
   ]
 }

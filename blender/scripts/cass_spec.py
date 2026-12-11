@@ -53,11 +53,18 @@ LEVEL_PROP = "wirenook_level"
 # tail and skeleton, each at both levels. Every wardrobe has the same mesh names, bones,
 # blendshapes and UV tiles, so Unity exchanges one for another by mesh name, as it does the
 # levels. The value is what a wardrobe adds to the file names: cass-cyber.blend, cass-cyber-lite.fbx.
-WARDROBES = {"western": "", "cyber": "-cyber", "fancy": "-fancy", "bunny": "-bunny", "fancy-bunny": "-fancy-bunny"}
-# Wardrobes that are another one with Cor's bunny hair, ears and tail in place of the modelled
-# ones (kitbash/bunny.py), and the wardrobe each is made from. The meshes keep their names.
-BUNNY = {"bunny": "western", "fancy-bunny": "fancy"}
-BUNNY_MATERIAL = "cass-hair-bunny"
+WARDROBES = {"western": "", "cyber": "-cyber", "fancy": "-fancy", "casual": "-casual"}
+# The hair, the ears and the tail are Cor's in every wardrobe (kitbash/bunny.py), and are drawn
+# with a material of their own beside the shared one: Cor's picture. The casual wardrobe's has
+# its shorts on it as well (blender/scripts/make_hair_sheets.py).
+HAIR_MATERIALS = {"casual": "cass-hair-casual"}
+HAIR_MATERIAL = "cass-hair-bunny"
+
+
+def hair_material(wardrobe):
+    return HAIR_MATERIALS.get(wardrobe, HAIR_MATERIAL)
+
+
 # Wardrobes made from a bought outfit that is only on the machine of whoever holds its licence
 # (kitbash/fancy.py). They are built at the full level only, what is built is ignored by git, and
 # their garments are drawn with materials of their own, named here, beside the shared one.
@@ -83,8 +90,7 @@ WARDROBE_PROP = "wirenook_wardrobe"
 
 def own_materials(wardrobe):
     """The materials a wardrobe draws some meshes with besides the shared one."""
-    base = BUNNY.get(wardrobe, wardrobe)
-    return tuple(LOCAL_WARDROBES.get(base, ())) + ((BUNNY_MATERIAL,) if wardrobe in BUNNY else ())
+    return tuple(LOCAL_WARDROBES.get(wardrobe, ())) + (hair_material(wardrobe),)
 
 
 def outputs(level, wardrobe="western"):

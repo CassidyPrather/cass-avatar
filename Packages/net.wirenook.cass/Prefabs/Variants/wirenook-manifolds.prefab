@@ -201,12 +201,6 @@ PrefabInstance:
       propertyPath: unreleased
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 2157754860210057862, guid: fe26fd2c5e473a54a911fafc1bb92438,
-        type: 3}
-      propertyPath: description
-      value: 'A low-poly robot from wirenook.net that sets down Calabi-Yau manifolds:
-        three of them, turning slowly, held in place for everyone. AGPLv3. github.com/CassidyPrather/cass-avatar'
-      objectReference: {fileID: 0}
     - target: {fileID: 8398619442388353067, guid: fe26fd2c5e473a54a911fafc1bb92438,
         type: 3}
       propertyPath: m_Name
