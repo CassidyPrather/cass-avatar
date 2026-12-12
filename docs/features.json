@@ -106,11 +106,6 @@
       "label": "Presence"
     },
     {
-      "icon": "probe",
-      "group": "game master",
-      "label": "Selective animation probe"
-    },
-    {
       "icon": "vanish",
       "group": "looks",
       "label": "Vanishing act"
@@ -340,16 +335,6 @@
         "carry": "pc",
         "run": "pc",
         "crypt": "pc"
-      }
-    },
-    {
-      "slug": "tragedian-probe",
-      "platforms": [
-        "pc",
-        "android"
-      ],
-      "cells": {
-        "probe": "all"
       }
     }
   ]

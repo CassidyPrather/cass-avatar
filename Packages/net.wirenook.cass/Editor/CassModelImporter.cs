@@ -51,7 +51,7 @@ namespace Wirenook.Cass.Editor
             // recalculating their normals makes expressions flicker in shade.
             importer.importBlendShapeNormals = ModelImporterNormals.None;
             importer.importNormals = ModelImporterNormals.Import;
-            // The face is shaded through a normal map.
+            // The body and the cloth are shaded through a normal map.
             importer.importTangents = ModelImporterTangents.CalculateMikk;
             importer.skinWeights = ModelImporterSkinWeights.Standard;
 

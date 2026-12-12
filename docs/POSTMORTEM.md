@@ -1716,3 +1716,99 @@ Every one of them verified Medium or Poor here, before and after.
   constraints at work and the avatar away from the world's origin; if
   it does, anything held at the origin stretches the bounds by the
   distance (`RankProbe.Bounds <slug> 300` shows what that would be).
+
+### 2026-12-12: an evening's notes, and a face lit like a body
+
+Twenty-odd notes from an evening in `cass-adv`, most of them about the
+`cass` family, worked through overnight and uploaded on their owner's
+word. What each turned out to be:
+
+- **The face's shading was a regression, and it was the technique.**
+  Friends guessed at smooth shading and ambient occlusion; it was
+  neither, and not the normals. Akane's material keeps the toon shadow,
+  the rim and the outline off the face with masks, and the one-atlas
+  material that replaced it had no masks, so the face was shaded like a
+  limb: light from the side cut it in half, and an outline was drawn
+  round the lips and eyes.
+  The atlas now carries a shade mask and an outline mask
+  (`atlas.py`, `build_face_masks`; the outline's is Akane's own,
+  `EX3mask_Body1.png`). The body was not making the same mistake: it
+  is meant to take the shadow. The owner loaded Akane to compare, which
+  is what told the regression from what is inherited.
+- **The dark, thick lips and the gums are Akane's.** So are mouth
+  shapes that fight an expression held at the same time. Left as they
+  are, at low priority.
+- **Wink, the stuck-out tongue and "excited" were put together from
+  parts.** Each mixed a mouth shape with pieces of others, and the
+  mouth creased where they met. They use the author's whole-mouth
+  shapes now (`Spec/gestures.json`), and `FacePreview.Render` draws any
+  expression, alone or with a viseme over it, which is how "excited"
+  talking was looked at.
+- **The hair's roots floated through the head at the back.** The
+  crown, the one point the back and side locks all start from, stood
+  33 mm above the scalp, and with the hair parted it showed, hollow, to
+  anyone looking along the parting. It is let down
+  (`bunny.py`, `CROWN_REST`, `CROWN_REACH`); a hairline of the blue
+  under-layer still shows from straight above.
+- **The shorts' hem was webbed between the legs**, like skin between
+  fingers: the turn-ups are wider than the legs they finish and passed
+  through each other below the crotch. Each leg's inner side is drawn
+  back from the middle (`garments.py`, `_part_legs`).
+- **The fancy outfit's hips were measured wrong**, which is why three
+  fixes to the weights had failed. The refit scales the outfit at each
+  height by how wide this figure is there, and below the waist it
+  measured the trunk's skin alone, which ends where the legs begin. At
+  the hips, where the figure is widest, the trousers stood 4 cm inside
+  the body. The whole pelvis and the tops of the thighs are measured
+  now (`fancy.py`, `PELVIS_FROM`), and the cape and the coat's tails,
+  which take the same scale, hang about half as wide again.
+- **The cuffs of Cor's sweater were wrung when the wrist turned.** A
+  twist helper turns part of the way with the wrist, which is right
+  for skin; a loose cuff weighted to one lost a quarter of its width
+  at a full turn. The helpers' weights go to the arm bones they belong
+  to (`casual.py`, `LOOSE`), and the hand turns inside a sleeve that
+  stays round.
+- **The megaphone lay on its side and the laser pointed high.** Each
+  tool's model now sits on a `Hold` under its grip. The megaphone's is
+  a quarter turn; the laser's tips it 35 degrees toward the palm, where
+  VRChat's own menu laser leaves a controller, with a dial ("Angle",
+  0 to 70 degrees) because 35 is a guess.
+- **Seats.** Switching a seat off did not put its rider down, the
+  carry seat's rider sat on top of the cloud like a hat, and someone
+  sitting was still offered the seat. Putting a seat away now switches
+  its station off for a quarter of a second, the rider sits 12 cm into
+  the cloud, and the seats cannot be taken from another station, which
+  should hide the prompt. The depth and the last are guesses.
+- **Locomotion.** Jumping and falling put the camera inside the body:
+  the falling and landing clips took the head from tracking, and they
+  leave it now. Lifted off the floor in the playspace and moving, with
+  the stepladder off, the avatar flies; with the stepladder on, nothing
+  walks. Sitting on something real, which only trackers on the hips and feet
+  can tell, is a state of its own and slides in a seat's pose, a
+  crouch in a headset holds still and so does lying down: a nudge of
+  the stick down there is an adjustment, not a crawl. The hips and the
+  upper body move more in a headset: the tracked profile had quietened
+  the pelvis along with the chest, to follow the hands and head, and
+  that was a good part of why it looked stiff. A stronger run bounce
+  with it slid the Light style's sprint past its limit and was taken
+  back.
+- **The catch-up portal was not broken; nobody could tell how to place
+  it.** It was the last thing aimed by switching it on and set down
+  with a fist, and someone who knew the button over the wrist looked
+  for it and found nothing. It is on the placer now. That put three
+  more contacts on the hands, and `cass-adv`, `cass-flashlight` and
+  `cass-lantern` stood at exactly sixteen on Android and iOS, the
+  number past which every dynamic is taken off. The check of 12-06
+  (verify every variant that carries a changed feature, on every
+  platform it is built for) caught it before anything went up. The
+  three contacts are left out of mobile builds, so a wearer there sets
+  the portal down from the menu and has a button that does nothing.
+  Moving the seats onto the portal's bus would give the contacts back.
+- **`tragedian-probe` would not upload**: VRChat no longer returns the
+  avatar its id names. Its owner retired it; the probe is still a
+  prefab of `net.wirenook.selective-animation`.
+- Not seen in a client: all of it. The numbers that are guesses are
+  the laser's 35 degrees, the cloud's 12 cm, how far and how fast a
+  lifted wearer must move before they fly, and how much the hips move.
+  `canUseStationFromStation` hiding the prompt is a reading of the
+  SDK, not a test.

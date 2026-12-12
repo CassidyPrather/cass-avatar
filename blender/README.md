@@ -46,6 +46,17 @@ only where the Unity project has the outfit (found by GUID,
 keep the outfit's own UVs and are drawn with three materials of their own
 (`cass_spec.LOCAL_WARDROBES`), which `validate.py` allows for it alone.
 
+The refit scales the outfit at each height by how wide this figure is there
+against the figure the outfit was made for (`_stations`). Below the waist
+that has to be measured across the whole pelvis and the tops of the thighs,
+from `PELVIS_FROM` up. It was measured on the trunk's skin alone, which
+ends where the legs begin, so at the hips, where this figure is widest, the
+trousers were scaled by 1.11 and stood 4 cm inside the body between a
+fitted waist and fitted thighs: a roll and a pinch that earlier attempts at
+the hips could not move, because they did not change what was measured. The
+cape and the coat tails take the same scale below the hips, about 1.5, and
+hang wider than they did.
+
 | Mesh | Tile | western | cyber |
 | --- | --- | --- | --- |
 | `Outfit_Sweater` | `outfit.default.top` | sweater | techwear jacket with a stand collar |
@@ -91,6 +102,14 @@ Where it differs from the wardrobes above:
 - Only the sweater comes off. Nothing can be worn in place of the shorts
   or the boots, so they are on `always`, and the other switches change
   nothing. There is no hat (`plainWardrobes` in `Spec/gestures.json`).
+- The sweater does not follow the arms' twist helpers (`LOOSE` in
+  `casual.py`): what Cor painted on `UpperArmTwist` and `LowerArmTwist` is
+  given to the arm bones they belong to. A helper turns part of the way
+  with the wrist, which keeps skin from wringing; a loose cuff weighted
+  between a bone that turns and one that does not is wrung instead, and
+  lost a quarter of its width at a full turn of the wrist. A sleeve stays
+  round the forearm and the hand turns inside it. `preview.py --pose
+  wrist,wrist2,wrist3` shows it.
 - The boots are short, so the skin from just under the top of the socks
   upward is moved from `body.feet` to the leg's tile (`SOCK_COVER`).
 - Nothing of it is on the palette. Each garment is drawn from a picture of
@@ -187,8 +206,10 @@ the bone nodes: Blender's importer rebuilds bones from the bind pose. Run
 `preview.py` with `-- --help` for its options (views, extra shots, shape key
 values, poses, tile overrides). `--pose down,walk,run,sit,kick` renders one
 set of pictures per pose, which is how the clothes are checked in motion
-(`reach` is where a headset wearer's arms spend their time, and `knee` a
-knee brought up as high as it goes). In a pose the skirt is laid over the
+(`reach` is where a headset wearer's arms spend their time, `knee` a
+knee brought up as high as it goes, and `wrist`, `wrist2` and `wrist3` are
+`reach` with the hands turned a quarter and a half turn and bent, the
+twist helpers turned as Unity's constraints turn them). In a pose the skirt is laid over the
 legs as Unity would leave it: the two lifts are turned with the thighs by
 the share `skeleton.json` gives them, and then each bone of a chain hangs
 as near to how it rests as its hinge allows unless that puts it inside one
@@ -252,6 +273,7 @@ stay behind.
 | `sources/siroino-body.blend` | SiroinoSotai 1.0, both FBX files | The body at both levels, its weights and its skeleton. |
 | `sources/akane-face.blend` | Akane ver1.0, `FBX/PC_akane.fbx`, the head mesh only | The head, its weights and its 267 shape keys. |
 | `sources/akane-face.png` | Akane ver1.0, `TEX/EX3_Body1.png` | The painted part of the atlas. (Akane has no face normal map.) |
+| `sources/akane-face-outline.png` | Akane ver1.0, `TEX/mask/EX3mask_Body1.png` | Where its author's material draws an outline on the head: round the skull and jaw, and not on the eyes, nose, mouth or any loose piece. The atlas's outline mask is made from it (`kitbash/atlas.py`, `build_face_masks`). |
 | `sources/akane-hair.blend` | Akane ver1.0, `FBX/PC_akane.fbx`, the four hair meshes (front, side, back, the tuft on top) | The short hair, and which of it swings. |
 | `sources/siroino-normal-full.png`, `siroino-normal-lite.png` | SiroinoSotai 1.0, the 1k normal map of each level | The body's part of the normal atlas. |
 
@@ -303,7 +325,11 @@ What the build changes about them:
   `PART_WIDTH` of the middle, with `PART_CUTS` new rings between its own
   there), so a parting runs from the forehead to the crown. The cap shows
   in the parting and is painted the hair's darker gold, not the orange
-  Cor's picture has there. Cor's file hangs the hair from fourteen chains;
+  Cor's picture has there. The crown itself, the one point the twelve
+  locks of the back and sides all start from, stood 33 mm above the scalp
+  under those bands, and with them parted it showed, hollow, to anyone
+  looking along the parting, a face mirror most of all. It is let down to
+  `CROWN_REST` above the scalp, and the locks' first `CROWN_REACH` with it. Cor's file hangs the hair from fourteen chains;
   here it hangs from six (`CHAINS`; see Skeleton below). Akane's short
   hair (`hair.short_hair`) is joined to the same mesh on a tile of its
   own, as the other hairstyle. It hangs from the same chains by where each
@@ -365,6 +391,13 @@ are its function in `garments.py`, under the constants named for it
 (`NECKLINE` switches the sweater between a crew neck and a scoop). A new
 garment is a new function there, on a discard tile of its own; the 4 x 4
 grid of tiles is now full.
+
+The shorts' two legs part below the crotch (`_part_legs`): the cut leaves
+the inner thighs' cloth touching at the middle, and the turn-ups, which are
+wider than the legs they finish, passed through each other there below a
+slit the leg showed through. Each leg's inner side is drawn `SHORTS_PART_GAP`
+back from the middle, fading out over `SHORTS_PART_REACH` sideways and
+toward the crotch.
 
 What the garments owe each other: the sweater is a tube below the arms that
 is made wide enough at the hem for its ribbed band to pass round the shorts;

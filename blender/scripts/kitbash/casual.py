@@ -98,6 +98,14 @@ SHARP = {"Boots": 50.0}
 # How much of each of Cor's garments the low-polygon level keeps: they are modelled once, finely,
 # and the phone build has a quarter of the triangles to spend. The socks are a few faces as they are.
 KEEP = {"full": {}, "lite": {"Outfit_Sweater": 0.22, "Outfit_Skirt": 0.3, "Outfit_Shorts": 0.22, "Outfit_Boots": 0.2, "Outfit_Hat": 0.3}}
+# Cor's garments that hang loose about the arm. Cor weighted the sleeves as the skin is weighted:
+# between each arm bone and its twist helper (skeleton.json, `twist`), which turns part of the way
+# with the wrist so that the forearm winds evenly. Skin is a centimetre or two from the bone, and
+# a point shared between two bones that are turned apart is drawn in towards their axis by too
+# little to see. The cuff is 4 to 7 cm from it and was shared about evenly: with the hand turned
+# over it lost a quarter of its width, and the sleeve wound up behind it. A loose sleeve does not
+# wind with the arm inside it, so what these garments had on a helper is its bone's instead.
+LOOSE = ("Sweater High",)
 HEELS = "High Heels"
 # The skin below the middle of the calf is hidden while boots are worn. These boots are short,
 # so the skin above their socks goes with the leg instead: everything this far below the top
@@ -203,6 +211,7 @@ def dress(ctx):
     layout = bunny.sheet(ctx["wardrobe"])
     pieces, _bones = bunny.take(sorted({source for source, _faces, _tile in PIECES.values()} | {"Skin"}))
     known = {bone.name for bone in armature.data.bones}
+    twists = {entry["name"]: entry["parent"] for entry in cass_spec.load_skeleton()["extra"] if "twist" in entry}
 
     # The feet as the boots hold them. Cor's skin is this generator's own, numbered differently.
     skin = ctx["skin"]
@@ -228,6 +237,10 @@ def dress(ctx):
         mesh, weights = _cut(pieces[source], faces)
         if name in KEEP[ctx["level"]]:
             mesh, weights = _thin(mesh, weights, KEEP[ctx["level"]][name])
+        if source in LOOSE:
+            for helper, bone in twists.items():
+                if helper in weights:
+                    weights[bone] = weights.get(bone, 0.0) + weights.pop(helper)
         mesh.name = name
         stray = sorted(group for group, values in weights.items() if group not in known and np.any(values > 1e-6))
         if stray:

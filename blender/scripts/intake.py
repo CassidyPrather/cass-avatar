@@ -11,13 +11,14 @@ from into blender/sources/, which is committed:
     siroino-normal-full.png, siroino-normal-lite.png   the body's normal map for each level
     akane-face.blend     the head mesh of Akane (`Body` in PC_akane.fbx) with its 267 shape keys
     akane-face.png       its colour texture (TEX/EX3_Body1.png)
+    akane-face-outline.png   its outline mask (TEX/mask/EX3mask_Body1.png)
     akane-hair.blend     Akane's hair: the four meshes Hair_front, Hair_side, Hair_back and Hair_ahoge
 
 What is left behind of Akane: its dog ears (`dog_ear`) and their bones, its
 body (it stands on the same SiroinoSotai base this avatar takes from its own
 archive), every garment and accessory (the `C_` meshes, the hairpin
 included), the Quest and fallback editions, the VRM files, the Unity package,
-the PSD sources, and every texture but the face's: the hair is drawn in the
+the PSD sources, and every texture but the face's two: the hair is drawn in the
 avatar's own flat colours and the model has no face normal map. Of its
 skeleton each file keeps the bones its meshes are weighted to and the bones
 those hang from.
@@ -57,7 +58,9 @@ SIROINO_MEMBERS = {
 }
 # Akane's members are named from the folder the archive unpacks to ("akane ver1.0").
 AKANE_FBX = "FBX/PC_akane.fbx"
-AKANE_TEXTURES = {"TEX/EX3_Body1.png": "akane-face.png"}
+# The face's colour, and the mask its author's material names for the width of an outline: white
+# round the head, black on the eyes, the nose, the mouth and every loose piece.
+AKANE_TEXTURES = {"TEX/EX3_Body1.png": "akane-face.png", "TEX/mask/EX3mask_Body1.png": "akane-face-outline.png"}
 AKANE_FACE = "Body"
 AKANE_HAIR = {"Hair_front": "akane-hair-front", "Hair_side": "akane-hair-side", "Hair_back": "akane-hair-back",
               "Hair_ahoge": "akane-hair-ahoge"}

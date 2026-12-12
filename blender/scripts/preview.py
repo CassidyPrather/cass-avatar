@@ -6,7 +6,7 @@
     --keys NAME=1,NAME=0.5                 shape key values on Body (bare NAME means 1)
     --each-key NAME,NAME | all             also render the face once per listed key, alone at 1 (key_NNN.png)
     --pose NAME[,NAME]                     render in a pose instead of the rest pose; several give one set of
-                                           pictures each (rest, test, down, forward, raised, twist, reach, sit, walk, run, kick, knee);
+                                           pictures each (rest, test, down, forward, raised, twist, reach, wrist, wrist2, wrist3, sit, walk, run, kick, knee);
                                            the skirt is then laid over the legs as its physics would lay it
     --shaded                               studio light instead of flat, to see how the surface shades
     --bare                                 leave the garments out and show the skin zones they hide
@@ -87,6 +87,12 @@ POSES = {
     "kick": {**_arms(down=40.0), "UpperLeg.L": (-105, 0, 0), "LowerLeg.L": (12, 0, 0), "UpperLeg.R": (8, 0, 0)},
     # Hands held out in front at chest height, elbows bent: where a headset wearer's arms spend their time.
     "reach": _arms(down=48.0, forward=42.0, elbow=75.0),
+    # The wrists: the left hand turned about the forearm and the right bent down, then the left
+    # bent up and the right turned the other way. The arm's twist helpers turn with them.
+    "wrist": {**_arms(down=48.0, forward=42.0, elbow=75.0), "Hand.L": (95, 0, 0), "Hand.R": (0, -70, 0)},
+    "wrist2": {**_arms(down=48.0, forward=42.0, elbow=75.0), "Hand.L": (0, -70, 0), "Hand.R": (95, 0, 0)},
+    # Both hands turned over as far as they go, which is what a loose cuff has to survive.
+    "wrist3": {**_arms(down=48.0, forward=42.0, elbow=75.0), "Hand.L": (170, 0, 0), "Hand.R": (-170, 0, 0)},
     # A knee brought up fast, as high as it goes.
     "knee": {**_arms(down=72.0), "UpperLeg.L": (-110, 0, 0), "LowerLeg.L": (115, 0, 0)},
 }
@@ -180,7 +186,25 @@ def apply_pose(pose):
         target = pivot @ rotation @ pivot.inverted() @ rest
         pose_bone.matrix_basis = rest.inverted() @ target
     bpy.context.view_layer.update()
+    turn_twists(armature)
     settle_skirt(armature)
+    bpy.context.view_layer.update()
+
+
+def turn_twists(armature):
+    """Turns the twist helpers (skeleton.json, `twist`) as their constraints turn them in Unity:
+    by their share of how far the source has turned about its own length."""
+    for entry in cass_spec.load_skeleton()["extra"]:
+        twist = entry.get("twist")
+        if not twist or entry["name"] not in armature.pose.bones:
+            continue
+        turned = armature.pose.bones[twist["source"]].matrix_basis.to_quaternion()
+        about = math.atan2(turned.y, turned.w) * 2.0
+        if about > math.pi:
+            about -= 2.0 * math.pi
+        elif about < -math.pi:
+            about += 2.0 * math.pi
+        armature.pose.bones[entry["name"]].matrix_basis = Matrix.Rotation(about * twist["weight"], 4, "Y")
     bpy.context.view_layer.update()
 
 

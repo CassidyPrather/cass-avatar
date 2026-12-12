@@ -11,6 +11,11 @@ cell = 16
 # does, and writes cass-atlas-metal.png, white on these cells, which the avatar's material
 # takes as the mask of its metal matcap.
 metal = ["brass"]
+# The swatches that only the face wears: its marks and the loose pieces of its eyes. The face
+# is drawn with no shadow, as its author draws it, and these go with it: the model build
+# blacks them out in cass-atlas-shade.png and cass-atlas-outline.png beside the painted face.
+# Nothing but the head may wear one of these, or it would take no shade either.
+face = ["blush", "tear", "scribble", "highlight", "heart", "star", "lash", "eye-white"]
 
 # Skin, face.
 [[row]]

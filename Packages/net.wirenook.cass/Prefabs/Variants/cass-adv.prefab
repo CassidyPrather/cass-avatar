@@ -531,6 +531,41 @@ PrefabInstance:
       propertyPath: m_Name
       value: Wirenook Stations (Event)
       objectReference: {fileID: 0}
+    - target: {fileID: 7131777008824578466, guid: d163ca7ea2a3ca34da33ba08ca6c0d73,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.0029762732
+      objectReference: {fileID: 0}
+    - target: {fileID: 7131777008824578466, guid: d163ca7ea2a3ca34da33ba08ca6c0d73,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.069735095
+      objectReference: {fileID: 0}
+    - target: {fileID: 7131777008824578466, guid: d163ca7ea2a3ca34da33ba08ca6c0d73,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.0053075375
+      objectReference: {fileID: 0}
+    - target: {fileID: 7131777008824578466, guid: d163ca7ea2a3ca34da33ba08ca6c0d73,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.00021707818
+      objectReference: {fileID: 0}
+    - target: {fileID: 7131777008824578466, guid: d163ca7ea2a3ca34da33ba08ca6c0d73,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.028784795
+      objectReference: {fileID: 0}
+    - target: {fileID: 7131777008824578466, guid: d163ca7ea2a3ca34da33ba08ca6c0d73,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.6791616
+      objectReference: {fileID: 0}
+    - target: {fileID: 7131777008824578466, guid: d163ca7ea2a3ca34da33ba08ca6c0d73,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.7334242
+      objectReference: {fileID: 0}
     - target: {fileID: 7307563433720107068, guid: d163ca7ea2a3ca34da33ba08ca6c0d73,
         type: 3}
       propertyPath: m_LocalPosition.x

@@ -42,6 +42,7 @@ SOURCES = {
     "face": (cass_spec.SOURCES_DIR / "akane-face.blend", "akane-face", "akane-armature"),
 }
 FACE_TEXTURE = cass_spec.SOURCES_DIR / "akane-face.png"
+FACE_OUTLINE = cass_spec.SOURCES_DIR / "akane-face-outline.png"
 BODY_NORMALS = {level: cass_spec.SOURCES_DIR / f"siroino-normal-{level}.png" for level in cass_spec.LEVELS}
 
 SKIN_MESH = "Skin"
@@ -163,6 +164,8 @@ def assemble(level, collection):
     atlas.build_normal(BODY_NORMALS, cass_spec.ATLAS_NORMAL_PNG)
     atlas.build_emission(cass_spec.PALETTE_EMISSION_PNG, cass_spec.ATLAS_EMISSION_PNG)
     atlas.build_metal(cass_spec.PALETTE_TOML, cass_spec.PALETTE_JSON, cass_spec.ATLAS_METAL_PNG)
+    atlas.build_face_masks(texture, cass_spec.PALETTE_TOML, cass_spec.PALETTE_JSON, FACE_OUTLINE, cass_spec.ATLAS_SHADE_PNG,
+                           cass_spec.ATLAS_OUTLINE_PNG)
     cloth.build_wear(cass_spec.CLOTH_WEAR_PNG)
     cloth.build_wear_mask(cass_spec.ATLAS_WEAR_PNG)
 

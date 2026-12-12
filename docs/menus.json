@@ -431,9 +431,34 @@
               },
               {
                 "name": "Catch-up Portal",
-                "type": "Toggle",
+                "type": "SubMenu",
                 "icon": "catch-up",
-                "entries": null
+                "entries": [
+                  {
+                    "name": "Aim",
+                    "type": "Toggle",
+                    "icon": "aim",
+                    "entries": null
+                  },
+                  {
+                    "name": "Set down",
+                    "type": "Button",
+                    "icon": "drop",
+                    "entries": null
+                  },
+                  {
+                    "name": "Turn it",
+                    "type": "RadialPuppet",
+                    "icon": "turn",
+                    "entries": null
+                  },
+                  {
+                    "name": "Shown",
+                    "type": "Toggle",
+                    "icon": "seen",
+                    "entries": null
+                  }
+                ]
               },
               {
                 "name": "Seats",
@@ -476,6 +501,12 @@
                     "name": "Ping",
                     "type": "Button",
                     "icon": "ping",
+                    "entries": null
+                  },
+                  {
+                    "name": "Angle",
+                    "type": "RadialPuppet",
+                    "icon": "laser-angle",
                     "entries": null
                   }
                 ]
@@ -754,9 +785,34 @@
           },
           {
             "name": "Catch-up Portal",
-            "type": "Toggle",
+            "type": "SubMenu",
             "icon": "catch-up",
-            "entries": null
+            "entries": [
+              {
+                "name": "Aim",
+                "type": "Toggle",
+                "icon": "aim",
+                "entries": null
+              },
+              {
+                "name": "Set down",
+                "type": "Button",
+                "icon": "drop",
+                "entries": null
+              },
+              {
+                "name": "Turn it",
+                "type": "RadialPuppet",
+                "icon": "turn",
+                "entries": null
+              },
+              {
+                "name": "Shown",
+                "type": "Toggle",
+                "icon": "seen",
+                "entries": null
+              }
+            ]
           }
         ]
       },
@@ -1057,9 +1113,34 @@
           },
           {
             "name": "Catch-up Portal",
-            "type": "Toggle",
+            "type": "SubMenu",
             "icon": "catch-up",
-            "entries": null
+            "entries": [
+              {
+                "name": "Aim",
+                "type": "Toggle",
+                "icon": "aim",
+                "entries": null
+              },
+              {
+                "name": "Set down",
+                "type": "Button",
+                "icon": "drop",
+                "entries": null
+              },
+              {
+                "name": "Turn it",
+                "type": "RadialPuppet",
+                "icon": "turn",
+                "entries": null
+              },
+              {
+                "name": "Shown",
+                "type": "Toggle",
+                "icon": "seen",
+                "entries": null
+              }
+            ]
           }
         ]
       },
@@ -4322,84 +4403,6 @@
                 "entries": null
               }
             ]
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "slug": "tragedian-probe",
-    "menu": [
-      {
-        "name": "Colour",
-        "type": "RadialPuppet",
-        "icon": "signature",
-        "entries": null
-      },
-      {
-        "name": "AFK",
-        "type": "Toggle",
-        "icon": "away",
-        "entries": null
-      },
-      {
-        "name": "Invisible",
-        "type": "Toggle",
-        "icon": "unseen",
-        "entries": null
-      },
-      {
-        "name": "Selective Probe",
-        "type": "SubMenu",
-        "icon": "probe",
-        "entries": [
-          {
-            "name": "Lamps",
-            "type": "Toggle",
-            "icon": "lamps",
-            "entries": null
-          },
-          {
-            "name": "Aim",
-            "type": "Toggle",
-            "icon": "aim",
-            "entries": null
-          },
-          {
-            "name": "Mark (hold)",
-            "type": "Button",
-            "icon": "mark",
-            "entries": null
-          },
-          {
-            "name": "Unmark (hold)",
-            "type": "Button",
-            "icon": "unmark",
-            "entries": null
-          },
-          {
-            "name": "Clear all",
-            "type": "Button",
-            "icon": "clear-all",
-            "entries": null
-          },
-          {
-            "name": "Fists as buttons",
-            "type": "Toggle",
-            "icon": "fists",
-            "entries": null
-          },
-          {
-            "name": "Synced lamp",
-            "type": "Toggle",
-            "icon": "lamp-synced",
-            "entries": null
-          },
-          {
-            "name": "Strand me",
-            "type": "Toggle",
-            "icon": "strand",
-            "entries": null
           }
         ]
       }

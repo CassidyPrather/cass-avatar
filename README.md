@@ -329,7 +329,29 @@ project so a face seen from very close is pushed back rather than cut open.
 The avatar's material adds, in `CassMaterials.Look`: an outline coloured
 from the texture under it (darker and a little more saturated, never plain
 black), a faint rim light with a matching rim shade, and a softer, shorter
-shadow than the props use. Brass is polished: the swatches that
+shadow than the props use.
+
+The face takes none of the three as the clothes do. Its author paints the
+face's shading into the texture and draws it with no shadow and no rim
+light, and with an outline only round the head; her material says so with
+masks, and until 2026-12-11 this one left them out. Shaded like the
+clothes, the cheeks and the corners of the mouth blotched, a light from the
+side cut the face in half, and an outline was drawn round the lips and the
+inside of the mouth, which was worst in a frown. It was the wrong
+technique and not the mesh's normals, which are its author's. Two more
+textures with the atlas's layout carry the fix, and the model build writes
+both. `Textures/cass-atlas-shade.png` is black on the face (its painted
+islands, and the swatches `cass-palette.toml` lists as `face`) and masks
+the rim light, the rim shade and the shadow; the shadow reads it as
+lilToon's flat mask, so the face is lit as one plane that faces the way the
+avatar does, and goes into shade all at once, with the neck and the hair,
+only when the light is well behind. `Textures/cass-atlas-outline.png` is
+the same with the author's own outline mask on the painted face: the jaw
+keeps its line, and the eyes, the nose and the mouth have none. The body's
+skin keeps its shadow: it is modelled to be lit. `FacePreview` (below)
+shows the face large, under each light, with expressions held.
+
+Brass is polished: the swatches that
 `cass-palette.toml` lists as `metal` (the vest's badge, the hat's buckle,
 the button of the shorts) are shown through lilToon's own matcap of metal,
 a picture of a lit ball that is looked up by which way a surface faces the
@@ -355,6 +377,17 @@ gesture per hand:
 One expression shows at a time: while the right hand holds one, the left
 hand's layer rests, so two recipes are never laid over each other.
 Expressions are recipes over the shapes above, not extra blendshapes.
+
+Where the face's author made a whole mouth for a look (`ω□`, `▲`,
+`ぺろっ`, `てへぺろ`, `にっこり`), the recipe uses it and leaves the
+face-tracking keys of the mouth alone. The winks, the tongue and Excited
+were once assembled from those keys (a corner pulled here, a jaw dropped
+there), and they tore the mouth: the head's lips are thick and its mouth
+dark a long way in, so a mouth opened by parts shows gums and a black band
+that its author's own shapes are drawn to hide. Talking over an expression
+is still the author's visemes laid on her mouth shape, and where two of
+them open the mouth twice it shows; that is the source's, and
+`FacePreview` with `vrc.v_aa=100` beside a clip shows any pair.
 
 **With a face tracker.** The tracking keys are split into three blendshape
 sets, eyes, brows and mouth, and each expression says which of those it
@@ -502,7 +535,6 @@ children.
 | `audience` | Good | `meta` in the tragedy mask, for watching a game (the hands change the mask, as they change cass's face, and Presence ▸ Mask puts it away): it loads seen and heard by the rest of the audience and by the tragedians who choose to watch it, and by no player. Its wearer can show themself to everyone and be heard by everyone instead; that is all it can do. No game-master kit. Flight on PC. Excellent on Android and iOS. See [Presence](#presence). |
 | `tragedian` | Medium | `meta` in the comedy mask, which the hands change and Presence ▸ Mask puts away, for anyone behind the scenes, with no part of the kit held back: it loads unseen, and carries what it takes to run a scene behind one menu entry: dice rolled for everyone or in secret, a pause, three zone markers and a two-ended portal set down in the world, a light and a laser on the fingertip, a skeleton key for contacts, notices for a table, and Block obnoxious effects. It serves a wearer in VR and one at a desk alike (things are aimed with the finger or the head). With presence as a tragedian, flight, Dash and a seat to carry someone on. Medium on Android and iOS too. See [Running a scene](#running-a-scene). |
 | `tragedian-crypt` | Poor | `tragedian` made over for one adventure, as an example of doing that: zones that are hot, cold or windy, a danger zone that warns before it strikes, a barricade that hands take apart or fire burns, a chest that opens once its key is found, a swinging blade and a rift that hands seal, all laid out behind the scenes and made live with one switch. PC only. See [One module's game master](#one-modules-game-master). |
-| `tragedian-probe` | Good | Not for wearing: `meta` with seven lamps over its head that show what each viewer's client worked out, to find out in a VRChat client whether the mechanisms under presence work. The one `meta` variant that loads seen. PC and Android (Medium there). See [Presence](#presence). |
 
 ### How much a variant carries
 
@@ -591,8 +623,9 @@ which one to wear was a question with too many answers. The rule now:
 | `tragedian-desktop` | `tragedian` | The one kit serves a desk and a headset, told apart by VRChat's `VRMode` (2026-12-11). |
 | `cass-bunny-test` | `cass` | It was a private trial of Cor's hair, ears and tail. Every cass variant wears them now (2026-12-11). |
 | `cass-fancy-bunny-test` | `cass-fancy` | It was `cass-fancy` with Cor's hair, ears and tail, which `cass-fancy` now has. |
+| `tragedian-probe` | nothing | It was a test rig, `meta` wearing the probe of `net.wirenook.selective-animation`. VRChat stopped returning its avatar and it was not given another (2026-12-12). |
 
-Those six are listed under `deprecated` in `Spec/variants.json`, with
+Those seven are listed under `deprecated` in `Spec/variants.json`, with
 the avatar ids they were uploaded under. Their prefabs are gone from the
 repository. `scripts/cass.sh retire <slug>` takes a deprecated variant's
 avatar down from VRChat; it refuses anything that is not on that list.
@@ -1096,15 +1129,18 @@ bits. A tragedian's presence costs 12 bits and one contact more than
 the plain presence did. Flight is PC only, as
 everywhere.
 
-`tragedian-probe` is `meta` with the probe of `net.wirenook.selective-animation`:
-seven lamps over the head, each lit separately on each viewer's client.
-Two people wearing it find out in two minutes whether the pointer finds
-one viewer, the latch keeps them, the circle knows its own, parameter
-drivers run on other people's copies, a synced bool arrives and
-`IsLocal` is what it should be; and with its one experiment, "Strand
-me", whether VRChat stops the animator of an avatar that has nothing
-drawn (that package's README has the steps). It is the first thing to wear, before the others: presence
-rests on the first three.
+`net.wirenook.selective-animation` has a probe for the mechanisms
+under presence: seven lamps over the head, each lit separately on each
+viewer's client. Two people wearing it find out in two minutes whether
+the pointer finds one viewer, the latch keeps them, the circle knows its
+own, parameter drivers run on other people's copies, a synced bool
+arrives and `IsLocal` is what it should be; and with its one experiment,
+"Strand me", whether VRChat stops the animator of an avatar that has
+nothing drawn (that package's README has the steps). Until 2026-12-12 a
+variant, `tragedian-probe`, was `meta` wearing it. VRChat stopped
+returning that avatar and the owner retired it; no variant carries the
+probe now, and wearing it means dropping `Wirenook Selective Probe` onto
+a variant and uploading that.
 
 The package's README has presence in full, including what it costs to be
 unheard this way: it leans on where VRChat happens to put a voice, which
@@ -1559,7 +1595,6 @@ and says which variant wears which:
 | `tragedian` | the comedy mask and a raised hand |
 | `tragedian-crypt` | the fury mask |
 | `audience` | the adoring mask |
-| `tragedian-probe` | a peace sign from an empty hood (it has no masks) |
 
 A look is made only of what the built avatar can do in a client
 (`CassLook`): states of its own FX layers by name (a gesture's expression,
@@ -1860,6 +1895,14 @@ a preview of its own (run with `scripts/unity-bridge.py invoke
 Wirenook.Validation.Editor.<Name>.Render <slug>`, pictures in
 `dist/validation/`):
 
+- `FacePreview` (`Render <slug> <name> <faces> <conditions> <overrides>
+  [shots]`): the built face at 900 px from in front, three-quarters and the
+  side, under named lights of the validation scene, with expressions held
+  (`"rest:|wink:wink_1|aa:excited;vrc.v_aa=100"`: FX clips by name, or
+  `Shape=weight`), and material properties overridden for the pictures
+  alone. Given shots (`"label:x,y,z:yaw,pitch:distance"`), it looks at
+  anything else on the avatar instead. Pictures in
+  `dist/validation/face/<slug> <name>/`.
 - `AwayPreview`: the crash while away, with the shader's properties set by
   hand: the eye screens, the AFK window from every camera, the glitch at a
   simmer and at its worst.
@@ -1973,10 +2016,10 @@ and the hair's sheet beside it.
 ## Status
 
 **Nineteen variants are uploaded**, each for every platform it is built
-for, as this page describes them. Sixteen are public. `cass-quickhack`
-and `wirenook-bot-priv`, which carry bought assets, are private
-(`wirenook-bot-priv` since 2026-12-04), and so is `wirenook-manifolds`
-until it has been seen in a client. `meta` is a base the others are
+for, as this page describes them. Fifteen are public. `cass-quickhack`,
+`cass-fancy` and `wirenook-bot-priv`, which carry bought assets, are
+private (`wirenook-bot-priv` since 2026-12-04), and so is
+`wirenook-manifolds` until it has been seen in a client. `meta` is a base the others are
 built on and is not uploaded; its avatar was deleted by its owner on
 2026-11-28.
 
@@ -2030,12 +2073,28 @@ holds afterwards (`RankProbe.Live`) are the ones measured here:
 `cass-contacts`, `wirenook-contacts` and `wirenook-manifolds` Medium,
 where the placer's bounds had made them Very Poor. The one that did not
 go up is `tragedian-probe`: VRChat cannot read the avatar its id names
-(`scripts/cass.sh live tragedian-probe` fails as it does for an avatar
-that is gone), so there is nothing to upload onto. Giving it a new
-avatar means clearing the id on its prefab first.
+(`scripts/cass.sh live tragedian-probe` failed as it does for an avatar
+that is gone), so there was nothing to upload onto. The owner retired it
+on 2026-12-12 instead of giving it a new avatar.
 
-`cass-casual` went up again that evening for all three platforms, with the
-same ranks. The first upload had its sweater, socks and boots painted over
+**Every variant went up again in the night of 2026-12-11 to 12**, with
+an evening's notes from a client answered and **none of it seen in a
+client yet**: the face without the toon shadow and outline it was never
+meant to take, three expressions remade, the hair's crown on the scalp,
+the shorts' hem, the fancy coat's fit over the hips, the sweater's cuffs,
+the megaphone upright and the laser pointer tipped to where the hand
+points, seats that let go and sit lower, and a base layer that flies when
+the wearer is lifted off the floor and sits still when they sit down.
+`cass-adv`, `cass-flashlight`, `cass-lantern` and `tragedian` went up
+once more that morning with the catch-up portal set down by the button
+over the wrist, as everything else is. The ranks are the ones in the
+tables here. `docs/POSTMORTEM.md` has each note under that date, and
+which of the answers are guesses. The owner certified the rights in
+words, in the message that asked for the upload. `tragedian-probe`,
+which VRChat could no longer read, was retired the same morning.
+
+`cass-casual` went up again on the evening of 2026-12-11 for all three
+platforms, with the same ranks. The first upload had its sweater, socks and boots painted over
 with the palette; this one has them as Cor made them (pull request #3
 brought the boots' pictures, which #2 had only named).
 
@@ -2093,8 +2152,8 @@ is on the wearer sees themself as a spectre, which is how they know.
 **The owner wore these builds and the switch works** (2026-11-28, on
 desktop): it hides and shows as it should, and the spectre is what told
 them so. What the evening's builds did in the client was never pinned
-down; `tragedian-probe` keeps the switches that would tell the explanations
-apart.
+down; the probe of `net.wirenook.selective-animation` keeps the switches
+that would tell the explanations apart.
 
 | Variant | Avatar id | Platforms uploaded |
 | --- | --- | --- |
@@ -2116,7 +2175,6 @@ apart.
 | `audience` | `avtr_93dc487a-4fa4-4e4e-a672-95bfc3f15673` | PC, Android, iOS |
 | `tragedian` | `avtr_94f7f812-36b3-4923-82be-c684d4e14d71` | PC, Android, iOS |
 | `tragedian-crypt` | `avtr_c79c13b2-b311-4857-ae25-4d19fde60b2b` | PC |
-| `tragedian-probe` | `avtr_99fab1f6-5c12-4b74-880d-7aa79c40d2f0` | PC, Android |
 
 **The `meta` variants have been worn, a little.** At the gathering of
 2026-11-27 and the day after, the owner found that presence hid and
@@ -2138,25 +2196,26 @@ obnoxious effects and Dash. Everything they do that depends on what
 another person's client does (who is pointed at, who is chosen, which
 role each viewer is, who hears, where a thing set down arrives, whether
 two people see the pendulum in the same place) is checked here against
-models and not in VRChat. `tragedian-probe` is the two-minute test for
-the mechanisms underneath; it, `tragedian` and `audience` each
-need a second person in a presence avatar.
+models and not in VRChat. The probe of
+`net.wirenook.selective-animation` is the two-minute test for the
+mechanisms underneath, and no variant wears it since `tragedian-probe`
+was retired; it, `tragedian` and `audience` each need a second person in
+a presence avatar.
 
-**Three more avatars are still on VRChat and are no longer built**:
-`cass-party`, `cass-event` and `cass-shapes`, as they were
-uploaded on 2026-11-20. What they carried is in the variants above (see
-[How much a variant carries](#how-much-a-variant-carries)). They were left
-up on purpose, and their owner has said they will be deleted later:
-`scripts/cass.sh retire <slug>` deletes one, for good.
-`tragedian-desktop` (`avtr_42ad4287-43c1-466e-83b3-8667c479a561`, PC,
-Android and iOS) is a fourth since 2026-12-11, when `tragedian` took
-over what it did at a desk; it is still up, as it was last uploaded, and
-whether it is deleted is its owner's call as well.
+**Seven avatars are no longer built, and none of them is on VRChat**
+(`scripts/cass.sh obsolete`, read on 2026-12-12): `cass-party`,
+`cass-event`, `cass-shapes`, `tragedian-desktop`, `cass-bunny-test`,
+`cass-fancy-bunny-test` and `tragedian-probe`. What the first six
+carried is in the variants above (see
+[How much a variant carries](#how-much-a-variant-carries)); their owner
+took them down. `tragedian-probe` was found gone when an upload to it
+failed, and was retired without a successor.
 
 **Everything is pushed; the last night's work is not released.** Every
-repository's `main` holds what is described here. Five modules are ahead
+repository's `main` holds what is described here. Six modules are ahead
 of their last version (adventure-tools past 0.3.5, assets past 0.2.6,
-world-sync and party-tricks past 0.2.3, locomotion past 0.2.2), and so
+world-sync and party-tricks past 0.2.3, locomotion past 0.2.2,
+avatar-stations past 0.2.1), and so
 are this repository's three packages: the avatars above were built from
 `main`, and the listing still serves the versions named below until
 someone ships. The packages are on the VPM listing at
@@ -2365,10 +2424,11 @@ Not checked, because only the client can:
   motion, its fingers under finger tracking, and MMD worlds, where its
   face mesh has the names they look for and nothing has danced.
 - **Hands, aiming and the wardrobe.** The hand lock's layer, the portal's
-  aiming layers and the cyber wardrobe's meshes are in the built avatars
+  placer and the cyber wardrobe's meshes are in the built avatars
   (read back with `FxProbe`, rendered in the editor, ranked by `verify`).
-  Whether a fist reads as a click, whether the preview keeps up with the
-  hand, and how the outfit sits in motion, nobody has seen.
+  The portal is set down with the button over the wrist since 2026-12-12,
+  as everything else is, and not with a fist; that it is, and how the
+  outfit sits in motion, nobody has seen.
 - **Who sees and who hears.** The invisible switch and presence were
   played in the editor against the rule they implement (every pair of
   settings for every kind of viewer, and since 2026-11-28 the eye and
@@ -2383,8 +2443,8 @@ Not checked, because only the client can:
   every client tells tragedian, audience and player apart; the eye and
   ear in a headset; the Settings switches staying lit; and that a voice
   and a nameplate go where the head bone goes and are gone at that
-  distance. `tragedian-probe` answers the first in two minutes with one
-  friend; wearing `tragedian` and `audience` beside someone in
+  distance. The selective-animation probe, on a variant made for the
+  purpose, answers the first in two minutes with one friend; wearing `tragedian` and `audience` beside someone in
   any other avatar answers the rest (the third should neither see nor
   hear either of you until you choose "Everyone").
 - The game master's kit of `tragedian` (2026-11-26) is checked the same

@@ -313,6 +313,29 @@ def build_sweater(ctx):
     return finish_top(ctx, tube)
 
 
+# The shorts' legs between the thighs. The cloth stands 9 mm off each thigh and the turn-ups stand
+# off the cloth, which is more than the room the thighs leave: the two turn-ups passed through each
+# other across the middle, under a slit of daylight that ran up to the crotch. Below the crotch each
+# leg is kept to its own side instead. What was within SHORTS_PART_REACH of the middle is moved
+# away from it, most where it was nearest and nothing at the reach, in the order it was in, so that
+# what had come SHORTS_PART_PAST over the middle ends SHORTS_PART_GAP short of it. The move comes
+# in over SHORTS_PART_FADE below the crotch, where the legs are still one cloth.
+SHORTS_PART_GAP = 0.004
+SHORTS_PART_PAST = 0.003
+SHORTS_PART_REACH = 0.020
+SHORTS_PART_FADE = 0.030
+
+
+def _part_legs(shell, side, crotch):
+    """Keeps each leg of the shorts to its own side of the middle. `side` gives the leg (1 or -1) of each vertex below the crotch."""
+    for vertex, sign in side.items():
+        off = vertex.co.x * sign
+        near = 1.0 - smoothstep(-SHORTS_PART_PAST, SHORTS_PART_REACH, off)
+        below = smoothstep(0.0, SHORTS_PART_FADE, crotch - vertex.co.z)
+        vertex.co.x = sign * (off + (SHORTS_PART_GAP + SHORTS_PART_PAST) * near * below)
+    shell.bm.normal_update()
+
+
 def build_shorts(ctx, swatches=None):
     """Denim short-shorts: waistband with belt loops, pockets, fly and seams stitched on, turned-up hems.
 
@@ -337,6 +360,11 @@ def build_shorts(ctx, swatches=None):
     legs = {sign: [v for v in rim if v.co.x * sign > 0] for sign in (1.0, -1.0)}
     shell.relax(_relaxed(10, detail))
     shell.clear_skin(0.008)
+    # The crotch is the lowest the cloth is on the middle. Everything below it is one leg's or the other's.
+    crotch = min(v.co.z for v in shell.bm.verts if abs(v.co.x) < 0.001)
+    side = {v: (1.0 if v.co.x > 0.0 else -1.0) for v in shell.bm.verts if v.co.z < crotch}
+    if crotch - hem_height < 0.02:
+        raise RuntimeError(f"shorts: the legs are cut {crotch - hem_height:.3f} m below the crotch, too near it to have hems of their own")
 
     for sign, loop in legs.items():
         centre = np.mean([v.co[:] for v in loop], axis=0)[:2]
@@ -351,7 +379,10 @@ def build_shorts(ctx, swatches=None):
                 (lambda co, centre=centre: ring_scaled(co, centre, 0.955, -0.002), cloth("denim-shade")),
                 (lambda co, centre=centre: ring_scaled(co, centre, 0.99, 0.020), cloth("denim-shade")),
             ]
-        shell.band(loop, hem)
+        rings = []
+        shell.band(loop, hem, rings)
+        side.update({v: sign for ring in rings for v in ring})
+    _part_legs(shell, side, crotch)
 
     centre = np.mean([v.co[:] for v in waist], axis=0)[:2]
     top = shell.band(waist, [

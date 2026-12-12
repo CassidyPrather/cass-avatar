@@ -1,5 +1,5 @@
 {
-  "$comment": "Cassidy's learned gesture layout. Each hand picks one expression; the right hand's layer sits above the left's, so where both touch the same blendshape the right hand wins. `shapes` are blendshape weights (0-100) from blendshapes.json; a trailing * expands to the Left and Right pair. `owns` lists the face regions the expression takes away from face tracking while it is held: with tracking live, shapes in regions it does not own are left to the tracker, so a tracked mouth keeps talking under closed gesture eyes. `tiles` flips UV discard tiles from uv-tiles.json (true = shown). `pose` names an entry of `poses`, held by the ears (and any other extra bone) with the expression. A pose lists, per bone, [forward, out, twist] in degrees about the avatar's own axes: tipped towards the way it faces, leant away from the middle of the body, turned about the vertical. A bone name without .L or .R stands for both sides, mirrored. The ears bend from the base: Ear1 takes most of each turn and the bones above it follow. `posesWhile` gives, by tile, the turns a pose has instead while that garment is worn; `rest` there is how the bones are held under it when no expression asks for a pose. `movesWhile` gives, by tile and bone, how far the bone's joint is moved while the garment is worn, as [out, forward, up] in metres along the same axes. The ears grow on top of the head, where the hat's crown sits, and the hat has no holes: with it on, their roots are moved out to where the crown meets the brim, at the sides, and every pose is given again to keep them clear of the crown and above the brim. A garment that moves bones has to give every pose. `shapesWhile` gives, by tile, mesh and shape, blendshape weights held while the garment is worn and at 0 otherwise: under the hat the hair is pressed down (it is modelled as it grows) and each ear is pinched to a neck where it comes through, with nothing of it left under the brim. Blender makes both shapes and checks the ears' move against the hat it built (blender/scripts/kitbash/bunny.py, `_check_move`). `plainWardrobes` names the wardrobes in which none of this is used: the cyber one wears a headset on the hat's tile, which the ears are clear of where they grow, and the fancy and the casual ones have no hat. Every pose can be seen before it is tried in game, bare-headed and under the hat: blender/scripts/gesture_poses.py, which scripts/cass.sh sway runs.",
+  "$comment": "Cassidy's learned gesture layout. Each hand picks one expression; the right hand's layer sits above the left's, so where both touch the same blendshape the right hand wins. `shapes` are blendshape weights (0-100) from blendshapes.json; a trailing * expands to the Left and Right pair. `owns` lists the face regions the expression takes away from face tracking while it is held: with tracking live, shapes in regions it does not own are left to the tracker, so a tracked mouth keeps talking under closed gesture eyes. `tiles` flips UV discard tiles from uv-tiles.json (true = shown). `pose` names an entry of `poses`, held by the ears (and any other extra bone) with the expression. A pose lists, per bone, [forward, out, twist] in degrees about the avatar's own axes: tipped towards the way it faces, leant away from the middle of the body, turned about the vertical. A bone name without .L or .R stands for both sides, mirrored. The ears bend from the base: Ear1 takes most of each turn and the bones above it follow. `posesWhile` gives, by tile, the turns a pose has instead while that garment is worn; `rest` there is how the bones are held under it when no expression asks for a pose. `movesWhile` gives, by tile and bone, how far the bone's joint is moved while the garment is worn, as [out, forward, up] in metres along the same axes. The ears grow on top of the head, where the hat's crown sits, and the hat has no holes: with it on, their roots are moved out to where the crown meets the brim, at the sides, and every pose is given again to keep them clear of the crown and above the brim. A garment that moves bones has to give every pose. `shapesWhile` gives, by tile, mesh and shape, blendshape weights held while the garment is worn and at 0 otherwise: under the hat the hair is pressed down (it is modelled as it grows) and each ear is pinched to a neck where it comes through, with nothing of it left under the brim. Blender makes both shapes and checks the ears' move against the hat it built (blender/scripts/kitbash/bunny.py, `_check_move`). `plainWardrobes` names the wardrobes in which none of this is used: the cyber one wears a headset on the hat's tile, which the ears are clear of where they grow, and the fancy and the casual ones have no hat. Every pose can be seen before it is tried in game, bare-headed and under the hat: blender/scripts/gesture_poses.py, which scripts/cass.sh sway runs. An open mouth, a tongue or a wide grin is one of the face author's own whole-mouth shapes (the MMD names: ω□, ▲, ぺろっ, てへぺろ, にっこり), not a sum of tracking shapes: JawOpen with the corners pulled, or with TongueOut, opens the mouth on its dark rim and shows the gums, which the author's shapes are drawn not to.",
   "gestureValues": {
     "neutral": 0,
     "fist": 1,
@@ -44,13 +44,13 @@
     "flummoxed": {
       "label": "Flummoxed",
       "owns": ["eyes", "brows"],
-      "shapes": { "はぅ": 100, "困る": 60, "MouthStretch*": 60, "JawOpen": 12, "照れ": 60 },
+      "shapes": { "はぅ": 100, "困る": 60, "▲": 80, "照れ": 60 },
       "pose": "back"
     },
     "afraid": {
       "label": "Afraid",
       "owns": ["eyes", "brows"],
-      "shapes": { "びっくり": 60, "困る": 100, "JawOpen": 30, "MouthStretch*": 70, "MouthFrown*": 40 },
+      "shapes": { "びっくり": 60, "困る": 100, "▲": 100 },
       "tiles": { "face.eyes": false, "face.eyes_scribble": true },
       "pose": "back"
     },
@@ -63,7 +63,7 @@
     "hungry": {
       "label": "Hungry",
       "owns": [],
-      "shapes": { "JawOpen": 25, "TongueOut": 60, "MouthCornerPull*": 40, "EyeWide*": 30 },
+      "shapes": { "ぺろっ": 100, "EyeWide*": 30 },
       "pose": "perked"
     },
     "heart_eyes": {
@@ -87,7 +87,7 @@
     "excited": {
       "label": "Excited",
       "owns": ["brows"],
-      "shapes": { "上": 80, "EyeWide*": 80, "JawOpen": 50, "MouthCornerPull*": 90, "MouthUpperUp*": 30 },
+      "shapes": { "上": 40, "EyeWide*": 30, "ω□": 100 },
       "pose": "spread"
     },
     "sad": {
@@ -105,13 +105,13 @@
     "wink_1": {
       "label": "Wink 1",
       "owns": ["eyes"],
-      "shapes": { "ウィンク": 100, "MouthCornerPull*": 70, "CheekSquintLeft": 50 },
+      "shapes": { "ウィンク": 100, "にっこり": 80 },
       "pose": "cocked-left"
     },
     "wink_2": {
       "label": "Wink 2",
       "owns": ["eyes"],
-      "shapes": { "ｳｨﾝｸ２右": 100, "TongueOut": 50, "MouthCornerPull*": 50, "JawOpen": 12 },
+      "shapes": { "ウィンク右": 100, "てへぺろ": 100 },
       "pose": "cocked-right"
     }
   },

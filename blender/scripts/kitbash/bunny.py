@@ -10,7 +10,9 @@ The hair. Cor's locks are tubes of four-sided rings. Three of them lay
 across the top of the head from one temple to the other, like bands, and
 nothing parted them. Here each is pressed down to the scalp where it
 crosses the middle, so that a parting runs from the forehead to the crown
-and the hair comes away from it to both sides (`_part`).
+and the hair comes away from it to both sides, and the point at the crown
+that the back and side locks all start from is let down onto the scalp
+(`_locks`).
 
 The locks hang from six chains of three bones under `HairRoot` (`CHAINS`):
 at the front, the side and the back of each side of the head. A lock, or
@@ -48,6 +50,7 @@ import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 import cass_spec
 
@@ -90,6 +93,14 @@ PART_KEEP = 0.30
 PART_DROP = 0.80
 PART_CUTS = 2
 PART_SHARPNESS = 0.7
+# The crown. Cor's back and side locks all start from one point over the top of the head, which
+# stood CROWN_STOOD or so above the scalp inside the band that crossed the head there. With that
+# band parted the point is in the open, at the back end of the parting, and whoever looks along
+# the parting from the front sees under the locks that leave it. So the point is let down to
+# CROWN_REST above the scalp, and each ring within CROWN_REACH of it by a share that falls away
+# with its distance: the parting ends in a whorl that the back hair comes away from.
+CROWN_REST = 0.004
+CROWN_REACH = 0.06
 
 # The ears. Below the height where the ear is widest it keeps that width, down into the hair;
 # no part of it is widened by more than EAR_WIDEN_MOST.
@@ -337,13 +348,15 @@ def _islands(work):
     return parts
 
 
-def _locks(mesh, shift, skull):
+def _locks(mesh, shift, skull, scalp):
     """Cor's locks, parted, as (mesh, per-vertex lock number, per-vertex centre of the ring it is on, the parted locks).
 
     A lock is a loose part of the mesh, made of rings of four vertices that
     were numbered in order as it was swept. Each vertex is given the middle of
     its ring. The mesh is moved by `shift` first; `skull` is the middle of the
-    head, which the parting is pressed towards.
+    head, which the parting is pressed towards, and `scalp` the cap of scalp
+    under the locks (a BVH tree, where it is after the move), which the crown
+    is let down to.
     """
     work = bmesh.new()
     work.from_mesh(mesh)
@@ -355,6 +368,7 @@ def _locks(mesh, shift, skull):
     radius = work.verts.layers.float.new("ring-radius")
     head = SOURCE_JOINTS["Head"] + shift
     parted = []
+    crowns = []
     for number, part in enumerate(_islands(work)):
         if len(part) % 4:
             raise RuntimeError(f"hair: lock {number} has {len(part)} vertices, which is not whole rings of four")
@@ -375,6 +389,10 @@ def _locks(mesh, shift, skull):
                 vertex[radius] = reach
         centres = np.array(centres)
         across = centres[:, 0]
+        # A lock that starts or ends in a point over the middle of the top of the head starts at the crown.
+        for ring, centre in ((rings[0], centres[0]), (rings[-1], centres[-1])):
+            if work.verts[ring[0]][radius] < 1e-4 and abs(centre[0]) < PART_WIDTH and centre[2] > head[2] + PART_ABOVE:
+                crowns.append(centre)
         high = centres[np.abs(across) < PART_WIDTH]
         if across.min() < -0.06 and across.max() > 0.06 and len(high) and high[:, 2].min() > head[2] + PART_ABOVE:
             parted.append((number, rings, centres))
@@ -410,6 +428,27 @@ def _locks(mesh, shift, skull):
         lowered = centre - up * (vertex[radius] * PART_DROP * (1.0 - open_))
         vertex.co = Vector(lowered + (np.array(vertex.co) - centre) * keep)
         vertex[cx], vertex[cy], vertex[cz] = lowered
+
+    # The crown, let down onto the scalp.
+    if not crowns:
+        raise RuntimeError("hair: no lock starts in a point over the middle of the head; Cor's hair has changed")
+    crown = np.mean(crowns, axis=0)
+    if max(np.linalg.norm(point - crown) for point in crowns) > 0.01:
+        raise RuntimeError("hair: the locks that start over the middle of the head do not start from one point; Cor's hair has changed")
+    place, _normal, _index, stood = scalp.find_nearest(Vector(crown))
+    up = crown - skull
+    up = up / np.linalg.norm(up)
+    if (Vector(crown) - place).dot(Vector(up)) < 0.0:
+        stood = -stood
+    drop = max(stood - CROWN_REST, 0.0)
+    for vertex in work.verts:
+        centre = np.array((vertex[cx], vertex[cy], vertex[cz]))
+        share = 1.0 - smoothstep(0.0, CROWN_REACH, np.linalg.norm(centre - crown))
+        if share <= 0.0:
+            continue
+        vertex.co -= Vector(up * drop * share)
+        vertex[cx], vertex[cy], vertex[cz] = centre - up * drop * share
+    print(f"hair: the crown, where {len(crowns)} locks start, stood {stood * 1000:.0f} mm above the scalp and is let down {drop * 1000:.0f} mm")
 
     made = bpy.data.meshes.new("HairLocks")
     work.to_mesh(made)
@@ -509,14 +548,16 @@ def build_hair(ctx):
     for piece in pieces.values():
         _keep_layer(piece.mesh, "UVMap")
         _on_sheet(piece.mesh, layout["hair"])
-    locks_mesh, locks, centres, parted = _locks(pieces["Hair"].mesh, shift, centre)
+    cap = pieces["Hair Cap"].mesh
+    cap.transform(Matrix.Translation(shift))
+    cap.calc_loop_triangles()
+    scalp = BVHTree.FromPolygons([tuple(point) for point in common.coords(cap)], [tuple(triangle.vertices) for triangle in cap.loop_triangles])
+    locks_mesh, locks, centres, parted = _locks(pieces["Hair"].mesh, shift, centre, scalp)
     bpy.data.meshes.remove(pieces["Hair"].mesh)
     obj = _finish(ctx, locks_mesh, "Hair", LOCKS_TILE, _lock_weights(locks, centres, parted, shift))
 
     # The cap of scalp shows in the parting. Cor painted it the orange the locks end in, which made
     # a row of orange diamonds of it there; it is the hair's own darker gold instead.
-    cap = pieces["Hair Cap"].mesh
-    cap.transform(Matrix.Translation(shift))
     _quads(cap)
     common.paint_faces(cap, cass_spec.UV_PALETTE, np.repeat([layout["swatches"][CAP_SWATCH]], len(cap.polygons), axis=0))
     cap_obj = _finish(ctx, cap, "HairCap", LOCKS_TILE, {"Head": np.ones(len(cap.vertices))})

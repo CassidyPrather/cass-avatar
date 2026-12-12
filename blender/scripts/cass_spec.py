@@ -27,6 +27,11 @@ ATLAS_METAL_PNG = PACKAGE / "Textures" / "cass-atlas-metal.png"
 # The cloth's unevenness, which does not repeat (kitbash/cloth.py), and where in the atlas it is taken.
 CLOTH_WEAR_PNG = PACKAGE / "Textures" / "cass-cloth-wear.png"
 ATLAS_WEAR_PNG = PACKAGE / "Textures" / "cass-atlas-wear.png"
+# Where the atlas is the face, which its author draws with no shadow, no rim and an outline
+# only round the head: black there in the first (the face takes no shade), and the author's
+# own outline mask there in the second. White everywhere else in both.
+ATLAS_SHADE_PNG = PACKAGE / "Textures" / "cass-atlas-shade.png"
+ATLAS_OUTLINE_PNG = PACKAGE / "Textures" / "cass-atlas-outline.png"
 BLEND_PATH = REPO / "blender" / "cass.blend"
 SOURCES_DIR = REPO / "blender" / "sources"
 FBX_PATH = PACKAGE / "BlenderExports" / "cass.fbx"

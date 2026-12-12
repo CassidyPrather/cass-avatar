@@ -103,6 +103,13 @@ EASE = 0.008               # room between the skin and the innermost layer, on t
 COLLAR_EASE = 0.004        # and at the collar
 COLLAR_FROM = 1.04         # the source height the collar starts at
 STATION = 0.025            # the spacing of the levels the trunk is measured at, in the source's metres
+# The lowest of those levels, which is below the outfit's crotch. From there up to the hips' joint
+# the figure is measured whole, thighs and all, and the trousers likewise. Measured by what is
+# weighted to the trunk, as the levels above are, this figure had next to no hips: its skin is the
+# thighs' from the joint down, the outfit's trousers are the hips' well below theirs, and so the
+# trousers were made hardly wider than they came (x1.11) where the figure is widest, 4 cm inside
+# the skin at each side, between a waist and thighs that were both made to fit.
+PELVIS_FROM = 0.60
 SHARP = 60.0               # edges sharper than this many degrees are creases
 TUCK = 0.004               # how far under the layer over it a layer is kept
 SLEEVE_TUCK = 0.012        # and a sleeve under a sleeve, which folds over it at the shoulder as the arm comes down
@@ -185,7 +192,7 @@ def _stations(pieces, skin, heights):
     """How the trunk compares, level by level: source heights, scale across, scale through, and the middle of each figure there."""
     inner = []
     for name, choose in (("best", lambda co, w: np.ones(len(co), dtype=bool)),
-                         ("bottom", lambda co, w: _groups(w, ("Hips", "Spine", "Chest"), len(co)) >= 0.5),
+                         ("bottom", lambda co, w: (_groups(w, ("Hips", "Spine", "Chest"), len(co)) >= 0.5) | (co[:, 2] >= PELVIS_FROM - STATION)),
                          ("shirts", lambda co, w: (np.abs(co[:, 0]) < 0.055) & (co[:, 2] > COLLAR_FROM - 0.005))):
         co = pieces[name]["co"]
         inner.append(co[choose(co, pieces[name]["weights"])])
@@ -194,7 +201,9 @@ def _stations(pieces, skin, heights):
     table = common.weights_of(skin)
     trunk = _groups(table, ("Hips", "Spine", "Chest", "Neck", "Head", "Shoulder.L", "Shoulder.R"), len(body)) >= 0.7
     neck_from = rig.head_of(skin.parent, "Neck")[2] + 0.01
-    levels = np.arange(0.70, 1.09 + 1e-6, STATION)
+    # Below the hips' joint the whole figure is the pelvis and the thighs: the arms are held out, far above.
+    trunk |= (body[:, 2] < rig.head_of(skin.parent, "Hips")[2]) & (np.abs(body[:, 0]) < 0.3)
+    levels = np.arange(PELVIS_FROM, 1.09 + 1e-6, STATION)
     rows = []
     for level in levels:
         theirs = inner[np.abs(inner[:, 2] - level) < STATION / 2.0]

@@ -18,10 +18,10 @@ namespace Wirenook.Cass.Editor
         public const string AtlasPath = CassSpec.Package + "/Textures/cass-atlas.png";
 
         /// <summary>
-        /// The normal map with the same layout: the face's own and the body
-        /// base's own, flat elsewhere. Their authors shade them through
-        /// these maps; without the face's, the coarse mesh around the mouth
-        /// creases in shadow.
+        /// The normal map with the same layout: the body base's own and the
+        /// relief of the patches of cloth, flat elsewhere, the face
+        /// included (Akane has no normal map for its face, and the face
+        /// takes no shade: see <see cref="ShadePath"/>).
         /// </summary>
         public const string NormalPath = CassSpec.Package + "/Textures/cass-atlas-normal.png";
 
@@ -46,6 +46,31 @@ namespace Wirenook.Cass.Editor
 
         /// <summary>How much of the wear each place in the atlas takes: its kind of cloth's share on a patch of cloth, nothing elsewhere.</summary>
         public const string WearMaskPath = CassSpec.Package + "/Textures/cass-atlas-wear.png";
+
+        /// <summary>
+        /// Black where the atlas is the face (its painted islands, and the
+        /// swatches only the face wears), white everywhere else. The face
+        /// is Akane's, and its author draws it with no shadow and no rim
+        /// light: its shading is painted, and its mesh is not modelled to
+        /// be lit. Shaded like the clothes, its cheeks and the corners of
+        /// its mouth blotch and a light from the side cuts it in half. So
+        /// this is the mask of the shadow, of the rim light and of the rim
+        /// shade. The shadow's mask is read as lilToon's "flat" kind: where
+        /// it is black the surface is shaded as one flat plane facing the
+        /// way the avatar does, so the whole face is lit from any light in
+        /// front of it and goes into shade all at once, with the neck and
+        /// the hair, only when the light is well behind. Written by the
+        /// model build (kitbash/atlas.py).
+        /// </summary>
+        public const string ShadePath = CassSpec.Package + "/Textures/cass-atlas-shade.png";
+
+        /// <summary>
+        /// How wide the outline is: the same mask, except that on the
+        /// painted face it is the author's own outline mask, white round the
+        /// head (the jaw keeps its line) and black on the eyes, the nose
+        /// and the mouth.
+        /// </summary>
+        public const string OutlinePath = CassSpec.Package + "/Textures/cass-atlas-outline.png";
 
         /// <summary>lilToon's own picture of polished metal, which the metal parts are shown through.</summary>
         public const string MatCapPath = "Packages/jp.lilxyzw.liltoon/Texture/matcap_metal_realistic.png";
@@ -178,6 +203,18 @@ namespace Wirenook.Cass.Editor
             Outline(material, atlas);
 
             RimLight(material);
+
+            // The face takes none of that (see ShadePath). Without the masks
+            // everything is shaded alike, as before they existed.
+            var shade = AssetDatabase.LoadAssetAtPath<Texture2D>(ShadePath);
+            // 1 is lilToon's flat mask: black is shaded as a plane, not left unshaded.
+            material.SetFloat("_ShadowMaskType", 1f);
+            material.SetFloat("_ShadowFlatBorder", 1f);
+            material.SetFloat("_ShadowFlatBlur", 1f);
+            material.SetTexture("_ShadowStrengthMask", shade);
+            material.SetTexture("_RimColorTex", shade);
+            material.SetTexture("_RimShadeMask", shade);
+            material.SetTexture("_OutlineWidthMask", AssetDatabase.LoadAssetAtPath<Texture2D>(OutlinePath));
         }
 
         /// <summary>

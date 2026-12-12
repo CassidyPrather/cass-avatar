@@ -312,21 +312,6 @@
       ],
       "worstRankMobile": "VeryPoor",
       "wardrobe": "comedy"
-    },
-    {
-      "slug": "tragedian-probe",
-      "extends": "meta",
-      "tags": ["test rig"],
-      "about": "Not for wearing: meta with the probe of net.wirenook.selective-animation, five lamps over the head that are each lit separately on each viewer's client. Two people wearing it find out in two minutes whether the mechanisms under presence work in a VRChat client: the pointer that finds one viewer, the latch that keeps them selected, the circle that knows its own, and whether parameter drivers run on other people's copies. PC and Android.",
-      "worstRank": "Good",
-      "features": [
-        "Packages/net.wirenook.selective-animation/Prefabs/Wirenook Selective Probe.prefab"
-      ],
-      "platforms": [
-        "pc",
-        "android"
-      ],
-      "worstRankMobile": "Medium"
     }
   ],
   "deprecated": [
@@ -365,6 +350,12 @@
       "avatarId": "avtr_3308b2a5-fd46-4604-bf0b-9bc923bb663d",
       "replacedBy": "cass-fancy",
       "why": "It was cass-fancy with Cor's hair, ears and tail, which cass-fancy now has."
+    },
+    {
+      "slug": "tragedian-probe",
+      "avatarId": "avtr_99fab1f6-5c12-4b74-880d-7aa79c40d2f0",
+      "replacedBy": "",
+      "why": "It was a test rig, not for wearing. VRChat stopped returning its avatar in December 2026, and the owner retired it instead of giving it a new one. The probe it carried is still a prefab of net.wirenook.selective-animation."
     }
   ]
 }

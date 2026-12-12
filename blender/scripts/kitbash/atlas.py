@@ -50,6 +50,8 @@ FACE_MAPS = {
 FACE_BACKGROUND = 33.0 / 255.0   # the grey the source leaves between its islands
 FACE_PADDING = 16                # how many pixels of each island's own edge colour replace that grey around it
 PALETTE_SHRINK = 4.0
+# The masks that say where the atlas is the face are half the atlas's size: they mark regions.
+FACE_MASK_SIZE = 1024
 # Where each body level's own UV square sits in the atlas: (u, v) of its corner, and its size.
 BODY_REGIONS = {"full": (0.5, 0.0, 0.5), "lite": (0.25, 0.0, 0.25)}
 
@@ -315,6 +317,65 @@ def build_metal(palette_toml, palette_json, out_png):
     image.file_format = "PNG"
     image.save()
     bpy.data.images.remove(image)
+
+
+def build_face_masks(face, palette_toml, palette_json, outline_png, out_shade_png, out_outline_png):
+    """Writes the two masks that keep the toon shading off the face.
+
+    Akane's author draws the face with no shadow, no rim light and no
+    outline: its shading is painted, and its mesh is not modelled to be lit
+    (lit, the cheeks and the corners of the mouth blotch, and a side light
+    cuts the face in half). The avatar's one material shades everything
+    else, so the face is taken out of it by mask: Unity shades it as one
+    flat plane where the shade mask is black (CassMaterials.ShadePath).
+
+    The shade mask is black where the atlas holds a painted island of the
+    face texture (`face`, as `load_face` gives it: a number wherever an
+    island or its padding is) and on the swatches the palette's description
+    lists as `face`, and white everywhere else. The corners of the face's
+    strip that the texture leaves empty stay white: cloth is painted there.
+    The outline mask is the same, except that on the painted face it is the
+    author's own outline mask (`outline_png`, laid out as the face texture
+    is): white round the head, so the jaw keeps its line, and black on the
+    eyes, the nose and the mouth.
+    """
+    with open(palette_toml, "rb") as handle:
+        flat = tomllib.load(handle).get("face", [])
+    spec = json.loads(open(palette_json, encoding="utf-8").read())
+    size = FACE_MASK_SIZE
+    shade = np.ones((size, size))
+    outline = np.ones((size, size))
+    source = _load(outline_png)[..., :1]
+    painted = (~np.isnan(face).any(axis=-1)).astype(np.float64)[..., None]
+    for part, (rect, _corner, _scale) in FACE_MAPS.items():
+        (u0, v0), (u1, v1) = face_uv(rect[:2], part), face_uv(rect[2:], part)
+        rows = slice(int(round(v0 * size)), int(round(v1 * size)))
+        columns = slice(int(round(u0 * size)), int(round(u1 * size)))
+        shape = (rows.stop - rows.start, columns.stop - columns.start)
+        island = _resample(painted, rect, *shape)[..., 0] > 0.0
+        shade[rows, columns] = np.where(island, 0.0, shade[rows, columns])
+        outline[rows, columns] = np.where(island, _resample(source, rect, *shape)[..., 0], outline[rows, columns])
+    width, height = spec["size"]
+    # The palette is a quarter of the atlas each way, whatever size the mask is.
+    grow = size / PALETTE_SHRINK / width
+    cell = spec["cell"]
+    for name in flat:
+        if name not in spec["swatches"]:
+            raise RuntimeError(f"atlas: the palette lists {name} as a swatch of the face and has no such swatch")
+        u, v = spec["swatches"][name]["uv"]
+        x, y = int(u * width) // cell * cell, int(v * height) // cell * cell
+        window = (slice(int(round(y * grow)), int(round((y + cell) * grow))), slice(int(round(x * grow)), int(round((x + cell) * grow))))
+        shade[window] = 0.0
+        outline[window] = 0.0
+    for mask, path in ((shade, out_shade_png), (outline, out_outline_png)):
+        image = bpy.data.images.new("cass-atlas-mask-bake", size, size, alpha=False)
+        rgba = np.ones((size, size, 4), dtype=np.float32)
+        rgba[..., :3] = np.clip(mask, 0.0, 1.0)[..., None]
+        image.pixels.foreach_set(rgba.ravel())
+        image.filepath_raw = str(path)
+        image.file_format = "PNG"
+        image.save()
+        bpy.data.images.remove(image)
 
 
 def build(face, palette_png, palette_json, out_png, out_json, skin_uvs):
