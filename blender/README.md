@@ -93,11 +93,14 @@ Where it differs from the wardrobes above:
   nothing. There is no hat (`plainWardrobes` in `Spec/gestures.json`).
 - The boots are short, so the skin from just under the top of the socks
   upward is moved from `body.feet` to the leg's tile (`SOCK_COVER`).
-- The sweater, the socks and the boots are painted with the palette's
-  swatches and wear its cloth, as the western clothes do. The shorts keep
-  the picture Cor baked for them (`art/casual/shorts-color.png`), which
-  shares a sheet with the hair (`cass-hair-casual`, below), so this
-  wardrobe has no more materials than any other.
+- Nothing of it is on the palette. Each garment is drawn from a picture of
+  its own in `art/casual/`: the shorts' is Cor's bake, and
+  `scripts/bake_casual.py` bakes the sweater's, the socks' and the boots'
+  from the materials in Cor's file. The pictures share a sheet with the
+  hair (`cass-hair-casual`, below), so this wardrobe has no more materials
+  than any other. Cor's own layouts overlap and repeat, so the bake and the
+  build both move each panel to a place of its own (`casual.lay_out`,
+  `PLACES`).
 - Cor's garments are modelled once, finely. The lite level keeps a part of
   each (`KEEP`: about a fifth to a third of the triangles); the socks are a
   few faces as they are.
@@ -116,6 +119,7 @@ Where it differs from the wardrobes above:
 | `cass.blend`, `cass-lite.blend` | The model at each level. One collection, `Export`, holds what is exported. |
 | `sources/` | The trimmed third-party assets the build starts from (see below). |
 | `cass-rigged-clothes.blend` | Cor's working file: the hair and its cap, the ears, the tail and the casual wardrobe, modelled by hand on a copy of this generator's skeleton. `kitbash/bunny.py` and `casual.py` take their meshes from it. Not generator output; never overwritten by a build. |
+| `textures/` | The pictures that file's materials are drawn from, which it links by relative path (`textures/README.md`). |
 | `cass-new-hair.blend` | Cor's earlier working file for the hair, ears and tail. The generator no longer reads it; it is kept as their source. |
 | `poses/` | Cor's lists of bone rotations for testing that file by hand (`poses/README.md`). |
 | `scripts/intake.py` | Trims the downloaded source archives into `sources/`. |
@@ -128,6 +132,7 @@ Where it differs from the wardrobes above:
 | `scripts/poke.py` | Measures, pose by pose, how far one garment comes out through the one worn over it. |
 | `scripts/sway.py` | Holds every PhysBone chain of `Spec/physics.json` at its limit, blown each of the four ways a run can blow it, renders each and counts what the chains then go through. |
 | `scripts/gesture_poses.py` | Renders every ear and tail pose of `Spec/gestures.json` on a built model, bare-headed, and with `--worn outfit.default.hat` under the hat. |
+| `scripts/bake_casual.py` | Bakes the casual wardrobe's sweater, socks and boots from Cor's materials to one picture each in `art/casual/`. Run it after Cor changes one of them, then `make_hair_sheets.py`, then build. |
 | `scripts/make_hair_sheets.py` | Lays out the pictures the hair, ears and tail are drawn with, from `art/hair/` and `art/casual/`. Plain Python with Pillow; no Blender. |
 
 | Module | What it makes |
@@ -263,7 +268,8 @@ on the head and the hips if the figure's proportions change. Cor painted
 the hair, its cap, the ears and the tail on one 4096 picture
 (`art/hair/hair-color.png`, with highlights on a layer of their own). To
 take a new version of the meshes, replace the file and build; after a
-repaint, run `make_hair_sheets.py` first.
+repaint, run `make_hair_sheets.py` first, and before that `bake_casual.py`
+if it was the sweater, the socks or the boots.
 
 What the build changes about them:
 
@@ -472,7 +478,7 @@ the skirt and the vest (`PARTS` in `build_cass.py`).
   named `cass`, with `Textures/cass-atlas.png` as its base colour, except
   on `Hair`, `Ears` and `Tail`, which are drawn with the wardrobe's hair
   sheet (`cass_spec.hair_material`): `cass-hair-bunny`, or
-  `cass-hair-casual` in the casual wardrobe, whose shorts are on that
+  `cass-hair-casual` in the casual wardrobe, whose clothes are on that
   sheet too. `validate.py` allows a wardrobe those and, for `fancy`, the
   bought outfit's three (`cass_spec.own_materials`).
 - At most 70,000 triangles at the full level, everything counted, before the
@@ -523,9 +529,8 @@ Every mesh has exactly two UV layers, in this order.
    `hair-shade`, `hair-inner`). `make_hair_sheets.py` makes the sheets
    from `art/hair/hair-color.png` and `hair-highlights.png`:
    `Textures/cass-hair-bunny.png` is that picture with the squares, and
-   `cass-hair-casual.png` has it in the left three quarters and the
-   casual shorts' baked picture (`art/casual/shorts-color.png`) in the
-   right quarter. Where each part is on each sheet is
+   `cass-hair-casual.png` has it in the left five eighths and the casual
+   clothes' pictures (`art/casual/`) in the rest. Where each part is on each sheet is
    `Textures/cass-hair-sheets.json`, which `bunny.py` and `casual.py`
    place UVs by. Unity makes a material for each sheet
    (`CassMaterials.HairMaterials`).

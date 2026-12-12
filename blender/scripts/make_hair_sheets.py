@@ -9,10 +9,11 @@ Cor painted the hair, its cap, the ears and the tail on one 4096 picture
     cass-hair-bunny.png     that picture with its highlights, and three flat squares in a corner
                             nothing is painted in: the colours Akane's short hair is drawn in
                             (kitbash/hair.py)
-    cass-hair-casual.png    the same beside the shorts of the casual wardrobe (art/casual/
-                            shorts-color.png, which Cor baked), so that wardrobe draws its hair
-                            and its shorts with one material: the hair in the left three
-                            quarters of the sheet, the shorts in the right quarter
+    cass-hair-casual.png    the same beside the clothes of the casual wardrobe (art/casual/: the
+                            shorts' picture, which Cor baked, and the sweater's, the boots' and
+                            the socks', which bake_casual.py bakes from Cor's materials), so that
+                            wardrobe draws them all with one material: the hair in the left five
+                            eighths of the sheet, the clothes in the rest (CASUAL)
     cass-hair-sheets.json   where on each sheet the hair's painting is (scale and offset of its
                             UVs) and where the flat squares are; kitbash/bunny.py and
                             kitbash/casual.py place UVs by it
@@ -45,6 +46,14 @@ SWATCH_SIZE = 128
 # Each half of a mobile sheet, in pixels: the atlas's own size, and half the hair's.
 MOBILE_HALF = 2048
 SWATCH_MARGIN = 16
+# Where each picture is on the casual wardrobe's sheet: the scale and offset of its UVs.
+CASUAL = {
+    "hair": [0.625, 1.0, 0.0, 0.0],
+    "sweater": [0.375, 0.3125, 0.625, 0.6875],
+    "boots": [0.21875, 0.1875, 0.625, 0.5],
+    "socks": [0.15625, 0.1875, 0.84375, 0.5],
+    "shorts": [0.375, 0.5, 0.625, 0.0],
+}
 SWATCH_PITCH = 160
 
 
@@ -82,13 +91,16 @@ def main():
     hair.save(TEXTURES / "cass-hair-bunny.png", optimize=True)
     sheets["cass-hair-bunny"] = {"hair": whole, "swatches": placed(places, whole)}
 
-    shorts = Image.open(ART / "casual" / "shorts-color.png").convert("RGB")
-    hair_rect, shorts_rect = [0.75, 1.0, 0.0, 0.0], [0.25, 1.0, 0.75, 0.0]
+    pictures = {"hair": hair}
+    for name in CASUAL.keys() - {"hair"}:
+        pictures[name] = Image.open(ART / "casual" / f"{name}-color.png").convert("RGB")
     sheet = Image.new("RGB", (SIZE, SIZE))
-    sheet.paste(hair.resize((int(SIZE * hair_rect[0]), SIZE), Image.LANCZOS), (0, 0))
-    sheet.paste(shorts.resize((SIZE - int(SIZE * hair_rect[0]), SIZE), Image.LANCZOS), (int(SIZE * hair_rect[0]), 0))
+    for name, (scale_u, scale_v, left, bottom) in CASUAL.items():
+        size = (round(SIZE * scale_u), round(SIZE * scale_v))
+        # Pictures count rows down and UVs up.
+        sheet.paste(pictures[name].resize(size, Image.LANCZOS), (round(SIZE * left), round(SIZE * (1.0 - bottom - scale_v))))
     sheet.save(TEXTURES / "cass-hair-casual.png", optimize=True)
-    sheets["cass-hair-casual"] = {"hair": hair_rect, "shorts": shorts_rect, "swatches": placed(places, hair_rect)}
+    sheets["cass-hair-casual"] = {**CASUAL, "swatches": placed(places, CASUAL["hair"])}
 
     (TEXTURES / "cass-hair-sheets.json").write_text(json.dumps(sheets, indent=2) + "\n", encoding="utf-8")
 

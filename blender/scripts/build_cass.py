@@ -258,7 +258,9 @@ def build_scene(level, wardrobe):
     if wardrobe == "casual":
         casual.dress(context)
     # The clothes that are a kind of cloth wear its patch of the atlas in place of their swatch.
-    cloth.wear([obj for obj in collection.objects if obj.type == "MESH"], context["palette"], context["armature"])
+    # What is drawn from a sheet of its own has no swatch to exchange, wherever its coordinates fall.
+    cloth.wear([obj for obj in collection.objects if obj.type == "MESH" and context["material"].name in obj.data.materials],
+               context["palette"], context["armature"])
     if wardrobe == "fancy":
         fancy.dress(context)
     if wardrobe == "casual":

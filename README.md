@@ -291,10 +291,11 @@ Blender) writes the sheet, with three flat squares in a corner nothing is
 painted in. Those are the colours of Akane's short hair, the other
 hairstyle: the hair's own strong yellow, and a deeper yellow each for its
 underside and its shade. The casual wardrobe has a sheet of its own,
-`cass-hair-casual.png`: the same picture in the left three quarters and
-the picture Cor baked for its shorts (`art/casual/shorts-color.png`) in
-the right quarter, so that wardrobe draws its hair and its shorts with one
-material. Where each part lies on each sheet is
+`cass-hair-casual.png`: the same picture in the left five eighths and the
+pictures of its clothes (`art/casual/`) in the rest, so that wardrobe
+draws its hair and its clothes with one material. Cor baked the shorts';
+`blender/scripts/bake_casual.py` bakes the sweater's, the socks' and the
+boots' from the materials in Cor's Blender file. Where each part lies on each sheet is
 `Textures/cass-hair-sheets.json`, which the model build places UVs by. Run
 the script again when a picture in `art/` changes. Unity makes one
 material per sheet (`CassMaterials.HairMaterials`), with what every
@@ -1454,12 +1455,13 @@ differs about it:
   in place of the shorts or the boots, so they are always shown, and the
   Skirt, Vest, Hat and Boots switches change nothing. There is no hat for
   the ears to make way for (`plainWardrobes`).
-- The sweater, the socks and the boots are painted with the palette's
-  swatches and wear its cloth, as the western clothes do. The shorts keep
-  the picture Cor baked for them, stitching and pockets included, which
-  shares a sheet with the hair (`cass-hair-casual`; see
-  [Textures](#textures)), so this wardrobe has no more materials than any
-  other.
+- The clothes are drawn as Cor painted them and not with the palette: the
+  shorts from the picture Cor baked, stitching and pockets included, and
+  the sweater, the socks and the boots from pictures baked here from Cor's
+  Blender materials. The sweater's folds are shaded in its paint, darker
+  at the back. All of it shares a sheet with the hair (`cass-hair-casual`;
+  see [Textures](#textures)), so this wardrobe has no more materials than
+  any other.
 - The boots have a block heel and a platform, and the figure stands 81 mm
   taller in them. The whole model, skeleton included, is stood up by that
   much, so this is the one wardrobe whose bones are not where the first
@@ -1469,7 +1471,7 @@ differs about it:
   animator have the height of the hips and the feet from) and a viewpoint
   raised as far (`CassBuildPlugin.Stand`).
 
-It has not been uploaded or seen in a client.
+It is on VRChat. Nobody has yet said how it looks in a client.
 
 The cyber wardrobe's cyan and magenta lines are the palette's two glowing
 swatches, and they do glow: the build bakes an emission mask for the atlas
@@ -2031,6 +2033,11 @@ go up is `tragedian-probe`: VRChat cannot read the avatar its id names
 (`scripts/cass.sh live tragedian-probe` fails as it does for an avatar
 that is gone), so there is nothing to upload onto. Giving it a new
 avatar means clearing the id on its prefab first.
+
+`cass-casual` went up again that evening for all three platforms, with the
+same ranks. The first upload had its sweater, socks and boots painted over
+with the palette; this one has them as Cor made them (pull request #3
+brought the boots' pictures, which #2 had only named).
 
 The rights agreement that day was the owner's, given in words for every
 avatar as configured, and recorded for them through the SDK's own call
@@ -2614,11 +2621,11 @@ The hair the avatar rests in, the ears and the tail, and the sweater,
 shorts and socks of the casual wardrobe, are by Cor
 ([CorVous](https://github.com/CorVous) on GitHub), who modelled, rigged
 and painted them for this avatar and contributed them to this repository
-(pull requests #1 and #2). The casual wardrobe's boots
+(pull requests #1, #2 and #3). The casual wardrobe's boots
 are from 「【CC0】コート＋素体【3Dモデル】」 by ShimaeWorkShop
-(<https://booth.pm/ja/items/2083525>), CC0, repainted here; the denim of
-its shorts is baked from a [Poly Haven](https://polyhaven.com) fabric
-texture, CC0. Neither was involved in or endorses this avatar.
+(<https://booth.pm/ja/items/2083525>), CC0, recoloured by Cor; the denim of
+its shorts and the knit of its sweater and socks are baked from
+[Poly Haven](https://polyhaven.com) fabric textures, CC0. Neither was involved in or endorses this avatar.
 
 The outfit shuffle notices when it is not being drawn by the method of VRLabs'
 [IsRendering Detection](https://github.com/VRLabs/IsRendering-Detection) (MIT), and the world frame of

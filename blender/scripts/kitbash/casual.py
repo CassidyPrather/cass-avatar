@@ -20,14 +20,20 @@ or the boots, so they are on `always` and the menu's other switches change
 nothing here. The ears have no hat to make way for (Spec/gestures.json,
 `plainWardrobes`).
 
-What they are drawn with. The sweater, the socks and the boots are painted
-with the palette's swatches and wear its cloth, as the western clothes do
-(cloth.py): Cor's own materials are Blender ones, built on tiling pictures
-that the avatar's one atlas has no room for, and the boots' picture is not in
-Cor's file at all. The shorts keep the picture Cor baked for them, with its
-stitching and pockets. It shares a sheet with the hair
-(blender/scripts/make_hair_sheets.py), so this wardrobe has no more
-materials than any other.
+What they are drawn with. Every garment is drawn as Cor painted it, each from
+one picture: the shorts' Cor baked, with its stitching and pockets, and
+blender/scripts/bake_casual.py bakes the others' from Cor's materials (the
+sweater's jersey, ribbing and painted shading, the knit of the socks, the
+boots' leather as Cor recoloured it). They share a sheet with the hair
+(blender/scripts/make_hair_sheets.py), so this wardrobe has no more materials
+than any other.
+
+A baked picture needs every face to have a place of its own, and Cor's
+layouts are for cloth that repeats: the sweater is laid out as a sewing
+pattern is, its back on its front, and the ribbing and the socks run past the
+edge of their picture. So `lay_out` moves each panel of a garment to a place
+of its own (`PLACES`). The bake and the generator both take the places from
+there. The two boots lie on each other there too, and are painted alike.
 
 The boots have a block heel and a platform, and the feet are drawn down into
 them by a shape key Cor made (`High Heels`, on the skin and the socks). That
@@ -51,17 +57,44 @@ import cass_spec
 from . import bunny, common
 
 # Each garment name: the object of Cor's file it is cut from, which of its faces (by the
-# material they had there; None is all), the swatch they are painted (None: Cor's own picture,
-# on the hair's sheet) and the tile.
+# material they had there; None is all) and the tile.
 PIECES = {
-    "Outfit_Sweater": ("Sweater High", ("Sweater Wool",), "sweater", "outfit.default.top"),
-    "Outfit_Skirt": ("Sweater High", ("Sweater Rib Cuff", "Sweater Rib Neck", "Sweater Rib Hem"), "sweater-shade", "outfit.default.top"),
-    "Outfit_Shorts": ("Pants", None, None, "always"),
-    "Outfit_Boots": ("Boots", ("Cloth",), "boot", "always"),
-    "Outfit_Hat": ("Boots", ("Boots Rubber",), "boot-sole", "always"),
-    "Outfit_Vest": ("Socks", None, "ear-fur", "always"),
+    "Outfit_Sweater": ("Sweater High", ("Sweater Wool",), "outfit.default.top"),
+    "Outfit_Skirt": ("Sweater High", ("Sweater Rib Cuff", "Sweater Rib Neck", "Sweater Rib Hem"), "outfit.default.top"),
+    "Outfit_Shorts": ("Pants", None, "always"),
+    "Outfit_Boots": ("Boots", ("Cloth",), "always"),
+    "Outfit_Hat": ("Boots", ("Boots Rubber",), "always"),
+    "Outfit_Vest": ("Socks", None, "always"),
 }
-SHORTS_UV = "BakeUV"
+# The picture each object is drawn from: its name on the sheet (cass-hair-sheets.json), and in
+# art/casual/ with "-color.png" after it.
+PICTURES = {"Pants": "shorts", "Sweater High": "sweater", "Boots": "boots", "Socks": "socks"}
+# The UV layer each object's picture is laid out by. The shorts have theirs from Cor; `lay_out`
+# makes the others'.
+BAKE_UV = "BakeUV"
+# For each object `lay_out` lays out: Cor's layer that its materials are drawn by, and where each
+# panel goes on its picture, (u0, v0, u1, v1). A panel is the faces of one material in Cor's
+# file, on one side of the body, that face up in Cor's layout (the front of the wool and the
+# outside of the ribbing) or down; None is any.
+PLACES = {
+    "Sweater High": ("UVMap", {
+        ("Sweater Wool", None, True): (0.0, 0.60, 1.0, 1.0),
+        ("Sweater Wool", None, False): (0.0, 0.20, 1.0, 0.60),
+        ("Sweater Rib Hem", None, True): (0.0, 0.14, 1.0, 0.20),
+        ("Sweater Rib Hem", None, False): (0.0, 0.10, 1.0, 0.14),
+        ("Sweater Rib Neck", None, True): (0.0, 0.05, 0.34, 0.10),
+        ("Sweater Rib Neck", None, False): (0.0, 0.0, 0.34, 0.05),
+        ("Sweater Rib Cuff", "L", True): (0.34, 0.05, 0.67, 0.10),
+        ("Sweater Rib Cuff", "L", False): (0.34, 0.0, 0.67, 0.05),
+        ("Sweater Rib Cuff", "R", True): (0.67, 0.05, 1.0, 0.10),
+        ("Sweater Rib Cuff", "R", False): (0.67, 0.0, 1.0, 0.05),
+    }),
+    "Socks": ("KnitUV", {(None, "L", None): (0.0, 0.5, 1.0, 1.0), (None, "R", None): (0.0, 0.0, 1.0, 0.5)}),
+    "Boots": ("UVMap", {(None, None, None): (0.0, 0.0, 1.0, 1.0)}),
+}
+GUTTER = 0.004   # kept clear inside each place's edges, so that panels do not bleed into one another
+# Edges that turn more sharply than this many degrees are shaded as edges; the cloth has none.
+SHARP = {"Boots": 50.0}
 # How much of each of Cor's garments the low-polygon level keeps: they are modelled once, finely,
 # and the phone build has a quarter of the triangles to spend. The socks are a few faces as they are.
 KEEP = {"full": {}, "lite": {"Outfit_Sweater": 0.22, "Outfit_Skirt": 0.3, "Outfit_Shorts": 0.22, "Outfit_Boots": 0.2, "Outfit_Hat": 0.3}}
@@ -70,6 +103,38 @@ HEELS = "High Heels"
 # so the skin above their socks goes with the leg instead: everything this far below the top
 # of the socks and up.
 SOCK_COVER = 0.02
+
+
+def lay_out(mesh, face_materials, name):
+    """Gives the mesh of one of Cor's objects the UV layer its picture is laid out by: each panel in its place.
+
+    `face_materials` is the name of each face's material in Cor's file.
+    """
+    layer, places = PLACES[name]
+    uv = common.get_uv(mesh, layer)
+    co = common.coords(mesh)
+    panels = {}
+    for polygon, material in zip(mesh.polygons, face_materials):
+        loops = list(polygon.loop_indices)
+        corners = uv[loops]
+        after = np.roll(corners, -1, axis=0)
+        up = float((corners[:, 0] * after[:, 1] - corners[:, 1] * after[:, 0]).sum()) > 0.0
+        face = (material, "L" if co[list(polygon.vertices), 0].mean() > 0.0 else "R", up)
+        panel = [key for key in places if all(wanted is None or wanted == has for wanted, has in zip(key, face))]
+        if len(panel) != 1:
+            raise RuntimeError(f"casual: {len(panel)} places on the picture of {name} for a face of {face}; see what Cor changed")
+        panels.setdefault(panel[0], []).extend(loops)
+    if set(panels) != set(places):
+        raise RuntimeError(f"casual: {name} has nothing to go in {sorted(map(str, set(places) - set(panels)))}; see what Cor changed")
+    placed = np.empty_like(uv)
+    for panel, loops in panels.items():
+        corners = uv[loops]
+        low, high = corners.min(axis=0), corners.max(axis=0)
+        place = np.array(places[panel])
+        start, end = place[:2] + GUTTER, place[2:] - GUTTER
+        placed[loops] = start + (corners - low) / (high - low) * (end - start)
+    mesh.uv_layers.new(name=BAKE_UV, do_init=False)
+    common.set_uv(mesh, BAKE_UV, placed)
 
 
 def _cut(piece, materials):
@@ -134,9 +199,9 @@ def _thin(mesh, weights, keep):
 
 def dress(ctx):
     """Puts Cor's garments in place of the western ones on the model built so far."""
-    collection, armature, tiles, palette = ctx["collection"], ctx["armature"], ctx["tiles"], ctx["palette"]
+    collection, armature, tiles = ctx["collection"], ctx["armature"], ctx["tiles"]
     layout = bunny.sheet(ctx["wardrobe"])
-    pieces, _bones = bunny.take(sorted({source for source, _faces, _swatch, _tile in PIECES.values()} | {"Skin"}))
+    pieces, _bones = bunny.take(sorted({source for source, _faces, _tile in PIECES.values()} | {"Skin"}))
     known = {bone.name for bone in armature.data.bones}
 
     # The feet as the boots hold them. Cor's skin is this generator's own, numbered differently.
@@ -146,10 +211,12 @@ def dress(ctx):
     match = _settle(mine, common.coords(theirs.mesh), "the skin", ctx["level"] == "full")
     common.set_coords(skin.data, mine + (theirs.keys[HEELS] - common.coords(theirs.mesh))[match])
     skin.data.update()
+    for source in PLACES:
+        lay_out(pieces[source].mesh, pieces[source].face_materials, source)
     socks = pieces["Socks"]
     common.set_coords(socks.mesh, socks.keys[HEELS])
 
-    for name, (source, faces, swatch, tile) in PIECES.items():
+    for name, (source, faces, tile) in PIECES.items():
         old = collection.objects[name]
         if old.data.shape_keys:
             raise RuntimeError(f"casual: {name} has shape keys, which its stand-in would have to have too")
@@ -167,15 +234,10 @@ def dress(ctx):
             raise RuntimeError(f"casual: {source} is weighted to bones the model does not have: {stray}")
         # Unity fans a many-sided face from one corner; leave it nothing bigger than a quad.
         bunny._quads(mesh)
-        if swatch is None:
-            bunny._keep_layer(mesh, SHORTS_UV)
-            scale_u, scale_v, left, bottom = layout["layout"]["shorts"]
-            common.set_uv(mesh, cass_spec.UV_PALETTE, common.get_uv(mesh, cass_spec.UV_PALETTE) * (scale_u, scale_v) + (left, bottom))
-            obj = common.finish_object(mesh, name, collection, armature, bunny.material(ctx), None, tiles, None, [tile] * len(mesh.polygons))
-        else:
-            bunny._keep_layer(mesh, mesh.uv_layers[0].name)
-            obj = common.finish_object(mesh, name, collection, armature, ctx["material"], palette, tiles,
-                                       [swatch] * len(mesh.polygons), [tile] * len(mesh.polygons), sharp_angle=50.0)
+        bunny._keep_layer(mesh, BAKE_UV)
+        bunny._on_sheet(mesh, layout["layout"][PICTURES[source]])
+        obj = common.finish_object(mesh, name, collection, armature, bunny.material(ctx), None, tiles, None,
+                                   [tile] * len(mesh.polygons), sharp_angle=SHARP.get(source))
         common.set_weights(obj, weights)
         if obj.name != name:
             raise RuntimeError(f"casual: the new object came out named {obj.name}, not {name}")
