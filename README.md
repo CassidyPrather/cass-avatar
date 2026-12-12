@@ -2016,10 +2016,9 @@ hat. The ear poses are about half what they were. The PhysBone numbers
 are in `Spec/physics.json` and are checked in pictures before a client
 sees them (`scripts/cass.sh sway`). `cass-casual`, Cor's clothes, is new
 and has an avatar of its own. The two private trials, `cass-bunny-test`
-and `cass-fancy-bunny-test`, are deprecated. The owner retired
-`cass-bunny-test`, `tragedian-desktop` and `cass-shapes` from VRChat that
-evening; `cass-fancy-bunny-test` is still there (`scripts/cass.sh
-obsolete` lists what is).
+and `cass-fancy-bunny-test`, are deprecated. The owner retired both from
+VRChat that evening, with `tragedian-desktop` and `cass-shapes`; nothing
+deprecated is left there (`scripts/cass.sh obsolete` lists what is).
 
 Every variant went up on 2026-12-11 for every platform it is built for,
 thirty-nine uploads, with descriptions that are the licence, this
