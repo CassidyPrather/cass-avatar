@@ -169,6 +169,17 @@ namespace Wirenook.DevTools
             return (answer == null ? "" : answer.ToString() + "\n") + await Live(id);
         }
 
+        /// <summary>Takes a world out of the public lists. It stays up, and its author can still open and invite to it.</summary>
+        public static async Task<string> Unlist(string id)
+        {
+            await SignedIn();
+            var world = await VRCApi.GetWorld(id, true);
+            if (world.AuthorId != APIUser.CurrentUser.id) throw new InvalidOperationException(id + " belongs to another account");
+            if (world.ReleaseStatus == "private") return "already unlisted\n" + await Live(id);
+            await VRCApi.UnpublishWorld(id);
+            return await Live(id);
+        }
+
         /// <summary>
         /// VRCApi.UpdateWorldBundle for a platform other than this editor's. The SDK's own method
         /// labels the file and the request with the editor's platform and has no way to be told
