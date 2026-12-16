@@ -46,9 +46,36 @@ namespace Wirenook.Validation.Editor
                 var wear = Enumerable.Range(0, animator.layerCount).FirstOrDefault(index => animator.GetLayerName(index) == "Shuffle Wear");
                 var poses = Enumerable.Range(0, animator.layerCount).First(index => animator.GetLayerName(index) == "Poses");
 
+                // The editor's animator carries out no parameter driver; the ears read the hands through
+                // parameters drivers keep (CassFx.SettleLayer), so do what VRChat would on entering a state.
+                var drivers = ((UnityEditor.Animations.AnimatorController)fx).layers
+                    .Select(layer => layer.stateMachine.states.ToDictionary(child => child.state.nameHash,
+                        child => child.state.behaviours.OfType<VRCAvatarParameterDriver>().ToList()))
+                    .ToList();
+                var entered = new int[animator.layerCount];
+                void Step()
+                {
+                    animator.Update(0.05f);
+                    for (var layer = 0; layer < drivers.Count; layer++)
+                    {
+                        var now = animator.GetCurrentAnimatorStateInfo(layer).shortNameHash;
+                        if (now == entered[layer]) continue;
+                        entered[layer] = now;
+                        if (!drivers[layer].TryGetValue(now, out var list)) continue;
+                        foreach (var change in list.SelectMany(driver => driver.parameters))
+                        {
+                            if (change.type != VRC.SDKBase.VRC_AvatarParameterDriver.ChangeType.Set) continue;
+                            var type = animator.parameters.First(candidate => candidate.name == change.name).type;
+                            if (type == AnimatorControllerParameterType.Int) animator.SetInteger(change.name, (int)change.value);
+                            else if (type == AnimatorControllerParameterType.Bool) animator.SetBool(change.name, change.value != 0f);
+                            else animator.SetFloat(change.name, change.value);
+                        }
+                    }
+                }
+
                 void Say(string label)
                 {
-                    for (var i = 0; i < 40; i++) animator.Update(0.05f);
+                    for (var i = 0; i < 40; i++) Step();
                     var at = built.transform.InverseTransformPoint(ear.position);
                     var state = animator.GetCurrentAnimatorClipInfo(poses).Select(info => info.clip.name).FirstOrDefault();
                     // The shapes the hat holds, on whichever mesh the build has left them and under whatever name:

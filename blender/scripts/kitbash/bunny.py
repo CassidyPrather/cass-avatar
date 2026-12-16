@@ -8,9 +8,10 @@ the model as `Hair`, `Ears` and `Tail`.
 
 The hair. Cor's locks are tubes of four-sided rings. Three of them lay
 across the top of the head from one temple to the other, like bands, and
-nothing parted them. Here each is pressed down to the scalp where it
-crosses the middle, so that a parting runs from the forehead to the crown
-and the hair comes away from it to both sides, and the point at the crown
+nothing parted them. Here the two that cross the top are cut where they
+cross the middle and each half dives into the scalp there, so that a
+parting runs from the front lock to the crown and the hair comes away from
+it to both sides, and the point at the crown
 that the back and side locks all start from is let down onto the scalp
 (`_locks`).
 
@@ -29,7 +30,9 @@ exchanges them. It hangs from the same chains and is drawn with the same
 material, in three flat colours taken from Cor's picture.
 
 The ears keep Cor's shape, bones and weights, moved the 6 mm it takes to
-stand them evenly about the middle of the head. Cor's ears narrowed towards
+stand them evenly about the middle of the head, but for the tufts of fur in
+their hollows, which Cor hung from the head and which here take the weights
+of the ear around them (`_tufts_on_ears`). Cor's ears narrowed towards
 the foot. Here the foot is as wide as the ear's widest, all the way down
 into the hair. The hat has no holes for them: while it is worn Unity moves
 each ear's first bone to where the crown meets the brim (hat.py, `ear_seat`;
@@ -84,22 +87,28 @@ SWING_FROM = 0.05
 JOINT_BLEND = 0.03
 
 # The parting. A lock that crosses the middle of the head above PART_ABOVE (from the head joint)
-# is parted: within PART_WIDTH of the middle it is drawn in to PART_KEEP of its thickness and
-# let down PART_DROP of it towards the scalp, most at the middle. PART_CUTS new rings are put
-# between each pair of the lock's own there, so the valley has a floor and sides.
-PART_ABOVE = 0.16
+# is parted: cut in two where it crosses, each half let down into the scalp within PART_DIVE of
+# the middle (`_split_and_tuck`). PART_CUTS new rings are put between each pair of the lock's own
+# there, so the dive is a curve. The front lock, whose two halves curve down either side of the
+# face from the middle of the hairline, crosses lower and is left as Cor drew it: it starts where
+# the parting starts.
+PART_ABOVE = 0.19
 PART_WIDTH = 0.040
-PART_KEEP = 0.30
-PART_DROP = 0.80
 PART_CUTS = 2
-PART_SHARPNESS = 0.7
+# How far from the middle a parted half starts to dive into the scalp, how far under it its cut end
+# goes (as a share of its own size) and how much of its thickness it keeps there.
+PART_DIVE = 0.045
+PART_SINK = 0.6
+PART_FLAT = 0.4
 # The crown. Cor's back and side locks all start from one point over the top of the head, which
-# stood CROWN_STOOD or so above the scalp inside the band that crossed the head there. With that
-# band parted the point is in the open, at the back end of the parting, and whoever looks along
-# the parting from the front sees under the locks that leave it. So the point is let down to
+# stood 33 mm or so above the scalp inside the band that crossed the head there. With that band
+# parted the point is in the open, at the back end of the parting, and whoever looks along the
+# parting from the front sees under the locks that leave it. So the point is let down to
 # CROWN_REST above the scalp, and each ring within CROWN_REACH of it by a share that falls away
-# with its distance: the parting ends in a whorl that the back hair comes away from.
-CROWN_REST = 0.004
+# with its distance: the parting ends in a whorl that the back hair comes away from. Let all the
+# way down (4 mm) it pulled the tops of the back locks into a row of points; at 18 mm the back
+# keeps Cor's round outline and the parting is still closed at its end.
+CROWN_REST = 0.018
 CROWN_REACH = 0.06
 
 # The ears. Below the height where the ear is widest it keeps that width, down into the hair;
@@ -414,20 +423,7 @@ def _locks(mesh, shift, skull, scalp):
     # The parting itself. A new vertex has, like everything it carries, the middle of its ring
     # as a mix of the rings it lies between.
     numbers = {number for number, _rings, _centres in parted}
-    for vertex in work.verts:
-        if int(round(vertex[lock_of])) not in numbers:
-            continue
-        centre = np.array((vertex[cx], vertex[cy], vertex[cz]))
-        near = abs(centre[0]) / PART_WIDTH
-        if near >= 1.0:
-            continue
-        open_ = near ** PART_SHARPNESS
-        keep = PART_KEEP + (1.0 - PART_KEEP) * open_
-        up = centre - skull
-        up = up / np.linalg.norm(up)
-        lowered = centre - up * (vertex[radius] * PART_DROP * (1.0 - open_))
-        vertex.co = Vector(lowered + (np.array(vertex.co) - centre) * keep)
-        vertex[cx], vertex[cy], vertex[cz] = lowered
+    _split_and_tuck(work, numbers, lock_of, (cx, cy, cz), radius, skull, scalp)
 
     # The crown, let down onto the scalp.
     if not crowns:
@@ -458,6 +454,52 @@ def _locks(mesh, shift, skull, scalp):
     work.free()
     print(f"hair: {len(set(locks))} locks, {len(numbers)} of them parted down the middle of the head")
     return made, locks, centres, numbers
+
+
+def _split_and_tuck(work, numbers, lock_of, centre_layers, radius, skull, scalp):
+    """Parts each lock that crosses the middle of the head: cut in two there, each half dives into the scalp.
+
+    A lock is cut between the two rings on either side of the middle. Within
+    PART_DIVE of the middle each half is let down towards the middle of the
+    head, further the nearer the middle it is, until its last ring is
+    PART_SINK of its own size under the scalp; on the way down it is
+    flattened against the head (to PART_FLAT of its thickness at the end)
+    but keeps its whole width along the head. So the halves come out of the
+    scalp along one line and go away from it to either side, and the cut ends
+    are out of sight under the cap. (Pinching each lock where it crossed, as
+    the first parting did, kept it whole and drew it in on every side, and
+    the bands crossing the top read as a row of knots.)
+    """
+    cx, cy, cz = centre_layers
+    centre_of = lambda vertex: np.array((vertex[cx], vertex[cy], vertex[cz]))
+    cut = [edge for edge in work.edges
+           if int(round(edge.verts[0][lock_of])) in numbers and int(round(edge.verts[0][lock_of])) == int(round(edge.verts[1][lock_of]))
+           and edge.verts[0][cx] * edge.verts[1][cx] < 0.0 and abs(edge.verts[0][cx]) < PART_DIVE and abs(edge.verts[1][cx]) < PART_DIVE]
+    bmesh.ops.delete(work, geom=cut, context="EDGES")
+    # Each cut end closed with a face of its own, so that it is solid wherever it comes near the scalp.
+    ends = [edge for edge in work.edges if edge.is_boundary and int(round(edge.verts[0][lock_of])) in numbers
+            and abs(edge.verts[0][cx]) < PART_DIVE]
+    bmesh.ops.holes_fill(work, edges=ends, sides=4)
+    work.verts.ensure_lookup_table()
+    for vertex in work.verts:
+        if int(round(vertex[lock_of])) not in numbers:
+            continue
+        centre = centre_of(vertex)
+        if abs(centre[0]) >= PART_DIVE:
+            continue
+        stay = float(smoothstep(0.0, PART_DIVE, abs(centre[0])))
+        up = centre - skull
+        up = up / np.linalg.norm(up)
+        place, _normal, _index, _distance = scalp.find_nearest(Vector(centre))
+        height = float((centre - np.array(place)) @ up)
+        drop = (height + vertex[radius] * PART_SINK) * (1.0 - stay)
+        offset = np.array(vertex.co) - centre
+        flat = PART_FLAT + (1.0 - PART_FLAT) * stay
+        offset = offset - up * (offset @ up) * (1.0 - flat)
+        lowered = centre - up * drop
+        vertex.co = Vector(lowered + offset)
+        vertex[cx], vertex[cy], vertex[cz] = lowered
+    print(f"hair: {len(numbers)} locks cut where they cross the middle ({len(cut)} edges) and tucked into the scalp")
 
 
 def _lock_weights(locks, centres, parted, shift):
@@ -690,6 +732,43 @@ def _ears_under_hat(armature, positions, joints_of, of_head):
     return worn
 
 
+def _tufts_on_ears(mesh, co, weights):
+    """Gives the tufts of fur in each ear's hollow the weights of the ear around them.
+
+    Cor weighted them wholly to the head, so a bent or swinging ear left them
+    behind (and under the hat they stayed where the ear had been). Each of
+    their points now takes the weights of the nearest points of its own
+    ear's skin, so it moves exactly as the base of the ear it sits in does,
+    and cannot come out through the back of the hollow when the ear bends.
+    """
+    work = bmesh.new()
+    work.from_mesh(mesh)
+    parts = _islands(work)
+    work.free()
+    head = weights.get("Head", np.zeros(len(co)))
+    tufts = [part for part in parts if np.all(head[part] > 0.999)]
+    if len(tufts) != 2:
+        raise RuntimeError(f"ears: expected a tuft of fur in each ear, all on the head; found {len(tufts)}")
+    in_tuft = np.zeros(len(co), dtype=bool)
+    for part in tufts:
+        in_tuft[part] = True
+    names = sorted(weights)
+    table = np.array([weights[name] for name in names])
+    for part in tufts:
+        sign = np.sign(co[part, 0].mean())
+        skin = np.flatnonzero(~in_tuft & (co[:, 0] * sign > 0.0))
+        for index in part:
+            distance = np.linalg.norm(co[skin] - co[index], axis=1)
+            nearest = np.argsort(distance)[:4]
+            share = 1.0 / np.maximum(distance[nearest], 1e-5)
+            table[:, index] = table[:, skin[nearest]] @ (share / share.sum())
+    for row, name in enumerate(names):
+        weights[name] = table[row]
+    moved = np.concatenate(tufts)
+    print(f"ears: the two tufts ({len(moved)} points) follow their ears, {float(head[moved].mean()):.0%} on the head before, "
+          f"{float(weights['Head'][moved].mean()):.0%} after")
+
+
 def _check_move(move):
     """Unity moves the ear's root by the numbers in gestures.json; they have to be the ones the hat was made with."""
     given = cass_spec.load_gestures().get("movesWhile", {}).get(HAT_TILE, {}).get("Ear1")
@@ -727,6 +806,7 @@ def build_ears(ctx):
                   f"{at * 1000:.0f} mm up; the foot is that wide now")
     common.set_coords(mesh, co)
     mesh.update()
+    _tufts_on_ears(mesh, co, piece.weights)
     known = {"Head"} | {row[0] for row in rows}
     stray = sorted(name for name, values in piece.weights.items() if name not in known and np.any(values > 1e-6))
     if stray:
