@@ -95,6 +95,15 @@ namespace Wirenook.Cass.Editor
         /// <summary>Ears move slower than a face; they have further to go.</summary>
         private const float PoseFade = 0.18f;
 
+        /// <summary>
+        /// Seconds a hand has to hold a gesture before the ears take it up
+        /// (<see cref="SettleLayer"/>). The face answers at once.
+        /// </summary>
+        private const float PoseSettle = 0.25f;
+
+        /// <summary>The gesture of each hand as the ears read it: the last one held for <see cref="PoseSettle"/>.</summary>
+        private static string Settled(Hand hand) => "Ears/" + hand;
+
         /// <summary>How fast a tracked region is handed over, in set weight per second.</summary>
         private const float HandoverSpeed = 10f;
 
@@ -130,6 +139,8 @@ namespace Wirenook.Cass.Editor
             foreach (var region in GestureLayout.TrackedRegions) HandoverLayer(fx, region, gestures);
             BlinkLayer(fx, shapes.Mesh, gestures);
             OutfitLayers(fx, tiles, renderers, gestures);
+            if (gestures.Poses.Count > 0)
+                foreach (var hand in new[] { Hand.Left, Hand.Right }) SettleLayer(fx, hand);
             PoseLayer(fx, gestures, tiles);
             // Last: nothing may come before the two gesture layers, and a frame's delay is nothing here.
             foreach (var hand in new[] { Hand.Left, Hand.Right }) HandLayer(fx, hand, claims[hand]);
@@ -489,6 +500,59 @@ namespace Wirenook.Cass.Editor
         }
 
         /// <summary>
+        /// The gesture a hand makes, as the ears read it: it changes only
+        /// once the hand has held a new gesture for <see cref="PoseSettle"/>.
+        /// A tracked hand held still is often read as two gestures by turns
+        /// (a finger hovering at the edge of a curl), and the face takes that
+        /// in its stride, but every change sent the ears to another pose and
+        /// their physics swung them each time, so a held expression set them
+        /// going back and forth for as long as it lasted. The settled gesture
+        /// changes once; the swing into the new pose is the only motion.
+        ///
+        /// Each state keeps the parameter with a driver that is not local,
+        /// so every viewer's copy settles the same gesture, as the hand
+        /// layers do.
+        /// </summary>
+        private static void SettleLayer(ControllerBuilder fx, Hand hand)
+        {
+            var source = _gesture[hand];
+            var settled = Settled(hand);
+            fx.Int(settled);
+            var layer = fx.Layer("Ears Settle: " + hand);
+
+            void Keep(StateBuilder state, int value) => state.Behaviour<VRCAvatarParameterDriver>(driver =>
+            {
+                driver.localOnly = false;
+                driver.parameters = new List<VRC_AvatarParameterDriver.Parameter>
+                {
+                    new VRC_AvatarParameterDriver.Parameter { type = VRC_AvatarParameterDriver.ChangeType.Set, name = settled, value = value },
+                };
+            });
+
+            // The first state is the layer's default: no gesture.
+            var held = Enumerable.Range(0, 8).Select(value =>
+            {
+                var state = layer.State("Held " + value);
+                Keep(state, value);
+                return state;
+            }).ToList();
+            var wait = fx.Clip("ears settle", clip => clip.Hold(PoseSettle));
+            var pending = Enumerable.Range(0, 8).Select(value => layer.State("Pending " + value, wait)).ToList();
+
+            for (var to = 0; to < 8; to++)
+            {
+                for (var from = 0; from < 8; from++)
+                {
+                    // A new gesture starts the wait; another one while waiting starts it again.
+                    if (from != to) held[from].To(pending[to]).Equal(source, to);
+                    if (from != to) pending[from].To(pending[to]).Equal(source, to);
+                }
+
+                pending[to].To(held[to]).AfterTime(1f).Equal(source, to);
+            }
+        }
+
+        /// <summary>
         /// Ears and tail follow the hand gestures too, as bone poses from
         /// gestures.json. They get a layer of their own rather than riding
         /// in the expression clips: the two gesture layers are the ones MMD
@@ -606,6 +670,7 @@ namespace Wirenook.Cass.Editor
                 yield return layer.Any(dressed).Fade(fade).Greater(worn, 0.5f);
             }
 
+            // The hands as they have settled (SettleLayer), not as VRChat reads them this frame.
             for (var right = 0; right <= 7; right++)
             {
                 // PoseFor ignores the left hand whenever the right one has a pose.
@@ -613,14 +678,14 @@ namespace Wirenook.Cass.Editor
                 if (decided != null && gestures.For(Hand.Right).ContainsKey(right) &&
                     gestures.Expressions[gestures.For(Hand.Right)[right]].Pose != null)
                 {
-                    foreach (var transition in Into(decided, PoseFade)) transition.Equal(_gesture[Hand.Right], right);
+                    foreach (var transition in Into(decided, PoseFade)) transition.Equal(Settled(Hand.Right), right);
                     continue;
                 }
 
                 for (var left = 0; left <= 7; left++)
                 {
                     foreach (var transition in Into(gestures.PoseFor(left, right), PoseFade))
-                        transition.Equal(_gesture[Hand.Right], right).Equal(_gesture[Hand.Left], left);
+                        transition.Equal(Settled(Hand.Right), right).Equal(Settled(Hand.Left), left);
                 }
             }
 

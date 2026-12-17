@@ -8,15 +8,15 @@ the model as `Hair`, `Ears` and `Tail`.
 
 The hair. Cor's locks are tubes of four-sided rings. Three of them lay
 across the top of the head from one temple to the other, like bands, and
-nothing parted them. Here each is pressed down to the scalp where it
-crosses the middle, so that a parting runs from the forehead to the crown
-and the hair comes away from it to both sides, and the point at the crown
-that the back and side locks all start from is let down onto the scalp
-(`_locks`).
+nothing parted them. Here the two that cross the top are each made two
+halves that sag to the scalp over the middle and overlap there, one tucked
+under the other, so that a parting runs from the front lock to the crown
+with no scalp showing in it (`_locks`). The point at the crown that the
+back and side locks all start from stays where Cor put it.
 
 The locks hang from six chains of three bones under `HairRoot` (`CHAINS`):
-at the front, the side and the back of each side of the head. A lock, or
-the half of a parted one, belongs to the chain it hangs nearest, and each of
+at the front, the side and the back of each side of the head. A lock (and
+each half of a parted one is a lock) belongs to the chain it hangs nearest, and each of
 its rings to the bone it hangs beside: a ring is only ever given to a bone
 whose joint is above it. (Cor's file has fourteen chains, which is more
 PhysBone transforms than VRChat allows an avatar ranked Good. It also hung
@@ -29,7 +29,9 @@ exchanges them. It hangs from the same chains and is drawn with the same
 material, in three flat colours taken from Cor's picture.
 
 The ears keep Cor's shape, bones and weights, moved the 6 mm it takes to
-stand them evenly about the middle of the head. Cor's ears narrowed towards
+stand them evenly about the middle of the head, but for the tufts of fur in
+their hollows, which Cor hung from the head and which here take the weights
+of the ear around them (`_tufts_on_ears`). Cor's ears narrowed towards
 the foot. Here the foot is as wide as the ear's widest, all the way down
 into the hair. The hat has no holes for them: while it is worn Unity moves
 each ear's first bone to where the crown meets the brim (hat.py, `ear_seat`;
@@ -45,6 +47,7 @@ makes from the picture (CassMaterials) and gives the renderer with the mesh
 """
 
 import json
+import math
 
 import bmesh
 import bpy
@@ -84,23 +87,28 @@ SWING_FROM = 0.05
 JOINT_BLEND = 0.03
 
 # The parting. A lock that crosses the middle of the head above PART_ABOVE (from the head joint)
-# is parted: within PART_WIDTH of the middle it is drawn in to PART_KEEP of its thickness and
-# let down PART_DROP of it towards the scalp, most at the middle. PART_CUTS new rings are put
-# between each pair of the lock's own there, so the valley has a floor and sides.
-PART_ABOVE = 0.16
+# is parted into two halves that overlap over the middle (`_part_and_overlap`). PART_CUTS new rings
+# are put between each pair of the lock's own there, so the dip is a curve. The front lock, whose
+# two halves curve down either side of the face from the middle of the hairline, crosses lower and
+# is left as Cor drew it: it starts where the parting starts.
+PART_ABOVE = 0.19
 PART_WIDTH = 0.040
-PART_KEEP = 0.30
-PART_DROP = 0.80
 PART_CUTS = 2
-PART_SHARPNESS = 0.7
-# The crown. Cor's back and side locks all start from one point over the top of the head, which
-# stood CROWN_STOOD or so above the scalp inside the band that crossed the head there. With that
-# band parted the point is in the open, at the back end of the parting, and whoever looks along
-# the parting from the front sees under the locks that leave it. So the point is let down to
-# CROWN_REST above the scalp, and each ring within CROWN_REACH of it by a share that falls away
-# with its distance: the parting ends in a whorl that the back hair comes away from.
-CROWN_REST = 0.004
-CROWN_REACH = 0.06
+# How far a half goes on past the middle, how far either side of the middle the lock sags to the
+# scalp, how far above the scalp its underside comes to rest there, how far before the middle the
+# half that lies underneath starts to tuck under, and how much of its thickness a half keeps at its end.
+PART_OVER = 0.025
+PART_REACH = 0.045
+PART_REST = 0.006
+PART_LEAD = 0.008
+PART_FLAT = 0.4
+# Whoever looks down at the head from anywhere above (SCALP_VIEWS: heights above the horizon, in
+# degrees, each from every SCALP_TURN degrees round) sees the scalp through the locks over no more
+# than SCALP_SHOWS_MOST square centimetres in all (`_scalp_showing`). Cor's locks as drawn show
+# 13.6, the overlapping parting 11.3, and the trench that the second parting cut 296.
+SCALP_VIEWS = (90, 70, 55, 40, 25)
+SCALP_TURN = 30
+SCALP_SHOWS_MOST = 16.0
 
 # The ears. Below the height where the ear is widest it keeps that width, down into the hair;
 # no part of it is widened by more than EAR_WIDEN_MOST.
@@ -349,14 +357,13 @@ def _islands(work):
 
 
 def _locks(mesh, shift, skull, scalp):
-    """Cor's locks, parted, as (mesh, per-vertex lock number, per-vertex centre of the ring it is on, the parted locks).
+    """Cor's locks, parted, as (mesh, per-vertex lock number, per-vertex centre of the ring it is on).
 
     A lock is a loose part of the mesh, made of rings of four vertices that
     were numbered in order as it was swept. Each vertex is given the middle of
     its ring. The mesh is moved by `shift` first; `skull` is the middle of the
-    head, which the parting is pressed towards, and `scalp` the cap of scalp
-    under the locks (a BVH tree, where it is after the move), which the crown
-    is let down to.
+    head, and `scalp` the cap of scalp under the locks (a BVH tree, where it is
+    after the move), which the parting sags to.
     """
     work = bmesh.new()
     work.from_mesh(mesh)
@@ -368,7 +375,6 @@ def _locks(mesh, shift, skull, scalp):
     radius = work.verts.layers.float.new("ring-radius")
     head = SOURCE_JOINTS["Head"] + shift
     parted = []
-    crowns = []
     for number, part in enumerate(_islands(work)):
         if len(part) % 4:
             raise RuntimeError(f"hair: lock {number} has {len(part)} vertices, which is not whole rings of four")
@@ -389,10 +395,6 @@ def _locks(mesh, shift, skull, scalp):
                 vertex[radius] = reach
         centres = np.array(centres)
         across = centres[:, 0]
-        # A lock that starts or ends in a point over the middle of the top of the head starts at the crown.
-        for ring, centre in ((rings[0], centres[0]), (rings[-1], centres[-1])):
-            if work.verts[ring[0]][radius] < 1e-4 and abs(centre[0]) < PART_WIDTH and centre[2] > head[2] + PART_ABOVE:
-                crowns.append(centre)
         high = centres[np.abs(across) < PART_WIDTH]
         if across.min() < -0.06 and across.max() > 0.06 and len(high) and high[:, 2].min() > head[2] + PART_ABOVE:
             parted.append((number, rings, centres))
@@ -414,41 +416,7 @@ def _locks(mesh, shift, skull, scalp):
     # The parting itself. A new vertex has, like everything it carries, the middle of its ring
     # as a mix of the rings it lies between.
     numbers = {number for number, _rings, _centres in parted}
-    for vertex in work.verts:
-        if int(round(vertex[lock_of])) not in numbers:
-            continue
-        centre = np.array((vertex[cx], vertex[cy], vertex[cz]))
-        near = abs(centre[0]) / PART_WIDTH
-        if near >= 1.0:
-            continue
-        open_ = near ** PART_SHARPNESS
-        keep = PART_KEEP + (1.0 - PART_KEEP) * open_
-        up = centre - skull
-        up = up / np.linalg.norm(up)
-        lowered = centre - up * (vertex[radius] * PART_DROP * (1.0 - open_))
-        vertex.co = Vector(lowered + (np.array(vertex.co) - centre) * keep)
-        vertex[cx], vertex[cy], vertex[cz] = lowered
-
-    # The crown, let down onto the scalp.
-    if not crowns:
-        raise RuntimeError("hair: no lock starts in a point over the middle of the head; Cor's hair has changed")
-    crown = np.mean(crowns, axis=0)
-    if max(np.linalg.norm(point - crown) for point in crowns) > 0.01:
-        raise RuntimeError("hair: the locks that start over the middle of the head do not start from one point; Cor's hair has changed")
-    place, _normal, _index, stood = scalp.find_nearest(Vector(crown))
-    up = crown - skull
-    up = up / np.linalg.norm(up)
-    if (Vector(crown) - place).dot(Vector(up)) < 0.0:
-        stood = -stood
-    drop = max(stood - CROWN_REST, 0.0)
-    for vertex in work.verts:
-        centre = np.array((vertex[cx], vertex[cy], vertex[cz]))
-        share = 1.0 - smoothstep(0.0, CROWN_REACH, np.linalg.norm(centre - crown))
-        if share <= 0.0:
-            continue
-        vertex.co -= Vector(up * drop * share)
-        vertex[cx], vertex[cy], vertex[cz] = centre - up * drop * share
-    print(f"hair: the crown, where {len(crowns)} locks start, stood {stood * 1000:.0f} mm above the scalp and is let down {drop * 1000:.0f} mm")
+    halves = _part_and_overlap(work, numbers, lock_of, (cx, cy, cz), radius, skull, scalp)
 
     made = bpy.data.meshes.new("HairLocks")
     work.to_mesh(made)
@@ -456,15 +424,131 @@ def _locks(mesh, shift, skull, scalp):
     locks = np.array([int(round(vertex[lock_of])) for vertex in work.verts])
     centres = np.array([(vertex[cx], vertex[cy], vertex[cz]) for vertex in work.verts])
     work.free()
-    print(f"hair: {len(set(locks))} locks, {len(numbers)} of them parted down the middle of the head")
-    return made, locks, centres, numbers
+    print(f"hair: {len(set(locks))} locks, {len(halves)} of them the halves of locks parted down the middle of the head")
+    return made, locks, centres
 
 
-def _lock_weights(locks, centres, parted, shift):
-    """Weights for Cor's locks: each lock, or each half of a parted one, on the chain it hangs nearest.
+def _part_and_overlap(work, numbers, lock_of, centre_layers, radius, skull, scalp):
+    """Parts each lock that crosses the middle of the head into two halves that overlap there.
 
-    A lock that is not parted is all on one side's chains, the side most of it hangs on,
-    although it may cross the middle of the back on its way down.
+    Each lock is made two: one keeps what lies left of PART_OVER past the
+    middle, the other what lies right of it, and each is a lock of its own
+    (the new one numbered after the last), hung on its own side's chains.
+    Within PART_REACH of the middle both halves sag together until the
+    underside of the lock rests PART_REST above the scalp: the parting is a
+    dip, not a trench, and the lock keeps its whole width and thickness, so
+    it still lies against the locks in front of and behind it. Past the middle
+    each half tucks under the other and its end goes into the scalp. Which half
+    lies on top changes from one lock to the next, the way hair falls either
+    side of a parting. Returns the new locks' numbers.
+    (Cut ends let down into the scalp, the second parting, opened a trench as
+    wide as the dive; pinching each lock where it crossed, the first, drew it in
+    on every side, and both showed the scalp between the locks.)
+    """
+    cx, cy, cz = centre_layers
+    centre_of = lambda vertex: np.array((vertex[cx], vertex[cy], vertex[cz]))
+    last = max(int(round(vertex[lock_of])) for vertex in work.verts)
+    halves = []
+    for place, number in enumerate(sorted(numbers)):
+        verts = [vertex for vertex in work.verts if int(round(vertex[lock_of])) == number]
+        faces = {face for vertex in verts for face in vertex.link_faces}
+        edges = {edge for vertex in verts for edge in vertex.link_edges}
+        copy = bmesh.ops.duplicate(work, geom=verts + list(edges) + list(faces))
+        last += 1
+        for vertex in (item for item in copy["geom"] if isinstance(item, bmesh.types.BMVert)):
+            vertex[lock_of] = float(last)
+        # (lock, its side, whether it lies on top at the middle)
+        on_top = place % 2 == 0
+        halves += [(number, 1.0, on_top), (last, -1.0, not on_top)]
+    side_of = {number: (sign, top) for number, sign, top in halves}
+    gone = [vertex for vertex in work.verts if int(round(vertex[lock_of])) in side_of
+            and -side_of[int(round(vertex[lock_of]))][0] * vertex[cx] > PART_OVER]
+    bmesh.ops.delete(work, geom=gone, context="VERTS")
+    ends = [edge for edge in work.edges if edge.is_boundary and int(round(edge.verts[0][lock_of])) in side_of]
+    bmesh.ops.holes_fill(work, edges=ends, sides=4)
+    work.verts.ensure_lookup_table()
+
+    # How far the underside of each ring stands off the scalp, ring by ring.
+    def up_at(centre):
+        up = centre - skull
+        return up / np.linalg.norm(up)
+    clearance = {}
+    for vertex in work.verts:
+        number = int(round(vertex[lock_of]))
+        if number not in side_of:
+            continue
+        centre = centre_of(vertex)
+        key = (number, tuple(np.round(centre, 5)))
+        place, _normal, _index, _distance = scalp.find_nearest(Vector(centre))
+        height = float((np.array(vertex.co) - np.array(place)) @ up_at(centre))
+        clearance[key] = min(clearance.get(key, np.inf), height)
+    for vertex in work.verts:
+        number = int(round(vertex[lock_of]))
+        if number not in side_of:
+            continue
+        sign, top = side_of[number]
+        centre = centre_of(vertex)
+        up = up_at(centre)
+        sag = max(clearance[(number, tuple(np.round(centre, 5)))] - PART_REST, 0.0) * (1.0 - smoothstep(0.0, PART_REACH, abs(centre[0])))
+        # How far this half has come past the middle; below zero on its own side.
+        past = -sign * centre[0]
+        offset = np.array(vertex.co) - centre
+        across = offset @ up
+        thick = abs(across)
+        tuck = float(smoothstep(0.0 if top else -PART_LEAD, PART_OVER, past))
+        flat = 1.0 - (1.0 - PART_FLAT) * tuck
+        drop = sag + tuck * (vertex[radius] + PART_REST)
+        lowered = centre - up * drop
+        vertex.co = Vector(lowered + offset - up * across * (1.0 - flat))
+        vertex[cx], vertex[cy], vertex[cz] = lowered
+    print(f"hair: {len(numbers)} locks parted into halves that overlap {PART_OVER * 1000:.0f} mm past the middle")
+    return {number for number, _sign, _top in halves}
+
+
+def _scalp_showing(locks_mesh, scalp, skull):
+    """How much of the scalp shows through the locks from above: (cm² in all, (the view it shows most from, its cm²)).
+
+    From each of the SCALP_VIEWS, parallel lines 2 mm apart are sent down at
+    the head over the whole of the top of it; a line that meets the scalp
+    above the middle of the skull before any lock is 4 mm² of scalp showing.
+    """
+    locks_mesh.calc_loop_triangles()
+    locks = BVHTree.FromPolygons([tuple(point) for point in common.coords(locks_mesh)],
+                                 [tuple(triangle.vertices) for triangle in locks_mesh.loop_triangles])
+    skull = Vector(skull)
+    step = 0.002
+    grid = np.arange(-0.13, 0.13 + step / 2, step)
+    total, worst = 0.0, ("", 0.0)
+    for height in SCALP_VIEWS:
+        for turn in range(0, 360, SCALP_TURN if height < 90 else 360):
+            up, round_ = math.radians(height), math.radians(turn)
+            # Towards the one looking; a turn of 0 is from in front.
+            towards = Vector((math.cos(up) * math.sin(round_), -math.cos(up) * math.cos(round_), math.sin(up)))
+            across = towards.orthogonal().normalized()
+            along = towards.cross(across).normalized()
+            seen = 0
+            for s in grid:
+                for t in grid:
+                    start = skull + across * s + along * t + towards
+                    on_scalp = scalp.ray_cast(start, -towards, 3.0)
+                    if on_scalp[0] is None or on_scalp[0].z < skull.z:
+                        continue
+                    on_lock = locks.ray_cast(start, -towards, 3.0)
+                    if on_lock[0] is None or on_lock[3] > on_scalp[3]:
+                        seen += 1
+            area = seen * step * step * 1e4
+            total += area
+            if area > worst[1]:
+                worst = (f"{height}° up, {turn}° round from the front", area)
+    return total, worst
+
+
+def _lock_weights(locks, centres, shift):
+    """Weights for Cor's locks: each lock on the chain it hangs nearest.
+
+    A lock is all on one side's chains, the side most of it hangs on, although
+    it may cross the middle on its way down (the back locks, and the halves of
+    a parted lock where they overlap).
     """
     count = len(locks)
     table = {"Head": np.ones(count)}
@@ -478,10 +562,7 @@ def _lock_weights(locks, centres, parted, shift):
         whole = np.flatnonzero(locks == lock)
         leans = 1.0 if centres[whole, 0].mean() >= 0.0 else -1.0
         for side, sign in (("L", 1.0), ("R", -1.0)):
-            if lock in parted:
-                chosen = whole[centres[whole, 0] * sign >= 0.0]
-            else:
-                chosen = whole if sign == leans else whole[:0]
+            chosen = whole if sign == leans else whole[:0]
             if chosen.size == 0:
                 continue
             best, best_score = None, np.inf
@@ -552,9 +633,14 @@ def build_hair(ctx):
     cap.transform(Matrix.Translation(shift))
     cap.calc_loop_triangles()
     scalp = BVHTree.FromPolygons([tuple(point) for point in common.coords(cap)], [tuple(triangle.vertices) for triangle in cap.loop_triangles])
-    locks_mesh, locks, centres, parted = _locks(pieces["Hair"].mesh, shift, centre, scalp)
+    locks_mesh, locks, centres = _locks(pieces["Hair"].mesh, shift, centre, scalp)
     bpy.data.meshes.remove(pieces["Hair"].mesh)
-    obj = _finish(ctx, locks_mesh, "Hair", LOCKS_TILE, _lock_weights(locks, centres, parted, shift))
+    shows, worst = _scalp_showing(locks_mesh, scalp, centre)
+    print(f"hair: the scalp shows through the locks over {shows:.1f} cm² from above in all, {worst[1]:.1f} of it from {worst[0]}")
+    if shows > SCALP_SHOWS_MOST:
+        raise RuntimeError(f"hair: the scalp shows through the locks over {shows:.1f} cm² from above, more than {SCALP_SHOWS_MOST}; "
+                           f"most from {worst[0]} ({worst[1]:.1f} cm²)")
+    obj = _finish(ctx, locks_mesh, "Hair", LOCKS_TILE, _lock_weights(locks, centres, shift))
 
     # The cap of scalp shows in the parting. Cor painted it the orange the locks end in, which made
     # a row of orange diamonds of it there; it is the hair's own darker gold instead.
@@ -690,6 +776,43 @@ def _ears_under_hat(armature, positions, joints_of, of_head):
     return worn
 
 
+def _tufts_on_ears(mesh, co, weights):
+    """Gives the tufts of fur in each ear's hollow the weights of the ear around them.
+
+    Cor weighted them wholly to the head, so a bent or swinging ear left them
+    behind (and under the hat they stayed where the ear had been). Each of
+    their points now takes the weights of the nearest points of its own
+    ear's skin, so it moves exactly as the base of the ear it sits in does,
+    and cannot come out through the back of the hollow when the ear bends.
+    """
+    work = bmesh.new()
+    work.from_mesh(mesh)
+    parts = _islands(work)
+    work.free()
+    head = weights.get("Head", np.zeros(len(co)))
+    tufts = [part for part in parts if np.all(head[part] > 0.999)]
+    if len(tufts) != 2:
+        raise RuntimeError(f"ears: expected a tuft of fur in each ear, all on the head; found {len(tufts)}")
+    in_tuft = np.zeros(len(co), dtype=bool)
+    for part in tufts:
+        in_tuft[part] = True
+    names = sorted(weights)
+    table = np.array([weights[name] for name in names])
+    for part in tufts:
+        sign = np.sign(co[part, 0].mean())
+        skin = np.flatnonzero(~in_tuft & (co[:, 0] * sign > 0.0))
+        for index in part:
+            distance = np.linalg.norm(co[skin] - co[index], axis=1)
+            nearest = np.argsort(distance)[:4]
+            share = 1.0 / np.maximum(distance[nearest], 1e-5)
+            table[:, index] = table[:, skin[nearest]] @ (share / share.sum())
+    for row, name in enumerate(names):
+        weights[name] = table[row]
+    moved = np.concatenate(tufts)
+    print(f"ears: the two tufts ({len(moved)} points) follow their ears, {float(head[moved].mean()):.0%} on the head before, "
+          f"{float(weights['Head'][moved].mean()):.0%} after")
+
+
 def _check_move(move):
     """Unity moves the ear's root by the numbers in gestures.json; they have to be the ones the hat was made with."""
     given = cass_spec.load_gestures().get("movesWhile", {}).get(HAT_TILE, {}).get("Ear1")
@@ -727,6 +850,7 @@ def build_ears(ctx):
                   f"{at * 1000:.0f} mm up; the foot is that wide now")
     common.set_coords(mesh, co)
     mesh.update()
+    _tufts_on_ears(mesh, co, piece.weights)
     known = {"Head"} | {row[0] for row in rows}
     stray = sorted(name for name, values in piece.weights.items() if name not in known and np.any(values > 1e-6))
     if stray:
