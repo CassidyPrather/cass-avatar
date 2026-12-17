@@ -6,7 +6,14 @@ rabbit ears and a tail by hand, and painted them on one 4096 picture
 of this generator's own skeleton, and this module takes them from there into
 the model as `Hair`, `Ears` and `Tail`.
 
-The hair. Cor's locks are tubes of four-sided rings. Three of them lay
+The hair is the one Cor retopologised (`HAIR`, `_retopo_hair`): one mesh, a
+shell over the head with the locks that leave it, on a picture of its own
+(`art/hair/retopo/`), kept in `blender/cass-retopo-hair-shorts.blend`. It
+hangs from the six chains described below, as far as Cor had each vertex
+swing. What follows about locks, the parting and the crown is the hair
+before it, which `HAIR = "locks"` still builds.
+
+The first hair. Cor's locks are tubes of four-sided rings. Three of them lay
 across the top of the head from one temple to the other, like bands, and
 nothing parted them. Here each is pressed down to the scalp where it
 crosses the middle, so that a parting runs from the forehead to the crown
@@ -58,6 +65,13 @@ from . import common, hair, hat, rig
 from .common import smoothstep
 
 SOURCE = cass_spec.REPO / "blender" / "cass-rigged-clothes.blend"
+# Cor's later file: the hair again, retopologised as one mesh with a picture of its own
+# (art/hair/retopo/), and the new shorts (casual.py). Saved from Blender 5.2.
+RETOPO_SOURCE = cass_spec.REPO / "blender" / "cass-retopo-hair-shorts.blend"
+RETOPO_HAIR = "Hair Retopo"
+RETOPO_PICTURE = "hair-retopo"
+# Which of Cor's hair the model wears: "retopo", or "locks" for the swept locks and their cap.
+HAIR = "retopo"
 # What blender/scripts/make_hair_sheets.py lays out: per material, where on its picture the hair's
 # own painting is and where the flat colours of the short hair are.
 SHEETS = cass_spec.PACKAGE / "Textures" / "cass-hair-sheets.json"
@@ -161,8 +175,10 @@ class _Piece:
 _BROUGHT_ALONG = ("materials", "node_groups", "textures", "images", "actions")
 
 
-def take(names):
+def take(names, source_file=SOURCE):
     """Cor's objects as (pieces by name, bones): meshes in the space of Cor's skeleton, and its bones' (head, tail).
+
+    `source_file` is the file of Cor's they are in.
 
     An object brings what it hangs from (Cor's armature) and what it is drawn with. Everything
     brought in is put in the scene long enough for Blender to work out where it stands, then
@@ -170,10 +186,10 @@ def take(names):
     """
     before = set(bpy.data.objects)
     had = {kind: set(getattr(bpy.data, kind)) for kind in _BROUGHT_ALONG}
-    with bpy.data.libraries.load(str(SOURCE), link=False) as (source, target):
+    with bpy.data.libraries.load(str(source_file), link=False) as (source, target):
         missing = [name for name in names if name not in source.objects]
         if missing:
-            raise RuntimeError(f"{SOURCE} has no object(s) {missing}")
+            raise RuntimeError(f"{source_file} has no object(s) {missing}")
         target.objects = list(names)
     found = dict(zip(names, target.objects))
     brought = set(bpy.data.objects) - before
@@ -186,7 +202,7 @@ def take(names):
     for name, obj in found.items():
         skeleton = obj.parent
         if skeleton is None or skeleton.type != "ARMATURE":
-            raise RuntimeError(f"{SOURCE}: {name} does not hang from a skeleton")
+            raise RuntimeError(f"{source_file}: {name} does not hang from a skeleton")
         place = skeleton.matrix_world.inverted() @ obj.matrix_world
         # A mesh of its own with none of the shape keys: a copy would bring its keys along, and
         # they cannot be taken off it again without leaving Blender a key that belongs to nothing.
@@ -536,15 +552,9 @@ def place_weights(points, swinging, shift):
     return table
 
 
-def build_hair(ctx):
-    armature = ctx["armature"]
-    shift = np.array(rig.head_of(armature, "Head")) - SOURCE_JOINTS["Head"]
-    ctx["hair_shift"] = shift
-    rig.add_bones(armature, bone_table(armature, shift))
-    centre = hair.skull_centre(armature)
-    layout = sheet(ctx["wardrobe"])
+def _swept_hair(ctx, shift, centre, layout):
+    """Cor's first hair: the swept locks, parted, over their cap of scalp."""
     pieces, _bones = take(["Hair", "Hair Cap"])
-
     for piece in pieces.values():
         _keep_layer(piece.mesh, "UVMap")
         _on_sheet(piece.mesh, layout["hair"])
@@ -555,21 +565,68 @@ def build_hair(ctx):
     locks_mesh, locks, centres, parted = _locks(pieces["Hair"].mesh, shift, centre, scalp)
     bpy.data.meshes.remove(pieces["Hair"].mesh)
     obj = _finish(ctx, locks_mesh, "Hair", LOCKS_TILE, _lock_weights(locks, centres, parted, shift))
-
     # The cap of scalp shows in the parting. Cor painted it the orange the locks end in, which made
     # a row of orange diamonds of it there; it is the hair's own darker gold instead.
     _quads(cap)
     common.paint_faces(cap, cass_spec.UV_PALETTE, np.repeat([layout["swatches"][CAP_SWATCH]], len(cap.polygons), axis=0))
     cap_obj = _finish(ctx, cap, "HairCap", LOCKS_TILE, {"Head": np.ones(len(cap.vertices))})
     common.join(obj, cap_obj)
+    return obj
 
+
+def _retopo_hair(ctx, shift, layout):
+    """Cor's retopologised hair: one mesh, a shell over the head with the locks that leave it, drawn from its own picture.
+
+    Cor hung it from thirteen chains in the file it is in. The model has six
+    (`CHAINS`), which is what VRChat allows an avatar ranked Good, so it is
+    weighted here as hair that is not made of locks is (`place_weights`): each
+    vertex swings as much as Cor had it swing, which is all that the head does
+    not hold of it, on the chains it hangs nearest.
+    """
+    pieces, bones = take([RETOPO_HAIR], RETOPO_SOURCE)
+    piece = pieces[RETOPO_HAIR]
+    off = float(np.linalg.norm(bones["Head"][0] - SOURCE_JOINTS["Head"]))
+    if off > 0.001:
+        raise RuntimeError(f"hair: the head joint in {RETOPO_SOURCE.name} is {off * 1000:.1f} mm from where Cor's first file has it; "
+                           "the hair cannot be placed by it")
+    mesh = piece.mesh
+    _keep_layer(mesh, "UVMap")
+    _on_sheet(mesh, layout["layout"][RETOPO_PICTURE])
+    _quads(mesh)
+    # What Cor marked the faces and vertices with to paint them is not the model's to carry.
+    for name in [entry.name for entry in mesh.attributes
+                 if not entry.is_internal and not entry.is_required and entry.data_type in ("FLOAT", "INT", "BOOLEAN")
+                 and entry.name not in ("sharp_edge", "sharp_face", "uv_seam", "crease_edge", "material_index")]:
+        mesh.attributes.remove(mesh.attributes[name])
+    mesh.transform(Matrix.Translation(shift))
+    mesh.update()
+    held = piece.weights.get("Head", np.zeros(len(mesh.vertices)))
+    swinging = np.clip(1.0 - held, 0.0, 1.0)
+    obj = _finish(ctx, mesh, "Hair", LOCKS_TILE, place_weights(common.coords(mesh), swinging, shift))
+    print(f"hair: Cor's retopologised hair, {common.triangle_count(mesh)} triangles, {int((swinging > 0.5).sum())} of its "
+          f"{len(mesh.vertices)} vertices more the chains' than the head's")
+    return obj
+
+
+def build_hair(ctx):
+    armature = ctx["armature"]
+    shift = np.array(rig.head_of(armature, "Head")) - SOURCE_JOINTS["Head"]
+    ctx["hair_shift"] = shift
+    rig.add_bones(armature, bone_table(armature, shift))
+    centre = hair.skull_centre(armature)
+    layout = sheet(ctx["wardrobe"])
+    if HAIR == "retopo":
+        obj = _retopo_hair(ctx, shift, layout)
+    elif HAIR == "locks":
+        obj = _swept_hair(ctx, shift, centre, layout)
+    else:
+        raise RuntimeError(f"hair: HAIR is {HAIR!r}, which is neither of Cor's")
     # Under the hat nothing may stand through the crown or the brim.
     common.add_shape(obj, hat.HAIR_SHAPE, hat.tuck(common.coords(obj.data), centre))
-
     short = hair.short_hair(ctx, centre, material(ctx), layout["swatches"], SHORT_TILE,
                             lambda points, swinging: place_weights(points, swinging, shift))
     common.join(obj, short)
-    print(f"hair: Cor's locks and cap, and Akane's short hair on {SHORT_TILE}: {common.triangle_count(obj.data)} triangles")
+    print(f"hair: Cor's hair, and Akane's short hair on {SHORT_TILE}: {common.triangle_count(obj.data)} triangles")
     return obj
 
 

@@ -653,22 +653,34 @@ bone nodes from the pose, so the pose is refreshed after the rest bones are
 rotated; skipping that exports a character lying on its back. The `.blend`
 itself is not modified.
 
-## Cor's retopologised hair and new shorts (not built yet)
+## Cor's retopologised hair and new shorts
 
 `cass-retopo-hair-shorts.blend` is Cor's hand-made work from 2026-12-17,
-saved from Blender 5.2. Nothing in the build reads it yet: `kitbash/bunny.py`
-and `kitbash/casual.py` still take the hair and the shorts from
-`cass-rigged-clothes.blend`.
+saved from Blender 5.2 (Blender 5.0 reads it). It is the hair of every
+wardrobe and the shorts of the casual one: `kitbash/bunny.py` takes
+`Hair Retopo` from it (`RETOPO_SOURCE`; `HAIR = "locks"` there builds the
+earlier swept locks and their cap from `cass-rigged-clothes.blend` instead),
+and `kitbash/casual.py` takes `Shorts` (`ELSEWHERE`). The ears, the tail and
+the other garments are still from `cass-rigged-clothes.blend`.
 
 | Object | What it is |
 | --- | --- |
-| `Hair Retopo` | The whole hair as one mesh of 1,501 vertices (about 2,900 triangles), weighted to `Head` and 39 chain bones. |
-| `Shorts` | New denim shorts with a rolled hem, 611 vertices (1,168 triangles), weighted to `Hips` and the two upper legs. |
-| `Armature` | The rig with 13 hair chains of three bones: `Hair_Back1`-`3` `.L`, `Hair_Back1`-`4` `.R`, and `Hair_Front1`, `Hair_Front2` and `Hair_Side1` on each side. |
+| `Hair Retopo` | The whole hair as one mesh of 1,501 vertices (2,906 triangles): a shell over the head and the locks that leave it. It needs no cap of scalp. |
+| `Shorts` | Denim shorts with a rolled hem, 611 vertices (1,168 triangles), weighted to `Hips` and the two upper legs. The low-polygon level keeps 7 in 10 of its triangles. |
+| `Armature` | Cor's rig, with 13 hair chains of three bones (`Hair_Back1`-`3` `.L`, `Hair_Back1`-`4` `.R`, and `Hair_Front1`, `Hair_Front2` and `Hair_Side1` on each side). |
 | `Skin`, `Body` | The figure the two were fitted to, for reference. |
 
-The hair's material is layered (`art/hair/retopo/layers-*.png`: gradient,
-painted colour, shading, outlines); `Hair Retopo Flat` is the same thing
-flattened to one picture, `art/hair/retopo/hair-retopo-color.png`. The
-shorts' picture is `art/casual/shorts-new-color.png`. Both have UVs of
-their own, not tiles of the shared sheets.
+The model does not have Cor's thirteen chains: it keeps its six under
+`HairRoot`, which is what the PhysBones, `Spec/physics.json` and the short
+hair are made for. The generator takes from Cor's weights only how much of
+each vertex the head holds, and shares the rest among the chains the vertex
+hangs nearest (`bunny.place_weights`, as for the short hair).
+
+In Cor's file the hair's material is layered (`art/hair/retopo/layers-*.png`:
+gradient, painted colour, shading, outlines); `Hair Retopo Flat` is the same
+thing flattened to one picture, `art/hair/retopo/hair-retopo-color.png`,
+which is what `make_hair_sheets.py` puts on the sheets as `hair-retopo`,
+beside the first hair's picture, which the ears and the tail are still drawn
+from (`hair`). The shorts' picture is `art/casual/shorts-color.png`, which
+Cor painted on denim; it took the place of the picture baked for the pair cut
+from the body.

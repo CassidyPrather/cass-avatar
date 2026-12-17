@@ -2,21 +2,26 @@
 
     python blender/scripts/make_hair_sheets.py
 
-Cor painted the hair, its cap, the ears and the tail on one 4096 picture
+Cor painted the first hair, its cap, the ears and the tail on one 4096 picture
 (art/hair/hair-color.png), with a few highlights on a layer of their own
-(art/hair/hair-highlights.png). This writes, into the package's Textures:
+(art/hair/hair-highlights.png). The ears and the tail are still drawn from it.
+The hair is Cor's retopologised one now, which has a 4096 picture of its own
+(art/hair/retopo/hair-retopo-color.png). This writes, into the package's
+Textures:
 
-    cass-hair-bunny.png     that picture with its highlights, and three flat squares in a corner
-                            nothing is painted in: the colours Akane's short hair is drawn in
-                            (kitbash/hair.py)
-    cass-hair-casual.png    the same beside the clothes of the casual wardrobe (art/casual/: the
-                            shorts' picture, which Cor baked, and the sweater's, the boots' and
-                            the socks', which bake_casual.py bakes from Cor's materials), so that
-                            wardrobe draws them all with one material: the hair in the left five
-                            eighths of the sheet, the clothes in the rest (CASUAL)
-    cass-hair-sheets.json   where on each sheet the hair's painting is (scale and offset of its
-                            UVs) and where the flat squares are; kitbash/bunny.py and
-                            kitbash/casual.py place UVs by it
+    cass-hair-bunny.png     the hair's picture in the left five eighths, the ears' and tail's
+                            beside it (BUNNY), and three flat squares where nothing else is: the
+                            colours Akane's short hair is drawn in (kitbash/hair.py)
+    cass-hair-casual.png    the same two pictures beside the clothes of the casual wardrobe
+                            (art/casual/: the shorts' picture, which Cor painted, and the
+                            sweater's, the boots' and the socks', which bake_casual.py bakes from
+                            Cor's materials), so that wardrobe draws them all with one material:
+                            hair, ears and tail in the left five eighths of the sheet, the
+                            clothes in the rest (CASUAL)
+    cass-hair-sheets.json   where on each sheet each picture is (scale and offset of its UVs:
+                            `hair` is the ears' and tail's, `hair-retopo` the hair's) and where
+                            the flat squares are; kitbash/bunny.py and kitbash/casual.py place
+                            UVs by it
     cass-mobile-<sheet>.png for each sheet, the avatar's atlas (cass-atlas.png, which the model
                             build paints) and the sheet side by side, the atlas in the left half:
                             what an Android or iOS build draws the whole figure with, since a
@@ -40,42 +45,58 @@ SIZE = 4096
 # The short hair's colours: the hair's own yellow (the ground of Cor's picture), and the two
 # darker ones its underside and its shade have always had.
 SWATCHES = {"hair": (245, 210, 115), "hair-shade": (217, 169, 76), "hair-inner": (196, 145, 58)}
-# The squares, in pixels of Cor's picture from its bottom-left corner: none of the hair's, the
-# ears' or the tail's faces are painted there.
+# The squares, in pixels of a sheet from the bottom-left corner of the part of it no picture is
+# on (BUNNY_FREE, CASUAL_FREE).
 SWATCH_SIZE = 128
 # Each half of a mobile sheet, in pixels: the atlas's own size, and half the hair's.
 MOBILE_HALF = 2048
 SWATCH_MARGIN = 16
-# Where each picture is on the casual wardrobe's sheet: the scale and offset of its UVs.
+# Where each picture is on the sheet every other wardrobe wears: the scale and offset of its UVs.
+# The ears and the tail are a small part of their picture, so it is the narrower.
+BUNNY = {
+    "hair-retopo": [0.625, 1.0, 0.0, 0.0],
+    "hair": [0.375, 0.75, 0.625, 0.0],
+}
+BUNNY_FREE = (0.625, 0.75)
+# And on the casual wardrobe's sheet.
 CASUAL = {
-    "hair": [0.625, 1.0, 0.0, 0.0],
+    "hair-retopo": [0.40625, 1.0, 0.0, 0.0],
+    "hair": [0.21875, 0.75, 0.40625, 0.0],
     "sweater": [0.375, 0.3125, 0.625, 0.6875],
     "boots": [0.21875, 0.1875, 0.625, 0.5],
     "socks": [0.15625, 0.1875, 0.84375, 0.5],
     "shorts": [0.375, 0.5, 0.625, 0.0],
 }
+CASUAL_FREE = (0.40625, 0.75)
 SWATCH_PITCH = 160
 
 
-def hair_picture():
+def hair_pictures():
+    """The two pictures of Cor's: the ears' and tail's with its highlights, and the retopologised hair's."""
     colour = Image.open(ART / "hair" / "hair-color.png").convert("RGBA")
     highlights = Image.open(ART / "hair" / "hair-highlights.png").convert("RGBA")
-    if colour.size != (SIZE, SIZE) or highlights.size != (SIZE, SIZE):
+    retopo = Image.open(ART / "hair" / "retopo" / "hair-retopo-color.png").convert("RGB")
+    if colour.size != (SIZE, SIZE) or highlights.size != (SIZE, SIZE) or retopo.size != (SIZE, SIZE):
         raise SystemExit(f"make_hair_sheets: the hair's pictures have to be {SIZE} px square")
-    picture = Image.alpha_composite(colour, highlights).convert("RGB")
-    draw = ImageDraw.Draw(picture)
+    return {"hair": Image.alpha_composite(colour, highlights).convert("RGB"), "hair-retopo": retopo}
+
+
+def lay_out(rects, pictures, free):
+    """A sheet with each picture where `rects` has it and the flat squares at `free`, and where those squares are."""
+    sheet = Image.new("RGB", (SIZE, SIZE))
+    for name, (scale_u, scale_v, left, bottom) in rects.items():
+        size = (round(SIZE * scale_u), round(SIZE * scale_v))
+        # Pictures count rows down and UVs up.
+        sheet.paste(pictures[name].resize(size, Image.LANCZOS), (round(SIZE * left), round(SIZE * (1.0 - bottom - scale_v))))
+    draw = ImageDraw.Draw(sheet)
     places = {}
     for number, (name, rgb) in enumerate(SWATCHES.items()):
-        left = SWATCH_MARGIN + number * SWATCH_PITCH
-        top = SIZE - SWATCH_MARGIN - SWATCH_SIZE
+        left = round(SIZE * free[0]) + SWATCH_MARGIN + number * SWATCH_PITCH
+        low = round(SIZE * free[1]) + SWATCH_MARGIN
+        top = SIZE - low - SWATCH_SIZE
         draw.rectangle((left, top, left + SWATCH_SIZE - 1, top + SWATCH_SIZE - 1), fill=rgb)
-        places[name] = ((left + SWATCH_SIZE / 2) / SIZE, (SWATCH_MARGIN + SWATCH_SIZE / 2) / SIZE)
-    return picture, places
-
-
-def placed(places, rect):
-    scale_u, scale_v, left, bottom = rect
-    return {name: [round(u * scale_u + left, 6), round(v * scale_v + bottom, 6)] for name, (u, v) in places.items()}
+        places[name] = [round((left + SWATCH_SIZE / 2) / SIZE, 6), round((low + SWATCH_SIZE / 2) / SIZE, 6)]
+    return sheet, places
 
 
 def mobile_name(sheet):
@@ -84,23 +105,18 @@ def mobile_name(sheet):
 
 
 def main():
-    hair, places = hair_picture()
+    pictures = hair_pictures()
     sheets = {}
 
-    whole = [1.0, 1.0, 0.0, 0.0]
-    hair.save(TEXTURES / "cass-hair-bunny.png", optimize=True)
-    sheets["cass-hair-bunny"] = {"hair": whole, "swatches": placed(places, whole)}
+    sheet, places = lay_out(BUNNY, pictures, BUNNY_FREE)
+    sheet.save(TEXTURES / "cass-hair-bunny.png", optimize=True)
+    sheets["cass-hair-bunny"] = {**BUNNY, "swatches": places}
 
-    pictures = {"hair": hair}
-    for name in CASUAL.keys() - {"hair"}:
+    for name in CASUAL.keys() - pictures.keys():
         pictures[name] = Image.open(ART / "casual" / f"{name}-color.png").convert("RGB")
-    sheet = Image.new("RGB", (SIZE, SIZE))
-    for name, (scale_u, scale_v, left, bottom) in CASUAL.items():
-        size = (round(SIZE * scale_u), round(SIZE * scale_v))
-        # Pictures count rows down and UVs up.
-        sheet.paste(pictures[name].resize(size, Image.LANCZOS), (round(SIZE * left), round(SIZE * (1.0 - bottom - scale_v))))
+    sheet, places = lay_out(CASUAL, pictures, CASUAL_FREE)
     sheet.save(TEXTURES / "cass-hair-casual.png", optimize=True)
-    sheets["cass-hair-casual"] = {**CASUAL, "swatches": placed(places, CASUAL["hair"])}
+    sheets["cass-hair-casual"] = {**CASUAL, "swatches": places}
 
     (TEXTURES / "cass-hair-sheets.json").write_text(json.dumps(sheets, indent=2) + "\n", encoding="utf-8")
 
@@ -117,7 +133,7 @@ def main():
     else:
         print(f"make_hair_sheets: {atlas_path.name} is not built yet; the mobile sheets are left as they are")
     for name, layout in sheets.items():
-        print(f"make_hair_sheets: {name}.png, hair at {layout['hair']}")
+        print(f"make_hair_sheets: {name}.png, the hair at {layout['hair-retopo']}, the ears and tail at {layout['hair']}")
 
 
 if __name__ == "__main__":
