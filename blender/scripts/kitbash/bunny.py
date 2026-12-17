@@ -577,9 +577,9 @@ def _swept_hair(ctx, shift, centre, layout):
 def _retopo_hair(ctx, shift, layout):
     """Cor's retopologised hair: one mesh, a shell over the head with the locks that leave it, drawn from its own picture.
 
-    Cor hung it from thirteen chains in the file it is in. The model has six
-    (`CHAINS`), which is what VRChat allows an avatar ranked Good, so it is
-    weighted here as hair that is not made of locks is (`place_weights`): each
+    In Cor's file it hangs from the model's own six chains (`CHAINS`). The
+    weights are made here all the same, as for hair that is not made of locks
+    (`place_weights`), so that they follow the chains if those are moved: each
     vertex swings as much as Cor had it swing, which is all that the head does
     not hold of it, on the chains it hangs nearest.
     """

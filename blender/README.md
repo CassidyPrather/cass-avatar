@@ -667,14 +667,15 @@ the other garments are still from `cass-rigged-clothes.blend`.
 | --- | --- |
 | `Hair Retopo` | The whole hair as one mesh of 1,501 vertices (2,906 triangles): a shell over the head and the locks that leave it. It needs no cap of scalp. |
 | `Shorts` | Denim shorts with a rolled hem, 611 vertices (1,168 triangles), weighted to `Hips` and the two upper legs. The low-polygon level keeps 7 in 10 of its triangles. |
-| `Armature` | Cor's rig, with 13 hair chains of three bones (`Hair_Back1`-`3` `.L`, `Hair_Back1`-`4` `.R`, and `Hair_Front1`, `Hair_Front2` and `Hair_Side1` on each side). |
+| `Armature` | Cor's rig. Its hair bones are the model's own: `HairRoot` and the six chains of three (`HairFront`, `HairSide`, `HairBack`, `.L` and `.R`), where `bunny.CHAINS` has them. |
 | `Skin`, `Body` | The figure the two were fitted to, for reference. |
 
-The model does not have Cor's thirteen chains: it keeps its six under
-`HairRoot`, which is what the PhysBones, `Spec/physics.json` and the short
-hair are made for. The generator takes from Cor's weights only how much of
-each vertex the head holds, and shares the rest among the chains the vertex
-hangs nearest (`bunny.place_weights`, as for the short hair).
+Cor first hung this hair from thirteen chains, which is more PhysBone
+transforms than the avatar has to spend, and then weighted it again to the
+model's six. The generator still makes the weights itself: it takes from
+Cor's only how much of each vertex the head holds, and shares the rest among
+the chains the vertex hangs nearest (`bunny.place_weights`, as for the short
+hair), which is how Cor's file has them too.
 
 In Cor's file the hair's material is layered (`art/hair/retopo/layers-*.png`:
 gradient, painted colour, shading, outlines); `Hair Retopo Flat` is the same
