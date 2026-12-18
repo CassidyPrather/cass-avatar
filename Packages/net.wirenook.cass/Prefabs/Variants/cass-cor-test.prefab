@@ -1,0 +1,109 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &5205790177104115844
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2724447275158819182, guid: c9a60ee65223b5b418cdf7b0393d3771,
+        type: 3}
+      propertyPath: avatarName
+      value: cass-cor-test
+      objectReference: {fileID: 0}
+    - target: {fileID: 2724447275158819182, guid: c9a60ee65223b5b418cdf7b0393d3771,
+        type: 3}
+      propertyPath: unreleased
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6274518955482628298, guid: c9a60ee65223b5b418cdf7b0393d3771,
+        type: 3}
+      propertyPath: blueprintId
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 8112128769227117348, guid: c9a60ee65223b5b418cdf7b0393d3771,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8112128769227117348, guid: c9a60ee65223b5b418cdf7b0393d3771,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8112128769227117348, guid: c9a60ee65223b5b418cdf7b0393d3771,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8112128769227117348, guid: c9a60ee65223b5b418cdf7b0393d3771,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8112128769227117348, guid: c9a60ee65223b5b418cdf7b0393d3771,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8112128769227117348, guid: c9a60ee65223b5b418cdf7b0393d3771,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8112128769227117348, guid: c9a60ee65223b5b418cdf7b0393d3771,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8112128769227117348, guid: c9a60ee65223b5b418cdf7b0393d3771,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8112128769227117348, guid: c9a60ee65223b5b418cdf7b0393d3771,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8112128769227117348, guid: c9a60ee65223b5b418cdf7b0393d3771,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8926066902228404638, guid: c9a60ee65223b5b418cdf7b0393d3771,
+        type: 3}
+      propertyPath: m_Name
+      value: cass-cor-test
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 4002718573314107053, guid: c9a60ee65223b5b418cdf7b0393d3771, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8926066902228404638, guid: c9a60ee65223b5b418cdf7b0393d3771,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9131662943543979327}
+  m_SourcePrefab: {fileID: 100100000, guid: c9a60ee65223b5b418cdf7b0393d3771, type: 3}
+--- !u!1 &3738388031282884890 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8926066902228404638, guid: c9a60ee65223b5b418cdf7b0393d3771,
+    type: 3}
+  m_PrefabInstance: {fileID: 5205790177104115844}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &9131662943543979327
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3738388031282884890}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f03a0062a9559c4ab50238c5c208c79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  wardrobe: casual

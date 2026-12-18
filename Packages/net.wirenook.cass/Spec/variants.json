@@ -132,6 +132,17 @@
       "worstRankMobile": "Medium"
     },
     {
+      "slug": "cass-cor-test",
+      "extends": "cass-casual",
+      "wardrobe": "casual",
+      "about": "A private test of Cor's pull request #5 (the retopologised hair, the new ears and the new shorts), on cass-casual, to try in game before it is merged. Lives only on the branch test/cor-pr5.",
+      "credits": ["Body: SiroinoSotai by Siroino", "Face and short hair: Akane by Akayama Minto", "Hair, ears, tail and clothes by Cor", "Boots: CoatSet by ShimaeWorkShop"],
+      "unreleased": true,
+      "platforms": ["pc"],
+      "worstRank": "Medium",
+      "features": []
+    },
+    {
       "slug": "cass-quickhack",
       "extends": "cass",
       "wardrobe": "cyber",
