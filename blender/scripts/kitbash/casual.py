@@ -1,7 +1,8 @@
 """The casual wardrobe: Cor's high-necked sweater, shorts, socks and heeled boots.
 
 Cor fitted and weighted these to the body in `blender/cass-rigged-clothes.blend`
-(the file the hair, ears and tail come from; bunny.py). The sweater, the
+(the file the ears and tail come from; bunny.py). The shorts are a later pair,
+modelled by hand, from `blender/cass-retopo-hair-shorts.blend` (`ELSEWHERE`). The sweater, the
 socks and the shorts are Cor's own. The boots are from ShimaeWorkShop's
 CoatSet, which is CC0 (CREDITS.md). This module puts them on a model the
 generator has built, in place of the western garments, the way fancy.py
@@ -21,7 +22,7 @@ nothing here. The ears have no hat to make way for (Spec/gestures.json,
 `plainWardrobes`).
 
 What they are drawn with. Every garment is drawn as Cor painted it, each from
-one picture: the shorts' Cor baked, with its stitching and pockets, and
+one picture: the shorts' Cor painted, with its stitching and pockets, and
 blender/scripts/bake_casual.py bakes the others' from Cor's materials (the
 sweater's jersey, ribbing and painted shading, the knit of the socks, the
 boots' leather as Cor recoloured it). They share a sheet with the hair
@@ -61,17 +62,21 @@ from . import bunny, common
 PIECES = {
     "Outfit_Sweater": ("Sweater High", ("Sweater Wool",), "outfit.default.top"),
     "Outfit_Skirt": ("Sweater High", ("Sweater Rib Cuff", "Sweater Rib Neck", "Sweater Rib Hem"), "outfit.default.top"),
-    "Outfit_Shorts": ("Pants", None, "always"),
+    "Outfit_Shorts": ("Shorts", None, "always"),
     "Outfit_Boots": ("Boots", ("Cloth",), "always"),
     "Outfit_Hat": ("Boots", ("Boots Rubber",), "always"),
     "Outfit_Vest": ("Socks", None, "always"),
 }
 # The picture each object is drawn from: its name on the sheet (cass-hair-sheets.json), and in
 # art/casual/ with "-color.png" after it.
-PICTURES = {"Pants": "shorts", "Sweater High": "sweater", "Boots": "boots", "Socks": "socks"}
+PICTURES = {"Shorts": "shorts", "Sweater High": "sweater", "Boots": "boots", "Socks": "socks"}
 # The UV layer each object's picture is laid out by. The shorts have theirs from Cor; `lay_out`
 # makes the others'.
 BAKE_UV = "BakeUV"
+# Objects that are in another file of Cor's than the rest: the file, and the UV layer there that
+# their picture is laid out by. The shorts are the ones Cor modelled by hand and painted
+# (art/casual/shorts-color.png); the pair cut from the body, `Pants`, is still in the first file.
+ELSEWHERE = {"Shorts": (bunny.RETOPO_SOURCE, "UVMap")}
 # For each object `lay_out` lays out: Cor's layer that its materials are drawn by, and where each
 # panel goes on its picture, (u0, v0, u1, v1). A panel is the faces of one material in Cor's
 # file, on one side of the body, that face up in Cor's layout (the front of the wool and the
@@ -97,7 +102,7 @@ GUTTER = 0.004   # kept clear inside each place's edges, so that panels do not b
 SHARP = {"Boots": 50.0}
 # How much of each of Cor's garments the low-polygon level keeps: they are modelled once, finely,
 # and the phone build has a quarter of the triangles to spend. The socks are a few faces as they are.
-KEEP = {"full": {}, "lite": {"Outfit_Sweater": 0.22, "Outfit_Skirt": 0.3, "Outfit_Shorts": 0.22, "Outfit_Boots": 0.2, "Outfit_Hat": 0.3}}
+KEEP = {"full": {}, "lite": {"Outfit_Sweater": 0.22, "Outfit_Skirt": 0.3, "Outfit_Shorts": 0.7, "Outfit_Boots": 0.2, "Outfit_Hat": 0.3}}
 # Cor's garments that hang loose about the arm. Cor weighted the sleeves as the skin is weighted:
 # between each arm bone and its twist helper (skeleton.json, `twist`), which turns part of the way
 # with the wrist so that the forearm winds evenly. Skin is a centimetre or two from the bone, and
@@ -209,7 +214,15 @@ def dress(ctx):
     """Puts Cor's garments in place of the western ones on the model built so far."""
     collection, armature, tiles = ctx["collection"], ctx["armature"], ctx["tiles"]
     layout = bunny.sheet(ctx["wardrobe"])
-    pieces, _bones = bunny.take(sorted({source for source, _faces, _tile in PIECES.values()} | {"Skin"}))
+    wanted = {source for source, _faces, _tile in PIECES.values()} | {"Skin"}
+    pieces, _bones = bunny.take(sorted(wanted - set(ELSEWHERE)))
+    for source, (file, layer) in ELSEWHERE.items():
+        found, _bones = bunny.take([source], file)
+        mesh = found[source].mesh
+        for other in [entry.name for entry in mesh.uv_layers if entry.name != layer]:
+            mesh.uv_layers.remove(mesh.uv_layers[other])
+        mesh.uv_layers[layer].name = BAKE_UV
+        pieces[source] = found[source]
     known = {bone.name for bone in armature.data.bones}
     twists = {entry["name"]: entry["parent"] for entry in cass_spec.load_skeleton()["extra"] if "twist" in entry}
 
