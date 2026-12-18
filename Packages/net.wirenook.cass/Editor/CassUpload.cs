@@ -92,6 +92,15 @@ namespace Wirenook.Cass.Editor
                    "updated: " + live.UpdatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm") + " (version " + live.Version + ")\n" +
                    "platforms: " + string.Join(", ", (live.UnityPackages ?? new List<VRCUnityPackage>())
                        .Select(package => package.Platform).Distinct().OrderBy(platform => platform)) + "\n" +
+                   // A platform listed above may hold only an impostor or a build older than the PC one,
+                   // which VRChat does not offer as that platform's avatar: the newest of each kind, per platform.
+                   string.Concat((live.UnityPackages ?? new List<VRCUnityPackage>())
+                       .GroupBy(package => package.Platform + " " + (string.IsNullOrEmpty(package.Variant) ? "standard" : package.Variant))
+                       .OrderBy(group => group.Key)
+                       .Select(group => group.OrderByDescending(package => package.CreatedAt).First())
+                       .Select(package => "  " + package.Platform + " " + (string.IsNullOrEmpty(package.Variant) ? "standard" : package.Variant) +
+                                          ": " + package.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm") + ", Unity " + package.UnityVersion +
+                                          ", asset version " + package.AssetVersion + "\n")) +
                    (problems.Count == 0 ? "policy: ok" : "policy: FAILS\n  " + string.Join("\n  ", problems));
         }
 
