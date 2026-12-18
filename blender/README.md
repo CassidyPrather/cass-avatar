@@ -667,8 +667,9 @@ the other garments are still from `cass-rigged-clothes.blend`.
 | --- | --- |
 | `Hair Retopo` | The whole hair as one mesh of 1,501 vertices (2,906 triangles): a shell over the head and the locks that leave it. It needs no cap of scalp. |
 | `Shorts` | Denim shorts with a rolled hem, 611 vertices (1,168 triangles), weighted to `Hips` and the two upper legs. The low-polygon level keeps 7 in 10 of its triangles. |
-| `Armature` | Cor's rig. Its hair bones are the model's own: `HairRoot` and the six chains of three (`HairFront`, `HairSide`, `HairBack`, `.L` and `.R`), where `bunny.CHAINS` has them. |
-| `Skin`, `Body` | The figure the two were fitted to, for reference. |
+| `Armature` | Cor's rig. Its hair bones are the model's own: `HairRoot` and the six chains of three (`HairFront`, `HairSide`, `HairBack`, `.L` and `.R`), where `bunny.CHAINS` has them. The new ears' bones are `NewEar1`-`3` and `NewEarEnd`, `.L` and `.R`, under `Head`. |
+| `CassEars` | New rabbit ears with tufts of fluff at the foot, not yet on the model. One ear of 1,133 vertices (1,048 quads) and a Mirror modifier for the other; weighted to `NewEar1`-`3`. |
+| `Skin`, `Body` | The figure these were fitted to, for reference. |
 
 Cor first hung this hair from thirteen chains, which is more PhysBone
 transforms than the avatar has to spend, and then weighted it again to the
@@ -685,3 +686,15 @@ beside the first hair's picture, which the ears and the tail are still drawn
 from (`hair`). The shorts' picture is `art/casual/shorts-color.png`, which
 Cor painted on denim; it took the place of the picture baked for the pair cut
 from the body.
+
+`CassEars` is here for the next step and the build does not take it: the
+model's ears are still `Bunny Ears` from `cass-rigged-clothes.blend`, on
+`Ear1`-`3`. The new pair has four bones a side, laid out as on the ears Cor
+modelled them after: `NewEar1` from inside the head to just over the ear's
+foot, `NewEar2` to a little past half way, `NewEar3` to the tip, and
+`NewEarEnd`, which deforms nothing. The weights go by height, tufts included.
+Its picture is `art/ears/cass-ears-color.png` (2048): the hair's yellow going
+to orange at the tip, pink in the hollow, cream tufts, with no outlines or
+shading yet. Wearing it means fitting it to the hat (`hat.ear_seat`, the
+`EarsUnderHat` shape key, `movesWhile` in `Spec/gestures.json`), which was
+made for the first pair.
