@@ -4,9 +4,11 @@
 
 Cor painted the first hair, its cap, the ears and the tail on one 4096 picture
 (art/hair/hair-color.png), with a few highlights on a layer of their own
-(art/hair/hair-highlights.png). The ears and the tail are still drawn from it.
-The hair is Cor's retopologised one now, which has a 4096 picture of its own
-(art/hair/retopo/hair-retopo-color.png). This writes, into the package's
+(art/hair/hair-highlights.png). The tail is still drawn from it, and the
+first ears if they are built. The hair is Cor's retopologised one now, which
+has a 4096 picture of its own (art/hair/retopo/hair-retopo-color.png), and
+the ears are Cor's later pair, which have a 2048 one
+(art/ears/cass-ears-color.png). This writes, into the package's
 Textures:
 
     cass-hair-bunny.png     the hair's picture in the left five eighths, the ears' and tail's
@@ -19,7 +21,7 @@ Textures:
                             hair, ears and tail in the left five eighths of the sheet, the
                             clothes in the rest (CASUAL)
     cass-hair-sheets.json   where on each sheet each picture is (scale and offset of its UVs:
-                            `hair` is the ears' and tail's, `hair-retopo` the hair's) and where
+                            `hair` is the tail's, `hair-retopo` the hair's, `ears` the ears') and where
                             the flat squares are; kitbash/bunny.py and kitbash/casual.py place
                             UVs by it
     cass-mobile-<sheet>.png for each sheet, the avatar's atlas (cass-atlas.png, which the model
@@ -53,15 +55,18 @@ MOBILE_HALF = 2048
 SWATCH_MARGIN = 16
 # Where each picture is on the sheet every other wardrobe wears: the scale and offset of its UVs.
 # The ears and the tail are a small part of their picture, so it is the narrower.
+# The ears' own picture is above it, clear of the flat squares.
 BUNNY = {
     "hair-retopo": [0.625, 1.0, 0.0, 0.0],
     "hair": [0.375, 0.75, 0.625, 0.0],
+    "ears": [0.25, 0.25, 0.75, 0.75],
 }
 BUNNY_FREE = (0.625, 0.75)
 # And on the casual wardrobe's sheet.
 CASUAL = {
     "hair-retopo": [0.40625, 1.0, 0.0, 0.0],
     "hair": [0.21875, 0.75, 0.40625, 0.0],
+    "ears": [0.21875, 0.203125, 0.40625, 0.796875],
     "sweater": [0.375, 0.3125, 0.625, 0.6875],
     "boots": [0.21875, 0.1875, 0.625, 0.5],
     "socks": [0.15625, 0.1875, 0.84375, 0.5],
@@ -72,13 +77,15 @@ SWATCH_PITCH = 160
 
 
 def hair_pictures():
-    """The two pictures of Cor's: the ears' and tail's with its highlights, and the retopologised hair's."""
+    """Cor's three pictures: the first hair's with its highlights (the tail is drawn from it), the retopologised hair's, and the new ears'."""
     colour = Image.open(ART / "hair" / "hair-color.png").convert("RGBA")
     highlights = Image.open(ART / "hair" / "hair-highlights.png").convert("RGBA")
     retopo = Image.open(ART / "hair" / "retopo" / "hair-retopo-color.png").convert("RGB")
     if colour.size != (SIZE, SIZE) or highlights.size != (SIZE, SIZE) or retopo.size != (SIZE, SIZE):
         raise SystemExit(f"make_hair_sheets: the hair's pictures have to be {SIZE} px square")
-    return {"hair": Image.alpha_composite(colour, highlights).convert("RGB"), "hair-retopo": retopo}
+    # The ears' is 2048; it is on the sheets at half that or less.
+    ears = Image.open(ART / "ears" / "cass-ears-color.png").convert("RGB")
+    return {"hair": Image.alpha_composite(colour, highlights).convert("RGB"), "hair-retopo": retopo, "ears": ears}
 
 
 def lay_out(rects, pictures, free):
@@ -133,7 +140,7 @@ def main():
     else:
         print(f"make_hair_sheets: {atlas_path.name} is not built yet; the mobile sheets are left as they are")
     for name, layout in sheets.items():
-        print(f"make_hair_sheets: {name}.png, the hair at {layout['hair-retopo']}, the ears and tail at {layout['hair']}")
+        print(f"make_hair_sheets: {name}.png, the hair at {layout['hair-retopo']}, the ears at {layout['ears']}, the tail at {layout['hair']}")
 
 
 if __name__ == "__main__":

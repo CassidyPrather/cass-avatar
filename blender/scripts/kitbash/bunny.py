@@ -35,10 +35,14 @@ Akane's short hair (hair.py) is the other hairstyle. It is on the tile
 exchanges them. It hangs from the same chains and is drawn with the same
 material, in three flat colours taken from Cor's picture.
 
-The ears keep Cor's shape, bones and weights, moved the 6 mm it takes to
-stand them evenly about the middle of the head. Cor's ears narrowed towards
-the foot. Here the foot is as wide as the ear's widest, all the way down
-into the hair. The hat has no holes for them: while it is worn Unity moves
+The ears are Cor's later pair (`EARS`, `_new_ears`): `CassEars` from
+`blender/cass-retopo-hair-shorts.blend`, one ear with tufts of fluff at its
+foot, mirrored here for the other, on a picture of its own (`art/ears/`).
+They are on the model's three bones a side, rooted where the first pair's
+were, so the gestures and the hat's seat are as they were. `EARS = "first"` still builds the first pair, which keep Cor's shape,
+bones and weights, moved the 6 mm it takes to stand them evenly about the
+middle of the head, with the foot made as wide as the ear's widest all the
+way down into the hair. The hat has no holes for either: while it is worn Unity moves
 each ear's first bone to where the crown meets the brim (hat.py, `ear_seat`;
 Spec/gestures.json, `movesWhile`) and turns up the shape key `EAR_SHAPE`,
 which pinches the foot to a neck where it comes through and gathers what is
@@ -48,7 +52,9 @@ The tail is Cor's as it is, on Cor's two bones.
 
 All three are drawn with a material of their own (`sheet`), which Unity
 makes from the picture (CassMaterials) and gives the renderer with the mesh
-(CassBuildPlugin.UseModel). The same meshes serve both levels.
+(CassBuildPlugin.UseModel). The same meshes serve both levels, but for the
+ears, of which the low-polygon level keeps two fifths of the triangles
+(`NEW_EARS_KEEP`).
 """
 
 import json
@@ -72,6 +78,15 @@ RETOPO_HAIR = "Hair Retopo"
 RETOPO_PICTURE = "hair-retopo"
 # Which of Cor's hair the model wears: "retopo", or "locks" for the swept locks and their cap.
 HAIR = "retopo"
+# Cor's later ears, in the same file, with tufts at the foot and a picture of their own (art/ears/).
+NEW_EARS = "CassEars"
+EARS_PICTURE = "ears"
+# Which of Cor's ears the model wears: "new", or "first" for the pair that came with the first hair.
+EARS = "new"
+# How far along Cor's second ear bone the model's second begins (see `_new_ears`).
+EAR_SECOND_FROM = 0.5
+# How much of the new ears' triangles each level keeps. Two thirds of them are the tufts'.
+NEW_EARS_KEEP = {"full": 1.0, "lite": 0.4}
 # What blender/scripts/make_hair_sheets.py lays out: per material, where on its picture the hair's
 # own painting is and where the flat colours of the short hair are.
 SHEETS = cass_spec.PACKAGE / "Textures" / "cass-hair-sheets.json"
@@ -757,19 +772,102 @@ def _check_move(move):
                            f"set movesWhile.\"{HAT_TILE}\".Ear1 to {made}")
 
 
-def build_ears(ctx):
-    armature = ctx["armature"]
-    shift = np.array(rig.head_of(armature, "Head")) - SOURCE_JOINTS["Head"]
-    pieces, bones = take(["Bunny Ears"])
-    piece = pieces["Bunny Ears"]
-    joints_of = {sign: _ear_joints(bones, shift, sign) for sign in (1.0, -1.0)}
+def _ear_rows(joints_of):
+    """The ears' bones as rig.add_bones rows: three a side, the first under Head."""
     rows = []
     for side, sign in (("L", 1.0), ("R", -1.0)):
         joints = joints_of[sign]
         for number in range(3):
             rows.append((f"Ear{number + 1}.{side}", joints[number], joints[number + 1], "Head" if number == 0 else f"Ear{number}.{side}",
                          tuple(EAR_FRONT * (sign, 1.0, 1.0))))
-    rig.add_bones(armature, rows)
+    return rows
+
+
+def _new_ears(ctx, shift):
+    """Cor's later ears: one ear with tufts of fluff at its foot, mirrored for the other, drawn from its own picture.
+
+    Cor gave them four bones a side, the first from inside the head to just
+    over the ear's foot, which is some 8 cm under the hair. The model's ears
+    have three, which the gestures turn and the hat moves by name, and the
+    hat seats each ear by the root of the first (`_check_move`). So the root
+    stays where the first ears had it: that is 4 cm up from the foot of
+    these, still under the hair, and a centimetre from where Cor's second
+    bone begins. The second bone begins `EAR_SECOND_FROM` of the way along
+    Cor's second, about where Cor's weights pass from the first bone to the
+    second, and the third and the tip are Cor's. The weights are Cor's, bone
+    for bone.
+    """
+    pieces, bones = take([NEW_EARS], RETOPO_SOURCE)
+    piece = pieces[NEW_EARS]
+    off = float(np.linalg.norm(bones["Head"][0] - SOURCE_JOINTS["Head"]))
+    if off > 0.001:
+        raise RuntimeError(f"ears: the head joint in {RETOPO_SOURCE.name} is {off * 1000:.1f} mm from where Cor's first file has it; "
+                           "the ears cannot be placed by it")
+    first, first_bones = take(["Bunny Ears"])
+    bpy.data.meshes.remove(first["Bunny Ears"].mesh)
+    root = first_bones["Ear1.L"][0] + (EAR_OFFSET, 0.0, 0.0)
+    second, third, tip = bones["NewEar2.L"][0], bones["NewEar3.L"][0], bones["NewEar3.L"][1]
+    left = np.array([root, second + (third - second) * EAR_SECOND_FROM, third, tip])
+    joints_of = {sign: left * (sign, 1.0, 1.0) + shift for sign in (1.0, -1.0)}
+    rows = _ear_rows(joints_of)
+    rig.add_bones(ctx["armature"], rows)
+
+    mesh = piece.mesh
+    _keep_layer(mesh, "UVMap")
+    _on_sheet(mesh, sheet(ctx["wardrobe"])["layout"][EARS_PICTURE])
+    _quads(mesh)
+    for name in [entry.name for entry in mesh.attributes
+                 if not entry.is_internal and not entry.is_required and entry.data_type in ("FLOAT", "INT", "BOOLEAN")
+                 and entry.name not in ("sharp_edge", "sharp_face", "uv_seam", "crease_edge", "material_index")]:
+        mesh.attributes.remove(mesh.attributes[name])
+    one = common.coords(mesh)
+    if one[:, 0].min() <= 0.0:
+        raise RuntimeError(f"ears: {NEW_EARS} is the left ear, which Cor's file mirrors; it reaches {one[:, 0].min() * 1000:.1f} mm across the middle")
+    stray = sorted(name for name, values in piece.weights.items()
+                   if name not in ("NewEar1.L", "NewEar2.L", "NewEar3.L") and np.any(values > 1e-6))
+    if stray:
+        raise RuntimeError(f"ears: {NEW_EARS} is weighted to bones that are not its own: {stray}")
+    mine = {name: piece.weights.get(name, np.zeros(len(one))) for name in ("NewEar1.L", "NewEar2.L", "NewEar3.L")}
+    keep = NEW_EARS_KEEP[ctx["level"]]
+    if keep < 1.0:
+        from . import casual      # casual.py reads this module, so it is not read at the top of it
+        mesh, mine = casual._thin(mesh, mine, keep)
+        one = common.coords(mesh)
+    # The other ear is the mirror modifier's in Cor's file, which is not the mesh's own: it is made here.
+    count = len(one)
+    work = bmesh.new()
+    work.from_mesh(mesh)
+    copy = bmesh.ops.duplicate(work, geom=work.verts[:] + work.edges[:] + work.faces[:])["geom"]
+    for vertex in (item for item in copy if isinstance(item, bmesh.types.BMVert)):
+        vertex.co.x = -vertex.co.x
+    bmesh.ops.reverse_faces(work, faces=[item for item in copy if isinstance(item, bmesh.types.BMFace)])
+    work.to_mesh(mesh)
+    work.free()
+    co = common.coords(mesh)
+    if len(co) != 2 * count or not np.allclose(co[count:], one * (-1.0, 1.0, 1.0), atol=1e-6):
+        raise RuntimeError("ears: the mirrored ear's vertices are not in the order of the first one's")
+    co = co + shift
+    common.set_coords(mesh, co)
+    mesh.update()
+    none = np.zeros(count)
+    weights = {}
+    for number in (1, 2, 3):
+        given = mine.get(f"NewEar{number}.L", none)
+        weights[f"Ear{number}.L"] = np.concatenate([given, none])
+        weights[f"Ear{number}.R"] = np.concatenate([none, given])
+    obj = _finish(ctx, mesh, "Ears", "always", weights)
+    print(f"ears: Cor's new ears, {common.triangle_count(mesh)} triangles; the first bone is {np.linalg.norm(left[1] - left[0]) * 1000:.0f} mm, "
+          f"from the root the first ears had")
+    return obj, co, joints_of
+
+
+def _first_ears(ctx, shift):
+    """The ears that came with Cor's first hair, their foot widened."""
+    pieces, bones = take(["Bunny Ears"])
+    piece = pieces["Bunny Ears"]
+    joints_of = {sign: _ear_joints(bones, shift, sign) for sign in (1.0, -1.0)}
+    rows = _ear_rows(joints_of)
+    rig.add_bones(ctx["armature"], rows)
 
     mesh = piece.mesh
     _keep_layer(mesh, "UVMap")
@@ -788,7 +886,18 @@ def build_ears(ctx):
     stray = sorted(name for name, values in piece.weights.items() if name not in known and np.any(values > 1e-6))
     if stray:
         raise RuntimeError(f"ears: Cor's ears are weighted to bones the model does not have: {stray}")
-    obj = _finish(ctx, mesh, "Ears", "always", piece.weights)
+    return _finish(ctx, mesh, "Ears", "always", piece.weights), co, joints_of
+
+
+def build_ears(ctx):
+    armature = ctx["armature"]
+    shift = np.array(rig.head_of(armature, "Head")) - SOURCE_JOINTS["Head"]
+    if EARS == "new":
+        obj, co, joints_of = _new_ears(ctx, shift)
+    elif EARS == "first":
+        obj, co, joints_of = _first_ears(ctx, shift)
+    else:
+        raise RuntimeError(f"ears: EARS is {EARS!r}, which is neither of Cor's")
     of_head = common.weights_of(obj).get("Head", np.zeros(len(co)))
     common.add_shape(obj, EAR_SHAPE, _ears_under_hat(armature, co, joints_of, of_head))
     return obj
