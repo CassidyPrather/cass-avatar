@@ -806,7 +806,7 @@ def _new_ears(ctx, shift):
     first, first_bones = take(["Bunny Ears"])
     bpy.data.meshes.remove(first["Bunny Ears"].mesh)
     root = first_bones["Ear1.L"][0] + (EAR_OFFSET, 0.0, 0.0)
-    second, third, tip = bones["NewEar2.L"][0], bones["NewEar3.L"][0], bones["NewEar3.L"][1]
+    second, third, tip = bones["Ear2.L"][0], bones["Ear3.L"][0], bones["Ear3.L"][1]
     left = np.array([root, second + (third - second) * EAR_SECOND_FROM, third, tip])
     joints_of = {sign: left * (sign, 1.0, 1.0) + shift for sign in (1.0, -1.0)}
     rows = _ear_rows(joints_of)
@@ -824,10 +824,10 @@ def _new_ears(ctx, shift):
     if one[:, 0].min() <= 0.0:
         raise RuntimeError(f"ears: {NEW_EARS} is the left ear, which Cor's file mirrors; it reaches {one[:, 0].min() * 1000:.1f} mm across the middle")
     stray = sorted(name for name, values in piece.weights.items()
-                   if name not in ("NewEar1.L", "NewEar2.L", "NewEar3.L") and np.any(values > 1e-6))
+                   if name not in ("Ear1.L", "Ear2.L", "Ear3.L") and np.any(values > 1e-6))
     if stray:
         raise RuntimeError(f"ears: {NEW_EARS} is weighted to bones that are not its own: {stray}")
-    mine = {name: piece.weights.get(name, np.zeros(len(one))) for name in ("NewEar1.L", "NewEar2.L", "NewEar3.L")}
+    mine = {name: piece.weights.get(name, np.zeros(len(one))) for name in ("Ear1.L", "Ear2.L", "Ear3.L")}
     keep = NEW_EARS_KEEP[ctx["level"]]
     if keep < 1.0:
         from . import casual      # casual.py reads this module, so it is not read at the top of it
@@ -852,7 +852,7 @@ def _new_ears(ctx, shift):
     none = np.zeros(count)
     weights = {}
     for number in (1, 2, 3):
-        given = mine.get(f"NewEar{number}.L", none)
+        given = mine.get(f"Ear{number}.L", none)
         weights[f"Ear{number}.L"] = np.concatenate([given, none])
         weights[f"Ear{number}.R"] = np.concatenate([none, given])
     obj = _finish(ctx, mesh, "Ears", "always", weights)

@@ -670,8 +670,8 @@ garments are still from `cass-rigged-clothes.blend`.
 | --- | --- |
 | `Hair Retopo` | The whole hair as one mesh of 1,501 vertices (2,906 triangles): a shell over the head and the locks that leave it. It needs no cap of scalp. |
 | `Shorts` | Denim shorts with a rolled hem, 611 vertices (1,168 triangles), weighted to `Hips` and the two upper legs. The low-polygon level keeps 7 in 10 of its triangles. |
-| `Armature` | Cor's rig. Its hair hangs from six chains of three under `HairRoot`: `HairFront` and `HairSide` where the model has them, and `HairSwoop` along the lock that sweeps out from each temple, where the model has `HairBack`. The ears' bones are `NewEar1`-`3` and `NewEarEnd`, `.L` and `.R`, under `Head`; the first ears' bones are gone from it. |
-| `CassEars` | New rabbit ears with tufts of fluff at the foot. One ear of 1,133 vertices (1,048 quads) and a Mirror modifier for the other; weighted to `NewEar1`-`3`. |
+| `Armature` | Cor's rig. Its hair hangs from six chains of three under `HairRoot`: `HairFront` and `HairSide` where the model has them, and `HairSwoop` along the lock that sweeps out from each temple, where the model has `HairBack`. The ears' bones are `Ear1`-`3` and `EarEnd`, `.L` and `.R`, under `Head`: the new ears', which took the names of the first ears' when those were removed. |
+| `CassEars` | New rabbit ears with tufts of fluff at the foot. One ear of 1,133 vertices (1,048 quads) and a Mirror modifier for the other; weighted to `Ear1`-`3`. |
 | `Skin`, `Body` | The figure these were fitted to, for reference. |
 
 Cor first hung this hair from thirteen chains, which is more PhysBone
@@ -696,14 +696,15 @@ from the body.
 
 `CassEars` is one ear; the other is its Mirror modifier's, which the
 generator makes itself (`bunny._new_ears`). Cor gave each ear four bones,
-laid out as on the ears they were modelled after: `NewEar1` from inside the
-head to just over the ear's foot, `NewEar2` to a little past half way,
-`NewEar3` to the tip, and `NewEarEnd`, which deforms nothing. The weights go
-by height, tufts included. The model keeps its own three, `Ear1`-`3`, which
-the gestures turn and the hat moves by name, and keeps `Ear1`'s root where
-the first ears had it, so `Spec/gestures.json` and the hat's seat are
-unchanged: that root is 4 cm up from the new ears' foot, under the hair.
-`Ear2` begins half way along `NewEar2`, and `Ear3` and the tip are Cor's.
+laid out as on the ears they were modelled after: `Ear1` from inside the
+head to just over the ear's foot, `Ear2` to a little past half way, `Ear3`
+to the tip, and `EarEnd`, which deforms nothing. The weights go by height,
+tufts included. The model's ears have the same three names, which the
+gestures turn and the hat moves, but not Cor's joints: it keeps its `Ear1`'s
+root where the first ears had it, so `Spec/gestures.json` and the hat's seat
+are unchanged. That root is 4 cm up from the new ears' foot, under the
+hair. The model's `Ear2` begins half way along Cor's, and `Ear3` and the tip
+are Cor's.
 The weights are Cor's, bone for bone. The low-polygon level keeps two
 fifths of the ears' triangles (`NEW_EARS_KEEP`): 1,676 of 4,192, two thirds
 of which are the tufts'. Their picture is `art/ears/cass-ears-color.png`
