@@ -63,6 +63,24 @@ namespace Wirenook.Cass.Editor
             };
         }
 
+        /// <summary>
+        /// The switches a wardrobe's Outfit menu offers, by wardrobe (uv-tiles.json,
+        /// `wardrobeSwitches`); a wardrobe not named offers every one.
+        /// </summary>
+        public static Dictionary<string, List<string>> WardrobeSwitches()
+        {
+            var json = Read("uv-tiles.json")["wardrobeSwitches"] as JObject;
+            var found = new Dictionary<string, List<string>>();
+            if (json == null) return found;
+            foreach (var property in json.Properties())
+            {
+                if (property.Name.StartsWith("$")) continue;
+                found[property.Name] = property.Value.Select(name => (string)name).ToList();
+            }
+
+            return found;
+        }
+
         public static TileLayout Tiles()
         {
             var json = Read("uv-tiles.json");

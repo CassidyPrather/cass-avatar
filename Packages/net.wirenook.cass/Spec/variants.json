@@ -125,7 +125,7 @@
       "slug": "cass-casual",
       "extends": "cass",
       "wardrobe": "casual",
-      "about": "cass in the casual wardrobe, which is Cor's: a high-necked knitted sweater, denim shorts, socks and heeled lace-up boots (blender/scripts/kitbash/casual.py). The same avatar and switches; the clothes are exchanged by mesh name at build time like every wardrobe's. The boots have a heel, so the figure stands 8 cm taller, on a skeleton raised to match. Only the sweater comes off (the Top switch): the Skirt, Vest, Hat and Shoes switches have nothing to change here.",
+      "about": "cass in the casual wardrobe, which is Cor's: a high-necked knitted sweater, denim shorts, socks and heeled lace-up boots (blender/scripts/kitbash/casual.py). The same avatar and switches; the clothes are exchanged by mesh name at build time like every wardrobe's. The boots have a heel, so the figure stands 8 cm taller, on a skeleton raised to match. Its Outfit menu offers the short hair and the shuffle only (uv-tiles.json, wardrobeSwitches): the Skirt, Vest, Hat and Boots switches have nothing to change here.",
       "credits": ["Body: SiroinoSotai by Siroino", "Face and short hair: Akane by Akayama Minto", "Hair, ears, tail and clothes by Cor", "Boots: CoatSet by ShimaeWorkShop"],
       "worstRank": "Good",
       "features": [],

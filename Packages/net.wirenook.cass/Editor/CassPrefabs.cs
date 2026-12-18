@@ -641,7 +641,7 @@ namespace Wirenook.Cass.Editor
         /// that on is found here and not assumed. Every bone of the chain
         /// has to agree, or one number could not lean them all outward.
         /// </summary>
-        private static float Outward(Transform chainRoot, float lean)
+        internal static float Outward(Transform chainRoot, float lean)
         {
             if (Mathf.Approximately(lean, 0f)) return 1f;
             var up = chainRoot.root.up;
