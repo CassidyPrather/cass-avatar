@@ -3,7 +3,7 @@
   "wardrobeSwitches": {
     "$comment": "The Outfit menu of a wardrobe named here offers only these of the switches above: the rest have nothing to change in it (its own clothes are on other tiles, or on 'always'). The parameters stay synced on every variant, so the shuffle and saved values are the same everywhere. A wardrobe not named offers them all.",
     "fancy": ["Outfit/Vest", "Outfit/Skirt", "Hair/Short"],
-    "casual": ["Hair/Short"]
+    "casual": ["Outfit/Vest", "Hair/Short"]
   },
   "uvChannel": 1,
   "columns": 4,

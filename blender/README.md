@@ -99,9 +99,12 @@ name, so every garment name has to be some piece of it:
 
 Where it differs from the wardrobes above:
 
-- Only the sweater comes off. Nothing can be worn in place of the shorts
-  or the boots, so they are on `always`, and the other switches change
-  nothing. There is no hat (`plainWardrobes` in `Spec/gestures.json`).
+- The western vest is worn over the sweater, cut longer
+  (`casual.build_vest`) and moved onto it (`casual._refit`). It is
+  joined into the skin's object, as the socks have its name, and keeps
+  its own tile, `outfit.vest.layer`.
+- Nothing can be worn in place of the shorts or the boots, so they are on
+  `always`, and the Skirt, Hat and Boots switches change nothing. There is no hat (`plainWardrobes` in `Spec/gestures.json`).
 - The sweater does not follow the arms' twist helpers (`LOOSE` in
   `casual.py`): what Cor painted on `UpperArmTwist` and `LowerArmTwist` is
   given to the arm bones they belong to. A helper turns part of the way

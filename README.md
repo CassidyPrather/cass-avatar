@@ -524,7 +524,7 @@ children.
 | `cass-shuffle` | Medium | `cass` with the outfit shuffle taken as far as it goes: each viewer's roll can also dress her from the cyber wardrobe, or stand the robot in her place. PC only. See [The shuffle, with guests](#the-shuffle-with-guests). |
 | `cass-gaits` | Good | A sampler for choosing how the avatar walks: every walk style of the locomotion package, with a Walk style menu to switch between them in game. PC only, and not a variant of `cass`. See below. |
 | `cass-cyber` | Good | `cass` in the cyber wardrobe: a techwear jacket with lit seams, a utility vest, a pleated skirt with a lit hem, chunky boots and a headset in place of the hat. It crashes while away where `cass` vanishes. See [Wardrobes](#wardrobes). |
-| `cass-casual` | Good | `cass` in the casual wardrobe, which is Cor's: a high-necked knitted sweater, denim shorts, socks and heeled lace-up boots. Only the sweater is on a tile that can be hidden; the Skirt, Vest, Hat and Boots switches have nothing to change here. The boots have a heel, so the figure stands 8 cm taller, on a skeleton raised to match. Good is the rank it is held to; it has not been uploaded. See [Wardrobes](#wardrobes). |
+| `cass-casual` | Good | `cass` in the casual wardrobe, which is Cor's: a high-necked knitted sweater, denim shorts, socks and heeled lace-up boots, under the western vest and neckerchief cut longer. The vest comes off; the Skirt, Hat and Boots switches have nothing to change here. The boots have a heel, so the figure stands 8 cm taller, on a skeleton raised to match. Good is the rank it is held to; it has not been uploaded. See [Wardrobes](#wardrobes). |
 | `cass-quickhack` | Very Poor | The cyber build carrying Quick Hack by DiNe Shop, a bought prop that is not in this repository. PC only, uploaded private, and only made where the prop has been imported. See [Assets that are not in the repository](#assets-that-are-not-in-the-repository). |
 | `cass-fancy` | Medium | `cass` in the fancy wardrobe: Romantic Oath by Zorra Arce, a bought outfit refitted to this figure (a shirt and waistcoat, shorts over tights, a tailcoat and a cape), which is not in this repository. The Vest switch takes the tailcoat off and the Skirt switch the cape. PC only, uploaded private, and only made where the outfit has been imported and the wardrobe built from it. See [Wardrobes](#wardrobes). |
 | `wirenook-bot` | Good | Not cass at all: a low-poly robot with a sprite face, carrying the same drop-in features. See [The robot](#the-robot). |
@@ -1486,9 +1486,14 @@ low-polygon one keeps a fifth to a third of each garment's triangles),
 and `scripts/cass.sh build` and `export` make it with the others. What
 differs about it:
 
-- Only the sweater is on a tile that can be hidden. Nothing can be worn
-  in place of the shorts or the boots, so they are always shown, and the
-  Skirt, Vest, Hat and Boots switches change nothing. There is no hat for
+- The western vest, neckerchief and badge are worn over the sweater and
+  are the one thing the Outfit menu takes off. A skirt flares out from
+  under the western cut, which ends at the waist; this one hangs to the
+  sweater's ribbing, and is laid on Cor's sweater, which is up to 5 cm
+  fuller at the back (`build_vest` and `_refit`). It is drawn as the
+  western one is, with the palette.
+- Nothing can be worn in place of the shorts or the boots, so they are
+  always shown, and the Skirt, Hat and Boots switches change nothing. There is no hat for
   the ears to make way for (`plainWardrobes`).
 - The clothes are drawn as Cor painted them and not with the palette: the
   shorts from the picture Cor baked, stitching and pockets included, and

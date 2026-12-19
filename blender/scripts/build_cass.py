@@ -88,7 +88,8 @@ PARTS = {
 # garments exchanged afterwards (fancy.dress).
 PARTS["fancy"] = PARTS["western"]
 # So is the casual wardrobe, which is Cor's garments (casual.dress).
-PARTS["casual"] = PARTS["western"]
+# Its vest is the western one cut longer.
+PARTS["casual"] = tuple(casual.build_vest if build is garments.build_vest else build for build in PARTS["western"])
 
 def parse_args():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []

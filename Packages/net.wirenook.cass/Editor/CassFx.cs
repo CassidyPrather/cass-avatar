@@ -648,8 +648,7 @@ namespace Wirenook.Cass.Editor
             var layer = fx.Layer("Poses");
             var rest = layer.State("Rest", Clip("rest", null));
             var restingUnder = restUnder == null ? null : layer.State("Rest under " + garment, Clip("rest under " + garment, restUnder, true));
-            var held = gestures.Expressions.Values.Select(expression => expression.Pose)
-                .Append(gestures.Poses.ContainsKey(AwayPose) ? AwayPose : null).Where(pose => pose != null).Distinct()
+            var held = gestures.Expressions.Values.Select(expression => expression.Pose).Where(pose => pose != null).Distinct()
                 .OrderBy(pose => pose).ToList();
             var states = held.ToDictionary(pose => pose, pose => layer.State(pose, Clip(pose, free[pose])));
             var statesUnder = held.Where(under.ContainsKey)
@@ -694,14 +693,25 @@ namespace Wirenook.Cass.Editor
             if (gestures.Poses.ContainsKey(AwayPose))
             {
                 StandDownWhileAway(layer);
+                // States of their own, though a gesture may hold the same pose:
+                // these leave as soon as nobody is away, and a gesture's state
+                // that did so would be left and entered again without end, the
+                // ears swinging for as long as the hand held it.
+                var away = layer.State("Away", Clip(AwayPose, free[AwayPose]));
+                var awayUnder = under.TryGetValue(AwayPose, out var hanging)
+                    ? layer.State("Away under " + garment, Clip(AwayPose + " under " + garment, hanging, true))
+                    : null;
                 // Each way into the pose once for each sign of being away.
                 foreach (var sign in new[] { Afk, Away })
                 {
-                    foreach (var transition in Into(AwayPose, 0.5f)) transition.IfTrue(sign);
+                    var bare = layer.Any(away).Fade(0.5f).IfTrue(sign);
+                    if (awayUnder == null) continue;
+                    bare.Less(worn, 0.5f);
+                    layer.Any(awayUnder).Fade(0.5f).IfTrue(sign).Greater(worn, 0.5f);
                 }
 
-                states[AwayPose].To(rest).Fade(0.5f).IfFalse(Afk).IfFalse(Away);
-                if (statesUnder.TryGetValue(AwayPose, out var hanging)) hanging.To(restingUnder ?? rest).Fade(0.5f).IfFalse(Afk).IfFalse(Away);
+                away.To(rest).Fade(0.5f).IfFalse(Afk).IfFalse(Away);
+                awayUnder?.To(restingUnder ?? rest).Fade(0.5f).IfFalse(Afk).IfFalse(Away);
             }
         }
 
