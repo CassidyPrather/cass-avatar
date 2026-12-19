@@ -476,7 +476,7 @@ in `Spec/variants.json`:
 | --- | --- | --- | --- |
 | `nap` | Stands asleep, nodding off, eyes shut, ears hanging, Zs rising from the head. | `Wirenook Nap` (`net.wirenook.locomotion`) | The ones with nothing to spare: `cass-lite`, `cass-gaits`, `meta` and the variants on it, `wirenook-contacts`. And the Android and iOS builds of every variant that vanishes. |
 | `crash` | Locks where it stands, tears and glitches, its eyes small blue error screens, an error window reading AFK beside it, a device-unplugged cue and a buzz. | `Wirenook Away` (`net.wirenook.party-tricks`) | The machine and the cyber wardrobe: `wirenook-bot`, `wirenook-bot-priv`, `cass-cyber`, `cass-quickhack`. |
-| `vanish` | Goes up in a swirling puff of smoke; comes back in another puff. | `Wirenook Away (Vanish)`, which works the vanishing act of the party tricks | Everything else: `cass`, `cass-adv`, `cass-flashlight`, `cass-lantern`, `cass-contacts`. |
+| `vanish` | Goes up in a swirling puff of smoke, and with Leave a Log leaves a log standing where it was; comes back in another puff. | `Wirenook Away (Vanish)`, which works the vanishing act of the party tricks | Everything else: `cass`, `cass-adv`, `cass-flashlight`, `cass-lantern`, `cass-contacts`. |
 
 The packages' READMEs have the whole of each. The avatar adds things of
 its own to all three, in layers that already owned those shapes and bones
@@ -517,7 +517,7 @@ children.
 | Variant | Rank on PC | What it is |
 | --- | --- | --- |
 | `cass-lite` | Good | The one for where performance is tight: the low-polygon model on PC too, locomotion, the Face Tracking switch, the Outfit menu, and the nap while away. Nothing else, and nothing is to be added. |
-| `cass` | Good | Everyday, and what the rest start from: the full model, locomotion baked for this avatar's own skeleton, vanishing while away (a nap on Android and iOS), the party tricks (a bonk hammer, a vanishing act in a puff of smoke, a mosaic censor for the head or the whole body, a busy sign) and the outfit shuffle. |
+| `cass` | Good | Everyday, and what the rest start from: the full model, locomotion baked for this avatar's own skeleton, vanishing while away (a nap on Android and iOS), the party tricks (a bonk hammer, a vanishing act in a puff of smoke, with or without a log left behind, a mosaic censor for the head or the whole body, a busy sign) and the outfit shuffle. |
 | `cass-adv` | Medium | For going out and for leading a group: everything `cass` has, and flight, a stepladder for a lifted play space, a carry seat, a catch-up portal, four seats to put down in a ring or facing a screen, a laser pointer that can ping the spot it points at, a megaphone, a flashlight and a lantern, screen notices, and a beacon that shows where the wearer is through walls. |
 | `cass-flashlight`, `cass-lantern` | Poor | `cass` with the adventure kit and one real light: a spotlight in the flashlight, or a point light in the lantern, which can be placed in the world. They carry that one tool and not the other. A light ranks an avatar Poor and a second Very Poor, hence one each. On mobile the tool is there without its light. |
 | `cass-contacts` | Medium | For playing with contacts: everything `cass` has, everything in `net.wirenook.contacts` (it reacts to VRChat's standard contact traits, and carries the tester, the shield that burns and the targets), and the shape collector. One avatar to clone for both halves of a test. PC only. |
