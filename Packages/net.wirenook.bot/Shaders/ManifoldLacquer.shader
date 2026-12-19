@@ -7,6 +7,8 @@ Shader "Wirenook/Bot/Manifold Lacquer"
         _MainTex ("Palette", 2D) = "white" {}
         _Warm ("Film: one end", Color) = (1, 0.84, 0.96, 1)
         _Cool ("Film: the other", Color) = (0.45, 0.96, 1, 1)
+        // The thing that is being put down, drawn as a hologram (net.wirenook.assets, Hologram); 0 for none.
+        _WirenookHologram ("Hologram", Float) = 0
     }
     SubShader
     {
@@ -64,12 +66,14 @@ Shader "Wirenook/Bot/Manifold Lacquer"
 
             sampler2D _MainTex;
             float4 _MainTex_ST, _Warm, _Cool;
+            float _WirenookHologram;
 
             struct appdata
             {
                 float4 vertex : POSITION;
                 float3 normal : NORMAL;
                 float2 uv : TEXCOORD0;
+                float2 tag : TEXCOORD1;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -79,6 +83,7 @@ Shader "Wirenook/Bot/Manifold Lacquer"
                 float3 world : TEXCOORD0;
                 float3 normal : TEXCOORD1;
                 float2 uv : TEXCOORD2;
+                nointerpolation float hologram : TEXCOORD3;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -91,12 +96,21 @@ Shader "Wirenook/Bot/Manifold Lacquer"
                 o.world = mul(unity_ObjectToWorld, v.vertex).xyz;
                 o.normal = UnityObjectToWorldNormal(v.normal);
                 o.uv = TRANSFORM_TEX(v.uv, _MainTex);
+                // A vertex is tagged with its thing as (-thing, -2).
+                o.hologram = _WirenookHologram > 0.5 && v.tag.y < -1.5 && abs(-v.tag.x - _WirenookHologram) < 0.5;
                 return o;
             }
 
             fixed4 frag(v2f i) : SV_Target
             {
                 float3 view = normalize(_WorldSpaceCameraPos - i.world);
+                if (i.hologram > 0.5)
+                {
+                    // Climbing bands of light with nothing between them, brighter at the edges.
+                    clip(frac(i.world.y * 45 - _Time.y * 0.6) - 0.45);
+                    float rim = 1 - abs(dot(normalize(i.normal), view));
+                    return fixed4(lerp(_Cool.rgb * 0.45, 1, rim * rim * 0.7), 1);
+                }
                 float3 light = dot(_WorldSpaceLightPos0.xyz, _WorldSpaceLightPos0.xyz) > 0.01 ? normalize(_WorldSpaceLightPos0.xyz) : float3(0.4, 0.8, -0.3);
                 float3 own = tex2D(_MainTex, i.uv).rgb;
                 return fixed4(ManifoldGloss(normalize(i.normal), view, light, max(_LightColor0.rgb, 0.4), own, _Warm.rgb, _Cool.rgb), 1);

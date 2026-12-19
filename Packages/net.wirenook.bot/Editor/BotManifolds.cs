@@ -160,6 +160,8 @@ namespace Wirenook.Bot.Editor
 
                 // Drawn wherever its bones are, and the one in hand a hologram.
                 placer.Reach(skin);
+                // Reach does that by itself for the avatar's toon shader alone; the lacquer knows how too.
+                placer.Hologram(skin);
                 FeaturePrefab.Ensure<WirenookApart>(skin.gameObject);
                 // The mark the wearer aims with and the button, in a small mesh of their own.
                 placer.BuildShapes(Generated + "/manifolds-placer.asset");

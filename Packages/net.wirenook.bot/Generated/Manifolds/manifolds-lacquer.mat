@@ -28,7 +28,8 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
-    m_Floats: []
+    m_Floats:
+    - _WirenookHologram: 0
     m_Colors:
     - _Cool: {r: 0.45, g: 0.96, b: 1, a: 1}
     - _Warm: {r: 1, g: 0.8399999, b: 0.96, a: 1}

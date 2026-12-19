@@ -157,6 +157,21 @@ PrefabInstance:
       propertyPath: avatarName
       value: cass-contacts
       objectReference: {fileID: 0}
+    - target: {fileID: 3277673936474467717, guid: 2249dc0c412158a419be7e38dbde81a0,
+        type: 3}
+      propertyPath: credits.Array.size
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 3277673936474467717, guid: 2249dc0c412158a419be7e38dbde81a0,
+        type: 3}
+      propertyPath: credits.Array.data[2]
+      value: Hair, ears, tail and clothes by Cor
+      objectReference: {fileID: 0}
+    - target: {fileID: 3277673936474467717, guid: 2249dc0c412158a419be7e38dbde81a0,
+        type: 3}
+      propertyPath: credits.Array.data[3]
+      value: 'Boots: CoatSet by ShimaeWorkShop'
+      objectReference: {fileID: 0}
     - target: {fileID: 6890539281253530657, guid: 2249dc0c412158a419be7e38dbde81a0,
         type: 3}
       propertyPath: blueprintId
@@ -228,7 +243,11 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 3274782420384250850}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8317110327304041845, guid: 2249dc0c412158a419be7e38dbde81a0,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9100376504697355184}
   m_SourcePrefab: {fileID: 100100000, guid: 2249dc0c412158a419be7e38dbde81a0, type: 3}
 --- !u!4 &7203814479424608612 stripped
 Transform:
@@ -236,6 +255,25 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 2008192499611055787}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &7544311912903410654 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8317110327304041845, guid: 2249dc0c412158a419be7e38dbde81a0,
+    type: 3}
+  m_PrefabInstance: {fileID: 2008192499611055787}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &9100376504697355184
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7544311912903410654}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f03a0062a9559c4ab50238c5c208c79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  wardrobe: casual
 --- !u!1001 &7581996896550779935
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -337,8 +375,30 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5255385312675711523, guid: d413f7ef62e3f2b45ba0acdd62b03e0a,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7073953709537443930}
   m_SourcePrefab: {fileID: 100100000, guid: d413f7ef62e3f2b45ba0acdd62b03e0a, type: 3}
+--- !u!1 &2438218820705498684 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5255385312675711523, guid: d413f7ef62e3f2b45ba0acdd62b03e0a,
+    type: 3}
+  m_PrefabInstance: {fileID: 7581996896550779935}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7073953709537443930
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2438218820705498684}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee1467e0dd24a5b4781552a7a0a1d130, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!4 &3274782420384250850 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4921017411478980605, guid: d413f7ef62e3f2b45ba0acdd62b03e0a,

@@ -32,6 +32,16 @@ namespace Wirenook.Validation.Editor
     /// gesture for that many seconds in every two such spells, as a tracked
     /// hand at the edge of a gesture is.
     ///
+    /// It also plays a script, for whatever needs VRChat's constraints:
+    ///
+    ///     ... EarPlay.Start cass "script IsLocal=0; wait 1; WN/Unseen=1; wait 0.5; read Head; shot gone>Hips:3"
+    ///
+    /// Name=1 sets an animator parameter, "wait 1.5" lets time pass, "read
+    /// X" reports where the object X is (in the world, and under its
+    /// parent), and "shot name>X:3" takes a picture of X from 3 m in front
+    /// of it into dist/validation/play/. Contacts between avatars, and the
+    /// reading of synced anchors, are still VRChat's alone.
+    ///
     /// The editor enters play mode on a scene of its own and leaves it when
     /// done; the open scenes are put back by Unity as they were.
     /// </summary>
@@ -113,13 +123,18 @@ namespace Wirenook.Validation.Editor
             private readonly float _spell;
             private int _left, _right, _frame;
             private readonly List<Vector3>[] _tracks;
+            private readonly GameObject _built;
+            private readonly Queue<string> _script;
+            private float _wait;
 
             public Session(string slug, string mode)
             {
                 Application.runInBackground = true;
                 Time.captureDeltaTime = 1f / Rate;
                 _spell = mode.StartsWith("flicker") ? float.Parse(mode.Split(' ')[1], CultureInfo.InvariantCulture) : 0f;
+                if (mode.StartsWith("script ")) _script = new Queue<string>(mode.Substring(7).Split(';').Select(step => step.Trim()).Where(step => step != ""));
                 CassBuild.Measure(slug, out var built);
+                _built = built;
                 var descriptor = built.GetComponent<VRCAvatarDescriptor>();
                 var animator = built.GetComponent<Animator>();
                 animator.runtimeAnimatorController = null;
@@ -212,10 +227,72 @@ namespace Wirenook.Validation.Editor
                 Set("GestureRightWeight", right == 0 ? 0f : 1f);
             }
 
+            private void Play()
+            {
+                _wait -= 1f / Rate;
+                while (_wait <= 0f)
+                {
+                    if (_script.Count == 0)
+                    {
+                        Finish(_report.ToString());
+                        return;
+                    }
+
+                    var step = _script.Dequeue();
+                    if (step.StartsWith("wait ")) _wait = float.Parse(step.Substring(5), CultureInfo.InvariantCulture);
+                    else if (step.StartsWith("read "))
+                    {
+                        var at = Named(step.Substring(5));
+                        _report.AppendLine(at.name + " at " + at.position.ToString("0.000") + ", local " + at.localPosition.ToString("0.0000") + ", turned " + at.eulerAngles.ToString("0"));
+                    }
+                    else if (step.StartsWith("shot "))
+                    {
+                        var parts = step.Substring(5).Split('>', ':');
+                        Shoot(parts[0], Named(parts[1]).position, float.Parse(parts[2], CultureInfo.InvariantCulture));
+                    }
+                    else Set(step.Split('=')[0].Trim(), float.Parse(step.Split('=')[1], CultureInfo.InvariantCulture));
+                }
+            }
+
+            private Transform Named(string name)
+            {
+                return name == "Head" ? _head : _built.GetComponentsInChildren<Transform>(true).First(candidate => candidate.name.Contains(name));
+            }
+
+            private void Shoot(string name, Vector3 at, float distance)
+            {
+                if (UnityEngine.Object.FindObjectsOfType<Light>().Length == 0)
+                    new GameObject("Sun").AddComponent<Light>().type = LightType.Directional;
+                var camera = new GameObject("Shot").AddComponent<Camera>();
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.backgroundColor = new Color(0.35f, 0.4f, 0.45f);
+                camera.fieldOfView = 40f;
+                camera.nearClipPlane = 0.05f;
+                var away = _built.transform.TransformDirection(new Vector3(0.35f, 0.15f, 1f)).normalized;
+                camera.transform.position = at + away * distance;
+                camera.transform.rotation = Quaternion.LookRotation(-away);
+                Directory.CreateDirectory("dist/validation/play");
+                var target = new RenderTexture(900, 900, 24);
+                camera.targetTexture = target;
+                camera.Render();
+                RenderTexture.active = target;
+                var picture = new Texture2D(900, 900, TextureFormat.RGB24, false);
+                picture.ReadPixels(new Rect(0, 0, 900, 900), 0, 0);
+                RenderTexture.active = null;
+                File.WriteAllBytes("dist/validation/play/" + name + ".png", picture.EncodeToPNG());
+                UnityEngine.Object.Destroy(camera.gameObject);
+            }
+
             private void Step()
             {
                 try
                 {
+                    if (_script != null)
+                    {
+                        Play();
+                        return;
+                    }
+
                     var time = _frame++ / (float)Rate;
                     if (time >= Settle)
                     {

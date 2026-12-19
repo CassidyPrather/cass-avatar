@@ -782,6 +782,9 @@ namespace Wirenook.Cass.Editor
                     PrefabUtility.GetCorrespondingObjectFromOriginalSource(child.gameObject) == prefab ||
                     PrefabUtility.GetCorrespondingObjectFromSource(child.gameObject) == prefab);
                 if (placed == null) placed = ((GameObject)PrefabUtility.InstantiatePrefab(prefab, parent)).transform;
+                var mark = placed.GetComponent<Wirenook.Assets.WirenookPcOnly>();
+                if (asset.PcOnly && mark == null) placed.gameObject.AddComponent<Wirenook.Assets.WirenookPcOnly>();
+                if (!asset.PcOnly && mark != null && PrefabUtility.IsAddedComponentOverride(mark)) UnityEngine.Object.DestroyImmediate(mark, true);
                 if (asset.AtView)
                 {
                     placed.localPosition = root.GetComponent<VRCAvatarDescriptor>().ViewPosition;

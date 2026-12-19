@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using Wirenook.Assets.Editor;
@@ -83,6 +86,102 @@ namespace Wirenook.Cass.Editor
                 material.SetFloat(ToonMaterial.Glitch, 0f);
                 EditorUtility.SetDirty(material);
                 AssetDatabase.SaveAssetIfDirty(material);
+            }
+
+            MobileSheet();
+        }
+
+        /// <summary>The figure's own mobile sheet and the outfit's three pictures in one, for Android and iOS.</summary>
+        public const string MobileSheetPath = Folder + "/cass-fancy-mobile.png";
+
+        private const int MobileSize = 4096;
+
+        // Where each picture is on it. The figure's is the sheet every mobile build draws it from, whole.
+        private static readonly Rect Figure = new Rect(0f, 0.5f, 1f, 0.5f);
+        private static readonly Dictionary<string, Rect> Places = new Dictionary<string, Rect>
+        {
+            { Prefix + "shirt", new Rect(0f, 0f, 0.5f, 0.5f) },
+            { Prefix + "bottom", new Rect(0.5f, 0f, 0.25f, 0.5f) },
+            { Prefix + "jacket", new Rect(0.75f, 0f, 0.25f, 0.5f) },
+        };
+
+        private static void MobileSheet()
+        {
+            var materials = Looks.Select(look => AssetDatabase.LoadAssetAtPath<Material>(PathFor(look.Name))).ToList();
+            if (materials.Any(material => material == null || material.mainTexture == null)) return;
+            var figure = AssetDatabase.LoadAssetAtPath<Texture2D>(CassMaterials.MobileSheetPath(CassMaterials.HairPrefix + "bunny"));
+            var sheet = new Texture2D(MobileSize, MobileSize, TextureFormat.RGB24, false);
+            void Draw(Texture picture, Rect place)
+            {
+                int wide = Mathf.RoundToInt(place.width * MobileSize), high = Mathf.RoundToInt(place.height * MobileSize);
+                var target = RenderTexture.GetTemporary(wide, high, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+                var before = RenderTexture.active;
+                Graphics.Blit(picture, target);
+                RenderTexture.active = target;
+                sheet.ReadPixels(new Rect(0, 0, wide, high), Mathf.RoundToInt(place.x * MobileSize), Mathf.RoundToInt(place.y * MobileSize));
+                RenderTexture.active = before;
+                RenderTexture.ReleaseTemporary(target);
+            }
+
+            Draw(figure, Figure);
+            foreach (var material in materials) Draw(material.mainTexture, Places[material.name]);
+            var bytes = sheet.EncodeToPNG();
+            Object.DestroyImmediate(sheet);
+            if (File.Exists(MobileSheetPath) && File.ReadAllBytes(MobileSheetPath).SequenceEqual(bytes)) return;
+            File.WriteAllBytes(MobileSheetPath, bytes);
+            AssetDatabase.ImportAsset(MobileSheetPath);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(MobileSheetPath);
+            importer.streamingMipmaps = true;
+            importer.maxTextureSize = MobileSize;
+            foreach (var platform in new[] { "Android", "iPhone" })
+            {
+                var settings = importer.GetPlatformTextureSettings(platform);
+                settings.overridden = true;
+                settings.maxTextureSize = MobileSize;
+                settings.format = TextureImporterFormat.ASTC_6x6;
+                importer.SetPlatformTextureSettings(settings);
+            }
+
+            importer.SaveAndReimport();
+        }
+
+        /// <summary>
+        /// Draws the whole figure in this outfit with one material in a
+        /// mobile build, as <see cref="CassBuildPlugin.ShareOneSheet"/> does
+        /// every other: after that has put the figure on its own sheet, this
+        /// puts that sheet and the outfit's pictures on one, and moves each
+        /// mesh's coordinates to its place there. Without it the outfit's
+        /// three materials make five slots, past anything but Very Poor.
+        /// </summary>
+        public static void ShareOneSheet(GameObject avatar)
+        {
+            var renderers = avatar.GetComponentsInChildren<Renderer>(true)
+                .Where(renderer => renderer.sharedMaterials.Any(material => material != null && (Owns(material.name) || material.name == CassMaterials.Body.name))).ToList();
+            if (!renderers.SelectMany(renderer => renderer.sharedMaterials).Any(material => material != null && Owns(material.name))) return;
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(MobileSheetPath);
+            if (picture == null) throw new FileNotFoundException("The outfit's mobile sheet is missing; rebuild (scripts/cass.sh rebuild).", MobileSheetPath);
+            // The build's own copy of the body's material, which says which tiles this build does without.
+            var body = renderers.SelectMany(renderer => renderer.sharedMaterials).First(material => material != null && material.name == CassMaterials.Body.name);
+            var shared = new Material(body) { name = body.name, mainTexture = picture };
+
+            foreach (var renderer in renderers)
+            {
+                var names = renderer.sharedMaterials.Select(material => material != null ? material.name : "").Distinct().ToList();
+                if (names.Count != 1) throw new System.InvalidOperationException("\"" + renderer.name + "\" is drawn with more than one material (" + string.Join(", ", names) + "); it cannot be moved to one place on the mobile sheet.");
+                var place = Owns(names[0]) ? Places[names[0]] : Figure;
+                var skinned = renderer as SkinnedMeshRenderer;
+                var filter = renderer.GetComponent<MeshFilter>();
+                var mesh = skinned != null ? skinned.sharedMesh : filter != null ? filter.sharedMesh : null;
+                if (mesh == null) continue;
+                var copy = Object.Instantiate(mesh);
+                copy.name = mesh.name;
+                var uvs = new List<Vector2>();
+                copy.GetUVs(0, uvs);
+                for (var i = 0; i < uvs.Count; i++) uvs[i] = new Vector2(place.x + uvs[i].x * place.width, place.y + uvs[i].y * place.height);
+                copy.SetUVs(0, uvs);
+                if (skinned != null) skinned.sharedMesh = copy;
+                else filter.sharedMesh = copy;
+                renderer.sharedMaterials = renderer.sharedMaterials.Select(_ => shared).ToArray();
             }
         }
     }

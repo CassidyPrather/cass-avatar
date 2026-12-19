@@ -330,6 +330,7 @@ namespace Wirenook.Cass.Editor
                         AtView = (bool?)asset["atView"] ?? false,
                         Into = (string)asset["into"],
                         Source = (bool?)asset["source"] ?? false,
+                        PcOnly = (bool?)asset["pcOnly"] ?? false,
                         Materials = asset["materials"]?.Select(path => (string)path).ToList() ?? new List<string>(),
                     }).ToList() ?? new List<LocalAsset>(),
                 });
@@ -755,6 +756,9 @@ namespace Wirenook.Cass.Editor
         /// credits it, and uploads private.
         /// </summary>
         public bool Source;
+
+        /// <summary>Left out of the variant's Android and iOS builds, as a feature marked `pcOnly` is: a prop made for PC alone.</summary>
+        public bool PcOnly;
 
         /// <summary>
         /// The name of an object in the variant (a feature's slot) to stand

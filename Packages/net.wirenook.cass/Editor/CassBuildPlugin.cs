@@ -65,6 +65,7 @@ namespace Wirenook.Cass.Editor
                 {
                     HideMobileTiles(root);
                     ShareOneSheet(root);
+                    CassFancy.ShareOneSheet(root);
                     RemoveMobilePhysics(root);
                 }
             });
