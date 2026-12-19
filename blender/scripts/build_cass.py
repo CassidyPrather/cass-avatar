@@ -267,6 +267,7 @@ def build_scene(level, wardrobe):
     if wardrobe == "fancy":
         fancy.dress(context)
     if wardrobe == "casual":
+        casual.keep_vest(context)
         casual.stand(context)
     scene[cass_spec.LEVEL_PROP] = level
     scene[cass_spec.WARDROBE_PROP] = wardrobe

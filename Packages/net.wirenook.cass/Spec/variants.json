@@ -125,11 +125,27 @@
       "slug": "cass-casual",
       "extends": "cass",
       "wardrobe": "casual",
-      "about": "cass in the casual wardrobe, which is Cor's: a high-necked knitted sweater, denim shorts, socks and heeled lace-up boots (blender/scripts/kitbash/casual.py). The same avatar and switches; the clothes are exchanged by mesh name at build time like every wardrobe's. The boots have a heel, so the figure stands 8 cm taller, on a skeleton raised to match. Its Outfit menu offers the short hair and the shuffle only (uv-tiles.json, wardrobeSwitches): the Skirt, Vest, Hat and Boots switches have nothing to change here.",
+      "about": "cass in the casual wardrobe, which is Cor's: a high-necked knitted sweater, denim shorts, socks and heeled lace-up boots (blender/scripts/kitbash/casual.py). The same avatar and switches; the clothes are exchanged by mesh name at build time like every wardrobe's. The boots have a heel, so the figure stands 8 cm taller, on a skeleton raised to match. Over the sweater it wears the western wardrobe's suede vest, neckerchief and MERX badge (casual.py, WESTERN_VEST; a test of the two looks together since 2026-12-18), which the Vest switch takes off. Its Outfit menu offers the vest, the short hair and the shuffle only (uv-tiles.json, wardrobeSwitches): the Skirt, Hat and Boots switches have nothing to change here. It carries the whiteboard, for talking people through pictures (the slides are the wearer's own, from Assets/Local/Whiteboard/deck.png; the repository's board is blank).",
       "credits": ["Body: SiroinoSotai by Siroino", "Face and short hair: Akane by Akayama Minto", "Hair, ears, tail and clothes by Cor", "Boots: CoatSet by ShimaeWorkShop"],
       "worstRank": "Good",
-      "features": [],
+      "features": [
+        {
+          "path": "Packages/net.wirenook.party-tricks/Prefabs/Wirenook Whiteboard.prefab",
+          "pcOnly": true
+        }
+      ],
       "worstRankMobile": "Medium"
+    },
+    {
+      "slug": "cass-cor-test",
+      "extends": "cass-casual",
+      "wardrobe": "casual",
+      "about": "A private test of Cor's pull request #5 (the retopologised hair, the new ears and the new shorts), merged on 2026-12-18, with the new ears drawn a fifth bigger (bunny.py, NEW_EARS_SCALE); otherwise cass-casual.",
+      "credits": ["Body: SiroinoSotai by Siroino", "Face and short hair: Akane by Akayama Minto", "Hair, ears, tail and clothes by Cor", "Boots: CoatSet by ShimaeWorkShop"],
+      "unreleased": true,
+      "platforms": ["pc"],
+      "worstRank": "Medium",
+      "features": []
     },
     {
       "slug": "cass-quickhack",

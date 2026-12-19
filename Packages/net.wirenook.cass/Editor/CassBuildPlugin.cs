@@ -60,6 +60,7 @@ namespace Wirenook.Cass.Editor
                 if (CassSpec.Gestures().PlainWardrobes.Contains(wardrobe ?? "")) WearPlainly(root);
                 if (!string.IsNullOrEmpty(wardrobe) && CassSpec.WardrobeSwitches().ContainsKey(wardrobe)) OfferWardrobeSwitches(root, wardrobe);
                 if (wardrobe == "fancy") HangTheCape(root);
+                DrawWhiteboardDeck(root);
                 if (WirenookPlatform.IsMobile)
                 {
                     HideMobileTiles(root);
@@ -415,6 +416,27 @@ namespace Wirenook.Cass.Editor
             animator.avatar = described.avatar;
             var descriptor = avatar.GetComponent<VRCAvatarDescriptor>();
             if (descriptor != null) descriptor.ViewPosition += new Vector3(0f, lift, 0f);
+        }
+
+        /// <summary>The wearer's own slides for the whiteboard (party-tricks), which are not in the repository.</summary>
+        private const string LocalWhiteboardDeck = "Assets/Local/Whiteboard/deck.png";
+
+        /// <summary>
+        /// Draws the whiteboard with the wearer's deck where there is one in
+        /// this project: the repository's board is blank, and the slides a
+        /// wearer talks over (screenshots of other people's pages among them)
+        /// are theirs and are kept out of it, as bought assets are.
+        /// </summary>
+        private static void DrawWhiteboardDeck(GameObject root)
+        {
+            var deck = AssetDatabase.LoadAssetAtPath<Texture2D>(LocalWhiteboardDeck);
+            if (deck == null) return;
+            foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var material = renderer.sharedMaterial;
+                if (renderer.name != "Board" || material == null || material.name != "whiteboard") continue;
+                renderer.sharedMaterial = new Material(material) { name = "whiteboard (local deck)", mainTexture = deck };
+            }
         }
     }
 }

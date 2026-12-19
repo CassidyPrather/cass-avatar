@@ -14,6 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Parameters: {fileID: 0}
   controls:
+  - name: Vest
+    icon: {fileID: 2800000, guid: 0909635b100b98e48bbddc3bd354bb72, type: 3}
+    type: 102
+    parameter:
+      name: Outfit/Vest
+    value: 1
+    style: 0
+    subMenu: {fileID: 0}
+    subParameters: []
+    labels: []
   - name: Short Hair
     icon: {fileID: 2800000, guid: 7c2a8434e85bdf14dab1f9cecd01d54b, type: 3}
     type: 102

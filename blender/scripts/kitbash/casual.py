@@ -1,7 +1,8 @@
 """The casual wardrobe: Cor's high-necked sweater, shorts, socks and heeled boots.
 
 Cor fitted and weighted these to the body in `blender/cass-rigged-clothes.blend`
-(the file the hair, ears and tail come from; bunny.py). The sweater, the
+(the file the ears and tail come from; bunny.py). The shorts are a later pair,
+modelled by hand, from `blender/cass-retopo-hair-shorts.blend` (`ELSEWHERE`). The sweater, the
 socks and the shorts are Cor's own. The boots are from ShimaeWorkShop's
 CoatSet, which is CC0 (CREDITS.md). This module puts them on a model the
 generator has built, in place of the western garments, the way fancy.py
@@ -15,13 +16,16 @@ every garment name there is has to be some piece of this wardrobe.
     Outfit_Hat       the boots' soles and heels                always
     Outfit_Vest      the socks                                 always
 
-Only the sweater comes off. There is nothing to wear in place of the shorts
-or the boots, so they are on `always` and the menu's other switches change
-nothing here. The ears have no hat to make way for (Spec/gestures.json,
+Only the sweater and the vest come off. The vest is the western wardrobe's
+layer (its suede vest, the neckerchief and the MERX badge), kept over Cor's
+sweater (`WESTERN_VEST`): once the cloth has been worn, which goes by the
+garment's name, it is joined into the skin's object, which has its material,
+and the socks take its name (`keep_vest`). It stays on its own tile, so the menu's Vest switch takes it off. There is nothing to wear in
+place of the shorts or the boots, so they are on `always`. The ears have no hat to make way for (Spec/gestures.json,
 `plainWardrobes`).
 
 What they are drawn with. Every garment is drawn as Cor painted it, each from
-one picture: the shorts' Cor baked, with its stitching and pockets, and
+one picture: the shorts' Cor painted, with its stitching and pockets, and
 blender/scripts/bake_casual.py bakes the others' from Cor's materials (the
 sweater's jersey, ribbing and painted shading, the knit of the socks, the
 boots' leather as Cor recoloured it). They share a sheet with the hair
@@ -61,17 +65,21 @@ from . import bunny, common
 PIECES = {
     "Outfit_Sweater": ("Sweater High", ("Sweater Wool",), "outfit.default.top"),
     "Outfit_Skirt": ("Sweater High", ("Sweater Rib Cuff", "Sweater Rib Neck", "Sweater Rib Hem"), "outfit.default.top"),
-    "Outfit_Shorts": ("Pants", None, "always"),
+    "Outfit_Shorts": ("Shorts", None, "always"),
     "Outfit_Boots": ("Boots", ("Cloth",), "always"),
     "Outfit_Hat": ("Boots", ("Boots Rubber",), "always"),
     "Outfit_Vest": ("Socks", None, "always"),
 }
 # The picture each object is drawn from: its name on the sheet (cass-hair-sheets.json), and in
 # art/casual/ with "-color.png" after it.
-PICTURES = {"Pants": "shorts", "Sweater High": "sweater", "Boots": "boots", "Socks": "socks"}
+PICTURES = {"Shorts": "shorts", "Sweater High": "sweater", "Boots": "boots", "Socks": "socks"}
 # The UV layer each object's picture is laid out by. The shorts have theirs from Cor; `lay_out`
 # makes the others'.
 BAKE_UV = "BakeUV"
+# Objects that are in another file of Cor's than the rest: the file, and the UV layer there that
+# their picture is laid out by. The shorts are the ones Cor modelled by hand and painted
+# (art/casual/shorts-color.png); the pair cut from the body, `Pants`, is still in the first file.
+ELSEWHERE = {"Shorts": (bunny.RETOPO_SOURCE, "UVMap")}
 # For each object `lay_out` lays out: Cor's layer that its materials are drawn by, and where each
 # panel goes on its picture, (u0, v0, u1, v1). A panel is the faces of one material in Cor's
 # file, on one side of the body, that face up in Cor's layout (the front of the wool and the
@@ -97,7 +105,7 @@ GUTTER = 0.004   # kept clear inside each place's edges, so that panels do not b
 SHARP = {"Boots": 50.0}
 # How much of each of Cor's garments the low-polygon level keeps: they are modelled once, finely,
 # and the phone build has a quarter of the triangles to spend. The socks are a few faces as they are.
-KEEP = {"full": {}, "lite": {"Outfit_Sweater": 0.22, "Outfit_Skirt": 0.3, "Outfit_Shorts": 0.22, "Outfit_Boots": 0.2, "Outfit_Hat": 0.3}}
+KEEP = {"full": {}, "lite": {"Outfit_Sweater": 0.22, "Outfit_Skirt": 0.3, "Outfit_Shorts": 0.7, "Outfit_Boots": 0.2, "Outfit_Hat": 0.3}}
 # Cor's garments that hang loose about the arm. Cor weighted the sleeves as the skin is weighted:
 # between each arm bone and its twist helper (skeleton.json, `twist`), which turns part of the way
 # with the wrist so that the forearm winds evenly. Skin is a centimetre or two from the bone, and
@@ -107,6 +115,11 @@ KEEP = {"full": {}, "lite": {"Outfit_Sweater": 0.22, "Outfit_Skirt": 0.3, "Outfi
 # wind with the arm inside it, so what these garments had on a helper is its bone's instead.
 LOOSE = ("Sweater High",)
 HEELS = "High Heels"
+# The western vest, neckerchief and badge worn over Cor's sweater (asked for 2026-12-18, to tie the
+# two looks together). The socks are made as SOCKS, and take the name `Outfit_Vest` once cloth.wear
+# has given the vest its suede and the vest has gone into the skin's object.
+WESTERN_VEST = True
+SOCKS = "Outfit_CasualSocks"
 # The skin below the middle of the calf is hidden while boots are worn. These boots are short,
 # so the skin above their socks goes with the leg instead: everything this far below the top
 # of the socks and up.
@@ -209,7 +222,15 @@ def dress(ctx):
     """Puts Cor's garments in place of the western ones on the model built so far."""
     collection, armature, tiles = ctx["collection"], ctx["armature"], ctx["tiles"]
     layout = bunny.sheet(ctx["wardrobe"])
-    pieces, _bones = bunny.take(sorted({source for source, _faces, _tile in PIECES.values()} | {"Skin"}))
+    wanted = {source for source, _faces, _tile in PIECES.values()} | {"Skin"}
+    pieces, _bones = bunny.take(sorted(wanted - set(ELSEWHERE)))
+    for source, (file, layer) in ELSEWHERE.items():
+        found, _bones = bunny.take([source], file)
+        mesh = found[source].mesh
+        for other in [entry.name for entry in mesh.uv_layers if entry.name != layer]:
+            mesh.uv_layers.remove(mesh.uv_layers[other])
+        mesh.uv_layers[layer].name = BAKE_UV
+        pieces[source] = found[source]
     known = {bone.name for bone in armature.data.bones}
     twists = {entry["name"]: entry["parent"] for entry in cass_spec.load_skeleton()["extra"] if "twist" in entry}
 
@@ -226,13 +247,18 @@ def dress(ctx):
     common.set_coords(socks.mesh, socks.keys[HEELS])
 
     for name, (source, faces, tile) in PIECES.items():
-        old = collection.objects[name]
-        if old.data.shape_keys:
+        if WESTERN_VEST and name == "Outfit_Vest":
+            name = SOCKS
+            old = None
+        else:
+            old = collection.objects[name]
+        if old is not None and old.data.shape_keys:
             raise RuntimeError(f"casual: {name} has shape keys, which its stand-in would have to have too")
-        old_data = old.data
-        bpy.data.objects.remove(old)
-        if old_data.users == 0:
-            bpy.data.meshes.remove(old_data)
+        if old is not None:
+            old_data = old.data
+            bpy.data.objects.remove(old)
+            if old_data.users == 0:
+                bpy.data.meshes.remove(old_data)
 
         mesh, weights = _cut(pieces[source], faces)
         if name in KEEP[ctx["level"]]:
@@ -261,7 +287,7 @@ def dress(ctx):
     # Short boots: the skin above the socks is the leg's, and is not hidden with the feet. The
     # skin is cut along that line first, since a face of the low-polygon leg runs from the ankle to
     # the middle of the calf and is on one side of it or the other only once it is two.
-    top = common.coords(collection.objects["Outfit_Vest"].data)[:, 2].max() - SOCK_COVER
+    top = common.coords(collection.objects[SOCKS if WESTERN_VEST else "Outfit_Vest"].data)[:, 2].max() - SOCK_COVER
     feet, legs = (cass_spec.tile_uv(tiles["by_id"][zone]) for zone in ("body.feet", "body.legs"))
     work = bmesh.new()
     work.from_mesh(skin.data)
@@ -283,6 +309,19 @@ def dress(ctx):
     work.free()
     skin.data.update()
     print(f"casual: {moved} faces of the skin above the socks (over {top:.3f} m) go with the leg, not the feet")
+
+
+def keep_vest(ctx):
+    """Joins the socks into the western vest, so that every garment name is the western model's (see the top)."""
+    if not WESTERN_VEST:
+        return
+    collection = ctx["collection"]
+    vest, socks, skin = collection.objects["Outfit_Vest"], collection.objects[SOCKS], ctx["skin"]
+    triangles = common.triangle_count(vest.data)
+    # An object has one material: the vest is drawn with the skin's, and goes into the skin's object.
+    common.join(skin, vest)
+    socks.name = socks.data.name = "Outfit_Vest"
+    print(f"casual: the western vest ({triangles} triangles) is worn over the sweater, in the skin's object on its own tile")
 
 
 def stand(ctx):
