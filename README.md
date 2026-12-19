@@ -2117,7 +2117,18 @@ platforms, with the same ranks. The first upload had its sweater, socks and boot
 with the palette; this one has them as Cor made them (pull request #3
 brought the boots' pictures, which #2 had only named).
 
-The rights agreement that day was the owner's, given in words for every
+**Every variant went up again on 2026-12-19, and for the first time every
+one of them for PC, Android and iOS**: fifty-seven uploads of nineteen
+variants, with the ranks in the tables here, which VRChat holds too
+(`RankProbe.Live`). New in them: ears that hold still under a held
+gesture, the western vest at the length of Cor's sweater, the casual
+wardrobe on `cass-adv`, `cass-flashlight`, `cass-lantern` and
+`cass-contacts`, the nameplate and voice going with the invisible switch
+and the vanishing act, a puff that covers the figure both ways, and the
+whiteboard beside its wearer. None of it has been seen in a client yet.
+`cass-cor-test` was left as it was.
+
+The rights agreement on 2026-12-11 was the owner's, given in words for every
 avatar as configured, and recorded for them through the SDK's own call
 (`VRC.SDKBase.VRCCopyrightAgreement.Agree`); that was for the one run.
 The SDK no longer asks in a window of its own: the question is drawn
