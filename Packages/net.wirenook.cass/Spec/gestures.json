@@ -137,7 +137,7 @@
     }
   },
   "movesWhile": {
-    "outfit.default.hat": { "Ear1": [0.097, -0.024, -0.026] }
+    "outfit.default.hat": { "Ear1": [0.1, -0.034, -0.065] }
   },
   "shapesWhile": {
     "outfit.default.hat": { "Ears": { "EarsUnderHat": 100 }, "Hair": { "HairUnderHat": 100 } }

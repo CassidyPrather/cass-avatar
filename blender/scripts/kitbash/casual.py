@@ -118,7 +118,7 @@ HEELS = "High Heels"
 # The western vest, neckerchief and badge worn over Cor's sweater (asked for 2026-12-18, to tie the
 # two looks together). The socks are made as SOCKS, and take the name `Outfit_Vest` once cloth.wear
 # has given the vest its suede and the vest has gone into the skin's object.
-WESTERN_VEST = True
+WESTERN_VEST = False
 SOCKS = "Outfit_CasualSocks"
 # The skin below the middle of the calf is hidden while boots are worn. These boots are short,
 # so the skin above their socks goes with the leg instead: everything this far below the top

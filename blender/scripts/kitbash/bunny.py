@@ -93,6 +93,11 @@ NEW_EARS_KEEP = {"full": 1.0, "lite": 0.4}
 # one the first ears had, under the hair): Cor's pair read small on the head (2026-12-18).
 # The bones grow with them, so the gestures bend the same ear.
 NEW_EARS_SCALE = 1.2
+# How far up the ear from the root the first ears had (metres, along the ear's first bone) the new
+# ears turn. Turned there, the 5 cm of ear below it, between the skull and the hair's surface, swung
+# out through the hair (2026-12-18); the ear now turns where it comes out of the hair, and what is
+# below that is the head's and holds still.
+EAR_PIVOT_UP = 0.04
 # What blender/scripts/make_hair_sheets.py lays out: per material, where on its picture the hair's
 # own painting is and where the flat colours of the short hair are.
 SHEETS = cass_spec.PACKAGE / "Textures" / "cass-hair-sheets.json"
@@ -936,6 +941,9 @@ def _new_ears(ctx, shift):
     second, third, tip = bones["Ear2.L"][0], bones["Ear3.L"][0], bones["Ear3.L"][1]
     left = np.array([root, second + (third - second) * EAR_SECOND_FROM, third, tip])
     left = root + (left - root) * NEW_EARS_SCALE
+    axis = (left[1] - left[0]) / np.linalg.norm(left[1] - left[0])
+    pivot = left[0] + axis * EAR_PIVOT_UP
+    left = np.array([pivot, pivot + (left[2] - pivot) * 0.5, left[2], left[3]])
     joints_of = {sign: left * (sign, 1.0, 1.0) + shift for sign in (1.0, -1.0)}
     rows = _ear_rows(joints_of)
     rig.add_bones(ctx["armature"], rows)
@@ -968,6 +976,15 @@ def _new_ears(ctx, shift):
         from . import casual      # casual.py reads this module, so it is not read at the top of it
         mesh, mine = casual._thin(mesh, mine, keep)
         one = common.coords(mesh)
+    # Up from the pivot: what Cor gave the first bone, under it, is the head's; the second bone's
+    # share is split between the first two at the joint between them; the third's is the third's.
+    along = (one - left[0]) @ axis
+    split = np.clip(((one - left[1]) @ axis + 0.01) / 0.02, 0.0, 1.0)
+    split = split * split * (3.0 - 2.0 * split)
+    second = mine["Ear2.L"]
+    held = mine["Ear1.L"]
+    mine = {"Ear1.L": second * (1.0 - split), "Ear2.L": second * split, "Ear3.L": mine["Ear3.L"]}
+    print(f"ears: turned {EAR_PIVOT_UP * 1000:.0f} mm further up; {int(np.sum((held > 0.5) & (along < 0)))} vertices below it held by the head")
     # The other ear is the mirror modifier's in Cor's file, which is not the mesh's own: it is made here.
     count = len(one)
     work = bmesh.new()
@@ -985,7 +1002,7 @@ def _new_ears(ctx, shift):
     common.set_coords(mesh, co)
     mesh.update()
     none = np.zeros(count)
-    weights = {}
+    weights = {"Head": np.concatenate([held, held])}
     for number in (1, 2, 3):
         given = mine.get(f"Ear{number}.L", none)
         weights[f"Ear{number}.L"] = np.concatenate([given, none])
