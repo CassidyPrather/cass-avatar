@@ -668,7 +668,7 @@ garments are still from `cass-rigged-clothes.blend`.
 
 | Object | What it is |
 | --- | --- |
-| `Hair Retopo` | The whole hair as one mesh of 1,501 vertices (2,906 triangles): a shell over the head and the locks that leave it. It needs no cap of scalp. |
+| `Hair Retopo` | The whole hair as one mesh of 1,511 vertices (2,926 triangles): a shell over the head and the locks that leave it. It needs no cap of scalp. |
 | `Shorts` | Denim shorts with a rolled hem, 611 vertices (1,168 triangles), weighted to `Hips` and the two upper legs. The low-polygon level keeps 7 in 10 of its triangles. |
 | `Armature` | Cor's rig. Its hair hangs from six chains of three under `HairRoot`: `HairFront` and `HairSide` where the model has them, and `HairSwoop` along the lock that sweeps out from each temple, where the model has `HairBack`. The ears' bones are `Ear1`-`3` and `EarEnd`, `.L` and `.R`, under `Head`: the new ears', which took the names of the first ears' when those were removed. |
 | `CassEars` | New rabbit ears with tufts of fluff at the foot. One ear of 1,133 vertices (1,048 quads) and a Mirror modifier for the other; weighted to `Ear1`-`3`. |
