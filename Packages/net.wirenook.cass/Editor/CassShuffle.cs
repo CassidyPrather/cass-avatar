@@ -81,11 +81,8 @@ namespace Wirenook.Cass.Editor
             ("hat", new[] { ("Outfit/Hat", true) }),
             ("shorts", new[] { ("Outfit/Skirt", false) }),
             ("no vest", new[] { ("Outfit/Vest", false) }),
-            ("short hair", new[] { ("Hair/Short", true) }),
-            ("short hair and hat", new[] { ("Hair/Short", true), ("Outfit/Hat", true) }),
             ("shorts and hat, no vest", new[] { ("Outfit/Skirt", false), ("Outfit/Vest", false), ("Outfit/Hat", true) }),
-            ("shorts, short hair", new[] { ("Outfit/Skirt", false), ("Hair/Short", true) }),
-            ("barefoot, short hair", new[] { ("Outfit/Shoes", false), ("Hair/Short", true) }),
+            ("barefoot", new[] { ("Outfit/Shoes", false) }),
             ("shorts, no vest", new[] { ("Outfit/Skirt", false), ("Outfit/Vest", false) }),
         };
 

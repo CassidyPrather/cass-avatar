@@ -30,10 +30,8 @@ PhysBone transforms than VRChat allows an avatar ranked Good. It also hung
 both halves of the lock that frames the face from one chain on the right,
 so the left half swung about a joint on the other side of the head.)
 
-Akane's short hair (hair.py) is the other hairstyle. It is on the tile
-`hair.short`, hidden at rest, and Cor's is on `hair.locks`: one switch
-exchanges them. It hangs from the same chains and is drawn with the same
-material, in three flat colours taken from Cor's picture.
+Cor's hair is the only hairstyle, on the tile `hair.locks`. Akane's short
+hair, which one switch used to exchange for it, was retired on 2026-12-20.
 
 The ears are Cor's later pair (`EARS`, `_new_ears`): `CassEars` from
 `blender/cass-retopo-hair-shorts.blend`, one ear with tufts of fluff at its
@@ -99,11 +97,10 @@ NEW_EARS_SCALE = 1.2
 # below that is the head's and holds still.
 EAR_PIVOT_UP = 0.04
 # What blender/scripts/make_hair_sheets.py lays out: per material, where on its picture the hair's
-# own painting is and where the flat colours of the short hair are.
+# own painting is (and the flat colours Akane's short hair was drawn in, until it was retired).
 SHEETS = cass_spec.PACKAGE / "Textures" / "cass-hair-sheets.json"
 LOCKS_TILE = "hair.locks"
 CAP_SWATCH = "hair-inner"
-SHORT_TILE = "hair.short"
 
 # Where the Head and Hips joints are in Cor's file. The pieces are placed by them, so they stay
 # on the head and the hips if the figure's proportions change.
@@ -733,10 +730,7 @@ def build_hair(ctx):
         raise RuntimeError(f"hair: HAIR is {HAIR!r}, which is neither of Cor's")
     # Under the hat nothing may stand through the crown or the brim.
     common.add_shape(obj, hat.HAIR_SHAPE, hat.tuck(common.coords(obj.data), centre))
-    short = hair.short_hair(ctx, centre, material(ctx), layout["swatches"], SHORT_TILE,
-                            lambda points, swinging: place_weights(points, swinging, shift))
-    common.join(obj, short)
-    print(f"hair: Cor's hair, and Akane's short hair on {SHORT_TILE}: {common.triangle_count(obj.data)} triangles")
+    print(f"hair: Cor's hair, {common.triangle_count(obj.data)} triangles")
     return obj
 
 

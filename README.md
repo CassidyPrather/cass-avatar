@@ -11,7 +11,7 @@ The model is a kitbash, and is itself generated: a CC0 body base
 (SiroinoSotai), the face of a CC0 avatar made on that base (Akayama
 Minto's Akane), recoloured, the hair, rabbit ears and tail that Cor
 modelled and painted by hand, and an outfit modelled in code around them.
-Akane's short hair is kept as a second hairstyle. See [Credits](#credits).
+See [Credits](#credits).
 
 ## How it fits together
 
@@ -180,9 +180,9 @@ is written down once, in `Packages/net.wirenook.cass/Spec/`.
   clothing and a hidden zone costs nothing to draw. A tile's switch is a
   rule: the value of its parameter that shows it, what else it needs and
   what it gives way to. The shorts give way to the skirt, the vest is only
-  shown over the sweater it is fitted to, and Cor's hair (`hair.locks`,
-  shown at rest) and Akane's short hair (`hair.short`) are one switch,
-  `Hair/Short`. A switch can name the value it `rests` at where its
+  shown over the sweater it is fitted to. (Akane's short hair and Cor's
+  were one switch, `Hair/Short`, until the short hair was retired on
+  2026-12-20.) A switch can name the value it `rests` at where its
   tile's resting state does not say (the shorts rest hidden under the
   skirt with their switch on), and a tile marked `"mobile": false` rests
   shown on PC and is cut from Android and iOS builds, which have no room
@@ -288,9 +288,10 @@ they are drawn from a sheet made of it, `Textures/cass-hair-bunny.png`,
 with a material of its own (`cass-hair-bunny`).
 `blender/scripts/make_hair_sheets.py` (plain Python with Pillow; no
 Blender) writes the sheet, with three flat squares in a corner nothing is
-painted in. Those are the colours of Akane's short hair, the other
-hairstyle: the hair's own strong yellow, and a deeper yellow each for its
-underside and its shade. The casual wardrobe has a sheet of its own,
+painted in. Those were the colours of Akane's short hair, the other
+hairstyle until 2026-12-20: the hair's own strong yellow, and a deeper
+yellow each for its underside and its shade. Nothing is drawn from them
+now, and they are left where they are so that no picture changes. The casual wardrobe has a sheet of its own,
 `cass-hair-casual.png`: the same picture in the left five eighths and the
 pictures of its clothes (`art/casual/`) in the rest, so that wardrobe
 draws its hair and its clothes with one material. Cor baked the shorts';
@@ -304,11 +305,11 @@ an outline) and none of the atlas's masks, and a model brings the one it
 is painted for with its meshes. The sheets are shown at 4096 on PC and at
 2048 on Android and iOS.
 
-The short hair is flat on purpose: its locks pass through one another, and
-a colour that changes along a lock shows every line where they do. The two
-tones along each of its strands are the shader's light and shadow, not
-paint. (The reference's inner layer is a stark blue, which the short hair
-leaves out; the palette's comments keep it, and the lighter blonde with
+The short hair was flat on purpose: its locks passed through one another,
+and a colour that changes along a lock shows every line where they do. The
+two tones along each of its strands were the shader's light and shadow,
+not paint. (The reference's inner layer is a stark blue, which the short
+hair left out; the palette's comments keep it, and the lighter blonde with
 turquoise tips that was tried in its place.)
 
 A second texture with the same layout, `Textures/cass-atlas-normal.png`,
@@ -635,10 +636,12 @@ switch in the Outfit menu. It is back, on the avatar id it always had,
 because the shuffle grew past what `cass` can carry at Good; `cass` keeps
 the shuffle it had.
 
-**The Outfit menu** has five switches, each with an icon of its own: the
-boots, the hat, a tiered gingham skirt, an open vest with a neckerchief
-worn over the sweater, and "Short Hair", Akane's short hair in place of
-Cor's. The skirt and
+**The Outfit menu** has four switches, each with an icon of its own: the
+boots, the hat, a tiered gingham skirt, and an open vest with a
+neckerchief worn over the sweater. ("Short Hair", Akane's short hair in
+place of Cor's, was retired on 2026-12-20: Cor's hair is the one
+hairstyle, and its triangles were the cheapest saving on the avatar.)
+The skirt and
 the vest rest on and the hat rests off, so the avatar as it loads is the
 outfit of the reference art, in Cor's hair. The vest carries a MERX
 badge on PC: its star across a dark plate, an orbit and a planet, with no
@@ -1557,7 +1560,7 @@ it on 2026-11-28 (finding the differences subtle), and every variant of
 - the **name**, which is the variant's slug;
 - a **description** that is the licence and the credits and nothing else
   (since 2026-12-11): `AGPLv3.`, the address of this repository, and the
-  body base, the face and short hair, and Cor's hair, ears and tail, each
+  body base, the face, and Cor's hair, ears and tail, each
   by name and author (`credits` in
   `Spec/variants.json`). It is made of those (`UploadPolicy.Description`)
   and there is nowhere to write a sentence about the avatar: what an
@@ -1782,7 +1785,7 @@ What that costs on Android and iOS:
 
 | Left out | Why |
 | --- | --- |
-| Garment toggles (the Outfit menu), and with them the shorts and the short hair; expressions that swap UV tiles | They work by discarding UV tiles |
+| Garment toggles (the Outfit menu), and with them the shorts; expressions that swap UV tiles | They work by discarding UV tiles |
 | The vest | It rests on, but with it the avatar is about 16,300 triangles and Medium ends at 15,000 (`"mobile": false` in `uv-tiles.json`) |
 | The skirt's physics | Thirty bones against four colliders are several times the PhysBone limits. The skirt is worn, and its lifts still carry the front of it with the thighs (by four fifths there, with no collider to do the rest), but the cloth does not swing or drape |
 | The outfit shuffle | The same |
@@ -1811,7 +1814,7 @@ What that costs on Android and iOS:
 
 `cass` is 1,800 triangles short of Medium's limit of 15,000 (the hat rests off now, and is cut there with the rest of what rests hidden) and `cass-casual`, whose sweater and boots are the fullest clothes, 200, so anything added to
 what the lite level shows at rest has to be paid for there; that is what
-keeps the vest off mobile. What rests hidden (the shorts, the short hair) or
+keeps the vest off mobile. What rests hidden (the shorts, the hat) or
 is marked as too much for mobile (the vest) is cut out of the mobile build
 and costs it nothing. The face is 3,800 of them, because
 it is the same mesh at both levels; the stitched details are left out of
@@ -1989,28 +1992,28 @@ copy:
 
 | Variant | Rank | Triangles | Skinned + static meshes | Material slots | Bones | Synced bits |
 | --- | --- | --- | --- | --- | --- | --- |
-| `cass-lite` | Good | 20,776 | 2 + 0 | 4 | 116 | 8 of 256 |
-| `cass` | Good | 63,645 | 2 + 3 | 7 | 117 | 87 of 256 |
-| `cass-adv` | Medium | 68,015 | 2 + 12 | 16 | 111 | 254 of 256 |
-| `cass-flashlight` | Poor (one light) | 66,437 | 2 + 8 | 12 | 106 | 243 of 256 |
-| `cass-lantern` | Poor (one light) | 66,583 | 2 + 9 | 13 | 106 | 243 of 256 |
-| `cass-contacts` | Medium | 69,826 | 3 + 11 | 16 | 140 | 254 of 256 |
-| `cass-gaits` | Good | 62,371 | 2 + 0 | 4 | 116 | 16 of 256 |
-| `cass-cyber` | Good | 59,420 | 2 + 3 | 7 | 107 | 87 of 256 |
-| `cass-casual` | Good | 62,743 | 2 + 4 | 8 | 87 | 95 of 256 |
-| `cass-quickhack` | Very Poor (the prop's 38 meshes and 56 material slots) | 62,340 | 3 + 41 | 63 | 109 | 99 of 256 |
-| `cass-fancy` | Medium (ten material slots: the outfit's three beside the avatar's own) | 53,217 | 2 + 3 | 10 | 103 | 87 of 256 |
+| `cass-lite` | Good | 17,621 | 2 + 0 | 4 | 116 | 7 of 256 |
+| `cass` | Good | 53,758 | 2 + 3 | 7 | 117 | 86 of 256 |
+| `cass-adv` | Medium | 58,126 | 2 + 12 | 16 | 111 | 253 of 256 |
+| `cass-flashlight` | Poor (one light) | 56,548 | 2 + 8 | 12 | 106 | 242 of 256 |
+| `cass-lantern` | Poor (one light) | 56,694 | 2 + 9 | 13 | 106 | 242 of 256 |
+| `cass-contacts` | Medium | 59,937 | 3 + 11 | 16 | 140 | 256 of 256 |
+| `cass-gaits` | Good | 52,484 | 2 + 0 | 4 | 116 | 15 of 256 |
+| `cass-cyber` | Good | 49,532 | 2 + 3 | 7 | 107 | 86 of 256 |
+| `cass-casual` | Good | 52,854 | 2 + 4 | 8 | 87 | 94 of 256 |
+| `cass-quickhack` | Very Poor (the prop's 38 meshes and 56 material slots) | 52,452 | 3 + 41 | 63 | 109 | 98 of 256 |
+| `cass-fancy` | Medium (ten material slots: the outfit's three beside the avatar's own) | 43,328 | 2 + 3 | 10 | 103 | 86 of 256 |
 
 Three of these are close to an edge. `cass-adv` and `cass-contacts` are at
 Medium's sixteen material slots exactly: one more thing left standing in
 the world takes either to Poor. (Cor's hair has a material of its own,
 which is a slot; it was paid for with the slot the outfit shuffle's
 watcher used to take for a triangle of no size, so the counts are what
-they were.) `cass-contacts` is 174 triangles under the 70,000 past
-which an avatar is Very Poor, in the casual wardrobe, which is the
-lighter one; anything the hair or the clothes gain has to come off it
-(`liteParts` in `variants.json`). It and `cass-adv` have two synced bits
-left of the 256 an avatar may sync, and the two with a light thirteen.
+they were.) `cass-contacts` is 10,000 triangles under the 70,000 past
+which an avatar is Very Poor since the short hair was retired
+(2026-12-20; it was 174 under), and has no synced bit left of the 256
+an avatar may sync: the light dial of the shape collector took its last
+three. `cass-adv` has three, and the two with a light fourteen.
 Most of it is the 66 bits each synced position costs; things that are
 never out at once could share one such position, which nothing does yet.
 `cass` itself is at Good's 128 PhysBone collision checks exactly, which
@@ -2701,7 +2704,7 @@ respects. (This exception also in `LICENSE_ADDENDUM`.)
 ## Credits
 
 The body is [SiroinoSotai](https://siroinoworks.booth.pm/items/8268676) by
-しろいの (Siroino Works), and the face and the short hair are from
+しろいの (Siroino Works), and the face is from
 [茜犬 -Akane-](https://minto-akayama.booth.pm/items/8861598) by
 赤山みんと (Akayama Minto), which is itself made on SiroinoSotai. Both are
 CC0. Neither author was involved in or endorses this avatar.

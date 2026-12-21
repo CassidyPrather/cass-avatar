@@ -21,9 +21,8 @@ the body follow its level; boots, skirt and hat are divided
 more coarsely in `lite`, which also leaves out the stitched details, the
 knit lines of the sweater's ribbing and the folds of the skirt's gathers.
 The face is the same mesh in both, and so are Cor's hair, ears and tail
-(`kitbash/bunny.py`). Akane's short hair, the other hairstyle, is thinned
-for `lite` (`SOURCE_KEEP` in `kitbash/hair.py`), which keeps 32 in 100 of
-its 9,900 triangles; `full` keeps them all. The triangle counts in the
+(`kitbash/bunny.py`). Akane's short hair, the other hairstyle until
+2026-12-20, is retired; it was 9,900 triangles at `full`. The triangle counts in the
 table were measured before the hair, ears and tail became Cor's
 (2026-12-11) and have not been taken again.
 
@@ -169,7 +168,7 @@ Where it differs from the wardrobes above:
 | `kitbash/shell.py`, `garments.py` | Sweater, shorts and vest cut from the body's own mesh; boots lofted around the leg; the skirt lofted round the hips, with its dark lining and the bones it hangs on; the neckerchief. |
 | `kitbash/detail.py` | Stitching, seams, pockets and trims laid onto finished parts as geometry. |
 | `kitbash/bunny.py` | Cor's hair, ears and tail, taken from `cass-rigged-clothes.blend` into every wardrobe as `Hair`, `Ears` and `Tail`: the hair's parting, its six chains and their weights, the ears widened at the foot, their shape key for the hat, and the material of their own they are drawn with. |
-| `kitbash/hair.py` | Akane's short hair, the alternative hairstyle (`short_hair`), and the middle of the skull that head-wear is placed by (`skull_centre`). |
+| `kitbash/hair.py` | The middle of the skull that head-wear is placed by (`skull_centre`). It made Akane's short hair until that was retired. |
 | `kitbash/sweep.py`, `hat.py` | Swept strands (the neckerchief's ends); the hat. |
 | `kitbash/casual.py` | The casual wardrobe: Cor's sweater, shorts, socks and heeled boots put in place of the western garments, thinned for `lite`, and the figure stood up on its heels. |
 | `kitbash/stamp.py` | Marks a `.blend` as generator output and detects hand edits. |
@@ -221,7 +220,7 @@ of the spec's leg colliders, and is then turned out until it is clear. It
 is a stand-in for the constraints and the PhysBones, not a simulation of
 them. `--stiff` shows the skirt as a mobile build holds it, with the lifts
 and no physics. And
-`--tiles outfit.skirt.bottom=0,outfit.default.bottom=1,hair.locks=0,hair.short=1,outfit.vest.layer=0`
+`--tiles outfit.skirt.bottom=0,outfit.default.bottom=1,outfit.vest.layer=0`
 shows the alternatives to what rests on.
 
 What swings on PhysBones (the hair, the ears, the tail) cannot be run
@@ -278,7 +277,7 @@ stay behind.
 | `sources/akane-face.blend` | Akane ver1.0, `FBX/PC_akane.fbx`, the head mesh only | The head, its weights and its 267 shape keys. |
 | `sources/akane-face.png` | Akane ver1.0, `TEX/EX3_Body1.png` | The painted part of the atlas. (Akane has no face normal map.) |
 | `sources/akane-face-outline.png` | Akane ver1.0, `TEX/mask/EX3mask_Body1.png` | Where its author's material draws an outline on the head: round the skull and jaw, and not on the eyes, nose, mouth or any loose piece. The atlas's outline mask is made from it (`kitbash/atlas.py`, `build_face_masks`). |
-| `sources/akane-hair.blend` | Akane ver1.0, `FBX/PC_akane.fbx`, the four hair meshes (front, side, back, the tuft on top) | The short hair, and which of it swings. |
+| `sources/akane-hair.blend` | Akane ver1.0, `FBX/PC_akane.fbx`, the four hair meshes (front, side, back, the tuft on top) | Nothing now: it was the short hair, retired on 2026-12-20. `intake.py` still takes it in. |
 | `sources/siroino-normal-full.png`, `siroino-normal-lite.png` | SiroinoSotai 1.0, the 1k normal map of each level | The body's part of the normal atlas. |
 
 To take a new version of either, replace the archive in `ref/` and run
@@ -316,7 +315,7 @@ What the build changes about them:
   neck's surface all the way round (`body.neck_cover`). The parts of the mesh are told apart by which of the
   source's shape keys move them (`PIECES` in `face.py`). The human ears,
   the blush and pallor cards and the joke eyes nothing here uses are
-  deleted; the cap of scalp goes to the short hair. The source's red eyes are
+  deleted, and so is the cap of scalp, which went to the short hair. The source's red eyes are
   recoloured blue and its lashes and brows brown in the atlas; its heart
   and star pupils, its highlights and its crossed eyes are flat-coloured
   from the palette.
@@ -335,10 +334,8 @@ What the build changes about them:
   looking along the parting, a face mirror most of all. It is let down to
   `CROWN_REST` above the scalp, and the locks' first `CROWN_REACH` with it. Cor's file hangs the hair from fourteen chains;
   here it hangs from six (`CHAINS`; see Skeleton below). Akane's short
-  hair (`hair.short_hair`) is joined to the same mesh on a tile of its
-  own, as the other hairstyle. It hangs from the same chains by where each
-  part of it is (`bunny.place_weights`), and its lengths are drawn up to
-  end on the shoulders (`SOURCE_DRAWN`). The long hair that `hair.py` used
+  hair, joined to the same mesh on a tile of its own as the other
+  hairstyle, was retired on 2026-12-20. The long hair that `hair.py` used
   to model under it is retired.
 - **Ears.** Cor's later pair now (`CassEars`; see "Cor's retopologised hair
   and new shorts" below). What follows is the first pair, which
@@ -391,7 +388,7 @@ model.
 To change how something looks, the numbers are at the top of its module:
 the hair's parting, its chains and the ears' width are the `PART_`, `CHAINS` and `EAR_` constants in `bunny.py`
 (the shapes themselves are Cor's, and are changed in `cass-rigged-clothes.blend`),
-how the short hair is coloured, thinned and cut is the `SOURCE_` constants in `hair.py`, the hat's
+the hat's
 dimensions are in `hat.py`, and each garment's cut and its stitched details
 are its function in `garments.py`, under the constants named for it
 (`NECKLINE` switches the sweater between a crew neck and a scoop). A new
@@ -465,9 +462,6 @@ the skirt and the vest (`PARTS` in `build_cass.py`).
     the lock that frames the face from one chain on the right, so the left
     half swung about a joint on the other side of the head.) Each bone's Z
     axis points out from the head, so that its limit can be leant that
-    way. Of the short hair, what its own skeleton lets swing (the back and
-    the long locks beside the face) is shared between the two chains it
-    is nearest, and the fringe, the scalp and the tuft follow the head.
   - How far a chain of the hair, the ears or the tail may swing is in
     `Spec/physics.json`, by the name its root carries here (`physics`).
     Unity sets the PhysBones from it (`CassPrefabs.ConfigurePhysBone`) and
@@ -523,7 +517,7 @@ the skirt and the vest (`PARTS` in `build_cass.py`).
 - At most 70,000 triangles at the full level, everything counted, before the
   build removes anything. At lite the tiles that are shown at rest may have
   17,000 between them and the tiles hidden at rest (the shorts, the hat,
-  the short hair, and the vest, which mobile leaves out) 8,000: the mobile build cuts hidden tiles out of the
+  and the vest, which mobile leaves out) 8,000: the mobile build cuts hidden tiles out of the
   mesh, so an alternative costs it nothing, and the second limit is only
   there to keep the alternatives coarse. What binds the lite level is
   VRChat's 15,000 for Medium on mobile after the build, which
@@ -563,7 +557,7 @@ Every mesh has exactly two UV layers, in this order.
    median skin tone of the face texture, so head and body match.
    `Hair`, `Ears` and `Tail` are not on the atlas. Their `UVMap` is Cor's
    own, moved onto the part of the wardrobe's hair sheet that holds Cor's
-   picture (`bunny._on_sheet`), and the faces of the short hair and of the
+   picture (`bunny._on_sheet`), and the faces of the
    cap of scalp sit on flat squares in a corner of it (`hair`,
    `hair-shade`, `hair-inner`). `make_hair_sheets.py` makes the sheets
    from `art/hair/hair-color.png` and `hair-highlights.png`:
@@ -595,7 +589,6 @@ checked):
 | Scribbled eyes | `face.eyes_scribble` |
 | Sweater, shorts, boots, hat | `outfit.default.top`, `.bottom`, `.shoes`, `.hat` |
 | Cor's hair: the locks and the cap of scalp under them | `hair.locks` |
-| Akane's short hair, all of it, with its own scalp (hidden at rest; instead of `hair.locks`) | `hair.short` |
 | Tiered gingham skirt and its dark lining (hidden at rest; instead of `outfit.default.bottom`) | `outfit.skirt.bottom` |
 | Suede vest and neckerchief (hidden at rest; over `outfit.default.top`) | `outfit.vest.layer` |
 

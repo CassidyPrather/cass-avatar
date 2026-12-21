@@ -1,6 +1,6 @@
 {
   "$comment": "Upload variants. Each is a prefab variant of the root avatar prefab (or of the variant it `extends`) with feature prefabs added as children; `features` lists the ones the generator makes sure are present. Slugs are the names the avatar is uploaded under. `about` is for whoever reads this file and is not sent anywhere. Features whose package is not installed are skipped with a warning. `worstRank` is the worst VRChat performance rank the variant may build to on PC and `worstRankMobile` on Android and iOS; the checks fail if it ranks lower. `model` is the fidelity level a variant is built from: left out, the full model on PC and the lite one on Android and iOS; \"lite\", the lite one everywhere. `liteParts` names meshes a variant takes from the lite model while the rest of it is the full one: a variant that carries more than the others makes room this way, at its own expense, and the shared model is never thinned for it. `platforms` (pc, android, ios; all three when left out) says what the variant is built for. `wardrobe` names another set of clothes the variant is built wearing: Blender exports each wardrobe as a model of its own on the same skeleton (BlenderExports/cass-<wardrobe>.fbx and its -lite), and the build exchanges the meshes by name. `afk` says how the avatar shows that its wearer is away (VRChat's own AFK, or the \"AFK\" switch every avatar has in its menu): \"nap\" (it stands asleep; net.wirenook.locomotion), \"crash\" (it locks, glitches and puts up an error window; net.wirenook.party-tricks) or \"vanish\" (the vanishing act of the party tricks, worked by being away). Left out, it is what the variant it extends does. The generator places the features the flavour takes, so they are not listed under `features`; a variant cannot take off what it inherits, so the build keeps the one flavour the variant names and leaves the others out. Android and iOS builds of a variant that vanishes nap instead, having no vanishing act. `invisibleLook` names the look of the variant's spectre, which is what its wearer sees of themself while invisible and what the people backstage with them see: \"hologram\" (bands of light; what a variant gets when no look is named), \"utility\" (dots of stage black with level marks) or \"mist\" (drifting cloud and motes); left out, it is that of the variant it extends. PC only: Android and iOS have one spectre. Features that cannot work on mobile say so themselves and are left out of those builds. `local` lists prefabs a variant adds that are not in the repository, each by the GUID its author shipped it with, with the name, author and address it is credited by; `atView` stands it at the avatar's view position; `into` names an object a feature of the variant provides to stand it under instead of the root (a slot in a prop set down in the world), and `materials` lists materials of this repository to draw it with, one per material slot, for an asset whose geometry is used and not its look. They are bought assets whose terms forbid passing them on. A variant with any is only made, built or uploaded in a project where all of them have been imported (every command skips it elsewhere and says why), its description credits them, and it uploads private and without the licence tag. A feature may be given as an object, {\"path\": ..., \"pcOnly\": true}: the variant then leaves it out of its Android and iOS builds (its parameters stay, so the list is the same on every platform), for something that works there but that the variant cannot afford under the mobile ranks. How much a variant carries goes by the rank it is held to and what it is for: cass-lite carries nothing it can do without, a variant at Good everything that fits at Good, and a variant that is Medium anyway everything that is of use to it. `deprecated` lists variants that are no longer made: the slug, the avatar id it was uploaded under, which variant has what it had, and why. Their prefabs are gone from the repository; scripts/cass.sh retire <slug> takes the avatar down from VRChat. `root` names the root prefab a variant stands on where that is not cass's own: another avatar built by this pipeline (the wirenook bot, net.wirenook.bot), whose variants are given features and are built, checked and uploaded like any other. A description is not written here: every variant's is made of the licence (AGPLv3; left out of a variant with anything under `local`), the address of this repository and the credits, and of nothing else, and the upload policy refuses a description that says more. `credits` at the top lists the assets of cass's model that are other people's work, each as \"what: name by author\"; a variant may list its own, which it and the variants that extend it then credit instead, and a variant on another `root` is another model and credits none it does not list. What an avatar is and does is said by its slug, by the tags and thumbnail icons its features give it, and by `tags`: words for what no feature says (\"robot\"), which the variants that extend it carry too and which are kept before any feature's tag when VRChat's ten do not hold them all. `base` marks a variant that is built and checked but never uploaded: the base others extend, with no avatar of its own on VRChat (upload, publish and reserve refuse it, and `scripts/cass.sh upload` passes over it). `unreleased` makes a variant upload private although nothing it carries asks for that; take it away, rebuild and run `scripts/cass.sh publish <slug>` to make the avatar public.",
-  "credits": ["Body: SiroinoSotai by Siroino", "Face and short hair: Akane by Akayama Minto", "Hair, ears and tail by Cor"],
+  "credits": ["Body: SiroinoSotai by Siroino", "Face: Akane by Akayama Minto", "Hair, ears and tail by Cor"],
   "variants": [
     {
       "slug": "cass-lite",
@@ -35,7 +35,7 @@
       "slug": "cass-adv",
       "extends": "cass",
       "wardrobe": "casual",
-      "credits": ["Body: SiroinoSotai by Siroino", "Face and short hair: Akane by Akayama Minto", "Hair, ears, tail and clothes by Cor", "Boots: CoatSet by ShimaeWorkShop"],
+      "credits": ["Body: SiroinoSotai by Siroino", "Face: Akane by Akayama Minto", "Hair, ears, tail and clothes by Cor", "Boots: CoatSet by ShimaeWorkShop"],
       "about": "Adventure build, for going out and for leading a group: flight, a stepladder for a lifted play space, a carry seat, a catch-up portal, seats to put down in a ring or facing a screen, a laser pointer that pings, a megaphone, a flashlight and a lantern, screen notices and a beacon, on top of everything cass has. The placed things are meshes of their own, which is Medium; it does not try to stay at Good, and what used to be cass-event is this.",
       "worstRank": "Medium",
       "features": [
@@ -50,7 +50,7 @@
       "slug": "cass-flashlight",
       "extends": "cass",
       "wardrobe": "casual",
-      "credits": ["Body: SiroinoSotai by Siroino", "Face and short hair: Akane by Akayama Minto", "Hair, ears, tail and clothes by Cor", "Boots: CoatSet by ShimaeWorkShop"],
+      "credits": ["Body: SiroinoSotai by Siroino", "Face: Akane by Akayama Minto", "Hair, ears, tail and clothes by Cor", "Boots: CoatSet by ShimaeWorkShop"],
       "about": "The adventure build with one real light source: the flashlight, a spotlight, which can be left standing in the world. It replaces both of cass-adv's glowing stand-ins. Any light on an avatar ranks it Poor and a second Very Poor, hence one light and a variant of its own.",
       "worstRank": "Poor",
       "features": [
@@ -65,7 +65,7 @@
       "slug": "cass-lantern",
       "extends": "cass",
       "wardrobe": "casual",
-      "credits": ["Body: SiroinoSotai by Siroino", "Face and short hair: Akane by Akayama Minto", "Hair, ears, tail and clothes by Cor", "Boots: CoatSet by ShimaeWorkShop"],
+      "credits": ["Body: SiroinoSotai by Siroino", "Face: Akane by Akayama Minto", "Hair, ears, tail and clothes by Cor", "Boots: CoatSet by ShimaeWorkShop"],
       "about": "The adventure build with one real light source: the lantern, a point light, which can be left standing in the world. It replaces both of cass-adv's glowing stand-ins. Any light on an avatar ranks it Poor and a second Very Poor, hence one light and a variant of its own.",
       "worstRank": "Poor",
       "features": [
@@ -80,7 +80,7 @@
       "slug": "cass-contacts",
       "extends": "cass",
       "wardrobe": "casual",
-      "credits": ["Body: SiroinoSotai by Siroino", "Face and short hair: Akane by Akayama Minto", "Hair, ears, tail and clothes by Cor", "Boots: CoatSet by ShimaeWorkShop"],
+      "credits": ["Body: SiroinoSotai by Siroino", "Face: Akane by Akayama Minto", "Hair, ears, tail and clothes by Cor", "Boots: CoatSet by ShimaeWorkShop"],
       "about": "The build for playing with contacts, with someone or alone: everything from net.wirenook.contacts (it reacts to VRChat's standard contact traits, and carries the tester that emits each one and launches things, the shield that burns and the targets to set down) and the shape collector, a collect-the-shapes course to lay out in any world. One avatar to clone for both halves of a test. In the casual wardrobe. Everything it is for is PC only: on Android and iOS it is cass-casual.",
       "worstRank": "Medium",
       "features": [
@@ -127,8 +127,8 @@
       "slug": "cass-casual",
       "extends": "cass",
       "wardrobe": "casual",
-      "about": "cass in the casual wardrobe, which is Cor's: a high-necked knitted sweater, denim shorts, socks and heeled lace-up boots (blender/scripts/kitbash/casual.py). The same avatar and switches; the clothes are exchanged by mesh name at build time like every wardrobe's. The boots have a heel, so the figure stands 8 cm taller, on a skeleton raised to match. Over the sweater she wears the western vest, neckerchief and badge, cut 15 cm longer than with the skirt and fitted to this sweater (casual.py, build_vest and _refit); Android and iOS builds leave the vest out, as they do everywhere. Its Outfit menu offers the Vest, the short hair and the shuffle (uv-tiles.json, wardrobeSwitches): the Skirt, Hat and Boots switches have nothing to change here. It carries the whiteboard, for talking people through pictures (the slides are the wearer's own, from Assets/Local/Whiteboard/deck.png; the repository's board is blank).",
-      "credits": ["Body: SiroinoSotai by Siroino", "Face and short hair: Akane by Akayama Minto", "Hair, ears, tail and clothes by Cor", "Boots: CoatSet by ShimaeWorkShop"],
+      "about": "cass in the casual wardrobe, which is Cor's: a high-necked knitted sweater, denim shorts, socks and heeled lace-up boots (blender/scripts/kitbash/casual.py). The same avatar and switches; the clothes are exchanged by mesh name at build time like every wardrobe's. The boots have a heel, so the figure stands 8 cm taller, on a skeleton raised to match. Over the sweater she wears the western vest, neckerchief and badge, cut 15 cm longer than with the skirt and fitted to this sweater (casual.py, build_vest and _refit); Android and iOS builds leave the vest out, as they do everywhere. Its Outfit menu offers the Vest and the shuffle (uv-tiles.json, wardrobeSwitches): the Skirt, Hat and Boots switches have nothing to change here. It carries the whiteboard, for talking people through pictures (the slides are the wearer's own, from Assets/Local/Whiteboard/deck.png; the repository's board is blank).",
+      "credits": ["Body: SiroinoSotai by Siroino", "Face: Akane by Akayama Minto", "Hair, ears, tail and clothes by Cor", "Boots: CoatSet by ShimaeWorkShop"],
       "worstRank": "Good",
       "features": [
         {
@@ -143,7 +143,7 @@
       "extends": "cass-casual",
       "wardrobe": "casual",
       "about": "A private test of Cor's pull request #5 (the retopologised hair, the new ears and the new shorts), merged on 2026-12-18, with the new ears drawn a fifth bigger (bunny.py, NEW_EARS_SCALE); otherwise cass-casual.",
-      "credits": ["Body: SiroinoSotai by Siroino", "Face and short hair: Akane by Akayama Minto", "Hair, ears, tail and clothes by Cor", "Boots: CoatSet by ShimaeWorkShop"],
+      "credits": ["Body: SiroinoSotai by Siroino", "Face: Akane by Akayama Minto", "Hair, ears, tail and clothes by Cor", "Boots: CoatSet by ShimaeWorkShop"],
       "unreleased": true,
       "platforms": ["pc"],
       "worstRank": "Medium",
