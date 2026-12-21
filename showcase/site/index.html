@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cass, moonlight rodeo</title>
+<meta name="claude:search" content="An interactive 3D character viewer for a phone or a desktop. Cass, a blonde rabbit-eared cartoon cowgirl, stands on a painted stage in a desert at moonrise, in an embroidered blue skirt and bolero with coral boots. You turn her with a finger, pick from 29 drawn facial expressions, type a line for her to say over any of them, change her pose, and look closely at the costume. Other names: avatar showcase, model viewer, character turntable.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b478f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Cabin:wght@500;600;700&display=swap">
+<style>
+/* One evening, one palette: the page looks the same in a light or a dark app. */
+:root{color-scheme:light;--coral:#c4343d;--deep:#96222f;--cream:#fff4de;--ink:#24204a;--gold:#ffd98a;--sky:#2b478f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:linear-gradient(#2b478f,#5d83c2 38%,#f3ab8e 62%,#e99a78);color:var(--cream);font:600 16px/1.35 Cabin,"Segoe UI",system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline-offset:-4px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{position:fixed;top:0;left:0;right:0;display:flex;align-items:flex-start;gap:8px;padding:max(12px,env(safe-area-inset-top)) 14px 0;pointer-events:none}
+header>*{pointer-events:auto}
+h1{font:400 34px/1 Rye,Georgia,serif;margin:4px auto 0 2px;text-shadow:0 2px 0 #1c2f66,0 0 14px #1c2f66aa;pointer-events:none}
+header button{width:46px;height:46px;border-radius:50%;background:var(--coral);display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--coral),inset 0 0 0 3.5px #ffd98a88,0 3px 0 var(--deep)}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#bubble{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--dock,230px) + 14px);max-width:min(88vw,440px);background:var(--cream);color:var(--ink);padding:10px 16px;border-radius:18px;text-align:center;box-shadow:0 3px 0 #0003;transition:opacity .25s;text-wrap:balance;font-size:17px;pointer-events:none}
+#bubble:empty,#bubble.gone{opacity:0}
+#bubble i{font-style:normal;opacity:.38}
+#dock{position:fixed;left:0;right:0;bottom:0;background:var(--coral);border-radius:22px 22px 0 0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));box-shadow:0 -3px 0 #e8685f;transition:transform .3s}
+#dock::before{content:"";position:absolute;inset:5px 6px -20px;border:1.5px dashed #ffd98a77;border-radius:18px 18px 0 0;pointer-events:none}
+.bare #dock{transform:translateY(100%)}.bare h1{opacity:0}
+nav{display:flex;gap:6px;padding:0 14px}
+nav button{flex:1;height:44px;border-radius:14px;padding:0 6px;white-space:nowrap}
+nav [aria-selected=true]{background:var(--cream);color:var(--ink)}
+#show{background:var(--gold);color:var(--ink);flex:1.25;display:flex;align-items:center;justify-content:center;gap:6px}
+#show svg{width:16px;height:16px;fill:currentColor}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:10px 14px 8px;scrollbar-width:none;overscroll-behavior-x:contain}
+.strip::-webkit-scrollbar{display:none}.strip[hidden]{display:none}
+.strip h2{font:600 14px/1.1 inherit;font-size:14px;margin:0 0 0 6px;align-self:center;flex:none;writing-mode:vertical-rl;transform:rotate(180deg);color:var(--gold)}
+.strip button{flex:none;text-align:center;font-size:13.5px;line-height:1.15;border-radius:16px}
+.face{width:76px}
+.face span{display:block;width:76px;height:76px;border-radius:16px;background:#ffd2b0 url(faces.webp) 0 0/calc(76px*6) auto;margin-bottom:4px;box-shadow:inset 0 0 0 2px #0000}
+.face[aria-pressed=true] span{box-shadow:inset 0 0 0 4px var(--gold),0 0 0 2px var(--gold)}
+.word{height:48px;padding:0 18px;background:var(--deep);white-space:nowrap;font-size:16px!important;border-radius:24px!important}
+.word[aria-pressed=true]{background:var(--cream);color:var(--ink)}
+.words:not([hidden]){display:grid;grid:repeat(2,48px)/auto-flow max-content;justify-content:start}
+form{display:flex;gap:8px;padding:2px 14px 0}
+input{flex:1;height:48px;border:0;border-radius:24px;background:var(--cream);color:var(--ink);padding:0 18px;font-weight:500;font-size:16px}
+input::placeholder{color:#6a6386;opacity:1}
+form button{height:48px;padding:0 22px;border-radius:24px;background:var(--gold);color:var(--ink);font-weight:700}
+#wait{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;background:linear-gradient(#2b478f,#5d83c2 45%,#f3ab8e);transition:opacity .5s;padding:24px}
+#wait b{font:400 clamp(52px,16vw,84px)/1 Rye,Georgia,serif;text-shadow:0 4px 0 #1c2f66}
+#wait p{margin:0;font-size:18px;text-wrap:balance;max-width:26em}
+#wait progress{width:min(66vw,300px);height:12px;border:0;border-radius:6px;overflow:hidden;background:#1c2f66;appearance:none;-webkit-appearance:none}
+progress::-webkit-progress-bar{background:#1c2f66}progress::-webkit-progress-value{background:var(--gold)}progress::-moz-progress-bar{background:var(--gold)}
+#wait.done{opacity:0;pointer-events:none}
+@media(min-width:860px){
+ #dock{left:auto;top:76px;right:18px;bottom:18px;width:372px;border-radius:22px;display:flex;flex-direction:column;box-shadow:0 4px 0 var(--deep)}
+ #dock::before{inset:6px;border-radius:17px}.bare #dock{transform:translateX(110%)}
+ .strip{flex:1;flex-wrap:wrap;align-content:flex-start;overflow-y:auto;gap:10px 8px;padding:14px 18px}
+ .strip h2{writing-mode:initial;transform:none;width:100%;margin:6px 0 0;font-size:16px}.words:not([hidden]){display:flex}
+ #bubble{bottom:36px;left:calc(50% - 195px)}
+}
+@media(max-height:560px) and (max-width:859px){.face span{height:52px;background-position-y:-12px}.words:not([hidden]){grid-template-rows:48px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="wait"><b>Cass</b><p id="note">Pulling her boots on…</p><progress id="bar" max="1" value="0" aria-label="Loading"></progress></div>
+<canvas id="view" tabindex="0" aria-label="Cass in 3D. Drag to turn her, pinch or scroll to come closer. Arrow keys turn her too."></canvas>
+<header>
+<h1>Cass</h1>
+<button id="sound" aria-pressed="true" aria-label="Her voice"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5m0-5l-5 5"/></svg></button>
+<button id="bare" aria-pressed="false" aria-label="Hide the controls"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+</header>
+<div id="bubble" role="status"></div>
+<section id="dock" aria-label="Controls">
+<nav role="tablist"><button role="tab" id="t-faces" aria-controls="faces" aria-selected="true">Faces</button><button role="tab" id="t-poses" aria-controls="poses" aria-selected="false">Poses</button><button role="tab" id="t-views" aria-controls="views" aria-selected="false">Details</button><button id="show"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg><span>Play show</span></button></nav>
+<div class="strip" id="faces" role="tabpanel" aria-labelledby="t-faces"></div>
+<div class="strip words" id="poses" role="tabpanel" aria-labelledby="t-poses" hidden></div>
+<div class="strip words" id="views" role="tabpanel" aria-labelledby="t-views" hidden></div>
+<form id="talk"><input id="line" autocomplete="off" maxlength="160" enterkeyhint="send" aria-label="A line for her to say" placeholder="Give her a line to say"><button>Say it</button></form>
+</section>
+<script type="module" src="app.js"></script>
+</body>
+</html>

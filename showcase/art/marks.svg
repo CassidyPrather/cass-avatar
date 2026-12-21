@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="768" viewBox="0 0 1024 768">
+<defs>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#ffb02e"/></linearGradient>
+<linearGradient id="pink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8fb0"/><stop offset="1" stop-color="#e8315f"/></linearGradient>
+<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2fbff"/><stop offset="1" stop-color="#62bff2"/></linearGradient>
+<linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b57"/><stop offset="1" stop-color="#d3262f"/></linearGradient>
+<linearGradient id="blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb4ff"/><stop offset="1" stop-color="#4a62d8"/></linearGradient>
+</defs>
+<g stroke="#3a2140" stroke-width="13" stroke-linejoin="round" stroke-linecap="round">
+<!-- 0 spark -->
+<path d="M128 22C137 92 164 119 234 128C164 137 137 164 128 234C119 164 92 137 22 128C92 119 119 92 128 22Z" fill="url(#gold)"/>
+<!-- 1 bulb -->
+<g transform="translate(256 0)"><path d="M128 40C82 40 52 74 52 114C52 146 72 160 84 180L172 180C184 160 204 146 204 114C204 74 174 40 128 40Z" fill="url(#gold)"/><path d="M90 182H166V206Q166 224 146 224H110Q90 224 90 206Z" fill="#b9c4d8"/><path d="M92 203H164" stroke-width="8"/><path d="M106 178L98 126L116 140L128 122L140 140L158 126L150 178" fill="none" stroke="#c9711c" stroke-width="8"/><path d="M80 92Q88 68 110 62" stroke="#fff" stroke-width="12" fill="none"/></g>
+<!-- 2 heart -->
+<g transform="translate(512 0)"><path d="M128 224C60 172 26 134 26 92C26 56 52 34 80 34C104 34 120 48 128 66C136 48 152 34 176 34C204 34 230 56 230 92C230 134 196 172 128 224Z" fill="url(#pink)"/><path d="M56 88Q60 64 82 60" stroke="#fff" stroke-width="13" fill="none"/></g>
+<!-- 3 star -->
+<g transform="translate(768 0)"><path d="M128 24L158 94L234 100L176 150L194 224L128 184L62 224L80 150L22 100L98 94Z" fill="url(#gold)"/><path d="M128 60L146 106" stroke="#fff" stroke-width="11"/></g>
+<!-- 4 sweat -->
+<g transform="translate(0 256)"><path d="M128 24C142 82 192 118 192 164C192 204 164 230 128 230C92 230 64 204 64 164C64 118 114 82 128 24Z" fill="url(#water)"/><path d="M90 168Q92 196 116 204" stroke="#fff" stroke-width="13" fill="none"/></g>
+<!-- 5 steam -->
+<g transform="translate(256 256)"><path d="M68 196C34 196 18 172 26 146C32 124 52 116 68 120C68 84 96 62 126 66C152 68 168 86 172 106C202 98 232 114 234 146C236 178 212 196 184 196Z" fill="#fff8f2"/><path d="M96 130Q112 112 130 128Q132 148 112 150" fill="none" stroke="#e0a9b4" stroke-width="9"/><path d="M162 146Q176 134 190 148" fill="none" stroke="#e0a9b4" stroke-width="9"/></g>
+<!-- 6 vein -->
+<g transform="translate(512 256)" fill="none"><g stroke-width="44"><path d="M104 30Q108 100 34 104M152 30Q148 100 222 104M104 226Q108 156 34 152M152 226Q148 156 222 152"/></g><g stroke="#ef3b3b" stroke-width="22"><path d="M104 30Q108 100 34 104M152 30Q148 100 222 104M104 226Q108 156 34 152M152 226Q148 156 222 152"/></g></g>
+<!-- 7 bang -->
+<g transform="translate(768 256)"><path d="M88 34Q84 22 98 22H158Q172 22 168 34L150 146Q148 156 138 156H118Q108 156 106 146Z" fill="url(#red)"/><circle cx="128" cy="202" r="29" fill="url(#red)"/><path d="M112 48L118 108" stroke="#fff" stroke-width="11"/></g>
+<!-- 8 query -->
+<g transform="translate(0 512)"><g fill="none"><path d="M74 92Q74 44 128 44Q184 44 184 92Q184 124 152 138Q130 148 130 168" stroke-width="58"/><path d="M74 92Q74 44 128 44Q184 44 184 92Q184 124 152 138Q130 148 130 168" stroke="url(#blue)" stroke-width="33"/></g><circle cx="130" cy="216" r="23" fill="#4a62d8"/></g>
+<!-- 9 z -->
+<g transform="translate(256 512)" fill="none"><path d="M68 66H188L68 190H188" stroke-width="60"/><path d="M68 66H188L68 190H188" stroke="url(#blue)" stroke-width="35"/></g>
+<!-- 10 note -->
+<g transform="translate(512 512)"><path d="M104 62L206 38V168" fill="none" stroke-width="42"/><path d="M104 62V194" fill="none" stroke-width="42"/><ellipse cx="78" cy="196" rx="40" ry="31" fill="#2fb5ac"/><ellipse cx="180" cy="172" rx="40" ry="31" fill="#2fb5ac"/><path d="M104 194V62L206 38V168" fill="none" stroke="#2fb5ac" stroke-width="18"/></g>
+</g>
+<!-- 11 glow -->
+<radialGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".25" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<circle cx="896" cy="640" r="126" fill="url(#glow)"/>
+</svg>
