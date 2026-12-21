@@ -1961,6 +1961,14 @@ when layers work on each other or over time:
 
 `UvProbe.Built <slug>` lists what each built mesh has in each UV set, and
 `ShaderProbe.Check "<shader names>"` says whether a shader compiled.
+`BuildProbe.Build <slug>` builds a variant's bundle as an upload would,
+with every build-time step (lilToon's shader optimisation among them),
+and uploads nothing; it needs the SDK's control panel open. Since
+2026-12-20 every build reports `unrecognized identifier 'CBUFFER_START'`
+for lilToon's wrapper shaders (`Wirenook/lilToon` and the like) in their
+stereo variants: the pass it names compiles to no programs, the passes
+that draw (`ltspass_*`) compile clean, and the shader before the light
+dial gives the same.
 
 The sheets show the avatar after the build, so what you review is what
 would be uploaded. Open the scene to look around by hand; the cameras and
@@ -2130,6 +2138,14 @@ wardrobe on `cass-adv`, `cass-flashlight`, `cass-lantern` and
 and the vanishing act, a puff that covers the figure both ways, and the
 whiteboard beside its wearer. None of it has been seen in a client yet.
 `cass-cor-test` was left as it was.
+
+**And again on 2026-12-20**, the same fifty-seven, with the ranks VRChat
+holds matching the tables: Akane's short hair retired (about 9,900
+triangles off every PC build of the cass wardrobes) and the light dial
+for things set down by the game master's kit and the shape course. The
+rights agreement was the owner's, given in words for that run, and
+recorded per avatar id through the SDK's own call. Not yet seen in a
+client.
 
 The rights agreement on 2026-12-11 was the owner's, given in words for every
 avatar as configured, and recorded for them through the SDK's own call
