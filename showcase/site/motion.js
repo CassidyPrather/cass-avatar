@@ -43,7 +43,7 @@ export const POSES = {
     armR: { on: 'Hips', at: [.245, .135, .065], elbow: [1, .1, -.55], fingers: [-.75, -.55, .35], palm: [-.6, -.1, -.9], hand: 'hip' },
   },
   curtsy: {
-    hips: [6, 0, 0, 0, -.055, -.02], spine: [6, 0, 0], chest: [2, 0, 0], neck: [6, 0, 5], legL: [-26, 10, 2, 38], legR: [8, -14, -8, 34], hem: .55,
+    hips: [6, 0, 0, 0, -.055, -.02], spine: [6, 0, 0], chest: [2, 0, 0], neck: [6, 0, 5], legL: [-26, 10, 2, 38], legR: [8, -14, -8, 34, 34], hem: .55,
     armL: { on: 'Hips', at: [.375, -.085, .070], elbow: [.6, .1, -1], fingers: [.25, -1, .1], palm: [-.3, -.1, -1], hand: 'pinch' },
     armR: { on: 'Hips', at: [.375, -.085, .070], elbow: [.6, .1, -1], fingers: [.25, -1, .1], palm: [-.3, -.1, -1], hand: 'pinch' },
   },
@@ -86,7 +86,7 @@ export class Rig {
       const hipInv = q.Hips.clone().invert();
       const thigh = turn(leg), knee = turn([leg[3] ?? 0, 0, 0]);
       q['UpperLeg.' + s] = hipInv.clone().multiply(thigh); q['LowerLeg.' + s] = knee;
-      const sole = turn([0, leg[1], 0]);
+      const sole = turn([0, leg[1], 0]).multiply(turn([leg[4] ?? 0, 0, 0])); // up on the toes, if it says so
       q['Foot.' + s] = thigh.clone().multiply(knee).invert().multiply(sole);
       if (!arm) continue;
       const pos = {}, at = (n) => this.place(n, q, abs, pos, shift);

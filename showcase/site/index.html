@@ -82,5 +82,6 @@ progress::-webkit-progress-bar{background:#1c2f66}progress::-webkit-progress-val
 <form id="talk"><input id="line" autocomplete="off" maxlength="160" enterkeyhint="send" aria-label="A line for her to say" placeholder="Give her a line to say"><button>Say it</button></form>
 </section>
 <script type="module" src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i);addEventListener('input',e=>{if(e.target.id==='line')h?.snapshot(()=>({line:$('line').value}))});h?.ready(d=>{if(d?.line)$('line').value=d.line})</script>
 </body>
 </html>
