@@ -38,9 +38,9 @@ let stage = null;
 // --- cameras -------------------------------------------------------------
 // Where to look, from which side (degrees round, degrees up), and how much must fit: height and width in metres.
 const VIEWS = {
-  whole: ['Head to toe', [0, .99, 0], 8, 3, 2.04, 1.02], bust: ['Portrait', [0, 1.52, 0], 6, 1, .80, .62], face: ['Face', [0, 1.615, 0], 4, 0, .47, .44], hat: ['Hat', [.055, 1.76, 0], 24, 12, .27, .27],
+  whole: ['Head to toe', [0, .955, 0], 8, 3, 2.14, 1.02], bust: ['Portrait', [0, 1.52, 0], 6, 1, .80, .62], face: ['Face', [0, 1.615, 0], 4, 0, .47, .44], hat: ['Hat', [.055, 1.76, 0], 24, 12, .27, .27],
   jacket: ['Bolero and bolo tie', [0, 1.33, .05], -14, 3, .42, .46], buckle: ['Buckle', [0, 1.155, .13], 3, 2, .17, .19], skirt: ['Skirt', [0, .93, 0], 10, 4, .60, .70],
-  boots: ['Boots', [0, .235, 0], 48, 9, .56, .50], fringe: ['Fringe', [-.12, 1.22, 0], 222, 6, .62, .62], bow: ['Bow and tail', [0, 1.02, -.1], 176, 6, .62, .60], back: ['From behind', [0, .99, 0], 188, 5, 2.04, 1.02],
+  boots: ['Boots', [0, .235, 0], 48, 9, .56, .50], fringe: ['Fringe', [-.12, 1.22, 0], 222, 6, .62, .62], bow: ['Bow and tail', [0, 1.02, -.1], 176, 6, .62, .60], back: ['From behind', [0, .955, 0], 188, 5, 2.14, 1.02],
 };
 const spot = (name) => {
   const [, t, az, el, h, w] = VIEWS[name], k = Math.tan(camera.fov * Math.PI / 360), fh = 1 - dock.y / H, fw = 1 - dock.x / W, d = Math.max(h / (2 * k * fh * .94), w / (2 * k * camera.aspect * fw * .94));
@@ -111,8 +111,9 @@ const SHOW = [
   { cam: 'whole', pose: 'stand', face: 'happy', act: 'twirl', wait: 2.2 },
   { pose: 'wave', face: 'grin', say: 'That’s all of it. Your turn!', wait: 1.6 },
 ];
-function stop() { if (!playing) return; playing = null; $('show').lastElementChild.textContent = 'Play show'; life.quiet(); $('bubble').classList.add('gone'); }
-function play() { life.voice.wake(); playing = { i: -1, until: 0 }; $('show').lastElementChild.textContent = 'Stop'; }
+const label = (t, d) => { $('show').lastElementChild.textContent = t; $('show').querySelector('path').setAttribute('d', d); $('show').setAttribute('aria-label', t === 'Stop' ? 'Stop the show' : 'Play the show'); };
+function stop() { if (!playing) return; playing = null; label('Show', 'M6 4l14 8-14 8z'); life.quiet(); $('bubble').classList.add('gone'); }
+function play() { life.voice.wake(); playing = { i: -1, until: 0 }; label('Stop', 'M6 6h12v12H6z'); }
 $('show').onclick = () => (playing ? stop() : play());
 function direct() {
   if (!playing || life.t < playing.until) return; const s = SHOW[++playing.i]; if (!s) { stop(); return; }
@@ -123,12 +124,12 @@ function direct() {
 // --- each frame ----------------------------------------------------------
 let last = 0, slow = 0, frames = 0;
 function tick(ms) {
-  const dt = Math.min(.05, (ms - last) / 1000 || .016); last = ms; light.uTime.value += dt; direct();
+  const dt = Math.min(.12, (ms - last) / 1000 || .016); last = ms; light.uTime.value += dt; direct();
   if (move) {
     move.t = Math.min(1, move.t + dt / move.span); const k = move.t < .5 ? 4 * move.t ** 3 : 1 - (-2 * move.t + 2) ** 3 / 2, a = move.a + move.da * k, e = move.e + move.de * k, d = move.d * (move.dd / move.d) ** k;
     orbit.target.lerpVectors(move.target, move.toTarget, k); camera.position.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(d).add(orbit.target); if (move.t === 1) move = null;
   }
-  orbit.target.clamp(low, high); orbit.update(dt); life.step(dt, camera.position);
+  orbit.target.clamp(low, high); orbit.update(dt); life.step(dt, camera.position); stage.step(dt, camera.position);
   if (!life.speech && !bubbleOff && $('bubble').textContent) bubbleOff = life.t + 1.1; if (bubbleOff && life.t > bubbleOff) { $('bubble').classList.add('gone'); bubbleOff = 0; if (!life.speech) $('bubble').textContent = ''; }
   renderer.render(scene, camera);
   // a phone that cannot keep up gets a coarser picture rather than a jerky one
@@ -141,8 +142,8 @@ if (still) {
   // For taking pictures of: nothing moves unless it is asked to.
   document.body.classList.add('bare'); for (const s of ['header', '#dock', '#wait', '#bubble']) document.querySelector(s).remove;
   $('wait').remove(); document.querySelector('header').remove(); $('dock').style.display = 'none'; measure();
-  const frame = () => { orbit.update(); renderer.render(scene, camera); };
-  window.cass = { ready: true, avatar, life, stage, scene, camera, renderer, orbit, light, EXPRESSIONS, byId, VIEWS, frame, tick,
+  const frame = () => { orbit.update(); stage.step(9, camera.position); renderer.render(scene, camera); };
+  window.cass = { ready: true, avatar, life, stage, scene, camera, renderer, orbit, light, EXPRESSIONS, byId, VIEWS, frame, tick, play, playing: () => playing,
     view(x, y, z, tx, ty, tz) { camera.position.set(x, y, z); orbit.target.set(tx, ty, tz); }, spot(n) { goto(n, 0); }, pose(n) { life.rig.snap(n); life.springs.reset(); life.settle(camera.position); frame(); },
     face(id) { life.face(id); life.settle(camera.position); frame(); } };
   frame();

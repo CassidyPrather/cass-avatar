@@ -14,7 +14,7 @@ function aim(a, b, c, d) {
 // Fingers: how far each closes, from flat (0) to a fist (1): thumb, index, middle, ring, little; then how far they spread.
 const HANDS = {
   soft: [.25, .22, .30, .36, .42, .1], flat: [0, .02, .02, .03, .05, .3], open: [-.1, 0, .04, .06, .05, .9], fist: [.9, 1, 1, 1, 1, 0],
-  peace: [1, 0, 0, 1, 1, 1.0], point: [.9, 0, 1, 1, 1, 0], hip: [.1, .30, .32, .36, .40, .2], pinch: [.55, .55, .50, .35, .22, .5], paw: [1.0, .60, .64, .64, .60, .1], thumb: [-.35, 1, 1, 1, 1, 0],
+  peace: [1, 0, 0, 1, 1, 2.2], point: [.9, 0, 1, 1, 1, 0], hip: [.1, .30, .32, .36, .40, .2], pinch: [.55, .55, .50, .35, .22, .5], paw: [1.0, .60, .64, .64, .60, .1], thumb: [-.35, 1, 1, 1, 1, 0],
 };
 
 /* A pose. Angles are in degrees about her own left, up and front. An arm is given by where the wrist goes (`at`,
@@ -120,12 +120,12 @@ export class Rig {
       q['Hand.' + s] = Alow.clone().invert().multiply(hand);
       const c = HANDS[arm.hand ?? 'soft'];
       ['Index', 'Middle', 'Ring', 'Little'].forEach((f, i) => {
-        const k = c[i + 1], fan = [6, 1, -4, -9][i] * c[5];
+        const k = c[i + 1], fan = [-6, -1, 4, 9][i] * c[5];
         q[f + '1.' + s] = turn([0, fan * m, 0]).multiply(turn([0, 0, -k * 78 * m]));
         q[f + '2.' + s] = turn([0, 0, -k * 98 * m]); q[f + '3.' + s] = turn([0, 0, -k * 62 * m]);
       });
       const t = c[0];
-      q['Thumb1.' + s] = turn([0, -t * 26 * m, -t * 16 * m]).multiply(turn([-t * 30, 0, 0])); q['Thumb2.' + s] = turn([0, -t * 46 * m, 0]); q['Thumb3.' + s] = turn([0, -t * 50 * m, 0]);
+      q['Thumb1.' + s] = turn([0, t * 38 * m, -t * 26 * m]); q['Thumb2.' + s] = turn([0, t * 34 * m, 0]); q['Thumb3.' + s] = turn([0, t * 46 * m, 0]);
     }
     // stand on the lower of the two feet
     const feet = ['L', 'R'].map((s) => { const abs = {}, pos = {}; this.place('Foot.' + s, q, abs, pos, shift); return pos['Foot.' + s].y - this.world['Foot.' + s].y; });

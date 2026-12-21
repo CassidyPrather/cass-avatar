@@ -105,6 +105,13 @@ def ruffle(path, out, away, width, count, amp, closed=False, rows=5, per=8, phas
     return v, tri, np.repeat(r, n), np.tile(s, rows)
 
 
+def edging(v, w, rows, closed=True, colour=CORAL):
+    """A coral thread along the free edge of a ruffle."""
+    k = len(v) // rows
+    tv, tt, _ = tube(v[-k:], .0010, sides=4, closed=closed)
+    return [make("Edging", tv, tt, "satin", colour, np.repeat(w[-k:], 4, 0), outline=False)]
+
+
 def rose(size, petals=(3, 5, 6), seed=0):
     """A rose facing +z. Returns v, tri and how far out each vertex is (0 the heart, 1 the outer rim)."""
     rng = np.random.default_rng(seed)
@@ -148,7 +155,7 @@ class Skirt:
         ch = np.array([0, -.012])
         lobe = 1 - np.abs(((a + turn) / TAU * folds) % 1 * 2 - 1) ** 2.2 * 1.45
         swell = 1 - (1 - t) ** 1.45
-        r = r0 + (rh - r0) * swell + depth * (t ** .8) * lobe
+        r = r0 + (rh - r0) * swell + depth * (t ** .8) * lobe + .0035 * np.cos(a * folds * 5 + 1.5 * np.sin(a * 7)) * smooth(.0, .05, t) * smooth(.34, .08, t) * (folds == SKIRT_FOLDS)
         aa = a + .30 / folds * np.sin((a + turn) * folds) * smooth(0, 1, t)
         z = WAIST + (hem - WAIST) * (t ** 1.22) - scallop * t ** 6 * lobe
         c = c0 + (ch - c0) * swell[..., None]
@@ -180,13 +187,17 @@ class Skirt:
 
 def build_skirt(sk, index, nb):
     out = []
-    cols, rows = SKIRT_FOLDS * 12, 22
+    cols, rows = SKIRT_FOLDS * 16, 24
     a = np.linspace(0, TAU, cols + 1); t = np.linspace(0, 1, rows) ** .9
     A, T = np.meshgrid(a, t)
     v = sk.point(A, T).reshape(-1, 3)
     uv = np.stack([A / TAU * TILES + .5, T], -1).reshape(-1, 2)
     w = sk.weights(A, T, index, nb)
-    out.append(make("Skirt", v, grid_tris(rows, cols + 1), "skirt", WHITE, w, uv=uv))
+    # the gathers at the waist and the hollow of every fold are in shade
+    lobe = np.abs((A / TAU * SKIRT_FOLDS) % 1 * 2 - 1); pleat = .5 + .5 * np.cos(A * SKIRT_FOLDS * 5 + 1.5 * np.sin(A * 7))
+    dim = 1 - .30 * smooth(.62, 1, lobe) * smooth(.02, .30, T) - .34 * pleat * smooth(.34, .02, T) * (.75 + .25 * np.sin(A * 11))
+    col = np.clip(dim.reshape(-1, 1), 0, 1) ** np.array([1.15, 1.1, .75])
+    out.append(make("Skirt", v, grid_tris(rows, cols + 1), "skirt", col, w, uv=uv))
     # piping along the hem
     p = sk.point(a[:-1], np.ones(cols)); nr = weld_normals(v, grid_tris(rows, cols + 1))[-(cols + 1):-1]
     tv, tt, _ = tube(p, .0034, closed=True, up=nr)
@@ -199,7 +210,7 @@ def build_skirt(sk, index, nb):
         ramp = smooth(.42, 1, T2)
         v2 = sk.point(A2, T2, hem=hem, wide=wide, folds=count, depth=depth, scallop=.0035, inset=.004, turn=k * .1)
         # hung inside the folds of the skirt above
-        body = sk.point(A2, T2, hem=hem, wide=wide * .97, depth=.020 * .8, scallop=0, inset=.012)
+        body = sk.point(A2, T2, hem=hem, wide=wide * .955, depth=.020 * .8, scallop=0, inset=.018)
         v2 = body + (v2 - sk.point(A2, T2, hem=hem, wide=wide, depth=0, scallop=0, inset=.004)) * ramp[..., None]
         col = np.tile(tone, (rows2 * (cols2 + 1), 1))
         col = mix(col, tone * rgb("#e8b9b4"), (1 - smooth(.55, .98, T2)).reshape(-1) * .8)
@@ -355,7 +366,8 @@ def build_sleeves(body):
         fv, ft, fr, _ = ruffle(ring, nr, np.array([sign, 0, 0]) * 1.0 + 0 * nr + nr * .55, .034, 15, .0060, closed=True)
         wt = body.weights(fv, only=only & (body.v[:, 0] * sign > 0), k=6)
         wt[:, h] = .75; wt[:, :h] *= 0; wt[:, h + 1:] *= 0; wt[:, lo] = .25
-        out.append(make("CuffFrill", fv, ft, "cream", mix(CREAM_SHADE, CREAM, smooth(0, .5, fr)), wt))
+        out.append(make("CuffFrill", fv, ft, "cream", mix(CREAM_SHADE, CREAM, smooth(0, .5, fr)), wt, outline=False))
+        out += edging(fv, wt, 5)
         tv, tt, _ = tube(ring + nr * .0015, .0042, closed=True)
         out.append(make("CuffBand", tv, tt, "satin", CORAL, np.repeat(np.eye(body.w.shape[1])[[lo]] * .6 + np.eye(body.w.shape[1])[[h]] * .4, len(tv), 0), outline=False))
     return out
@@ -378,7 +390,9 @@ def build_blouse(body, rings):
     out.append(make("Collar", band, grid_tris(3, 64, wrap=True), "cream", CREAM, neck))
     nr = np.stack([np.sin(a), -np.cos(a), 0 * a], 1)
     fv, ft, fr, _ = ruffle(top, nr, nr * .75 + np.array([0, 0, .8]), .017, 17, .0045, closed=True)
-    out.append(make("CollarFrill", fv, ft, "cream", mix(CREAM_SHADE, CREAM, smooth(0, .5, fr)), body.weights(fv, only=(body.v[:, 2] > 1.42) & (np.abs(body.v[:, 0]) < .05))))
+    wc = body.weights(fv, only=(body.v[:, 2] > 1.42) & (np.abs(body.v[:, 0]) < .05))
+    out.append(make("CollarFrill", fv, ft, "cream", mix(CREAM_SHADE, CREAM, smooth(0, .5, fr)), wc, outline=False))
+    out += edging(fv, wc, 5)
     # frills down the front, two to a side, and snaps between them
     for sign in (1, -1):
         for x0, width, count in ((.010, .021, 9), (.026, .019, 9)):
@@ -389,9 +403,7 @@ def build_blouse(body, rings):
             fv, ft, fr, _ = ruffle(P + N * .001, N, unit(np.array([sign, 0, 0]) + N * .7), width, count, .0050, rows=4, phase=x0 * 90, swing=.20)
             wj = body.weights(fv, only=body.arm < .2)
             out.append(make("Jabot", fv, ft, "cream", mix(rgb("#dba994"), CREAM, smooth(0, .75, fr)), wj))
-            k = len(fv) // 4
-            tv, tt, _ = tube(fv[-k:], .0011, sides=4)
-            out.append(make("JabotEdge", tv, tt, "satin", CORAL, np.repeat(wj[-k:], 4, 0), outline=False))
+            out += edging(fv, wj, 4, closed=False)
     zz = np.linspace(1.395, 1.18, 7)
     P, N, H = cast(v, tri, np.c_[np.zeros(7), np.full(7, -.4), zz], np.array([0, 1, 0]))
     for p, n in zip(P, N):

@@ -24,7 +24,7 @@ function sky() {
         c = mix(c, mix(vec3(1.0, .80, .70), vec3(.74, .72, .90), smoothstep(.03, .14, y)), cl * .55);
         // the moon: a plain disc with a few soft seas, and a halo
         float r = acos(clamp(dot(d, uMoon), -1.0, 1.0)); float R = .064;
-        c += vec3(.55, .42, .28) * exp(-max(r - R, 0.0) * 11.0) * .6;
+        c += vec3(.42, .36, .36) * exp(-max(r - R, 0.0) * 12.0) * .5;
         vec3 X = normalize(cross(vec3(0, 1, 0), uMoon)), Y = cross(uMoon, X); vec2 q = vec2(dot(d, X), dot(d, Y)) / R;
         float sea = 0.0; sea = max(sea, smoothstep(.34, .31, length(q - vec2(-.32, .30)))); sea = max(sea, smoothstep(.22, .19, length(q - vec2(.12, .52)))); sea = max(sea, smoothstep(.27, .24, length(q - vec2(.36, -.10)))); sea = max(sea, smoothstep(.15, .12, length(q - vec2(-.10, -.42)))); sea = max(sea, smoothstep(.12, .09, length(q - vec2(-.55, -.25))));
         vec3 moon = mix(vec3(1.0, .965, .86), vec3(.97, .88, .75), sea); moon = mix(moon, vec3(1.0, .80, .66), smoothstep(.15, -1.0, q.y) * .55);
@@ -109,6 +109,7 @@ export class Stage {
     const lip = new THREE.TorusGeometry(R, .028, 8, 72); lip.rotateX(Math.PI / 2); lip.translate(0, -.012, 0); parts.push([lip, 0xf3c67a]);
     const foot = new THREE.TorusGeometry(R, .02, 6, 72); foot.rotateX(Math.PI / 2); foot.translate(0, -.29, 0); parts.push([foot, 0xf3c67a]);
     for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, b = new THREE.SphereGeometry(.026, 8, 6); b.translate(Math.sin(a) * (R + .004), -.15, Math.cos(a) * (R + .004)); parts.push([b, i % 2 ? 0xfff0cf : 0xe2574a]); }
+    const base = parts.length;
     // posts with a string of lights between them, round the back
     const posts = [-2.05, -1.2, 1.2, 2.05].map((a) => a + Math.PI), H = 2.66, D = 2.1, at = posts.map((a) => v(Math.sin(a) * D, 0, Math.cos(a) * D)); this.bulbs = [];
     for (const p of at) { const g = new THREE.CylinderGeometry(.032, .042, H + .35, 10); g.translate(p.x, (H + .35) / 2 - .35, p.z); parts.push([g, 0x8a4c3a]); const k = new THREE.SphereGeometry(.06, 12, 8); k.translate(p.x, H + .03, p.z); parts.push([k, 0xf3c67a]); }
@@ -118,18 +119,21 @@ export class Stage {
       parts.push([rope(Array.from({ length: 13 }, (_, i) => line(i / 12)), .006, 5, 36), 0x5a3348]);
       for (let i = 1; i < n; i++) { const p = line(i / n), s = new THREE.CylinderGeometry(.012, .016, .03, 8); s.translate(p.x, p.y - .016, p.z); parts.push([s, 0x5a3348]); this.bulbs.push(p.add(v(0, -.055, 0))); }
     }
-    const wood = merge(parts), solid = add(new THREE.Mesh(wood, toon({ shade: 0xb58fae, deep: 0x94749e, edge: .45, rim: .3 }, wood))); solid.castShadow = false; solid.receiveShadow = true;
+    const wood = merge(parts.slice(0, base)), poles = merge(parts.slice(base)), solid = add(new THREE.Mesh(wood, toon({ shade: 0xb58fae, deep: 0x94749e, edge: .45, rim: .3 }, wood))); solid.castShadow = false; solid.receiveShadow = true;
+    this.rig = add(new THREE.Group()); this.rig.add(new THREE.Mesh(poles, toon({ shade: 0xb58fae, deep: 0x94749e, edge: .45, rim: .3 }, poles)));
     // the bulbs, and the glow round each
     const bulb = new THREE.InstancedMesh(new THREE.SphereGeometry(.030, 10, 8), new THREE.MeshBasicMaterial({ color: hex(0xfff3cf) }), this.bulbs.length), M = new THREE.Matrix4();
-    this.bulbs.forEach((p, i) => bulb.setMatrixAt(i, M.makeTranslation(p.x, p.y, p.z))); add(bulb);
+    this.bulbs.forEach((p, i) => bulb.setMatrixAt(i, M.makeTranslation(p.x, p.y, p.z))); this.rig.add(bulb);
     const g = new THREE.BufferGeometry().setFromPoints(this.bulbs); g.setAttribute('k', new THREE.Float32BufferAttribute(this.bulbs.map((_, i) => i), 1));
-    this.glow = add(new THREE.Points(g, new THREE.ShaderMaterial({
+    this.glow = new THREE.Points(g, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: light.uTime, uView: { value: toon.view }, uH: { value: 800 } },
       vertexShader: 'attribute float k; varying float w; uniform float uTime, uH; void main() { w = .75 + .25 * sin(uTime * 1.3 + k * 2.4); vec4 p = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * p; gl_PointSize = uH * .62 / -p.z; }',
       fragmentShader: 'varying float w; void main() { float r = length(gl_PointCoord - .5) * 2.0; float a = pow(max(0.0, 1.0 - r), 2.4); gl_FragColor = vec4(vec3(1.0, .72, .36) * a * w * .75, 1.0); }',
-    })));
-    for (const [x, z, h, s] of [[-3.6, -4.4, 2.5, 7], [4.4, -5.2, 3.0, 31], [-7.5, -6.0, 3.2, 99], [6.8, 2.2, 2.6, 5], [-5.6, 3.8, 2.2, 63], [1.6, 7.4, 2.8, 12], [8.8, -8.5, 3.4, 28]]) {
+    })); this.rig.add(this.glow);
+    const shade = new THREE.MeshBasicMaterial({ color: hex(0xb0605a), transparent: true, opacity: .45, depthWrite: false });
+    for (const [x, z, h, s] of [[-3.6, -4.4, 2.5, 7], [4.4, -5.2, 3.0, 31], [-7.5, -6.0, 3.2, 99], [6.8, 2.2, 2.6, 5], [-5.6, 3.8, 2.2, 63], [3.9, 7.6, 2.8, 12], [8.8, -8.5, 3.4, 28]]) {
       const c = saguaro(h, s), m = add(new THREE.Mesh(c, toon({ shade: 0x8d86c0, deep: 0x7468ac, edge: .5, rim: .6 }, c))); m.position.set(x, -.34, z); m.rotation.y = s;
+      const d = new THREE.CircleGeometry(h * .13, 24); d.rotateX(-Math.PI / 2); d.scale(2.6, 1, 1); d.rotateY(.55); d.translate(h * .22, 0, -h * .13); const b = add(new THREE.Mesh(d, shade)); b.position.set(x, -.33, z);
     }
     // motes of dust in the light
     const N = 70, r = rand(77), pos = new Float32Array(N * 3); for (let i = 0; i < N; i++) pos.set([(r() - .5) * 5, r() * 2.6, (r() - .5) * 5], i * 3);
@@ -141,6 +145,9 @@ export class Stage {
     })));
     this.group.traverse((o) => { o.frustumCulled = false; });
   }
+
+  /** The lights stand behind her. Seen from behind they would be in the way, so they sink out of it. */
+  step(dt, eye) { const up = eye.z > -.35 * Math.hypot(eye.x, eye.z) || Math.hypot(eye.x, eye.z) < 1.9 ? 1 : 0; this.up = (this.up ?? 1) + (up - (this.up ?? 1)) * Math.min(1, dt * 7); this.rig.position.y = -3.4 * (1 - this.up); this.rig.visible = this.up > .02; }
 
   size(h) { this.glow.material.uniforms.uH.value = this.dust.material.uniforms.uH.value = h; }
 }
