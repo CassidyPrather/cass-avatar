@@ -10,8 +10,8 @@ The hair is the one Cor retopologised (`HAIR`, `_retopo_hair`): one mesh, a
 shell over the head with the locks that leave it, on a picture of its own
 (`art/hair/retopo/`), kept in `blender/cass-retopo-hair-shorts.blend`. It
 hangs from the six chains described below, as far as Cor had each vertex
-swing. The fringe over the forehead (`RETOPO_BANGS`) is a later object of
-Cor's in the same file, joined to it and held by the head. What follows about locks, the parting and the crown is the hair
+swing. The fringe over the forehead is part of it, the faces with a
+material of their own (`RETOPO_BANGS`), and is held by the head. What follows about locks, the parting and the crown is the hair
 before it, which `HAIR = "locks"` still builds.
 
 The first hair. Cor's locks are tubes of four-sided rings. Three of them lay
@@ -77,8 +77,9 @@ SOURCE = cass_spec.REPO / "blender" / "cass-rigged-clothes.blend"
 RETOPO_SOURCE = cass_spec.REPO / "blender" / "cass-retopo-hair-shorts.blend"
 RETOPO_HAIR = "Hair Retopo"
 RETOPO_PICTURE = "hair-retopo"
-# The fringe Cor made after it: three strands over the forehead, on the hair's picture.
-RETOPO_BANGS = "Hair Bangs"
+# The fringe Cor added to it: three strands over the forehead, on the hair's picture. They are
+# the faces of the hair that have this material of Cor's.
+RETOPO_BANGS = "Hair Retopo Bangs"
 # How much of the fringe's triangles each level keeps.
 BANGS_KEEP = {"full": 1.0, "lite": 0.45}
 # Which of Cor's hair the model wears: "retopo", or "locks" for the swept locks and their cap.
@@ -594,6 +595,17 @@ def _swept_hair(ctx, shift, centre, layout):
     return obj
 
 
+def _without(mesh, gone):
+    """Takes the vertices marked in `gone` off the mesh, with the faces they are in. The rest keep their order."""
+    work = bmesh.new()
+    work.from_mesh(mesh)
+    work.verts.ensure_lookup_table()
+    bmesh.ops.delete(work, geom=[work.verts[index] for index in np.nonzero(gone)[0]], context="VERTS")
+    work.to_mesh(mesh)
+    work.free()
+    mesh.update()
+
+
 def _retopo_hair(ctx, shift, layout):
     """Cor's retopologised hair: one mesh, a shell over the head with the locks that leave it, drawn from its own picture.
 
@@ -603,18 +615,39 @@ def _retopo_hair(ctx, shift, layout):
     vertex swings as much as Cor had it swing, which is all that the head does
     not hold of it, on the chains it hangs nearest.
 
-    The fringe over the forehead is an object of its own in Cor's file
-    (`RETOPO_BANGS`), on the same picture, and is joined to the hair here. Cor
-    hung it from a chain of two bones of its own (`HairBang1` and `2`), which
-    the model does not have: the head holds all of it.
+    The fringe over the forehead is three strands of the same mesh that touch
+    nothing else of it, with a material of their own in Cor's file
+    (`RETOPO_BANGS`), which fades out towards the tips. The model
+    draws them with the hair's one material. Cor hung them from a chain of two
+    bones (`HairBang1` and `2`), which the model does not have: the head holds
+    all of them. They are taken off the hair here, thinned for the low-polygon
+    level, and joined on again.
     """
-    pieces, bones = take([RETOPO_HAIR, RETOPO_BANGS], RETOPO_SOURCE)
+    pieces, bones = take([RETOPO_HAIR], RETOPO_SOURCE)
     piece = pieces[RETOPO_HAIR]
     off = float(np.linalg.norm(bones["Head"][0] - SOURCE_JOINTS["Head"]))
     if off > 0.001:
         raise RuntimeError(f"hair: the head joint in {RETOPO_SOURCE.name} is {off * 1000:.1f} mm from where Cor's first file has it; "
                            "the hair cannot be placed by it")
     mesh = piece.mesh
+    of_fringe = np.zeros(len(mesh.vertices), dtype=bool)
+    for polygon, name in zip(mesh.polygons, piece.face_materials):
+        if name == RETOPO_BANGS:
+            of_fringe[list(polygon.vertices)] = True
+    if not of_fringe.any():
+        raise RuntimeError(f"hair: none of {RETOPO_HAIR} in {RETOPO_SOURCE.name} has the material {RETOPO_BANGS}; the fringe cannot be told from the rest")
+    if any(name != RETOPO_BANGS and of_fringe[list(polygon.vertices)].any() for polygon, name in zip(mesh.polygons, piece.face_materials)):
+        raise RuntimeError(f"hair: the fringe ({RETOPO_BANGS}) shares vertices with the rest of the hair; it cannot be taken off it")
+    fringe = mesh.copy()
+    _without(fringe, ~of_fringe)
+    _without(mesh, of_fringe)
+    _keep_layer(fringe, "UVMap")
+    _on_sheet(fringe, layout["layout"][RETOPO_PICTURE])
+    _quads(fringe)
+    for name in [entry.name for entry in fringe.attributes
+                 if not entry.is_internal and not entry.is_required and entry.data_type in ("FLOAT", "INT", "BOOLEAN")
+                 and entry.name not in ("sharp_edge", "sharp_face", "uv_seam", "crease_edge", "material_index")]:
+        fringe.attributes.remove(fringe.attributes[name])
     _keep_layer(mesh, "UVMap")
     _on_sheet(mesh, layout["layout"][RETOPO_PICTURE])
     _quads(mesh)
@@ -625,19 +658,11 @@ def _retopo_hair(ctx, shift, layout):
         mesh.attributes.remove(mesh.attributes[name])
     mesh.transform(Matrix.Translation(shift))
     mesh.update()
-    held = piece.weights.get("Head", np.zeros(len(mesh.vertices)))
+    held = piece.weights.get("Head", np.zeros(len(of_fringe)))[~of_fringe]
     swinging = np.clip(1.0 - held, 0.0, 1.0)
     obj = _finish(ctx, mesh, "Hair", LOCKS_TILE, place_weights(common.coords(mesh), swinging, shift))
     print(f"hair: Cor's retopologised hair, {common.triangle_count(mesh)} triangles, {int((swinging > 0.5).sum())} of its "
           f"{len(mesh.vertices)} vertices more the chains' than the head's")
-    fringe = pieces[RETOPO_BANGS].mesh
-    _keep_layer(fringe, "UVMap")
-    _on_sheet(fringe, layout["layout"][RETOPO_PICTURE])
-    _quads(fringe)
-    for name in [entry.name for entry in fringe.attributes
-                 if not entry.is_internal and not entry.is_required and entry.data_type in ("FLOAT", "INT", "BOOLEAN")
-                 and entry.name not in ("sharp_edge", "sharp_face", "uv_seam", "crease_edge", "material_index")]:
-        fringe.attributes.remove(fringe.attributes[name])
     keep = BANGS_KEEP[ctx["level"]]
     if keep < 1.0:
         from . import casual      # casual.py reads this module, so it is not read at the top of it

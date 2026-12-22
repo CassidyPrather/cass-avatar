@@ -662,15 +662,13 @@ saved from Blender 5.2 (Blender 5.0 reads it). It is the hair and the ears of
 every wardrobe and the shorts of the casual one: `kitbash/bunny.py` takes
 `Hair Retopo` from it (`RETOPO_SOURCE`; `HAIR = "locks"` there builds the
 earlier swept locks and their cap from `cass-rigged-clothes.blend` instead),
-`Hair Bangs` with it (`RETOPO_BANGS`),
 `CassEars` too (`NEW_EARS`; `EARS = "first"` builds the first pair instead),
 and `kitbash/casual.py` takes `Shorts` (`ELSEWHERE`). The tail and the other
 garments are still from `cass-rigged-clothes.blend`.
 
 | Object | What it is |
 | --- | --- |
-| `Hair Retopo` | The whole hair as one mesh of 1,511 vertices (2,926 triangles): a shell over the head and the locks that leave it. It needs no cap of scalp. |
-| `Hair Bangs` | The fringe over the forehead: three open strands, 385 vertices (582 triangles), on the hair's picture and material. Weighted to `Head` at the roots and to `HairBang1` and `2` below. The generator joins it to the hair; the low-polygon level keeps 45 in 100 of its triangles (`BANGS_KEEP`). |
+| `Hair Retopo` | The whole hair as one mesh of 1,896 vertices (3,508 triangles): a shell over the head and the locks that leave it, which needs no cap of scalp, and a fringe over the forehead. The fringe is three open strands of 385 vertices (582 triangles) that touch nothing else of the mesh, on the hair's picture, with a material of their own (`Hair Retopo Bangs`, the hair's, fading to an alpha of 0.35 at the tips). They are weighted to `Head` at the roots and to `HairBang1` and `2` below. The low-polygon level keeps 45 in 100 of the fringe's triangles (`BANGS_KEEP`). |
 | `Shorts` | Denim shorts with a rolled hem, 611 vertices (1,168 triangles), weighted to `Hips` and the two upper legs. The low-polygon level keeps 7 in 10 of its triangles. |
 | `Armature` | Cor's rig. Its hair hangs from six chains of three under `HairRoot`: `HairFront` and `HairSide` where the model has them, and `HairSwoop` along the lock that sweeps out from each temple, where the model has `HairBack`. The ears' bones are `Ear1`-`3` and `EarEnd`, `.L` and `.R`, under `Head`: the new ears', which took the names of the first ears' when those were removed. |
 | `CassEars` | New rabbit ears with tufts of fluff at the foot. One ear of 1,133 vertices (1,048 quads) and a Mirror modifier for the other; weighted to `Ear1`-`3`. |
@@ -692,6 +690,12 @@ under `HairRoot`, down the middle of the forehead. The model has no such
 chain yet, for the same reason it has no `HairSwoop`, so the head holds the
 whole fringe and it does not swing. Its weights in Cor's file are ready for
 the chain when the model has one.
+
+The fringe's material is Cor's mark for where the hair is to fade out
+towards its tips, as on the avatar the ears were modelled after. The generator
+tells the fringe from the rest of the hair by it (`RETOPO_BANGS`) and then
+draws it with the hair's one material, opaque: a second material on the
+hair is Unity's to make (`CassMaterials`) and a slot more on every platform.
 
 In Cor's file the hair's material is layered (`art/hair/retopo/layers-*.png`:
 gradient, painted colour, shading, outlines); `Hair Retopo Flat` is the same
