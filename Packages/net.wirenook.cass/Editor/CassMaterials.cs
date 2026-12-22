@@ -233,6 +233,10 @@ namespace Wirenook.Cass.Editor
             material.SetTexture("_RimColorTex", shade);
             material.SetTexture("_RimShadeMask", shade);
             material.SetTexture("_OutlineWidthMask", AssetDatabase.LoadAssetAtPath<Texture2D>(OutlinePath));
+            // An outline of no width is still drawn, and showed as a thin
+            // line out from each corner of a frown, where the skin folds.
+            // This leaves it out where the mask is black.
+            material.SetFloat("_OutlineDeleteMesh", 1f);
         }
 
         /// <summary>

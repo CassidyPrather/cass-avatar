@@ -348,7 +348,10 @@ lilToon's flat mask, so the face is lit as one plane that faces the way the
 avatar does, and goes into shade all at once, with the neck and the hair,
 only when the light is well behind. `Textures/cass-atlas-outline.png` is
 the same with the author's own outline mask on the painted face: the jaw
-keeps its line, and the eyes, the nose and the mouth have none. The body's
+keeps its line, and the eyes, the nose and the mouth have none. Where that
+mask is black the outline is left out (`_OutlineDeleteMesh`) and not only
+drawn with no width, which left a thin line at each corner of a frown,
+where the skin folds. The body's
 skin keeps its shadow: it is modelled to be lit. `FacePreview` (below)
 shows the face large, under each light, with expressions held.
 
