@@ -10,7 +10,8 @@ The hair is the one Cor retopologised (`HAIR`, `_retopo_hair`): one mesh, a
 shell over the head with the locks that leave it, on a picture of its own
 (`art/hair/retopo/`), kept in `blender/cass-retopo-hair-shorts.blend`. It
 hangs from the six chains described below, as far as Cor had each vertex
-swing. What follows about locks, the parting and the crown is the hair
+swing. The fringe over the forehead (`RETOPO_BANGS`) is a later object of
+Cor's in the same file, joined to it and held by the head. What follows about locks, the parting and the crown is the hair
 before it, which `HAIR = "locks"` still builds.
 
 The first hair. Cor's locks are tubes of four-sided rings. Three of them lay
@@ -54,7 +55,7 @@ All three are drawn with a material of their own (`sheet`), which Unity
 makes from the picture (CassMaterials) and gives the renderer with the mesh
 (CassBuildPlugin.UseModel). The same meshes serve both levels, but for the
 ears, of which the low-polygon level keeps two fifths of the triangles
-(`NEW_EARS_KEEP`).
+(`NEW_EARS_KEEP`), and the fringe, of which it keeps 45 in 100 (`BANGS_KEEP`).
 """
 
 import json
@@ -76,6 +77,10 @@ SOURCE = cass_spec.REPO / "blender" / "cass-rigged-clothes.blend"
 RETOPO_SOURCE = cass_spec.REPO / "blender" / "cass-retopo-hair-shorts.blend"
 RETOPO_HAIR = "Hair Retopo"
 RETOPO_PICTURE = "hair-retopo"
+# The fringe Cor made after it: three strands over the forehead, on the hair's picture.
+RETOPO_BANGS = "Hair Bangs"
+# How much of the fringe's triangles each level keeps.
+BANGS_KEEP = {"full": 1.0, "lite": 0.45}
 # Which of Cor's hair the model wears: "retopo", or "locks" for the swept locks and their cap.
 HAIR = "retopo"
 # Cor's later ears, in the same file, with tufts at the foot and a picture of their own (art/ears/).
@@ -597,8 +602,13 @@ def _retopo_hair(ctx, shift, layout):
     (`place_weights`), so that they follow the chains if those are moved: each
     vertex swings as much as Cor had it swing, which is all that the head does
     not hold of it, on the chains it hangs nearest.
+
+    The fringe over the forehead is an object of its own in Cor's file
+    (`RETOPO_BANGS`), on the same picture, and is joined to the hair here. Cor
+    hung it from a chain of two bones of its own (`HairBang1` and `2`), which
+    the model does not have: the head holds all of it.
     """
-    pieces, bones = take([RETOPO_HAIR], RETOPO_SOURCE)
+    pieces, bones = take([RETOPO_HAIR, RETOPO_BANGS], RETOPO_SOURCE)
     piece = pieces[RETOPO_HAIR]
     off = float(np.linalg.norm(bones["Head"][0] - SOURCE_JOINTS["Head"]))
     if off > 0.001:
@@ -620,6 +630,22 @@ def _retopo_hair(ctx, shift, layout):
     obj = _finish(ctx, mesh, "Hair", LOCKS_TILE, place_weights(common.coords(mesh), swinging, shift))
     print(f"hair: Cor's retopologised hair, {common.triangle_count(mesh)} triangles, {int((swinging > 0.5).sum())} of its "
           f"{len(mesh.vertices)} vertices more the chains' than the head's")
+    fringe = pieces[RETOPO_BANGS].mesh
+    _keep_layer(fringe, "UVMap")
+    _on_sheet(fringe, layout["layout"][RETOPO_PICTURE])
+    _quads(fringe)
+    for name in [entry.name for entry in fringe.attributes
+                 if not entry.is_internal and not entry.is_required and entry.data_type in ("FLOAT", "INT", "BOOLEAN")
+                 and entry.name not in ("sharp_edge", "sharp_face", "uv_seam", "crease_edge", "material_index")]:
+        fringe.attributes.remove(fringe.attributes[name])
+    keep = BANGS_KEEP[ctx["level"]]
+    if keep < 1.0:
+        from . import casual      # casual.py reads this module, so it is not read at the top of it
+        fringe, _held = casual._thin(fringe, {"Head": np.ones(len(fringe.vertices))}, keep)
+    fringe.transform(Matrix.Translation(shift))
+    fringe.update()
+    print(f"hair: Cor's fringe, {common.triangle_count(fringe)} triangles, all the head's")
+    common.join(obj, _finish(ctx, fringe, "HairBangs", LOCKS_TILE, {"Head": np.ones(len(fringe.vertices))}))
     return obj
 
 

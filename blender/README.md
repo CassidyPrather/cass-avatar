@@ -662,6 +662,7 @@ saved from Blender 5.2 (Blender 5.0 reads it). It is the hair and the ears of
 every wardrobe and the shorts of the casual one: `kitbash/bunny.py` takes
 `Hair Retopo` from it (`RETOPO_SOURCE`; `HAIR = "locks"` there builds the
 earlier swept locks and their cap from `cass-rigged-clothes.blend` instead),
+`Hair Bangs` with it (`RETOPO_BANGS`),
 `CassEars` too (`NEW_EARS`; `EARS = "first"` builds the first pair instead),
 and `kitbash/casual.py` takes `Shorts` (`ELSEWHERE`). The tail and the other
 garments are still from `cass-rigged-clothes.blend`.
@@ -669,6 +670,7 @@ garments are still from `cass-rigged-clothes.blend`.
 | Object | What it is |
 | --- | --- |
 | `Hair Retopo` | The whole hair as one mesh of 1,511 vertices (2,926 triangles): a shell over the head and the locks that leave it. It needs no cap of scalp. |
+| `Hair Bangs` | The fringe over the forehead: three open strands, 385 vertices (582 triangles), on the hair's picture and material. Weighted to `Head` at the roots and to `HairBang1` and `2` below. The generator joins it to the hair; the low-polygon level keeps 45 in 100 of its triangles (`BANGS_KEEP`). |
 | `Shorts` | Denim shorts with a rolled hem, 611 vertices (1,168 triangles), weighted to `Hips` and the two upper legs. The low-polygon level keeps 7 in 10 of its triangles. |
 | `Armature` | Cor's rig. Its hair hangs from six chains of three under `HairRoot`: `HairFront` and `HairSide` where the model has them, and `HairSwoop` along the lock that sweeps out from each temple, where the model has `HairBack`. The ears' bones are `Ear1`-`3` and `EarEnd`, `.L` and `.R`, under `Head`: the new ears', which took the names of the first ears' when those were removed. |
 | `CassEars` | New rabbit ears with tufts of fluff at the foot. One ear of 1,133 vertices (1,048 quads) and a Mirror modifier for the other; weighted to `Ear1`-`3`. |
@@ -684,6 +686,12 @@ generator makes the weights itself either way: it takes from Cor's only how
 much of each vertex the head holds, and shares the rest among the model's
 chains the vertex hangs nearest (`bunny.place_weights`, as for the short
 hair).
+
+Cor's rig also has a chain of two bones for the fringe, `HairBang1` and `2`
+under `HairRoot`, down the middle of the forehead. The model has no such
+chain yet, for the same reason it has no `HairSwoop`, so the head holds the
+whole fringe and it does not swing. Its weights in Cor's file are ready for
+the chain when the model has one.
 
 In Cor's file the hair's material is layered (`art/hair/retopo/layers-*.png`:
 gradient, painted colour, shading, outlines); `Hair Retopo Flat` is the same
