@@ -61,6 +61,7 @@ namespace Wirenook.Cass.Editor
                 if (!string.IsNullOrEmpty(wardrobe) && CassSpec.WardrobeSwitches().ContainsKey(wardrobe)) OfferWardrobeSwitches(root, wardrobe);
                 if (wardrobe == "fancy") HangTheCape(root);
                 DrawWhiteboardDeck(root);
+                if (!WirenookPlatform.IsMobile) DrawHairWithFringe(root);
                 if (WirenookPlatform.IsMobile)
                 {
                     HideMobileTiles(root);
@@ -210,6 +211,48 @@ namespace Wirenook.Cass.Editor
                 }
 
                 renderer.sharedMaterials = materials;
+            }
+        }
+
+        /// <summary>
+        /// Draws everything on a hair sheet with one material in a PC build:
+        /// the hair, its transparent fringe, the ears, the tail, and in some
+        /// wardrobes the clothes (<see cref="CassMaterials.WithFringe"/>).
+        /// The fringe would otherwise be a material slot of its own. Its
+        /// faces come last in the mesh, so that the rest of the hair is
+        /// already there to be seen through them. The meshes are copies
+        /// that only this build sees.
+        /// </summary>
+        public static void DrawHairWithFringe(GameObject avatar)
+        {
+            bool OfHair(Material material) => material != null && material.name.StartsWith(CassMaterials.HairPrefix, StringComparison.Ordinal);
+            bool OfFringe(Material material) => OfHair(material) && material.name.EndsWith(CassMaterials.FringeSuffix, StringComparison.Ordinal);
+
+            var renderers = avatar.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+                .Where(renderer => renderer.sharedMesh != null && renderer.sharedMaterials.Length > 0 && renderer.sharedMaterials.All(OfHair)).ToList();
+            var fringes = renderers.SelectMany(renderer => renderer.sharedMaterials).Where(OfFringe)
+                .GroupBy(material => CassMaterials.SheetOf(material.name)).ToDictionary(group => group.Key, group => group.First());
+            var made = new Dictionary<Material, Material>();
+            foreach (var renderer in renderers)
+            {
+                var materials = renderer.sharedMaterials;
+                var hair = materials.FirstOrDefault(material => !OfFringe(material));
+                if (hair == null || !fringes.TryGetValue(hair.name, out var fringe)) continue;
+                if (!made.TryGetValue(hair, out var both)) made[hair] = both = CassMaterials.WithFringe(hair, fringe);
+
+                var mesh = UnityEngine.Object.Instantiate(renderer.sharedMesh);
+                mesh.name = renderer.sharedMesh.name;
+                bool Fades(int part) => OfFringe(materials[Math.Min(part, materials.Length - 1)]);
+                var parts = Enumerable.Range(0, mesh.subMeshCount).OrderBy(part => Fades(part) ? 1 : 0).ToList();
+                var colours = Enumerable.Repeat(Color.white, mesh.vertexCount).ToArray();
+                foreach (var part in parts.Where(Fades))
+                    foreach (var corner in mesh.GetTriangles(part)) colours[corner] = Color.black;
+                var all = parts.SelectMany(part => mesh.GetTriangles(part)).ToArray();
+                mesh.colors = colours;
+                mesh.subMeshCount = 1;
+                mesh.SetTriangles(all, 0);
+                renderer.sharedMesh = mesh;
+                renderer.sharedMaterials = new[] { both };
             }
         }
 

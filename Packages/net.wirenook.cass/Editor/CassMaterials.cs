@@ -78,6 +78,9 @@ namespace Wirenook.Cass.Editor
         /// <summary>The toon shader with an outline pass.</summary>
         private const string OutlineShader = ToonMaterial.OutlineShaderName;
 
+        /// <summary>In this package's Shaders folder: the shared toon shader's transparent passes with its outline.</summary>
+        private const string TransparentOutlineShader = "Hidden/Wirenook/lilToonTransparentOutline";
+
         /// <summary>
         /// The tile whose faces become a little error screen while the
         /// wearer is away (the shader's <see cref="ToonMaterial.Screen"/>):
@@ -109,9 +112,10 @@ namespace Wirenook.Cass.Editor
         /// What the name of the hair's fringe's material adds to its
         /// sheet's: the same sheet, drawn transparent, since the fringe
         /// fades out towards its tips (blender/scripts/kitbash/bunny.py,
-        /// `fringe_material`). It is a slot more, so Android and iOS builds
-        /// draw the fringe as they do the rest of the hair
-        /// (CassBuildPlugin.ShareOneSheet).
+        /// `fringe_material`). It would be a slot more, so a PC build draws
+        /// the rest of the sheet with it as well
+        /// (CassBuildPlugin.DrawHairWithFringe), and an Android or iOS build
+        /// draws the fringe opaque (CassBuildPlugin.ShareOneSheet).
         /// </summary>
         public const string FringeSuffix = "-fringe";
 
@@ -124,6 +128,26 @@ namespace Wirenook.Cass.Editor
         }
 
         private const string HairSheets = CassSpec.Package + "/Textures/cass-hair-sheets.json";
+
+        /// <summary>
+        /// One material for a whole hair sheet, the fringe included: the
+        /// fringe's, with the hair's outline. It is transparent only where
+        /// the fringe's mask is not white, writes depth, and is drawn
+        /// before the sky, so all the rest of the sheet looks as it does
+        /// with the opaque one. How wide the outline is goes by the red of
+        /// the vertex colours: the fringe has none.
+        /// </summary>
+        public static Material WithFringe(Material hair, Material fringe)
+        {
+            var shader = Shader.Find(TransparentOutlineShader);
+            if (shader == null) throw new System.InvalidOperationException("The transparent shader with an outline (" + TransparentOutlineShader + ") is missing.");
+            var both = new Material(fringe) { name = hair.name };
+            Outline(both, (Texture2D)hair.mainTexture);
+            both.shader = shader;
+            both.SetFloat("_OutlineVertexR2Width", 1f);
+            both.SetFloat("_OutlineDeleteMesh", 1f);
+            return both;
+        }
 
         /// <summary>The names of the hair's materials.</summary>
         public static System.Collections.Generic.List<string> HairMaterials()
