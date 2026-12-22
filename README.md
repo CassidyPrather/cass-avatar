@@ -11,7 +11,7 @@ The model is a kitbash, and is itself generated: a CC0 body base
 (SiroinoSotai), the face of a CC0 avatar made on that base (Akayama
 Minto's Akane), recoloured, the hair, rabbit ears and tail that Cor
 modelled and painted by hand, and an outfit modelled in code around them.
-Akane's short hair is kept as a second hairstyle. See [Credits](#credits).
+See [Credits](#credits).
 
 ## How it fits together
 
@@ -180,9 +180,9 @@ is written down once, in `Packages/net.wirenook.cass/Spec/`.
   clothing and a hidden zone costs nothing to draw. A tile's switch is a
   rule: the value of its parameter that shows it, what else it needs and
   what it gives way to. The shorts give way to the skirt, the vest is only
-  shown over the sweater it is fitted to, and Cor's hair (`hair.locks`,
-  shown at rest) and Akane's short hair (`hair.short`) are one switch,
-  `Hair/Short`. A switch can name the value it `rests` at where its
+  shown over the sweater it is fitted to. (Akane's short hair and Cor's
+  were one switch, `Hair/Short`, until the short hair was retired on
+  2026-12-20.) A switch can name the value it `rests` at where its
   tile's resting state does not say (the shorts rest hidden under the
   skirt with their switch on), and a tile marked `"mobile": false` rests
   shown on PC and is cut from Android and iOS builds, which have no room
@@ -288,9 +288,10 @@ they are drawn from a sheet made of it, `Textures/cass-hair-bunny.png`,
 with a material of its own (`cass-hair-bunny`).
 `blender/scripts/make_hair_sheets.py` (plain Python with Pillow; no
 Blender) writes the sheet, with three flat squares in a corner nothing is
-painted in. Those are the colours of Akane's short hair, the other
-hairstyle: the hair's own strong yellow, and a deeper yellow each for its
-underside and its shade. The casual wardrobe has a sheet of its own,
+painted in. Those were the colours of Akane's short hair, the other
+hairstyle until 2026-12-20: the hair's own strong yellow, and a deeper
+yellow each for its underside and its shade. Nothing is drawn from them
+now, and they are left where they are so that no picture changes. The casual wardrobe has a sheet of its own,
 `cass-hair-casual.png`: the same picture in the left five eighths and the
 pictures of its clothes (`art/casual/`) in the rest, so that wardrobe
 draws its hair and its clothes with one material. Cor baked the shorts';
@@ -304,11 +305,11 @@ an outline) and none of the atlas's masks, and a model brings the one it
 is painted for with its meshes. The sheets are shown at 4096 on PC and at
 2048 on Android and iOS.
 
-The short hair is flat on purpose: its locks pass through one another, and
-a colour that changes along a lock shows every line where they do. The two
-tones along each of its strands are the shader's light and shadow, not
-paint. (The reference's inner layer is a stark blue, which the short hair
-leaves out; the palette's comments keep it, and the lighter blonde with
+The short hair was flat on purpose: its locks passed through one another,
+and a colour that changes along a lock shows every line where they do. The
+two tones along each of its strands were the shader's light and shadow,
+not paint. (The reference's inner layer is a stark blue, which the short
+hair left out; the palette's comments keep it, and the lighter blonde with
 turquoise tips that was tried in its place.)
 
 A second texture with the same layout, `Textures/cass-atlas-normal.png`,
@@ -476,7 +477,7 @@ in `Spec/variants.json`:
 | --- | --- | --- | --- |
 | `nap` | Stands asleep, nodding off, eyes shut, ears hanging, Zs rising from the head. | `Wirenook Nap` (`net.wirenook.locomotion`) | The ones with nothing to spare: `cass-lite`, `cass-gaits`, `meta` and the variants on it, `wirenook-contacts`. And the Android and iOS builds of every variant that vanishes. |
 | `crash` | Locks where it stands, tears and glitches, its eyes small blue error screens, an error window reading AFK beside it, a device-unplugged cue and a buzz. | `Wirenook Away` (`net.wirenook.party-tricks`) | The machine and the cyber wardrobe: `wirenook-bot`, `wirenook-bot-priv`, `cass-cyber`, `cass-quickhack`. |
-| `vanish` | Goes up in a puff of smoke and leaves a log standing where it was; comes back in another puff. | `Wirenook Away (Vanish)`, which works the vanishing act of the party tricks | Everything else: `cass`, `cass-adv`, `cass-flashlight`, `cass-lantern`, `cass-contacts`. |
+| `vanish` | Goes up in a swirling puff of smoke, and with Leave a Log leaves a log standing where it was; comes back in another puff. | `Wirenook Away (Vanish)`, which works the vanishing act of the party tricks | Everything else: `cass`, `cass-adv`, `cass-flashlight`, `cass-lantern`, `cass-contacts`. |
 
 The packages' READMEs have the whole of each. The avatar adds things of
 its own to all three, in layers that already owned those shapes and bones
@@ -517,24 +518,24 @@ children.
 | Variant | Rank on PC | What it is |
 | --- | --- | --- |
 | `cass-lite` | Good | The one for where performance is tight: the low-polygon model on PC too, locomotion, the Face Tracking switch, the Outfit menu, and the nap while away. Nothing else, and nothing is to be added. |
-| `cass` | Good | Everyday, and what the rest start from: the full model, locomotion baked for this avatar's own skeleton, vanishing while away (a nap on Android and iOS), the party tricks (a bonk hammer, a vanishing act that leaves a log behind, a mosaic censor for the head or the whole body, a busy sign) and the outfit shuffle. |
-| `cass-adv` | Medium | For going out and for leading a group: everything `cass` has, and flight, a stepladder for a lifted play space, a carry seat, a catch-up portal, four seats to put down in a ring or facing a screen, a laser pointer that can ping the spot it points at, a megaphone, a flashlight and a lantern, screen notices, and a beacon that shows where the wearer is through walls. |
-| `cass-flashlight`, `cass-lantern` | Poor | `cass` with the adventure kit and one real light: a spotlight in the flashlight, or a point light in the lantern, which can be placed in the world. They carry that one tool and not the other. A light ranks an avatar Poor and a second Very Poor, hence one each. On mobile the tool is there without its light. |
-| `cass-contacts` | Medium | For playing with contacts: everything `cass` has, everything in `net.wirenook.contacts` (it reacts to VRChat's standard contact traits, and carries the tester, the shield that burns and the targets), and the shape collector. One avatar to clone for both halves of a test. PC only. |
-| `cass-shuffle` | Medium | `cass` with the outfit shuffle taken as far as it goes: each viewer's roll can also dress her from the cyber wardrobe, or stand the robot in her place. PC only. See [The shuffle, with guests](#the-shuffle-with-guests). |
-| `cass-gaits` | Good | A sampler for choosing how the avatar walks: every walk style of the locomotion package, with a Walk style menu to switch between them in game. PC only, and not a variant of `cass`. See below. |
+| `cass` | Good | Everyday, and what the rest start from: the full model, locomotion baked for this avatar's own skeleton, vanishing while away (a nap on Android and iOS), the party tricks (a bonk hammer, a vanishing act in a puff of smoke, with or without a log left behind, a mosaic censor for the head or the whole body, a busy sign) and the outfit shuffle. |
+| `cass-adv` | Medium | For going out and for leading a group: everything `cass` has, in the casual wardrobe, and flight, a stepladder for a lifted play space, a carry seat, a catch-up portal, four seats to put down in a ring or facing a screen, a laser pointer that can ping the spot it points at, a megaphone, a flashlight and a lantern, screen notices, and a beacon that shows where the wearer is through walls. |
+| `cass-flashlight`, `cass-lantern` | Poor | `cass` in the casual wardrobe with the adventure kit and one real light: a spotlight in the flashlight, or a point light in the lantern, which can be placed in the world. They carry that one tool and not the other. A light ranks an avatar Poor and a second Very Poor, hence one each. On mobile the tool is there without its light. |
+| `cass-contacts` | Medium | For playing with contacts: everything `cass` has, everything in `net.wirenook.contacts` (it reacts to VRChat's standard contact traits, and carries the tester, the shield that burns and the targets), and the shape collector. One avatar to clone for both halves of a test. In the casual wardrobe, for the triangles. On Android and iOS it is `cass-casual`: what it is for is PC only. |
+| `cass-shuffle` | Medium | `cass` with the outfit shuffle taken as far as it goes: each viewer's roll can also dress her from the cyber wardrobe, or stand the robot in her place. On Android and iOS it is `cass`. See [The shuffle, with guests](#the-shuffle-with-guests). |
+| `cass-gaits` | Good | A sampler for choosing how the avatar walks: every walk style of the locomotion package, with a Walk style menu to switch between them in game. Not a variant of `cass`. See below. |
 | `cass-cyber` | Good | `cass` in the cyber wardrobe: a techwear jacket with lit seams, a utility vest, a pleated skirt with a lit hem, chunky boots and a headset in place of the hat. It crashes while away where `cass` vanishes. See [Wardrobes](#wardrobes). |
-| `cass-casual` | Good | `cass` in the casual wardrobe, which is Cor's: a high-necked knitted sweater, denim shorts, socks and heeled lace-up boots. Only the sweater is on a tile that can be hidden; the Skirt, Vest, Hat and Boots switches have nothing to change here. The boots have a heel, so the figure stands 8 cm taller, on a skeleton raised to match. Good is the rank it is held to; it has not been uploaded. See [Wardrobes](#wardrobes). |
-| `cass-quickhack` | Very Poor | The cyber build carrying Quick Hack by DiNe Shop, a bought prop that is not in this repository. PC only, uploaded private, and only made where the prop has been imported. See [Assets that are not in the repository](#assets-that-are-not-in-the-repository). |
-| `cass-fancy` | Medium | `cass` in the fancy wardrobe: Romantic Oath by Zorra Arce, a bought outfit refitted to this figure (a shirt and waistcoat, shorts over tights, a tailcoat and a cape), which is not in this repository. The Vest switch takes the tailcoat off and the Skirt switch the cape. PC only, uploaded private, and only made where the outfit has been imported and the wardrobe built from it. See [Wardrobes](#wardrobes). |
+| `cass-casual` | Good | `cass` in the casual wardrobe, which is Cor's: a high-necked knitted sweater, denim shorts, socks and heeled lace-up boots, under the western vest and neckerchief cut longer. The vest comes off; the Skirt, Hat and Boots switches have nothing to change here. The boots have a heel, so the figure stands 8 cm taller, on a skeleton raised to match. See [Wardrobes](#wardrobes). |
+| `cass-quickhack` | Very Poor | The cyber build carrying Quick Hack by DiNe Shop, a bought prop that is not in this repository. Uploaded private, and only made where the prop has been imported. The prop is made for PC alone, so Android and iOS get `cass-cyber`. See [Assets that are not in the repository](#assets-that-are-not-in-the-repository). |
+| `cass-fancy` | Medium | `cass` in the fancy wardrobe: Romantic Oath by Zorra Arce, a bought outfit refitted to this figure (a shirt and waistcoat, shorts over tights, a tailcoat and a cape), which is not in this repository. The Vest switch takes the tailcoat off and the Skirt switch the cape. Android and iOS get a thinned copy without the tailcoat. Uploaded private, and only made where the outfit has been imported and the wardrobe built from it. See [Wardrobes](#wardrobes). |
 | `wirenook-bot` | Good | Not cass at all: a low-poly robot with a sprite face, carrying the same drop-in features. See [The robot](#the-robot). |
-| `wirenook-bot-priv` | Medium | The robot with a hot spring to set down in the world, whose water gives off VRChat's standard Water tag, and the sparks and smoke the robot gives off in water; flight, the stepladder and the hand tools beside them. The spring's model is a bought asset that is not in this repository: PC only, uploaded private, and only made where it has been imported. See [Assets that are not in the repository](#assets-that-are-not-in-the-repository). |
-| `wirenook-contacts` | Medium | The robot as the build for playing with contacts, for whoever would sooner not wear cass to do it: the contact kit and the shape collector that `cass-contacts` carries, on the robot. It stands on the robot's root and leaves `wirenook-bot`'s party tricks and campfire behind to fit in 256 synced bits (it uses 161), and naps when its wearer is away. PC only. |
-| `wirenook-manifolds` | Medium | The robot with three Calabi–Yau manifolds to set down in the world: the pictures of z1^n + z2^n = 1 for n = 3, 4 and 5, a metre across, hung at chest height and turning slowly, held in place for everyone by world-sync's placer. It carries what `wirenook-bot` carries, and flight. PC only. See [The robot](#the-robot). |
+| `wirenook-bot-priv` | Medium | The robot with a hot spring to set down in the world, whose water gives off VRChat's standard Water tag, and the sparks and smoke the robot gives off in water; flight, the stepladder and the hand tools beside them. The spring's model is a bought asset that is not in this repository: uploaded private, and only made where it has been imported. Android and iOS get the robot with flight. See [Assets that are not in the repository](#assets-that-are-not-in-the-repository). |
+| `wirenook-contacts` | Medium | The robot as the build for playing with contacts, for whoever would sooner not wear cass to do it: the contact kit and the shape collector that `cass-contacts` carries, on the robot (the robot alone on Android and iOS). It stands on the robot's root and leaves `wirenook-bot`'s party tricks and campfire behind to fit in 256 synced bits (it uses 169), and naps when its wearer is away. |
+| `wirenook-manifolds` | Medium | The robot with three Calabi–Yau manifolds to set down in the world: the pictures of z1^n + z2^n = 1 for n = 3, 4 and 5, a metre across, hung at chest height and turning slowly, held in place for everyone by world-sync's placer. It carries what `wirenook-bot` carries, and flight; Android and iOS get that without the manifolds. See [The robot](#the-robot). |
 | `meta` | Excellent | Not cass either: a low-poly game master in a hooded robe with nothing in the hood, and trim in a colour its wearer chooses. The base for the avatars that run a game or watch one, kept light enough to rank Excellent on every platform. A base only (`"base": true`): built and checked, never uploaded; its own avatar was deleted on 2026-11-28. See [The game master](#the-game-master). |
 | `audience` | Good | `meta` in the tragedy mask, for watching a game (the hands change the mask, as they change cass's face, and Presence ▸ Mask puts it away): it loads seen and heard by the rest of the audience and by the tragedians who choose to watch it, and by no player. Its wearer can show themself to everyone and be heard by everyone instead; that is all it can do. No game-master kit. Flight on PC. Excellent on Android and iOS. See [Presence](#presence). |
 | `tragedian` | Medium | `meta` in the comedy mask, which the hands change and Presence ▸ Mask puts away, for anyone behind the scenes, with no part of the kit held back: it loads unseen, and carries what it takes to run a scene behind one menu entry: dice rolled for everyone or in secret, a pause, three zone markers and a two-ended portal set down in the world, a light and a laser on the fingertip, a skeleton key for contacts, notices for a table, and Block obnoxious effects. It serves a wearer in VR and one at a desk alike (things are aimed with the finger or the head). With presence as a tragedian, flight, Dash and a seat to carry someone on. Medium on Android and iOS too. See [Running a scene](#running-a-scene). |
-| `tragedian-crypt` | Poor | `tragedian` made over for one adventure, as an example of doing that: zones that are hot, cold or windy, a danger zone that warns before it strikes, a barricade that hands take apart or fire burns, a chest that opens once its key is found, a swinging blade and a rift that hands seal, all laid out behind the scenes and made live with one switch. PC only. See [One module's game master](#one-modules-game-master). |
+| `tragedian-crypt` | Poor | `tragedian` made over for one adventure, as an example of doing that: zones that are hot, cold or windy, a danger zone that warns before it strikes, a barricade that hands take apart or fire burns, a chest that opens once its key is found, a swinging blade and a rift that hands seal, all laid out behind the scenes and made live with one switch. On Android and iOS it is `tragedian`, with its kit. See [One module's game master](#one-modules-game-master). |
 
 ### How much a variant carries
 
@@ -556,8 +557,8 @@ which one to wear was a question with too many answers. The rule now:
 - **Two things are on every variant, by rule.** The "AFK" switch, with
   whichever of the three ways of being away the variant names, and the
   "Invisible" switch (`Wirenook Unseen`, `net.wirenook.adventure-tools`):
-  one synced bit and one animator layer, with no component, so it costs
-  no variant its rank, `cass-lite` included. Neither is listed under a
+  one synced bit, one animator layer and one constraint (which takes the
+  nameplate away), so it costs no variant its rank, `cass-lite` included. Neither is listed under a
   variant's `features`; the spec adds them, and `verify` fails a build
   without them. A variant with presence keeps the invisible switch's
   layer, which presence draws the avatar through, but not its entry in
@@ -635,10 +636,12 @@ switch in the Outfit menu. It is back, on the avatar id it always had,
 because the shuffle grew past what `cass` can carry at Good; `cass` keeps
 the shuffle it had.
 
-**The Outfit menu** has five switches, each with an icon of its own: the
-boots, the hat, a tiered gingham skirt, an open vest with a neckerchief
-worn over the sweater, and "Short Hair", Akane's short hair in place of
-Cor's. The skirt and
+**The Outfit menu** has four switches, each with an icon of its own: the
+boots, the hat, a tiered gingham skirt, and an open vest with a
+neckerchief worn over the sweater. ("Short Hair", Akane's short hair in
+place of Cor's, was retired on 2026-12-20: Cor's hair is the one
+hairstyle, and its triangles were the cheapest saving on the avatar.)
+The skirt and
 the vest rest on and the hat rests off, so the avatar as it loads is the
 outfit of the reference art, in Cor's hair. The vest carries a MERX
 badge on PC: its star across a dark plate, an orbit and a planet, with no
@@ -745,9 +748,8 @@ What is fragile about it:
 
 - While a viewer has the robot, anything the build joined to cass's own
   mesh is hidden from that viewer with her: the bonk hammer, the busy
-  sign, the smoke of the vanishing act. They sit on the UV tile that is
-  never otherwise hidden. The log the vanishing act leaves is a mesh of
-  its own and stays.
+  sign, They sit on the UV tile that is never otherwise hidden. The smoke
+  of the vanishing act is a mesh of its own and stays.
 - The robot roll hides cass by giving weight to a second layer
   (`Shuffle Bare`) one frame after the outfit layer has changed, so for
   that frame her head and hands may show beside the robot.
@@ -942,8 +944,9 @@ All three are one skinned mesh in the shared `wirenook` material with a
 bone and two blendshapes each: 9,888 triangles (96 a patch a side, both
 sides being geometry), one material slot, and a third skinned mesh,
 which is what makes the variant Medium. With flight (the boosters burn for it) it
-builds to 15,813 triangles and 220 of the 256 synced bits. PC only: the
-mesh is one more than an Android or iOS robot has room for at its rank.
+builds to 16,142 triangles and 221 of the 256 synced bits. Android and iOS
+builds leave the manifolds out: the mesh is one more than a robot there
+has room for at its rank, and their shader is not allowed.
 `Tools > Wirenook > Bot > Rebuild Manifolds` generates the prefab and
 `Verify Manifolds` checks the mesh's size, that every vertex is tagged
 with its own thing (which is what makes the one in hand a hologram) and
@@ -1455,7 +1458,7 @@ western garment was, under that garment's name. What is built
 (`blender/cass-fancy.blend`, `BlenderExports/cass-fancy.fbx`, and the
 materials in `Assets/Local/cass-fancy/`, which are the outfit's own moved
 to this repository's shader) is ignored by git, and `scripts/cass.sh build`
-and `export` make it only where the outfit is. Three things about it
+and `export` make it only where the outfit is. Four things about it
 differ from the other wardrobes:
 
 - There is no body under it. The skin keeps its neck and hands, and the
@@ -1464,6 +1467,10 @@ differ from the other wardrobes:
 - The tail is shown with the cape off. A tail has no way out from under a
   cape but through it, so it is on the tile that is shown when the skirt's
   is not.
+- Android and iOS are given a thinned copy of it without the coat
+  (`KEEP` in the module), and one picture that holds the figure's sheet
+  and the outfit's three (`CassFancy.ShareOneSheet`), made beside its
+  materials: with three of their own it would be Very Poor there.
 - The cape and the coat's tails hang from the skirt's chains, as that is
   the physics this skeleton has there.
 
@@ -1487,9 +1494,14 @@ low-polygon one keeps a fifth to a third of each garment's triangles),
 and `scripts/cass.sh build` and `export` make it with the others. What
 differs about it:
 
-- Only the sweater is on a tile that can be hidden. Nothing can be worn
-  in place of the shorts or the boots, so they are always shown, and the
-  Skirt, Vest, Hat and Boots switches change nothing. There is no hat for
+- The western vest, neckerchief and badge are worn over the sweater and
+  are the one thing the Outfit menu takes off. A skirt flares out from
+  under the western cut, which ends at the waist; this one hangs to the
+  sweater's ribbing, and is laid on Cor's sweater, which is up to 5 cm
+  fuller at the back (`build_vest` and `_refit`). It is drawn as the
+  western one is, with the palette.
+- Nothing can be worn in place of the shorts or the boots, so they are
+  always shown, and the Skirt, Hat and Boots switches change nothing. There is no hat for
   the ears to make way for (`plainWardrobes`).
 - The clothes are drawn as Cor painted them and not with the palette: the
   shorts from the picture Cor baked, stitching and pockets included, and
@@ -1548,7 +1560,7 @@ it on 2026-11-28 (finding the differences subtle), and every variant of
 - the **name**, which is the variant's slug;
 - a **description** that is the licence and the credits and nothing else
   (since 2026-12-11): `AGPLv3.`, the address of this repository, and the
-  body base, the face and short hair, and Cor's hair, ears and tail, each
+  body base, the face, and Cor's hair, ears and tail, each
   by name and author (`credits` in
   `Spec/variants.json`). It is made of those (`UploadPolicy.Description`)
   and there is nowhere to write a sentence about the avatar: what an
@@ -1691,6 +1703,10 @@ training data for machine learning; read them before adding it anywhere.
 The prop draws effects over the view of whoever it is aimed at, for those
 who have the avatar's shaders shown.
 
+A bought prop can be left out of Android and iOS builds with
+`"pcOnly": true` on its `local` entry, as a feature can; `cass-quickhack`
+does that.
+
 VRChat asks whoever uploads to confirm they hold the rights to the
 content. That dialog is left to you. It can come up as a window of its
 own ("Copyright ownership agreement") that blocks the whole editor, and
@@ -1769,13 +1785,14 @@ What that costs on Android and iOS:
 
 | Left out | Why |
 | --- | --- |
-| Garment toggles (the Outfit menu), and with them the shorts and the short hair; expressions that swap UV tiles | They work by discarding UV tiles |
+| Garment toggles (the Outfit menu), and with them the shorts; expressions that swap UV tiles | They work by discarding UV tiles |
 | The vest | It rests on, but with it the avatar is about 16,300 triangles and Medium ends at 15,000 (`"mobile": false` in `uv-tiles.json`) |
 | The skirt's physics | Thirty bones against four colliders are several times the PhysBone limits. The skirt is worn, and its lifts still carry the front of it with the thighs (by four fifths there, with no collider to do the rest), but the cloth does not swing or drape |
 | The outfit shuffle | The same |
 | The party tricks, on `cass` and what builds on it | They would take `cass` from Medium to Very Poor there; `cass-adv` is Very Poor anyway and does without them too, being built on `cass` |
 | The AFK window, and the glitch and eye screens of the crash while away | Drawn by the avatar's PC shader; the body still locks |
-| Everything in `net.wirenook.contacts`; `cass-contacts` is not built for mobile at all | More contacts than mobile allows, and its reactions are the PC shader's |
+| Everything in `net.wirenook.contacts`, and the shape collector | More contacts than mobile allows, one skinned mesh more, and reactions that are the PC shader's |
+| The prop of `cass-quickhack`, the spring, sparks and hand tools of `wirenook-bot-priv`, the manifolds, the crypt's own kit (`tragedian`'s stands in) | Shaders, particles, contacts or meshes past what mobile allows |
 | The beacon, the censor, the picture on the seats' screen | Drawn by custom shaders |
 | The nap's Zs | A third material slot is past Medium there; the nap itself is kept |
 | Flight | It is a collider to stand on, and avatar colliders are disabled |
@@ -1785,16 +1802,19 @@ What that costs on Android and iOS:
 
 | Variant | Mobile rank | Triangles | Skinned + static meshes | Material slots |
 | --- | --- | --- | --- | --- |
-| `cass`, `cass-lite` | Medium | 13,084 | 2 + 0 | 2 |
-| `cass-cyber` | Medium | 13,030 | 2 + 0 | 2 |
-| `cass-casual` | Medium | 14,678 | 2 + 0 | 2 |
-| `cass-adv` | Very Poor | 17,512 | 2 + 6 | 10 |
-| `cass-flashlight` | Very Poor | 15,940 | 2 + 4 | 8 |
-| `cass-lantern` | Very Poor | 16,086 | 2 + 5 | 9 |
+| `cass`, `cass-lite`, `cass-shuffle`, `cass-gaits` | Medium | 13,214 | 2 + 0 | 2 |
+| `cass-cyber`, `cass-quickhack` | Medium | 13,160 | 2 + 0 | 2 |
+| `cass-casual`, `cass-contacts` | Medium | 14,768 | 2 + 0 | 2 |
+| `cass-fancy` | Medium | 14,774 | 2 + 0 | 2 |
+| `cass-adv` | Very Poor | 19,704 | 2 + 6 | 10 |
+| `cass-flashlight` | Very Poor | 18,132 | 2 + 4 | 8 |
+| `cass-lantern` | Very Poor | 18,278 | 2 + 5 | 9 |
+| `wirenook-bot`, `wirenook-bot-priv`, `wirenook-contacts`, `wirenook-manifolds` | Medium | 2,325 | 2 + 0 | 2 |
+| `tragedian`, `tragedian-crypt` | Medium | 8,354 | 2 + 0 | 2 |
 
-`cass` is 1,900 triangles short of Medium's limit of 15,000 (the hat rests off now, and is cut there with the rest of what rests hidden) and `cass-casual`, whose sweater and boots are the fullest clothes, 300, so anything added to
+`cass` is 1,800 triangles short of Medium's limit of 15,000 (the hat rests off now, and is cut there with the rest of what rests hidden) and `cass-casual`, whose sweater and boots are the fullest clothes, 200, so anything added to
 what the lite level shows at rest has to be paid for there; that is what
-keeps the vest off mobile. What rests hidden (the shorts, the short hair) or
+keeps the vest off mobile. What rests hidden (the shorts, the hat) or
 is marked as too much for mobile (the vest) is cut out of the mobile build
 and costs it nothing. The face is 3,800 of them, because
 it is the same mesh at both levels; the stitched details are left out of
@@ -1941,6 +1961,14 @@ when layers work on each other or over time:
 
 `UvProbe.Built <slug>` lists what each built mesh has in each UV set, and
 `ShaderProbe.Check "<shader names>"` says whether a shader compiled.
+`BuildProbe.Build <slug>` builds a variant's bundle as an upload would,
+with every build-time step (lilToon's shader optimisation among them),
+and uploads nothing; it needs the SDK's control panel open. Since
+2026-12-20 every build reports `unrecognized identifier 'CBUFFER_START'`
+for lilToon's wrapper shaders (`Wirenook/lilToon` and the like) in their
+stereo variants: the pass it names compiles to no programs, the passes
+that draw (`ltspass_*`) compile clean, and the shader before the light
+dial gives the same.
 
 The sheets show the avatar after the build, so what you review is what
 would be uploaded. Open the scene to look around by hand; the cameras and
@@ -1972,33 +2000,35 @@ copy:
 
 | Variant | Rank | Triangles | Skinned + static meshes | Material slots | Bones | Synced bits |
 | --- | --- | --- | --- | --- | --- | --- |
-| `cass-lite` | Good | 20,644 | 2 + 0 | 4 | 116 | 8 of 256 |
-| `cass` | Good | 60,999 | 2 + 3 | 7 | 117 | 86 of 256 |
-| `cass-adv` | Medium | 65,767 | 2 + 12 | 16 | 137 | 246 of 256 |
-| `cass-flashlight` | Poor (one light) | 64,189 | 2 + 8 | 12 | 132 | 243 of 256 |
-| `cass-lantern` | Poor (one light) | 64,335 | 2 + 9 | 13 | 132 | 243 of 256 |
-| `cass-contacts` | Medium | 68,086 | 3 + 11 | 16 | 170 | 253 of 256 |
-| `cass-gaits` | Good | 59,725 | 2 + 0 | 4 | 116 | 16 of 256 |
-| `cass-cyber` | Good | 56,776 | 2 + 3 | 7 | 107 | 86 of 256 |
-| `cass-casual` | Good | 56,181 | 2 + 3 | 7 | 87 | 86 of 256 |
-| `cass-quickhack` | Very Poor (the prop's 38 meshes and 56 material slots) | 59,696 | 3 + 41 | 63 | 109 | 98 of 256 |
-| `cass-fancy` | Medium (ten material slots: the outfit's three beside the avatar's own) | 50,571 | 2 + 3 | 10 | 103 | 86 of 256 |
+| `cass-lite` | Good | 17,621 | 2 + 0 | 4 | 116 | 7 of 256 |
+| `cass` | Good | 53,758 | 2 + 3 | 7 | 117 | 86 of 256 |
+| `cass-adv` | Medium | 58,126 | 2 + 12 | 16 | 111 | 253 of 256 |
+| `cass-flashlight` | Poor (one light) | 56,548 | 2 + 8 | 12 | 106 | 242 of 256 |
+| `cass-lantern` | Poor (one light) | 56,694 | 2 + 9 | 13 | 106 | 242 of 256 |
+| `cass-contacts` | Medium | 59,937 | 3 + 11 | 16 | 140 | 256 of 256 |
+| `cass-gaits` | Good | 52,484 | 2 + 0 | 4 | 116 | 15 of 256 |
+| `cass-cyber` | Good | 49,532 | 2 + 3 | 7 | 107 | 86 of 256 |
+| `cass-casual` | Good | 52,854 | 2 + 4 | 8 | 87 | 94 of 256 |
+| `cass-quickhack` | Very Poor (the prop's 38 meshes and 56 material slots) | 52,452 | 3 + 41 | 63 | 109 | 98 of 256 |
+| `cass-fancy` | Medium (ten material slots: the outfit's three beside the avatar's own) | 43,328 | 2 + 3 | 10 | 103 | 86 of 256 |
 
 Three of these are close to an edge. `cass-adv` and `cass-contacts` are at
 Medium's sixteen material slots exactly: one more thing left standing in
 the world takes either to Poor. (Cor's hair has a material of its own,
 which is a slot; it was paid for with the slot the outfit shuffle's
 watcher used to take for a triangle of no size, so the counts are what
-they were.) `cass-contacts` is 1,900 triangles under the 70,000 past
-which an avatar is Very Poor, and has three synced bits left of the 256
-an avatar may sync; `cass-adv` has ten and the two with a light thirteen.
+they were.) `cass-contacts` is 10,000 triangles under the 70,000 past
+which an avatar is Very Poor since the short hair was retired
+(2026-12-20; it was 174 under), and has no synced bit left of the 256
+an avatar may sync: the light dial of the shape collector took its last
+three. `cass-adv` has three, and the two with a light fourteen.
 Most of it is the 66 bits each synced position costs; things that are
 never out at once could share one such position, which nothing does yet.
 `cass` itself is at Good's 128 PhysBone collision checks exactly, which
 is why only the hair's two side locks are kept off the shoulders by a
 collider.
 
-Thirty of each variant's bones are the skirt's chains. Good allows 150.
+Thirty of the bones are the skirt's chains, except in the casual wardrobe, which has no skirt. Good allows 150.
 
 The second skinned mesh is what stands between this and Excellent. It is
 the head: Avatar Optimizer keeps meshes with blendshapes apart, because
@@ -2098,7 +2128,26 @@ platforms, with the same ranks. The first upload had its sweater, socks and boot
 with the palette; this one has them as Cor made them (pull request #3
 brought the boots' pictures, which #2 had only named).
 
-The rights agreement that day was the owner's, given in words for every
+**Every variant went up again on 2026-12-19, and for the first time every
+one of them for PC, Android and iOS**: fifty-seven uploads of nineteen
+variants, with the ranks in the tables here, which VRChat holds too
+(`RankProbe.Live`). New in them: ears that hold still under a held
+gesture, the western vest at the length of Cor's sweater, the casual
+wardrobe on `cass-adv`, `cass-flashlight`, `cass-lantern` and
+`cass-contacts`, the nameplate and voice going with the invisible switch
+and the vanishing act, a puff that covers the figure both ways, and the
+whiteboard beside its wearer. None of it has been seen in a client yet.
+`cass-cor-test` was left as it was.
+
+**And again on 2026-12-20**, the same fifty-seven, with the ranks VRChat
+holds matching the tables: Akane's short hair retired (about 9,900
+triangles off every PC build of the cass wardrobes) and the light dial
+for things set down by the game master's kit and the shape course. The
+rights agreement was the owner's, given in words for that run, and
+recorded per avatar id through the SDK's own call. Not yet seen in a
+client.
+
+The rights agreement on 2026-12-11 was the owner's, given in words for every
 avatar as configured, and recorded for them through the SDK's own call
 (`VRC.SDKBase.VRCCopyrightAgreement.Agree`); that was for the one run.
 The SDK no longer asks in a window of its own: the question is drawn
@@ -2581,7 +2630,7 @@ Known gaps:
   the parameter was read back from a build, and the act was played by
   setting the parameter by hand. Until 2026-12-11 the act hid the body
   by scaling the hips to nothing, which no humanoid's animator does to
-  one of its bones, in the editor or in VRChat: the smoke and the log
+  one of its bones, in the editor or in VRChat: the smoke
   came and the wearer stood there. It now says that the wearer has
   vanished (`WN/Vanished`) and the invisible switch's layer hides them;
   played by hand (`FeaturePlay`, with `read #*` for what every renderer
@@ -2600,15 +2649,14 @@ Known gaps:
 - The robot has no eye tracking (its eyes are pictures) and no outfit, and
   its hologram is solid on mobile. `wirenook-contacts` naps while away
   and still shows the crash's bluescreen on its face.
-- **TODO: a Quest-compatible `wirenook-bot-priv`** (or a mobile build of
-  it), someday. It is PC only because it was made for one evening's bit.
+- **TODO: the hot spring of `wirenook-bot-priv` on mobile**, someday. Its
+  Android and iOS builds are the robot without it.
   What stands in the way: the hot spring is drawn in Unity's lit particle
   shader, which mobile does not allow (one of VRChat's mobile shaders
   that takes vertex colour, or a baked texture, would do); mobile allows
   no particle systems at Medium or better and two at Poor, so the steam,
-  sparks and smoke would go or be cut to two; and `local` has no way to leave an asset out of mobile builds
-  the way a feature's `pcOnly` does. Its synced bits (241) are the same
-  on every platform and fit.
+  sparks and smoke would go or be cut to two; and the spring and its water
+  are more contacts than the 16 allowed there.
 - A spectre still casts a shadow on PC, and is made by leaving out every
   other pixel, which may shimmer in a headset. On Android and iOS it is a
   flat shape of coloured light. The wearer has no list of whom they have
@@ -2672,7 +2720,7 @@ respects. (This exception also in `LICENSE_ADDENDUM`.)
 ## Credits
 
 The body is [SiroinoSotai](https://siroinoworks.booth.pm/items/8268676) by
-しろいの (Siroino Works), and the face and the short hair are from
+しろいの (Siroino Works), and the face is from
 [茜犬 -Akane-](https://minto-akayama.booth.pm/items/8861598) by
 赤山みんと (Akayama Minto), which is itself made on SiroinoSotai. Both are
 CC0. Neither author was involved in or endorses this avatar.

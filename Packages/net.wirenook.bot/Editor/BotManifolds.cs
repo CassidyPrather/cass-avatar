@@ -45,6 +45,9 @@ namespace Wirenook.Bot.Editor
         public const string MeshPath = Generated + "/manifolds.asset";
         public const string RendererName = "Manifolds";
 
+        /// <summary>The coherence kit's lacquer for an ordinary mesh (Shaders/ManifoldLacquer.shader).</summary>
+        private const string LacquerShader = "Wirenook/Bot/Manifold Lacquer";
+
         private const string Prefix = "WN/Manifold";
 
         /// <summary>Synced and saved: they turn.</summary>
@@ -136,7 +139,14 @@ namespace Wirenook.Bot.Editor
                     mesh.At(new Vector3(0f, 0.02f - Hover, 0f)).Colour("glow-cyan").Ring(0.17f, 0.2f);
                 }
 
-                var material = AssetDatabase.LoadAssetAtPath<Material>(WirenookMaterials.PathFor(WirenookMaterials.Solid));
+                // In the coherence kit's lacquer, as the world's manifolds are: glass with a film on it
+                // and a studio's lamps in it (net.wirenook.coherence, Manifold.cginc), its colours the
+                // palette's. The avatar is PC only; the shader is not one Android or iOS would draw.
+                var palette = AssetDatabase.LoadAssetAtPath<Material>(WirenookMaterials.PathFor(WirenookMaterials.Solid));
+                var material = AssetFolders.LoadOrCreate(Generated + "/manifolds-lacquer.mat", () => new Material(Shader.Find(LacquerShader)));
+                material.shader = Shader.Find(LacquerShader);
+                material.mainTexture = palette.mainTexture;
+                EditorUtility.SetDirty(material);
                 var skin = mesh.Build(root, RendererName, MeshPath, material);
                 // With its shapes at no weight a surface is no picture of
                 // itself: each rests at the weights of the angle it sets out from.
@@ -150,6 +160,8 @@ namespace Wirenook.Bot.Editor
 
                 // Drawn wherever its bones are, and the one in hand a hologram.
                 placer.Reach(skin);
+                // Reach does that by itself for the avatar's toon shader alone; the lacquer knows how too.
+                placer.Hologram(skin);
                 FeaturePrefab.Ensure<WirenookApart>(skin.gameObject);
                 // The mark the wearer aims with and the button, in a small mesh of their own.
                 placer.BuildShapes(Generated + "/manifolds-placer.asset");

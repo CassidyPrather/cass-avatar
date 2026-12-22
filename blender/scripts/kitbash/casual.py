@@ -16,9 +16,12 @@ every garment name there is has to be some piece of this wardrobe.
     Outfit_Hat       the boots' soles and heels                always
     Outfit_Vest      the socks                                 always
 
-Only the sweater comes off. There is nothing to wear in place of the shorts
-or the boots, so they are on `always` and the menu's other switches change
-nothing here. The ears have no hat to make way for (Spec/gestures.json,
+Only the sweater and the vest come off. The vest is the western wardrobe's
+layer (its suede vest, the neckerchief and the MERX badge), kept over Cor's
+sweater (`WESTERN_VEST`): once the cloth has been worn, which goes by the
+garment's name, it is joined into the skin's object, which has its material,
+and the socks take its name (`keep_vest`). It stays on its own tile, so the menu's Vest switch takes it off. There is nothing to wear in
+place of the shorts or the boots, so they are on `always`. The ears have no hat to make way for (Spec/gestures.json,
 `plainWardrobes`).
 
 What they are drawn with. Every garment is drawn as Cor painted it, each from
@@ -55,7 +58,7 @@ from mathutils.kdtree import KDTree
 
 import cass_spec
 
-from . import bunny, common
+from . import bunny, common, garments, rig
 
 # Each garment name: the object of Cor's file it is cut from, which of its faces (by the
 # material they had there; None is all) and the tile.
@@ -112,6 +115,19 @@ KEEP = {"full": {}, "lite": {"Outfit_Sweater": 0.22, "Outfit_Skirt": 0.3, "Outfi
 # wind with the arm inside it, so what these garments had on a helper is its bone's instead.
 LOOSE = ("Sweater High",)
 HEELS = "High Heels"
+# The western vest, neckerchief and badge worn over Cor's sweater (asked for 2026-12-18, to tie the
+# two looks together). The socks are made as SOCKS, and take the name `Outfit_Vest` once cloth.wear
+# has given the vest its suede and the vest has gone into the skin's object.
+WESTERN_VEST = True
+SOCKS = "Outfit_CasualSocks"
+# The western vest ends just under the waist, since a skirt flares out from there. Cor's sweater goes on
+# down over the shorts, and a vest that short rode up the back of it. This one hangs to the sweater's
+# ribbing, which shows below the fringe (`_refit` then lays it on the sweater).
+VEST_DROP = 0.185
+VEST_RINGS = 7
+VEST_SETTLE = 0.022      # how far round each point the move from one sweater to the other is evened out
+VEST_ROUND = 0.016       # how far round each point below the arms its furthest point counts
+VEST_CLEAR = 0.005       # how much room there is at least between the two
 # The skin below the middle of the calf is hidden while boots are worn. These boots are short,
 # so the skin above their socks goes with the leg instead: everything this far below the top
 # of the socks and up.
@@ -210,9 +226,138 @@ def _thin(mesh, weights, keep):
     return thinned, kept
 
 
+def build_vest(ctx):
+    """The western vest at the length that goes with Cor's sweater, with no skirt for its fringe to lie over."""
+    skirt = ctx.pop("skirt")
+    obj = garments.build_vest(ctx, garments.vest_cut(drop=VEST_DROP, rings=VEST_RINGS))
+    ctx["skirt"] = skirt
+    return obj
+
+
+def _refit(vest, was, hem, armpit, sweater):
+    """Moves the vest from the western sweater it was cut on (`was`, a BVH) to Cor's, which is fuller, most of all at the back.
+
+    `hem` is how low the western sweater reached, and `armpit` where the sleeves begin.
+
+    Each point of the vest keeps the height it had over the one over the
+    other. The move is evened out over the vest so that it keeps its own
+    shape rather than taking on the sweater's folds, and what lies on the
+    vest (the stitching, the badge, the fringe, the neckerchief) goes where
+    the vest under it goes. The vest is then weighted like the new sweater.
+    """
+    mesh = vest.data
+    start = common.coords(mesh)
+    edges = np.array([tuple(edge.vertices) for edge in mesh.edges])
+    part = np.arange(len(start))
+    while True:
+        low = np.minimum(part[edges[:, 0]], part[edges[:, 1]])
+        after = part.copy()
+        np.minimum.at(after, edges[:, 0], low)
+        np.minimum.at(after, edges[:, 1], low)
+        if (after == part).all():
+            break
+        part = after
+    height = {name: np.ptp(start[part == name, 2]) for name in np.unique(part)}
+    shell = part == max(height, key=height.get)
+    mine = np.flatnonzero(shell)
+
+    def over(tree, points):
+        found = [tree.find_nearest(point) for point in points]
+        normals = np.array([tuple(normal) for _at, normal, _face, _far in found])
+        away = points - np.array([tuple(at) for at, _normal, _face, _far in found])
+        return (away * normals).sum(axis=1), normals
+
+    new = common.bvh_of(sweater)
+    cut = start[mine]
+    had, facing = over(was, cut)
+    # Below the western sweater's hem there was nothing for it to lie on; nor is a height taken from far off.
+    wanted = np.where((np.abs(had) < 0.02) & (cut[:, 2] > hem), had, garments.VEST_EASE)
+    # The move is one smooth field through space, not a matter of each vertex: the turned-in edges
+    # have two rows of them a few millimetres apart, which frayed when each went its own way.
+    weight = np.zeros(len(start))
+    for polygon in mesh.polygons:
+        weight[list(polygon.vertices)] += polygon.area / len(polygon.vertices)
+    apart = ((cut[:, None] - cut[None]) ** 2).sum(axis=2)
+    close = np.exp(-apart / (2.0 * VEST_SETTLE ** 2))
+    share = close * (weight[mine] + 1e-9)
+    share /= share.sum(axis=1)[:, None]
+    tucked = (had < 0.0) & (cut[:, 2] > hem)
+
+    # About the shoulders: out from the old sweater's surface.
+    out = share @ facing
+    out /= np.linalg.norm(out, axis=1)[:, None]
+
+    def short(far, least):
+        """How much further out each point has to go to be `least` over the new sweater."""
+        has, faces = over(new, cut + out * far[:, None])
+        return np.clip((least - has) / np.maximum((faces * out).sum(axis=1), 0.5), -0.02, 0.02)
+
+    far = np.zeros(len(cut))
+    for _ in range(8):
+        far = share @ (far + short(far, wanted))
+    # Evened out, it is a little inside where the sweater bulges. There it is lifted clear, and what is round the bulge with it.
+    for _ in range(6):
+        far = share @ (far + (np.maximum(0.0, short(far, np.minimum(wanted, VEST_CLEAR))) * close).max(axis=1))
+    far[tucked] += short(far, had)[tucked]
+
+    # Below the arms the body is a tube, and the old sweater ended long before this one does: level and
+    # straight out from the middle, to the furthest the new sweater comes round about there. Its seams
+    # lap over each other, so which surface of it is nearest says little.
+    middle = 0.5 * (cut[:, 1].min() + cut[:, 1].max())
+
+    def polar(points):
+        return np.arctan2(points[:, 0], middle - points[:, 1]), np.hypot(points[:, 0], points[:, 1] - middle)
+
+    cloth = common.coords(sweater.data)
+    cloth = np.concatenate([cloth] + [np.array([cloth[list(polygon.vertices)].mean(axis=0) for polygon in sweater.data.polygons])])
+    cloth = cloth[(np.abs(cloth[:, 0]) < 0.2) & (cloth[:, 2] < armpit - 0.06)]
+    cloth_bearing, cloth_reach = polar(cloth)
+
+    def short_of(points):
+        """How much further out the sweater comes, round about each point, than the point is."""
+        bearing, reach = polar(points)
+        round_about = np.abs(np.angle(np.exp(1j * (bearing[:, None] - cloth_bearing[None])))) * reach[:, None] < VEST_ROUND
+        near = round_about & (np.abs(points[:, 2, None] - cloth[None, :, 2]) < VEST_ROUND)
+        furthest = np.where(near, cloth_reach[None], 0.0).max(axis=1)
+        return np.where(furthest > 0.0, furthest - reach, -1.0)
+
+    needed = short_of(cut)
+    needed = np.where(needed > -1.0, needed + VEST_CLEAR, 0.0)
+    level = share @ needed
+    for _ in range(3):
+        level += (np.maximum(0.0, needed - 0.001 - level) * close ** 2).max(axis=1)
+    level[tucked] -= 2.0 * VEST_CLEAR
+    bearing, _reach = polar(cut)
+    straight = np.column_stack((np.sin(bearing), -np.cos(bearing), np.zeros(len(cut))))
+
+    above = common.smoothstep(armpit - 0.13, armpit - 0.07, cut[:, 2])[:, None]
+    move = out * far[:, None] * above + straight * level[:, None] * (1.0 - above)
+
+    tree = KDTree(len(cut))
+    for index, point in enumerate(cut):
+        tree.insert(point, index)
+    tree.balance()
+    end = start.copy()
+    end[mine] = cut + move
+    for index in np.flatnonzero(~shell):
+        near = tree.find_n(start[index], 6)
+        share = np.array([1.0 / (distance + 0.002) for _at, _index, distance in near])
+        end[index] += (move[[at for _at, at, _distance in near]] * share[:, None]).sum(axis=0) / share.sum()
+    # The fringe hangs free below the hem, where the sweater's ribbing comes out again.
+    fringe = np.flatnonzero(~shell & (start[:, 2] < cut[:, 2].min() + 0.002))
+    bearing, _reach = polar(end[fringe])
+    out = np.maximum(0.0, short_of(end[fringe]) + 0.6 * VEST_CLEAR)
+    end[fringe] += np.column_stack((np.sin(bearing), -np.cos(bearing), np.zeros(len(fringe)))) * out[:, None]
+    common.set_coords(mesh, end)
+    mesh.update()
+    common.set_weights(vest, common.SkinSource(sweater).sample(end))
+    print(f"casual: the vest, from {end[:, 2].min():.3f} m up, moved onto Cor's sweater by up to {np.linalg.norm(move, axis=1).max() * 1000:.0f} mm")
+
+
 def dress(ctx):
     """Puts Cor's garments in place of the western ones on the model built so far."""
     collection, armature, tiles = ctx["collection"], ctx["armature"], ctx["tiles"]
+    was, hem = common.bvh_of(ctx["sweater"]), common.coords(ctx["sweater"].data)[:, 2].min() + 0.005
     layout = bunny.sheet(ctx["wardrobe"])
     wanted = {source for source, _faces, _tile in PIECES.values()} | {"Skin"}
     pieces, _bones = bunny.take(sorted(wanted - set(ELSEWHERE)))
@@ -239,13 +384,18 @@ def dress(ctx):
     common.set_coords(socks.mesh, socks.keys[HEELS])
 
     for name, (source, faces, tile) in PIECES.items():
-        old = collection.objects[name]
-        if old.data.shape_keys:
+        if WESTERN_VEST and name == "Outfit_Vest":
+            name = SOCKS
+            old = None
+        else:
+            old = collection.objects[name]
+        if old is not None and old.data.shape_keys:
             raise RuntimeError(f"casual: {name} has shape keys, which its stand-in would have to have too")
-        old_data = old.data
-        bpy.data.objects.remove(old)
-        if old_data.users == 0:
-            bpy.data.meshes.remove(old_data)
+        if old is not None:
+            old_data = old.data
+            bpy.data.objects.remove(old)
+            if old_data.users == 0:
+                bpy.data.meshes.remove(old_data)
 
         mesh, weights = _cut(pieces[source], faces)
         if name in KEEP[ctx["level"]]:
@@ -271,10 +421,24 @@ def dress(ctx):
     for piece in pieces.values():
         bpy.data.meshes.remove(piece.mesh)
 
+    if WESTERN_VEST:
+        # On the wool and the ribbing both: they are one sweater, and two objects.
+        both = []
+        for name in ("Outfit_Sweater", "Outfit_Skirt"):
+            both.append(collection.objects[name].copy())
+            both[-1].data = both[-1].data.copy()
+            collection.objects.link(both[-1])
+        whole = both[0]
+        common.join(whole, both[1])
+        _refit(collection.objects["Outfit_Vest"], was, hem, rig.head_of(armature, "UpperArm.L")[2] - 0.065, whole)
+        data = whole.data
+        bpy.data.objects.remove(whole)
+        bpy.data.meshes.remove(data)
+
     # Short boots: the skin above the socks is the leg's, and is not hidden with the feet. The
     # skin is cut along that line first, since a face of the low-polygon leg runs from the ankle to
     # the middle of the calf and is on one side of it or the other only once it is two.
-    top = common.coords(collection.objects["Outfit_Vest"].data)[:, 2].max() - SOCK_COVER
+    top = common.coords(collection.objects[SOCKS if WESTERN_VEST else "Outfit_Vest"].data)[:, 2].max() - SOCK_COVER
     feet, legs = (cass_spec.tile_uv(tiles["by_id"][zone]) for zone in ("body.feet", "body.legs"))
     work = bmesh.new()
     work.from_mesh(skin.data)
@@ -296,6 +460,19 @@ def dress(ctx):
     work.free()
     skin.data.update()
     print(f"casual: {moved} faces of the skin above the socks (over {top:.3f} m) go with the leg, not the feet")
+
+
+def keep_vest(ctx):
+    """Joins the socks into the western vest, so that every garment name is the western model's (see the top)."""
+    if not WESTERN_VEST:
+        return
+    collection = ctx["collection"]
+    vest, socks, skin = collection.objects["Outfit_Vest"], collection.objects[SOCKS], ctx["skin"]
+    triangles = common.triangle_count(vest.data)
+    # An object has one material: the vest is drawn with the skin's, and goes into the skin's object.
+    common.join(skin, vest)
+    socks.name = socks.data.name = "Outfit_Vest"
+    print(f"casual: the western vest ({triangles} triangles) is worn over the sweater, in the skin's object on its own tile")
 
 
 def stand(ctx):

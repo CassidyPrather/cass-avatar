@@ -383,7 +383,7 @@ namespace Wirenook.Cass.Editor
         /// look its variant names (the hologram when it names none), and,
         /// where the avatar has the vanishing act, has the state that hides
         /// a wearer who has vanished and draws them as mist for themself:
-        /// without it the smoke comes, the log comes, and the wearer stands
+        /// without it the smoke comes and goes, and the wearer stands
         /// there. Android and iOS have one spectre, a material, and no looks.
         /// </summary>
         private static void Spectres(Variant variant, GameObject built, List<string> problems)

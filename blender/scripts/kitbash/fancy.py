@@ -57,7 +57,7 @@ from mathutils.kdtree import KDTree
 
 import cass_spec
 
-from . import common, rig
+from . import casual, common, rig
 from .common import smoothstep
 
 # The materials the outfit is drawn with. Unity makes them, on a machine that has the outfit's
@@ -75,6 +75,10 @@ PIECES = {
 }
 # The trousers' mesh has a loose part (the buckle), which stands in for the last name there is.
 LOOSE = ("bottom", "Outfit_Boots")
+
+# How much of each piece the low-polygon level keeps, which Android and iOS are given. The outfit is
+# fitted whole and thinned afterwards, so the layers are laid as they are at the other level.
+KEEP = {"full": {}, "lite": {"shirts": 0.3, "best": 0.25, "Jacket": 0.4, "Manto": 0.4, "bottom": 0.22}}
 
 # The source's bones that this skeleton has, by its own names for them.
 BONES = {"Hips": "Hips", "Spine": "Spine", "Chest": "Chest", "Neck": "Neck"}
@@ -709,3 +713,18 @@ def dress(ctx):
     print(f"fancy: the neck is {worst * 1000.0:.1f} mm through the collar at the most, and the collar {nearest * 1000.0:.1f} mm from it at the least")
     if worst > THROUGH_MOST:
         raise RuntimeError(f"fancy: the neck comes {worst * 1000.0:.1f} mm through the shirt's collar")
+
+    for source, keep in KEEP[ctx["level"]].items():
+        obj = collection.objects[PIECES[source][0]]
+        before = common.triangle_count(obj.data)
+        fine = obj.data
+        # A copy, as what is thinned is deleted, and an object goes with its mesh.
+        mesh, weights = casual._thin(fine.copy(), common.weights_of(obj), keep)
+        # Two folds that collapse onto each other are the same face twice, which an FBX loses.
+        mesh.validate()
+        obj.data = mesh
+        bpy.data.meshes.remove(fine)
+        mesh.name = obj.name
+        obj.vertex_groups.clear()
+        common.set_weights(obj, weights)
+        print(f"fancy: {source} is thinned from {before} triangles to {common.triangle_count(mesh)}")

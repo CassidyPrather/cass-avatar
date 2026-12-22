@@ -157,6 +157,21 @@ PrefabInstance:
       propertyPath: avatarName
       value: cass-flashlight
       objectReference: {fileID: 0}
+    - target: {fileID: 3277673936474467717, guid: 2249dc0c412158a419be7e38dbde81a0,
+        type: 3}
+      propertyPath: credits.Array.size
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 3277673936474467717, guid: 2249dc0c412158a419be7e38dbde81a0,
+        type: 3}
+      propertyPath: credits.Array.data[2]
+      value: Hair, ears, tail and clothes by Cor
+      objectReference: {fileID: 0}
+    - target: {fileID: 3277673936474467717, guid: 2249dc0c412158a419be7e38dbde81a0,
+        type: 3}
+      propertyPath: credits.Array.data[3]
+      value: 'Boots: CoatSet by ShimaeWorkShop'
+      objectReference: {fileID: 0}
     - target: {fileID: 6890539281253530657, guid: 2249dc0c412158a419be7e38dbde81a0,
         type: 3}
       propertyPath: blueprintId
@@ -236,8 +251,31 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 1497649162981655836}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8317110327304041845, guid: 2249dc0c412158a419be7e38dbde81a0,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6900196966215305810}
   m_SourcePrefab: {fileID: 100100000, guid: 2249dc0c412158a419be7e38dbde81a0, type: 3}
+--- !u!1 &4671951709655534243 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8317110327304041845, guid: 2249dc0c412158a419be7e38dbde81a0,
+    type: 3}
+  m_PrefabInstance: {fileID: 3727384642500476886}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6900196966215305810
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4671951709655534243}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f03a0062a9559c4ab50238c5c208c79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  wardrobe: casual
 --- !u!4 &5448735421196161049 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8658064087365775311, guid: 2249dc0c412158a419be7e38dbde81a0,

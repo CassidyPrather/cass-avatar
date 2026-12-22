@@ -641,7 +641,7 @@ namespace Wirenook.Cass.Editor
         /// that on is found here and not assumed. Every bone of the chain
         /// has to agree, or one number could not lean them all outward.
         /// </summary>
-        private static float Outward(Transform chainRoot, float lean)
+        internal static float Outward(Transform chainRoot, float lean)
         {
             if (Mathf.Approximately(lean, 0f)) return 1f;
             var up = chainRoot.root.up;
@@ -782,6 +782,9 @@ namespace Wirenook.Cass.Editor
                     PrefabUtility.GetCorrespondingObjectFromOriginalSource(child.gameObject) == prefab ||
                     PrefabUtility.GetCorrespondingObjectFromSource(child.gameObject) == prefab);
                 if (placed == null) placed = ((GameObject)PrefabUtility.InstantiatePrefab(prefab, parent)).transform;
+                var mark = placed.GetComponent<Wirenook.Assets.WirenookPcOnly>();
+                if (asset.PcOnly && mark == null) placed.gameObject.AddComponent<Wirenook.Assets.WirenookPcOnly>();
+                if (!asset.PcOnly && mark != null && PrefabUtility.IsAddedComponentOverride(mark)) UnityEngine.Object.DestroyImmediate(mark, true);
                 if (asset.AtView)
                 {
                     placed.localPosition = root.GetComponent<VRCAvatarDescriptor>().ViewPosition;

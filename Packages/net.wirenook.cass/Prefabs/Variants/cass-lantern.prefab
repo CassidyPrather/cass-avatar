@@ -157,6 +157,21 @@ PrefabInstance:
       propertyPath: avatarName
       value: cass-lantern
       objectReference: {fileID: 0}
+    - target: {fileID: 3277673936474467717, guid: 2249dc0c412158a419be7e38dbde81a0,
+        type: 3}
+      propertyPath: credits.Array.size
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 3277673936474467717, guid: 2249dc0c412158a419be7e38dbde81a0,
+        type: 3}
+      propertyPath: credits.Array.data[2]
+      value: Hair, ears, tail and clothes by Cor
+      objectReference: {fileID: 0}
+    - target: {fileID: 3277673936474467717, guid: 2249dc0c412158a419be7e38dbde81a0,
+        type: 3}
+      propertyPath: credits.Array.data[3]
+      value: 'Boots: CoatSet by ShimaeWorkShop'
+      objectReference: {fileID: 0}
     - target: {fileID: 6890539281253530657, guid: 2249dc0c412158a419be7e38dbde81a0,
         type: 3}
       propertyPath: blueprintId
@@ -236,7 +251,11 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 6888122779643918282}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8317110327304041845, guid: 2249dc0c412158a419be7e38dbde81a0,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 138874706380121251}
   m_SourcePrefab: {fileID: 100100000, guid: 2249dc0c412158a419be7e38dbde81a0, type: 3}
 --- !u!4 &7332899149621980386 stripped
 Transform:
@@ -244,6 +263,25 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 2153898776928682797}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &7964721770077566552 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8317110327304041845, guid: 2249dc0c412158a419be7e38dbde81a0,
+    type: 3}
+  m_PrefabInstance: {fileID: 2153898776928682797}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &138874706380121251
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7964721770077566552}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f03a0062a9559c4ab50238c5c208c79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  wardrobe: casual
 --- !u!1001 &2849089073822817847
 PrefabInstance:
   m_ObjectHideFlags: 0

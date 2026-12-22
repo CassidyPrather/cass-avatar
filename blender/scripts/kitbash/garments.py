@@ -897,7 +897,7 @@ def _build_bandana(ctx, under):
 def vest_cut(**changes):
     """What a layer over the top is made from; the defaults are the suede vest. See build_vest."""
     cut = types.SimpleNamespace(swatch="vest", shade="vest-shade", gap=VEST_GAP, neck=VEST_NECK, drop=VEST_DROP,
-                                fringe=VEST_FRINGE, crop=0.0, details=None, bandana=True)
+                                fringe=VEST_FRINGE, crop=0.0, rings=1, details=None, bandana=True)
     cut.__dict__.update(changes)
     return cut
 
@@ -912,7 +912,8 @@ def build_vest(ctx, cut=None):
 
     `cut` (vest_cut) gives another wardrobe's layer of the same construction:
     its colours, how wide it stands open, how far above the waist it is
-    cropped, whether it has the fringe and the neckerchief, and `details(ctx,
+    cropped or below it it hangs (and in how many `rings` of faces, above
+    the turned edge), whether it has the fringe and the neckerchief, and `details(ctx,
     obj, where)`, which lays its own details on in place of the stitching.
     """
     look = cut or vest_cut()
@@ -1085,7 +1086,8 @@ def build_vest(ctx, cut=None):
         return lambda co: _oval_ring(co, y, width * scale, depth * scale, waist - drop)
 
     made = []
-    shell.band(edge, [(hang(look.drop * 0.5), look.swatch), (hang(look.drop, 0.004), look.shade)], made)
+    turned = max(look.drop * 0.5, look.drop - VEST_DROP * 0.5)
+    shell.band(edge, [(hang(turned * (ring + 1) / look.rings), look.swatch) for ring in range(look.rings)] + [(hang(look.drop, 0.004), look.shade)], made)
     if look.fringe:
         # The fringe hangs lower than the top of the skirt, which is wider than the hem there: hung
         # straight, all but its first few millimetres was inside the skirt. It lies over it.

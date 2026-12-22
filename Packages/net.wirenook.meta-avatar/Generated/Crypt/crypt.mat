@@ -478,8 +478,8 @@ Material:
     - _OutlineStencilFail: 0
     - _OutlineStencilPass: 2
     - _OutlineStencilReadMask: 255
-    - _OutlineStencilRef: 128
-    - _OutlineStencilWriteMask: 128
+    - _OutlineStencilRef: 133
+    - _OutlineStencilWriteMask: 133
     - _OutlineStencilZFail: 0
     - _OutlineVectorScale: 1
     - _OutlineVectorUVMode: 0
@@ -555,8 +555,8 @@ Material:
     - _StencilFail: 0
     - _StencilPass: 2
     - _StencilReadMask: 255
-    - _StencilRef: 128
-    - _StencilWriteMask: 128
+    - _StencilRef: 133
+    - _StencilWriteMask: 133
     - _StencilZFail: 0
     - _SubpassCutoff: 0.5
     - _TessEdge: 10
@@ -612,6 +612,8 @@ Material:
     - _WirenookPartsSway: 0
     - _WirenookScreen: 0
     - _WirenookScreenTile: -1
+    - _WirenookSetLight: 0
+    - _WirenookSetLightLevel: 1
     - _WirenookSign: 0
     - _WirenookSignB: 0
     - _WirenookSignBShow: 0

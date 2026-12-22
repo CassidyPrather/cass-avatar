@@ -25,6 +25,12 @@ namespace Wirenook.Cass.Editor
         /// </summary>
         public const string OutfitEntryPath = CassSpec.GeneratedFolder + "/cass-menu-outfit-entry.asset";
 
+        /// <summary>The Outfit menu of a wardrobe that offers fewer switches (uv-tiles.json, `wardrobeSwitches`).</summary>
+        public static string OutfitMenuPathFor(string wardrobe) => CassSpec.GeneratedFolder + "/cass-menu-outfit-" + wardrobe + ".asset";
+
+        /// <summary>The "Outfit" entry that opens <see cref="OutfitMenuPathFor"/>.</summary>
+        public static string OutfitEntryPathFor(string wardrobe) => CassSpec.GeneratedFolder + "/cass-menu-outfit-entry-" + wardrobe + ".asset";
+
         public static void Rebuild()
         {
             var tiles = CassSpec.Tiles();
@@ -44,22 +50,37 @@ namespace Wirenook.Cass.Editor
             parameters.parameters = list.ToArray();
             EditorUtility.SetDirty(parameters);
 
-            var outfit = AssetFolders.LoadOrCreate(OutfitMenuPath, ScriptableObject.CreateInstance<VRCExpressionsMenu>);
-            outfit.controls = toggles.Select(tile => Toggle(tile.Toggle.Label, tile.Toggle.Icon, tile.Toggle.Parameter)).ToList();
-            EditorUtility.SetDirty(outfit);
-
-            var entry = AssetFolders.LoadOrCreate(OutfitEntryPath, ScriptableObject.CreateInstance<VRCExpressionsMenu>);
-            entry.controls = new List<VRCExpressionsMenu.Control>
+            void Outfit(string menuPath, string entryPath, IEnumerable<string> switches)
             {
-                new VRCExpressionsMenu.Control
+                var shown = new HashSet<string>(switches);
+                var outfit = AssetFolders.LoadOrCreate(menuPath, ScriptableObject.CreateInstance<VRCExpressionsMenu>);
+                outfit.controls = toggles.Where(tile => shown.Contains(tile.Toggle.Parameter))
+                    .Select(tile => Toggle(tile.Toggle.Label, tile.Toggle.Icon, tile.Toggle.Parameter)).ToList();
+                EditorUtility.SetDirty(outfit);
+
+                var entry = AssetFolders.LoadOrCreate(entryPath, ScriptableObject.CreateInstance<VRCExpressionsMenu>);
+                entry.controls = new List<VRCExpressionsMenu.Control>
                 {
-                    name = "Outfit",
-                    icon = WirenookIcons.Get("outfit"),
-                    type = VRCExpressionsMenu.Control.ControlType.SubMenu,
-                    subMenu = outfit,
-                },
-            };
-            EditorUtility.SetDirty(entry);
+                    new VRCExpressionsMenu.Control
+                    {
+                        name = "Outfit",
+                        icon = WirenookIcons.Get("outfit"),
+                        type = VRCExpressionsMenu.Control.ControlType.SubMenu,
+                        subMenu = outfit,
+                    },
+                };
+                EditorUtility.SetDirty(entry);
+            }
+
+            Outfit(OutfitMenuPath, OutfitEntryPath, offered);
+            // A wardrobe whose clothes some switches do nothing to has a menu of its own without them.
+            foreach (var wardrobe in CassSpec.WardrobeSwitches())
+            {
+                var unknown = wardrobe.Value.Where(parameter => !offered.Contains(parameter)).ToList();
+                if (unknown.Count > 0)
+                    throw new System.InvalidOperationException("uv-tiles.json: wardrobeSwitches." + wardrobe.Key + " names switches the Outfit menu does not offer: " + string.Join(", ", unknown));
+                Outfit(OutfitMenuPathFor(wardrobe.Key), OutfitEntryPathFor(wardrobe.Key), wardrobe.Value);
+            }
 
             var menu = AssetFolders.LoadOrCreate(MenuPath, ScriptableObject.CreateInstance<VRCExpressionsMenu>);
             menu.controls = new List<VRCExpressionsMenu.Control>

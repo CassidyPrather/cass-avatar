@@ -7,7 +7,9 @@ using UnityEditor;
 using UnityEngine;
 using VRC.Dynamics;
 using VRC.SDK3.Avatars.Components;
+using VRC.SDK3.Avatars.ScriptableObjects;
 using VRC.SDK3.Dynamics.Constraint.Components;
+using VRC.SDK3.Dynamics.PhysBone.Components;
 using Wirenook.Assets.Editor;
 using Wirenook.Cass.Editor;
 
@@ -56,13 +58,70 @@ namespace Wirenook.Cass.Editor
                 // A variant that makes room for what it carries by taking some meshes from the low-polygon model.
                 if (!lite && parts.Length > 0) UseModel(root, CassSpec.ModelFor(wardrobe, true), parts.Contains, CassSpec.ModelFor(wardrobe, false));
                 if (CassSpec.Gestures().PlainWardrobes.Contains(wardrobe ?? "")) WearPlainly(root);
+                if (!string.IsNullOrEmpty(wardrobe) && CassSpec.WardrobeSwitches().ContainsKey(wardrobe)) OfferWardrobeSwitches(root, wardrobe);
+                if (wardrobe == "fancy") HangTheCape(root);
+                DrawWhiteboardDeck(root);
                 if (WirenookPlatform.IsMobile)
                 {
                     HideMobileTiles(root);
                     ShareOneSheet(root);
+                    CassFancy.ShareOneSheet(root);
                     RemoveMobilePhysics(root);
                 }
             });
+        }
+
+        /// <summary>
+        /// Gives a variant the Outfit menu of its wardrobe, which leaves out the
+        /// switches that have nothing to change in it (the boots and the hat of
+        /// the fancy outfit, which has neither): the entry the root prefab adds,
+        /// and whatever a feature installs into the shared Outfit menu (the
+        /// shuffle), go to the wardrobe's own instead.
+        /// </summary>
+        public static void OfferWardrobeSwitches(GameObject avatar, string wardrobe)
+        {
+            var shared = AssetDatabase.LoadAssetAtPath<VRCExpressionsMenu>(CassMenus.OutfitMenuPath);
+            var own = AssetDatabase.LoadAssetAtPath<VRCExpressionsMenu>(CassMenus.OutfitMenuPathFor(wardrobe));
+            var entry = AssetDatabase.LoadAssetAtPath<VRCExpressionsMenu>(CassMenus.OutfitEntryPathFor(wardrobe));
+            if (own == null || entry == null)
+                throw new InvalidOperationException("The " + wardrobe + " wardrobe's Outfit menu is missing; rebuild (scripts/cass.sh rebuild): " + CassMenus.OutfitMenuPathFor(wardrobe));
+            var sharedEntry = AssetDatabase.LoadAssetAtPath<VRCExpressionsMenu>(CassMenus.OutfitEntryPath);
+            foreach (var installer in avatar.GetComponentsInChildren<ModularAvatarMenuInstaller>(true))
+            {
+                if (installer.menuToAppend == sharedEntry) installer.menuToAppend = entry;
+                if (installer.installTargetMenu == shared) installer.installTargetMenu = own;
+            }
+        }
+
+        /// <summary>
+        /// The fancy outfit's cape and tailcoat hang from the skirt's ten
+        /// chains, which were set for a flared skirt: little pull, gravity
+        /// felt only away from rest, a hinge as far in as out, and other
+        /// players' hands able to push them. On a cape that drifts, folds
+        /// in against the seat and the legs, and gets snagged and tangled.
+        /// Here they hang: more pull and gravity (felt at rest as well), the
+        /// wearer's travel through the world left out, a limit that lets a
+        /// chain swing far out (75 degrees) and hardly in (15), thicker
+        /// chains against the leg colliders, and nobody else's contacts.
+        /// Not yet watched in a client.
+        /// </summary>
+        public static void HangTheCape(GameObject avatar)
+        {
+            foreach (var bone in avatar.GetComponentsInChildren<VRCPhysBone>(true))
+            {
+                var chain = bone.rootTransform != null ? bone.rootTransform : bone.transform;
+                if (!chain.name.StartsWith("Skirt", StringComparison.Ordinal)) continue;
+                bone.pull = 0.35f;
+                bone.spring = 0.12f;
+                bone.gravity = 0.5f;
+                bone.gravityFalloff = 0.3f;
+                bone.immobileType = VRCPhysBoneBase.ImmobileType.World;
+                bone.immobile = 0.5f;
+                bone.radius = 0.05f;
+                bone.maxAngleX = 45f;
+                bone.limitRotation = new Vector3(30f * CassPrefabs.Outward(chain, 30f), 0f, 0f);
+                bone.allowCollision = VRCPhysBoneBase.AdvancedBool.False;
+            }
         }
 
         /// <summary>Whether an avatar wears cass's own model.</summary>
@@ -358,6 +417,27 @@ namespace Wirenook.Cass.Editor
             animator.avatar = described.avatar;
             var descriptor = avatar.GetComponent<VRCAvatarDescriptor>();
             if (descriptor != null) descriptor.ViewPosition += new Vector3(0f, lift, 0f);
+        }
+
+        /// <summary>The wearer's own slides for the whiteboard (party-tricks), which are not in the repository.</summary>
+        private const string LocalWhiteboardDeck = "Assets/Local/Whiteboard/deck.png";
+
+        /// <summary>
+        /// Draws the whiteboard with the wearer's deck where there is one in
+        /// this project: the repository's board is blank, and the slides a
+        /// wearer talks over (screenshots of other people's pages among them)
+        /// are theirs and are kept out of it, as bought assets are.
+        /// </summary>
+        private static void DrawWhiteboardDeck(GameObject root)
+        {
+            var deck = AssetDatabase.LoadAssetAtPath<Texture2D>(LocalWhiteboardDeck);
+            if (deck == null) return;
+            foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var material = renderer.sharedMaterial;
+                if (renderer.name != "Board" || material == null || material.name != "whiteboard") continue;
+                renderer.sharedMaterial = new Material(material) { name = "whiteboard (local deck)", mainTexture = deck };
+            }
         }
     }
 }

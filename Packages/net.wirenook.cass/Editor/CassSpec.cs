@@ -63,6 +63,24 @@ namespace Wirenook.Cass.Editor
             };
         }
 
+        /// <summary>
+        /// The switches a wardrobe's Outfit menu offers, by wardrobe (uv-tiles.json,
+        /// `wardrobeSwitches`); a wardrobe not named offers every one.
+        /// </summary>
+        public static Dictionary<string, List<string>> WardrobeSwitches()
+        {
+            var json = Read("uv-tiles.json")["wardrobeSwitches"] as JObject;
+            var found = new Dictionary<string, List<string>>();
+            if (json == null) return found;
+            foreach (var property in json.Properties())
+            {
+                if (property.Name.StartsWith("$")) continue;
+                found[property.Name] = property.Value.Select(name => (string)name).ToList();
+            }
+
+            return found;
+        }
+
         public static TileLayout Tiles()
         {
             var json = Read("uv-tiles.json");
@@ -312,6 +330,7 @@ namespace Wirenook.Cass.Editor
                         AtView = (bool?)asset["atView"] ?? false,
                         Into = (string)asset["into"],
                         Source = (bool?)asset["source"] ?? false,
+                        PcOnly = (bool?)asset["pcOnly"] ?? false,
                         Materials = asset["materials"]?.Select(path => (string)path).ToList() ?? new List<string>(),
                     }).ToList() ?? new List<LocalAsset>(),
                 });
@@ -737,6 +756,9 @@ namespace Wirenook.Cass.Editor
         /// credits it, and uploads private.
         /// </summary>
         public bool Source;
+
+        /// <summary>Left out of the variant's Android and iOS builds, as a feature marked `pcOnly` is: a prop made for PC alone.</summary>
+        public bool PcOnly;
 
         /// <summary>
         /// The name of an object in the variant (a feature's slot) to stand

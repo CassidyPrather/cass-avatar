@@ -105,8 +105,8 @@ verify() {
 WARDROBES="western cyber casual"
 
 # The wardrobes made from a bought outfit (LOCAL_WARDROBES there), each with the GUID of the file
-# it is made from (LOCAL_SOURCES): built only where the Unity project has that file, at the full
-# level only, and what is built is ignored by git.
+# it is made from (LOCAL_SOURCES): built only where the Unity project has that file, and what is
+# built is ignored by git.
 local_wardrobes() {
     if grep -rlsF --include="*.meta" "guid: 7b4da2c712c831b4c91a1cc08a909596" Assets | grep -q .; then echo fancy; fi
 }
@@ -124,6 +124,7 @@ case "$command" in
         done
         for wardrobe in $(local_wardrobes); do
             scripts/blender-build.sh --wardrobe "$wardrobe" --level full
+            scripts/blender-build.sh --wardrobe "$wardrobe" --level lite
         done
         # The mobile sheets are the atlas the builds have just painted beside the hair's own.
         python blender/scripts/make_hair_sheets.py
@@ -135,6 +136,7 @@ case "$command" in
         done
         for wardrobe in $(local_wardrobes); do
             scripts/blender-export.sh --wardrobe "$wardrobe" --level full
+            scripts/blender-export.sh --wardrobe "$wardrobe" --level lite
         done
         scripts/unity-refresh.sh
         ;;
