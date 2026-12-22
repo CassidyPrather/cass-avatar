@@ -233,7 +233,7 @@ namespace Wirenook.Cass.Editor
 
             var renderers = avatar.GetComponentsInChildren<Renderer>(true)
                 .Where(renderer => renderer.sharedMaterials.Any(material => OfBody(material) || OfHair(material))).ToList();
-            var sheets = renderers.SelectMany(renderer => renderer.sharedMaterials).Where(OfHair).Select(material => material.name).Distinct().ToList();
+            var sheets = renderers.SelectMany(renderer => renderer.sharedMaterials).Where(OfHair).Select(material => CassMaterials.SheetOf(material.name)).Distinct().ToList();
             if (sheets.Count == 0) return;
             if (sheets.Count > 1)
                 throw new InvalidOperationException("The avatar wears hair from more than one sheet (" + string.Join(", ", sheets) + "); a mobile build has room for one.");
@@ -265,12 +265,21 @@ namespace Wirenook.Cass.Editor
                     for (var i = 0; i < places.Count; i++)
                         places[i] = new Vector2(places[i].x * 0.5f + (onHair ? 0.5f : 0f), places[i].y);
                     copy.SetUVs(0, places);
+                    // The hair's fringe has a transparent material on PC. Here it is drawn as the rest of the
+                    // hair is, in the one slot.
+                    if (copy.subMeshCount > 1)
+                    {
+                        var all = Enumerable.Range(0, copy.subMeshCount).SelectMany(part => copy.GetTriangles(part)).ToArray();
+                        copy.subMeshCount = 1;
+                        copy.SetTriangles(all, 0);
+                    }
+
                     moved[mesh] = copy;
                 }
 
                 if (skinned != null) skinned.sharedMesh = copy;
                 else filter.sharedMesh = copy;
-                renderer.sharedMaterials = materials.Select(material => shared).ToArray();
+                renderer.sharedMaterials = new[] { shared };
             }
         }
 

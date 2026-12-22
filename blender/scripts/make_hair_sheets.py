@@ -20,6 +20,9 @@ Textures:
                             Cor's materials), so that wardrobe draws them all with one material:
                             hair, ears and tail in the left five eighths of the sheet, the
                             clothes in the rest (CASUAL)
+    cass-hair-<sheet>-fringe.png  for each sheet, how opaque the hair's fringe is (white: wholly;
+                            art/hair/retopo/layers-fade.png, which is Cor's), laid out as the sheet
+                            is: the mask of the fringe's transparent material on PC
     cass-hair-sheets.json   where on each sheet each picture is (scale and offset of its UVs:
                             `hair` is the tail's, `hair-retopo` the hair's, `ears` the ears') and where
                             the flat squares are; kitbash/bunny.py and kitbash/casual.py place
@@ -74,6 +77,8 @@ CASUAL = {
 }
 CASUAL_FREE = (0.40625, 0.75)
 SWATCH_PITCH = 160
+# The fringe's fade is a slow one, so its mask is small. White is wholly opaque.
+FADE_SIZE = 1024
 
 
 def hair_pictures():
@@ -106,6 +111,16 @@ def lay_out(rects, pictures, free):
     return sheet, places
 
 
+def fade_mask(rects):
+    """How opaque the fringe is, where the hair's picture is on a sheet; white wherever nothing fades."""
+    fade = Image.open(ART / "hair" / "retopo" / "layers-fade.png").convert("L")
+    scale_u, scale_v, left, bottom = rects["hair-retopo"]
+    mask = Image.new("L", (FADE_SIZE, FADE_SIZE), 255)
+    mask.paste(fade.resize((round(FADE_SIZE * scale_u), round(FADE_SIZE * scale_v)), Image.LANCZOS),
+               (round(FADE_SIZE * left), round(FADE_SIZE * (1.0 - bottom - scale_v))))
+    return mask
+
+
 def mobile_name(sheet):
     """cass-hair-bunny -> cass-mobile-bunny.png (CassMaterials.MobileSheetPath has the same rule)."""
     return "cass-mobile-" + sheet[len("cass-hair-"):] + ".png"
@@ -124,6 +139,9 @@ def main():
     sheet, places = lay_out(CASUAL, pictures, CASUAL_FREE)
     sheet.save(TEXTURES / "cass-hair-casual.png", optimize=True)
     sheets["cass-hair-casual"] = {**CASUAL, "swatches": places}
+
+    for name, rects in (("cass-hair-bunny", BUNNY), ("cass-hair-casual", CASUAL)):
+        fade_mask(rects).save(TEXTURES / f"{name}-fringe.png", optimize=True)
 
     (TEXTURES / "cass-hair-sheets.json").write_text(json.dumps(sheets, indent=2) + "\n", encoding="utf-8")
 

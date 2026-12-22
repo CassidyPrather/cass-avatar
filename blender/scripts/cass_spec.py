@@ -70,6 +70,15 @@ def hair_material(wardrobe):
     return HAIR_MATERIALS.get(wardrobe, HAIR_MATERIAL)
 
 
+# The hair's fringe fades out towards its tips, so it is drawn with a transparent material beside
+# the hair's own, on the same sheet (CassMaterials.FringeSuffix is the same).
+FRINGE_SUFFIX = "-fringe"
+
+
+def fringe_material(wardrobe):
+    return hair_material(wardrobe) + FRINGE_SUFFIX
+
+
 # Wardrobes made from a bought outfit that is only on the machine of whoever holds its licence
 # (kitbash/fancy.py). They are built at the full level only, what is built is ignored by git, and
 # their garments are drawn with materials of their own, named here, beside the shared one.
@@ -95,7 +104,7 @@ WARDROBE_PROP = "wirenook_wardrobe"
 
 def own_materials(wardrobe):
     """The materials a wardrobe draws some meshes with besides the shared one."""
-    return tuple(LOCAL_WARDROBES.get(wardrobe, ())) + (hair_material(wardrobe),)
+    return tuple(LOCAL_WARDROBES.get(wardrobe, ())) + (hair_material(wardrobe), fringe_material(wardrobe))
 
 
 def outputs(level, wardrobe="western"):

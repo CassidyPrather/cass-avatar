@@ -207,20 +207,30 @@ def _settle(points, target, what, exact):
     return np.array([index for _co, index, _distance in found])
 
 
-def _thin(mesh, weights, keep):
-    """The mesh with `keep` of its triangles, and the weights its remaining vertices then have."""
+def _thin(mesh, weights, keep, spare=None):
+    """The mesh with `keep` of its triangles, and the weights its remaining vertices then have.
+
+    `spare` is, for each vertex, how much of it is to be spared: 1 where the shape matters most.
+    """
     holder = bpy.data.objects.new("casual-thin", mesh)
     bpy.context.scene.collection.objects.link(holder)
     common.set_weights(holder, weights)
     modifier = holder.modifiers.new("Thin", "DECIMATE")
     modifier.decimate_type = "COLLAPSE"
     modifier.ratio = keep
+    if spare is not None:
+        group = holder.vertex_groups.new(name="Spare")
+        for number, share in enumerate(spare):
+            group.add([number], float(share), "REPLACE")
+        modifier.vertex_group = group.name
+        modifier.invert_vertex_group = True
+        modifier.vertex_group_factor = 4.0
     depsgraph = bpy.context.evaluated_depsgraph_get()
     thinned = bpy.data.meshes.new_from_object(holder.evaluated_get(depsgraph), preserve_all_data_layers=True, depsgraph=depsgraph)
     holder.modifiers.remove(modifier)
     holder.data = thinned
     bpy.data.meshes.remove(mesh)
-    kept = common.weights_of(holder)
+    kept = {name: share for name, share in common.weights_of(holder).items() if name != "Spare"}
     holder.vertex_groups.clear()
     bpy.data.objects.remove(holder)
     return thinned, kept

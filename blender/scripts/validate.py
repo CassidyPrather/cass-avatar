@@ -299,6 +299,11 @@ def check_materials(report, meshes):
     materials = set()
     for obj in meshes:
         slots = obj.material_slots
+        # The hair alone has two: its own, and its fringe's, which is transparent.
+        wardrobe = bpy.context.scene.get(cass_spec.WARDROBE_PROP, "")
+        if [slot.name for slot in slots] == [cass_spec.hair_material(wardrobe), cass_spec.fringe_material(wardrobe)]:
+            materials.update(slot.material for slot in slots)
+            continue
         if len(slots) != 1 or slots[0].material is None:
             report.error(f"{obj.name}: needs exactly one material slot with a material, has {len(slots)}")
             continue

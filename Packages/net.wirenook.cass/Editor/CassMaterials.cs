@@ -105,6 +105,24 @@ namespace Wirenook.Cass.Editor
         /// <summary>The sheet every wardrobe but the casual one is painted for.</summary>
         public const string BunnyHair = "cass-hair-bunny";
 
+        /// <summary>
+        /// What the name of the hair's fringe's material adds to its
+        /// sheet's: the same sheet, drawn transparent, since the fringe
+        /// fades out towards its tips (blender/scripts/kitbash/bunny.py,
+        /// `fringe_material`). It is a slot more, so Android and iOS builds
+        /// draw the fringe as they do the rest of the hair
+        /// (CassBuildPlugin.ShareOneSheet).
+        /// </summary>
+        public const string FringeSuffix = "-fringe";
+
+        /// <summary>The sheet a hair material is drawn from: its own name, or for the fringe's the name of the hair it belongs to.</summary>
+        public static string SheetOf(string hairMaterial)
+        {
+            return hairMaterial.EndsWith(FringeSuffix, System.StringComparison.Ordinal)
+                ? hairMaterial.Substring(0, hairMaterial.Length - FringeSuffix.Length)
+                : hairMaterial;
+        }
+
         private const string HairSheets = CassSpec.Package + "/Textures/cass-hair-sheets.json";
 
         /// <summary>The names of the hair's materials.</summary>
@@ -121,7 +139,7 @@ namespace Wirenook.Cass.Editor
         /// </summary>
         public static string MobileSheetPath(string hairMaterial)
         {
-            return CassSpec.Package + "/Textures/cass-mobile-" + hairMaterial.Substring(HairPrefix.Length) + ".png";
+            return CassSpec.Package + "/Textures/cass-mobile-" + SheetOf(hairMaterial).Substring(HairPrefix.Length) + ".png";
         }
 
         /// <summary>Whether a material is one the avatar's tiles are switched on: the body's, or one of the hair's.</summary>
@@ -350,6 +368,54 @@ namespace Wirenook.Cass.Editor
             ToonMaterial.Configure(material, picture, null, doubleSided: true);
             Outline(material, picture);
             RimLight(material);
+            foreach (var tile in layout.Tiles)
+                ToonMaterial.SetTileShown(material, tile.Column, tile.Row, shown[tile.Id]);
+            material.SetFloat(ToonMaterial.Screen, 0f);
+            material.SetFloat(ToonMaterial.Glitch, 0f);
+            EditorUtility.SetDirty(material);
+            AssetDatabase.SaveAssetIfDirty(material);
+            RebuildFringe(name, picture, layout, shown);
+        }
+
+        /// <summary>
+        /// The fringe's material: the hair's, drawn transparent as far as a
+        /// mask laid out like the sheet says (make_hair_sheets.py). The mask
+        /// is a picture of its own because an alpha channel in the sheet
+        /// would double what 4096 pixels square take in memory. The fringe
+        /// writes depth, so the strand in front hides the one behind it and
+        /// what shows through is the face. It has no outline pass (the
+        /// fringe's lines are painted), which would show through it too.
+        /// </summary>
+        private static void RebuildFringe(string sheet, Texture2D picture, Wirenook.Cass.Core.TileLayout layout, System.Collections.Generic.IReadOnlyDictionary<string, bool> shown)
+        {
+            var name = sheet + FringeSuffix;
+            var maskPath = CassSpec.Package + "/Textures/" + name + ".png";
+            if (!(AssetImporter.GetAtPath(maskPath) is TextureImporter importer))
+                throw new System.IO.FileNotFoundException("The fringe's mask is missing; run blender/scripts/make_hair_sheets.py.", maskPath);
+            if (importer.sRGBTexture || !importer.streamingMipmaps || importer.maxTextureSize != 1024)
+            {
+                importer.sRGBTexture = false;
+                importer.streamingMipmaps = true;
+                importer.maxTextureSize = 1024;
+                importer.SaveAndReimport();
+            }
+
+            var transparent = Shader.Find(ToonMaterial.TransparentShaderName);
+            if (transparent == null) throw new System.InvalidOperationException("The transparent shader (" + ToonMaterial.TransparentShaderName + ") is missing.");
+            var material = AssetFolders.LoadOrCreate(PathFor(name), () => new Material(transparent));
+            ToonMaterial.Configure(material, picture, null, doubleSided: true);
+            RimLight(material);
+            material.shader = transparent;
+            // One, not SrcAlpha: lilToon has multiplied the colour by the alpha already.
+            material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.One);
+            material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_ZWrite", 1f);
+            material.SetFloat("_Cutoff", 0.001f);
+            // 1 is lilToon's "replace": the mask is the alpha.
+            material.SetFloat("_AlphaMaskMode", 1f);
+            material.SetFloat("_AlphaMaskScale", 1f);
+            material.SetFloat("_AlphaMaskValue", 0f);
+            material.SetTexture("_AlphaMask", AssetDatabase.LoadAssetAtPath<Texture2D>(maskPath));
             foreach (var tile in layout.Tiles)
                 ToonMaterial.SetTileShown(material, tile.Column, tile.Row, shown[tile.Id]);
             material.SetFloat(ToonMaterial.Screen, 0f);

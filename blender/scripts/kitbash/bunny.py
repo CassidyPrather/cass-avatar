@@ -54,7 +54,7 @@ All three are drawn with a material of their own (`sheet`), which Unity
 makes from the picture (CassMaterials) and gives the renderer with the mesh
 (CassBuildPlugin.UseModel). The same meshes serve both levels, but for the
 ears, of which the low-polygon level keeps two fifths of the triangles
-(`NEW_EARS_KEEP`), and the fringe, of which it keeps 45 in 100 (`BANGS_KEEP`).
+(`NEW_EARS_KEEP`), and the fringe, of which it keeps 36 in 100 (`BANGS_KEEP`), the most at the tips.
 """
 
 import json
@@ -81,7 +81,7 @@ RETOPO_PICTURE = "hair-retopo"
 # the faces of the hair that have this material of Cor's.
 RETOPO_BANGS = "Hair Retopo Bangs"
 # How much of the fringe's triangles each level keeps.
-BANGS_KEEP = {"full": 1.0, "lite": 0.45}
+BANGS_KEEP = {"full": 1.0, "lite": 0.36}
 # Which of Cor's hair the model wears: "retopo", or "locks" for the swept locks and their cap.
 HAIR = "retopo"
 # Cor's later ears, in the same file, with tufts at the foot and a picture of their own (art/ears/).
@@ -194,6 +194,21 @@ def material(ctx):
     return ctx["hair_material"]
 
 
+def fringe_material(ctx):
+    """The fringe's: the hair's sheet, seen through as far as the sheet's mask says. Unity has a transparent one by this name."""
+    if "fringe_material" not in ctx:
+        made = material(ctx).copy()
+        made.name = cass_spec.fringe_material(ctx["wardrobe"])
+        tree = made.node_tree
+        shader = next(node for node in tree.nodes if node.type == "BSDF_PRINCIPLED")
+        fade = tree.nodes.new("ShaderNodeTexImage")
+        fade.image = bpy.data.images.load(str(cass_spec.PACKAGE / "Textures" / f"{made.name}.png"), check_existing=True)
+        fade.image.colorspace_settings.name = "Non-Color"
+        tree.links.new(fade.outputs["Color"], shader.inputs["Alpha"])
+        ctx["fringe_material"] = made
+    return ctx["fringe_material"]
+
+
 class _Piece:
     """One of Cor's meshes in the model's own space, with the weights Cor gave it.
 
@@ -300,10 +315,10 @@ def _on_sheet(mesh, rect):
     common.set_uv(mesh, cass_spec.UV_PALETTE, uv * (scale_u, scale_v) + (left, bottom))
 
 
-def _finish(ctx, mesh, name, tile, weights, smooth=True):
+def _finish(ctx, mesh, name, tile, weights, smooth=True, drawn=None):
     """A piece as an object of the model: tiles, the hair's material, the skeleton and its weights."""
     common.ensure_uv_layers(mesh)
-    obj = common.finish_object(mesh, name, ctx["collection"], ctx["armature"], material(ctx), None, ctx["tiles"], None,
+    obj = common.finish_object(mesh, name, ctx["collection"], ctx["armature"], drawn or material(ctx), None, ctx["tiles"], None,
                                [tile] * len(mesh.polygons), smooth=smooth)
     common.set_weights(obj, weights)
     return obj
@@ -709,8 +724,9 @@ def _retopo_hair(ctx, shift, layout):
 
     The fringe over the forehead is three strands of the same mesh that touch
     nothing else of it, with a material of their own in Cor's file
-    (`RETOPO_BANGS`), which fades out towards the tips. The model
-    draws them with the hair's one material. Cor hung them from a chain of two
+    (`RETOPO_BANGS`), which fades out towards the tips. They have a second
+    material here too (`fringe_material`), which Unity draws transparent on PC
+    and as the rest of the hair on Android and iOS. Cor hung them from a chain of two
     bones (`HairBang1` and `2`), which the model does not have: the head holds
     all of them. They are taken off the hair here, thinned for the low-polygon
     level, and joined on again.
@@ -758,11 +774,15 @@ def _retopo_hair(ctx, shift, layout):
     keep = BANGS_KEEP[ctx["level"]]
     if keep < 1.0:
         from . import casual      # casual.py reads this module, so it is not read at the top of it
-        fringe, _held = casual._thin(fringe, {"Head": np.ones(len(fringe.vertices))}, keep)
+        # The tips are what is seen of it, so the triangles go from the roots, which lie under the swoops.
+        height = common.coords(fringe)[:, 2]
+        tip = (height.max() - height) / (height.max() - height.min())
+        fringe, _held = casual._thin(fringe, {"Head": np.ones(len(fringe.vertices))}, keep, tip)
     fringe.transform(Matrix.Translation(shift))
     fringe.update()
     print(f"hair: Cor's fringe, {common.triangle_count(fringe)} triangles, all the head's")
-    common.join(obj, _finish(ctx, fringe, "HairBangs", LOCKS_TILE, {"Head": np.ones(len(fringe.vertices))}))
+    common.join(obj, _finish(ctx, fringe, "HairBangs", LOCKS_TILE, {"Head": np.ones(len(fringe.vertices))},
+                             drawn=fringe_material(ctx)))
     return obj
 
 
