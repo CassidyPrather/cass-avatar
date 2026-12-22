@@ -127,7 +127,7 @@
       "slug": "cass-casual",
       "extends": "cass",
       "wardrobe": "casual",
-      "about": "cass in the casual wardrobe, which is Cor's: a high-necked knitted sweater, denim shorts, socks and heeled lace-up boots (blender/scripts/kitbash/casual.py). The same avatar and switches; the clothes are exchanged by mesh name at build time like every wardrobe's. The boots have a heel, so the figure stands 8 cm taller, on a skeleton raised to match. Over the sweater she wears the western vest, neckerchief and badge, cut 15 cm longer than with the skirt and fitted to this sweater (casual.py, build_vest and _refit); Android and iOS builds leave the vest out, as they do everywhere. Its Outfit menu offers the Vest and the shuffle (uv-tiles.json, wardrobeSwitches): the Skirt, Hat and Boots switches have nothing to change here. It carries the whiteboard, for talking people through pictures (the slides are the wearer's own, from Assets/Local/Whiteboard/deck.png; the repository's board is blank).",
+      "about": "cass in the casual wardrobe, which is Cor's: a high-necked knitted sweater, denim shorts, socks and heeled lace-up boots (blender/scripts/kitbash/casual.py). The same avatar and switches; the clothes are exchanged by mesh name at build time like every wardrobe's. The boots have a heel, so the figure stands 8 cm taller, on a skeleton raised to match. Over the sweater she wears an open dark brown vest to the hips, with a brass pin on the chest, and a deep red bandana (blender/cass-vest-and-skirt.blend); Android and iOS builds leave the vest out, as they do everywhere. Its Outfit menu offers the Vest and the shuffle (uv-tiles.json, wardrobeSwitches): the Skirt, Hat and Boots switches have nothing to change here. It carries the whiteboard, for talking people through pictures (the slides are the wearer's own, from Assets/Local/Whiteboard/deck.png; the repository's board is blank).",
       "credits": ["Body: SiroinoSotai by Siroino", "Face: Akane by Akayama Minto", "Hair, ears, tail and clothes by Cor", "Boots: CoatSet by ShimaeWorkShop"],
       "worstRank": "Good",
       "features": [
@@ -136,6 +136,16 @@
           "pcOnly": true
         }
       ],
+      "worstRankMobile": "Medium"
+    },
+    {
+      "slug": "cass-prairie",
+      "extends": "cass",
+      "wardrobe": "prairie",
+      "about": "cass in the prairie wardrobe, a western outfit after a drawing of Cor's: a hat the ears come up through, Cor's sweater tucked into a tiered gingham skirt to mid-calf, the heeled lace-up boots, and the casual wardrobe's vest, pin and bandana (blender/scripts/kitbash/casual.py). The skirt goes with the legs by constraints and not by physics, so it does so on Android and iOS as well; on PC its hem swings a little besides (blender/scripts/kitbash/carried.py). The hat is on to begin with, and Android and iOS keep both it and the vest (uv-tiles.json, wardrobeRests). Its Outfit menu offers the Hat, the Vest and the shuffle. The body the clothes always cover is not in this model.",
+      "credits": ["Body: SiroinoSotai by Siroino", "Face: Akane by Akayama Minto", "Hair, ears, tail and clothes by Cor", "Boots: CoatSet by ShimaeWorkShop"],
+      "worstRank": "Medium",
+      "features": [],
       "worstRankMobile": "Medium"
     },
     {

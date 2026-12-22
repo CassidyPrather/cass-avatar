@@ -11,6 +11,7 @@ using VRC.SDK3.Avatars.ScriptableObjects;
 using VRC.SDK3.Dynamics.Constraint.Components;
 using VRC.SDK3.Dynamics.PhysBone.Components;
 using Wirenook.Assets.Editor;
+using Wirenook.Cass.Core;
 using Wirenook.Cass.Editor;
 
 [assembly: ExportsPlugin(typeof(CassBuildPlugin))]
@@ -58,16 +59,18 @@ namespace Wirenook.Cass.Editor
                 // A variant that makes room for what it carries by taking some meshes from the low-polygon model.
                 if (!lite && parts.Length > 0) UseModel(root, CassSpec.ModelFor(wardrobe, true), parts.Contains, CassSpec.ModelFor(wardrobe, false));
                 if (CassSpec.Gestures().PlainWardrobes.Contains(wardrobe ?? "")) WearPlainly(root);
+                HoldOwnPoses(root, wardrobe);
+                RestAs(root, wardrobe);
                 if (!string.IsNullOrEmpty(wardrobe) && CassSpec.WardrobeSwitches().ContainsKey(wardrobe)) OfferWardrobeSwitches(root, wardrobe);
                 if (wardrobe == "fancy") HangTheCape(root);
                 DrawWhiteboardDeck(root);
                 if (!WirenookPlatform.IsMobile) DrawHairWithFringe(root);
                 if (WirenookPlatform.IsMobile)
                 {
-                    HideMobileTiles(root);
+                    HideMobileTiles(root, wardrobe);
                     ShareOneSheet(root);
                     CassFancy.ShareOneSheet(root);
-                    RemoveMobilePhysics(root);
+                    RemoveMobilePhysics(root, wardrobe);
                 }
             });
         }
@@ -146,20 +149,95 @@ namespace Wirenook.Cass.Editor
         {
             var garments = CassFx.Garments(CassSpec.Gestures());
             if (garments.Count == 0) return;
+            LayOver(avatar, "Plainly Worn", CassFx.PlainControllerPath);
+            RemoveGarmentColliders(avatar, collider => garments.Contains(collider.Tile));
+        }
 
-            var plain = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(CassFx.PlainControllerPath);
-            if (plain == null)
-                throw new InvalidOperationException("The layer for plainly worn wardrobes is missing; rebuild (scripts/cass.sh rebuild): " + CassFx.PlainControllerPath);
-            var holder = new GameObject("Plainly Worn");
+        /// <summary>
+        /// For a wardrobe with another garment on a tile the poses follow
+        /// (the prairie one's hat): its own pose layer over the shared one
+        /// (gestures.json, `inWardrobe`), and none of the capsules that
+        /// stand for the garment it does not have (skeleton.json, `notIn`).
+        /// </summary>
+        public static void HoldOwnPoses(GameObject avatar, string wardrobe)
+        {
+            if (string.IsNullOrEmpty(wardrobe)) return;
+            if (CassSpec.WardrobesWithPoses().Contains(wardrobe))
+                LayOver(avatar, "Poses: " + wardrobe, CassFx.PosesControllerPath(wardrobe));
+            RemoveGarmentColliders(avatar, collider => collider.NotIn.Contains(wardrobe));
+        }
+
+        /// <summary>
+        /// Puts a wardrobe's resting outfit on where it is not the one the
+        /// prefabs rest in (uv-tiles.json, `wardrobeRests`: the prairie one
+        /// wears its hat): the switches' defaults, the tiles the materials
+        /// show, the shapes that go with a garment (gestures.json,
+        /// `shapesWhile`) and the colliders that stand for one, all on
+        /// copies only this build sees. An Android or iOS build cannot take
+        /// such a garment off again, so there the ears are told for good
+        /// that it is worn.
+        /// </summary>
+        public static void RestAs(GameObject avatar, string wardrobe)
+        {
+            var shared = CassSpec.Tiles();
+            var own = CassSpec.Tiles(wardrobe);
+            var changed = own.Tiles.Where(tile => tile.Shown != shared.Get(tile.Id).Shown).ToList();
+            if (changed.Count == 0) return;
+
+            var rests = own.Defaults().ToDictionary(parameter => parameter.Parameter, parameter => parameter.Value);
+            var descriptor = avatar.GetComponent<VRCAvatarDescriptor>();
+            if (descriptor != null && descriptor.expressionParameters != null)
+            {
+                var parameters = UnityEngine.Object.Instantiate(descriptor.expressionParameters);
+                parameters.name = descriptor.expressionParameters.name;
+                foreach (var parameter in parameters.parameters)
+                    if (rests.TryGetValue(parameter.name, out var on)) parameter.defaultValue = on ? 1f : 0f;
+                descriptor.expressionParameters = parameters;
+            }
+
+            var resting = own.Resolve();
+            SetTiles(avatar, own.Tiles.Where(tile => resting[tile.Id] != shared.Resolve()[tile.Id]).ToDictionary(tile => tile, tile => resting[tile.Id]));
+
+            var gestures = CassSpec.Gestures();
+            var renderers = avatar.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            foreach (var tile in changed)
+            {
+                if (gestures.ShapesWhile.TryGetValue(tile.Id, out var meshes))
+                {
+                    foreach (var mesh in meshes)
+                    {
+                        var renderer = renderers.First(candidate => candidate.name == mesh.Key);
+                        foreach (var shape in mesh.Value)
+                            renderer.SetBlendShapeWeight(renderer.sharedMesh.GetBlendShapeIndex(shape.Key), tile.Shown ? shape.Value : 0f);
+                    }
+                }
+
+                foreach (var collider in CassSpec.Skeleton().Colliders.Where(collider => collider.Tile == tile.Id))
+                {
+                    var bone = avatar.GetComponentsInChildren<Transform>(true).First(candidate => candidate.name == collider.Bone);
+                    var component = bone.GetComponent<VRCPhysBoneColliderBase>();
+                    if (component != null) component.enabled = tile.Shown;
+                }
+            }
+
+            if (WirenookPlatform.IsMobile && CassFx.Garments(gestures).Any(garment => own.Get(garment).Shown && own.Get(garment).Mobile))
+                LayOver(avatar, "Always Worn", CassFx.DressedControllerPath);
+        }
+
+        /// <summary>Lays a controller's layers over the avatar's others: what the ears are told is worn, or a wardrobe's own poses.</summary>
+        private static void LayOver(GameObject avatar, string name, string path)
+        {
+            var controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(path);
+            if (controller == null)
+                throw new InvalidOperationException("A layer to lay over the others is missing; rebuild (scripts/cass.sh rebuild): " + path);
+            var holder = new GameObject(name);
             holder.transform.SetParent(avatar.transform, false);
             var merge = holder.AddComponent<ModularAvatarMergeAnimator>();
-            merge.animator = plain;
+            merge.animator = controller;
             merge.layerType = VRCAvatarDescriptor.AnimLayerType.FX;
             merge.pathMode = MergeAnimatorPathMode.Absolute;
             merge.matchAvatarWriteDefaults = true;
             merge.layerPriority = PlainPriority;
-
-            RemoveGarmentColliders(avatar, collider => garments.Contains(collider.Tile));
         }
 
         /// <summary>After the features' own layers, which merge at priority 0: the shuffle says what is worn too.</summary>
@@ -187,10 +265,15 @@ namespace Wirenook.Cass.Editor
         /// a garment out of Android and iOS builds while it stays the
         /// resting outfit on PC.
         /// </summary>
-        public static void HideMobileTiles(GameObject avatar)
+        public static void HideMobileTiles(GameObject avatar, string wardrobe = null)
         {
-            var left = CassSpec.Tiles().Tiles.Where(tile => tile.Shown && !tile.Mobile).ToList();
-            if (left.Count == 0) return;
+            SetTiles(avatar, CassSpec.Tiles(wardrobe).Tiles.Where(tile => tile.Shown && !tile.Mobile).ToDictionary(tile => tile, tile => false));
+        }
+
+        /// <summary>Shows or hides tiles at rest, on copies of the materials that only this build sees.</summary>
+        private static void SetTiles(GameObject avatar, Dictionary<Tile, bool> shown)
+        {
+            if (shown.Count == 0) return;
 
             var copies = new Dictionary<Material, Material>();
             foreach (var renderer in avatar.GetComponentsInChildren<Renderer>(true))
@@ -203,7 +286,7 @@ namespace Wirenook.Cass.Editor
                     if (!copies.TryGetValue(source, out var copy))
                     {
                         copy = new Material(source) { name = source.name };
-                        foreach (var tile in left) copy.SetFloat(ToonMaterial.TileProperty(tile.Column, tile.Row), 1f);
+                        foreach (var tile in shown) copy.SetFloat(ToonMaterial.TileProperty(tile.Key.Column, tile.Key.Row), tile.Value ? 0f : 1f);
                         copies[source] = copy;
                     }
 
@@ -345,9 +428,9 @@ namespace Wirenook.Cass.Editor
         /// knee from coming through the cloth, the cloth has to go further
         /// with the knee.
         /// </summary>
-        public static void RemoveMobilePhysics(GameObject avatar)
+        public static void RemoveMobilePhysics(GameObject avatar, string wardrobe = null)
         {
-            var tiles = CassSpec.Tiles();
+            var tiles = CassSpec.Tiles(wardrobe);
             var skeleton = CassSpec.Skeleton();
             // A collider that stands for a garment this build does not have is pushing for nothing.
             RemoveGarmentColliders(avatar, collider => !(tiles.Get(collider.Tile).Shown && tiles.Get(collider.Tile).Mobile));

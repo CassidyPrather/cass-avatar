@@ -20,6 +20,8 @@ Textures:
                             Cor's materials), so that wardrobe draws them all with one material:
                             hair, ears and tail in the left five eighths of the sheet, the
                             clothes in the rest (CASUAL)
+    cass-hair-prairie.png   the same with the prairie wardrobe's clothes: the skirt in place of the
+                            shorts, and the hat (PRAIRIE). The vest's and the bandana's pictures are on both.
     cass-hair-<sheet>-fringe.png  for each sheet, how opaque the hair's fringe is (white: wholly;
                             art/hair/retopo/layers-fade.png, which is Cor's), laid out as the sheet
                             is: the mask of the fringe's transparent material on PC
@@ -74,8 +76,16 @@ CASUAL = {
     "boots": [0.21875, 0.1875, 0.625, 0.5],
     "socks": [0.15625, 0.1875, 0.84375, 0.5],
     "shorts": [0.375, 0.5, 0.625, 0.0],
+    # Of the tail's picture only the foot is worn (TAIL_ENDS); the rest of its column is these'.
+    "vest": [0.21875, 0.2353515625, 0.40625, 0.0625],
+    "bandana": [0.21875, 0.21875, 0.40625, 0.3017578125],
 }
 CASUAL_FREE = (0.40625, 0.75)
+# And on the prairie wardrobe's, which is the casual one's with the skirt where the shorts are, and the hat.
+PRAIRIE = {**{name: rect for name, rect in CASUAL.items() if name != "shorts"},
+           "skirt": [0.375, 0.5, 0.625, 0.0], "western-hat": [0.21875, 0.18359375, 0.40625, 0.5244140625]}
+# How far up its picture the tail comes. Pictures laid over the rest of it may not go below that.
+TAIL_ENDS = 0.0725
 SWATCH_PITCH = 160
 # The fringe's fade is a slow one, so its mask is small. White is wholly opaque.
 FADE_SIZE = 1024
@@ -91,6 +101,19 @@ def hair_pictures():
     # The ears' is 2048; it is on the sheets at half that or less.
     ears = Image.open(ART / "ears" / "cass-ears-color.png").convert("RGB")
     return {"hair": Image.alpha_composite(colour, highlights).convert("RGB"), "hair-retopo": retopo, "ears": ears}
+
+
+def check(rects):
+    """Stops if two pictures share a part of the sheet, but for the part of the tail's picture that nothing wears."""
+    worn = dict(rects)
+    scale_u, scale_v, left, bottom = worn["hair"]
+    worn["hair"] = [scale_u, scale_v * TAIL_ENDS, left, bottom]
+    names = sorted(worn)
+    for index, one in enumerate(names):
+        for other in names[index + 1:]:
+            a, b = worn[one], worn[other]
+            if all(max(a[axis + 2], b[axis + 2]) < min(a[axis + 2] + a[axis], b[axis + 2] + b[axis]) - 1e-9 for axis in (0, 1)):
+                raise SystemExit(f"make_hair_sheets: {one} and {other} are laid over each other")
 
 
 def lay_out(rects, pictures, free):
@@ -134,13 +157,15 @@ def main():
     sheet.save(TEXTURES / "cass-hair-bunny.png", optimize=True)
     sheets["cass-hair-bunny"] = {**BUNNY, "swatches": places}
 
-    for name in CASUAL.keys() - pictures.keys():
+    for name in (CASUAL.keys() | PRAIRIE.keys()) - pictures.keys():
         pictures[name] = Image.open(ART / "casual" / f"{name}-color.png").convert("RGB")
-    sheet, places = lay_out(CASUAL, pictures, CASUAL_FREE)
-    sheet.save(TEXTURES / "cass-hair-casual.png", optimize=True)
-    sheets["cass-hair-casual"] = {**CASUAL, "swatches": places}
+    for material, rects in (("cass-hair-casual", CASUAL), ("cass-hair-prairie", PRAIRIE)):
+        check(rects)
+        sheet, places = lay_out(rects, pictures, CASUAL_FREE)
+        sheet.save(TEXTURES / f"{material}.png", optimize=True)
+        sheets[material] = {**rects, "swatches": places}
 
-    for name, rects in (("cass-hair-bunny", BUNNY), ("cass-hair-casual", CASUAL)):
+    for name, rects in (("cass-hair-bunny", BUNNY), ("cass-hair-casual", CASUAL), ("cass-hair-prairie", PRAIRIE)):
         fade_mask(rects).save(TEXTURES / f"{name}-fringe.png", optimize=True)
 
     (TEXTURES / "cass-hair-sheets.json").write_text(json.dumps(sheets, indent=2) + "\n", encoding="utf-8")

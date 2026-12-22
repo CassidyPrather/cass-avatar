@@ -105,7 +105,7 @@ namespace Wirenook.Cass.Editor
         /// </summary>
         public const string HairPrefix = "cass-hair-";
 
-        /// <summary>The sheet every wardrobe but the casual one is painted for.</summary>
+        /// <summary>The sheet every wardrobe without a sheet of its own is painted for.</summary>
         public const string BunnyHair = "cass-hair-bunny";
 
         /// <summary>

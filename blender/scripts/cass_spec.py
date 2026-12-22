@@ -58,11 +58,11 @@ LEVEL_PROP = "wirenook_level"
 # tail and skeleton, each at both levels. Every wardrobe has the same mesh names, bones,
 # blendshapes and UV tiles, so Unity exchanges one for another by mesh name, as it does the
 # levels. The value is what a wardrobe adds to the file names: cass-cyber.blend, cass-cyber-lite.fbx.
-WARDROBES = {"western": "", "cyber": "-cyber", "fancy": "-fancy", "casual": "-casual"}
+WARDROBES = {"western": "", "cyber": "-cyber", "fancy": "-fancy", "casual": "-casual", "prairie": "-prairie"}
 # The hair, the ears and the tail are Cor's in every wardrobe (kitbash/bunny.py), and are drawn
-# with a material of their own beside the shared one: Cor's picture. The casual wardrobe's has
-# its shorts on it as well (blender/scripts/make_hair_sheets.py).
-HAIR_MATERIALS = {"casual": "cass-hair-casual"}
+# with a material of their own beside the shared one: Cor's picture. The casual and the prairie
+# wardrobes' have their clothes on them as well (blender/scripts/make_hair_sheets.py).
+HAIR_MATERIALS = {"casual": "cass-hair-casual", "prairie": "cass-hair-prairie"}
 HAIR_MATERIAL = "cass-hair-bunny"
 
 
@@ -192,8 +192,12 @@ def load_proportions():
     return _load(SPEC_DIR / "proportions.json")
 
 
-def load_gestures():
-    return _load(SPEC_DIR / "gestures.json")
+def load_gestures(wardrobe=None):
+    """The pose table, or as a wardrobe has it whose garments on the tiles the poses follow are others (`inWardrobe`)."""
+    gestures = _load(SPEC_DIR / "gestures.json")
+    for table, own in gestures.get("inWardrobe", {}).get(wardrobe, {}).items():
+        gestures[table] = {**gestures.get(table, {}), **own}  # a garment that is there with nothing asks for nothing
+    return gestures
 
 
 def load_skeleton():

@@ -3,7 +3,12 @@
   "wardrobeSwitches": {
     "$comment": "The Outfit menu of a wardrobe named here offers only these of the switches above: the rest have nothing to change in it (its own clothes are on other tiles, or on 'always'). The parameters stay synced on every variant, so the shuffle and saved values are the same everywhere. A wardrobe not named offers them all.",
     "fancy": ["Outfit/Vest", "Outfit/Skirt"],
-    "casual": ["Outfit/Vest"]
+    "casual": ["Outfit/Vest"],
+    "prairie": ["Outfit/Vest", "Outfit/Hat"]
+  },
+  "wardrobeRests": {
+    "$comment": "Where a wardrobe rests otherwise than the tiles below say, by tile: `shown`, whether it is worn before anyone has touched a switch, and `mobile`, whether Android and iOS builds keep it. The build sets this on its own copies (CassBuildPlugin.RestAs), so every wardrobe can stand on the one prefab.",
+    "prairie": {"outfit.default.hat": {"shown": true}, "outfit.vest.layer": {"mobile": true}}
   },
   "uvChannel": 1,
   "columns": 4,

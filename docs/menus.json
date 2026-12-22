@@ -36,12 +36,6 @@
             "type": "Toggle",
             "icon": "outfit-vest",
             "entries": null
-          },
-          {
-            "name": "Short Hair",
-            "type": "Toggle",
-            "icon": "hair-short",
-            "entries": null
           }
         ]
       },
@@ -98,12 +92,6 @@
             "entries": null
           },
           {
-            "name": "Short Hair",
-            "type": "Toggle",
-            "icon": "hair-short",
-            "entries": null
-          },
-          {
             "name": "Shuffle",
             "type": "Toggle",
             "icon": "shuffle",
@@ -124,9 +112,22 @@
           },
           {
             "name": "Vanish",
-            "type": "Toggle",
+            "type": "SubMenu",
             "icon": "vanish",
-            "entries": null
+            "entries": [
+              {
+                "name": "Puff",
+                "type": "Toggle",
+                "icon": "blink",
+                "entries": null
+              },
+              {
+                "name": "Leave a Log",
+                "type": "Toggle",
+                "icon": "log",
+                "entries": null
+              }
+            ]
           },
           {
             "name": "Censor",
@@ -246,33 +247,9 @@
         "icon": "outfit",
         "entries": [
           {
-            "name": "Boots",
-            "type": "Toggle",
-            "icon": "outfit-boots",
-            "entries": null
-          },
-          {
-            "name": "Hat",
-            "type": "Toggle",
-            "icon": "outfit-hat",
-            "entries": null
-          },
-          {
-            "name": "Skirt",
-            "type": "Toggle",
-            "icon": "outfit-skirt",
-            "entries": null
-          },
-          {
             "name": "Vest",
             "type": "Toggle",
             "icon": "outfit-vest",
-            "entries": null
-          },
-          {
-            "name": "Short Hair",
-            "type": "Toggle",
-            "icon": "hair-short",
             "entries": null
           },
           {
@@ -296,9 +273,22 @@
           },
           {
             "name": "Vanish",
-            "type": "Toggle",
+            "type": "SubMenu",
             "icon": "vanish",
-            "entries": null
+            "entries": [
+              {
+                "name": "Puff",
+                "type": "Toggle",
+                "icon": "blink",
+                "entries": null
+              },
+              {
+                "name": "Leave a Log",
+                "type": "Toggle",
+                "icon": "log",
+                "entries": null
+              }
+            ]
           },
           {
             "name": "Censor",
@@ -611,33 +601,9 @@
         "icon": "outfit",
         "entries": [
           {
-            "name": "Boots",
-            "type": "Toggle",
-            "icon": "outfit-boots",
-            "entries": null
-          },
-          {
-            "name": "Hat",
-            "type": "Toggle",
-            "icon": "outfit-hat",
-            "entries": null
-          },
-          {
-            "name": "Skirt",
-            "type": "Toggle",
-            "icon": "outfit-skirt",
-            "entries": null
-          },
-          {
             "name": "Vest",
             "type": "Toggle",
             "icon": "outfit-vest",
-            "entries": null
-          },
-          {
-            "name": "Short Hair",
-            "type": "Toggle",
-            "icon": "hair-short",
             "entries": null
           },
           {
@@ -661,9 +627,22 @@
           },
           {
             "name": "Vanish",
-            "type": "Toggle",
+            "type": "SubMenu",
             "icon": "vanish",
-            "entries": null
+            "entries": [
+              {
+                "name": "Puff",
+                "type": "Toggle",
+                "icon": "blink",
+                "entries": null
+              },
+              {
+                "name": "Leave a Log",
+                "type": "Toggle",
+                "icon": "log",
+                "entries": null
+              }
+            ]
           },
           {
             "name": "Censor",
@@ -939,33 +918,9 @@
         "icon": "outfit",
         "entries": [
           {
-            "name": "Boots",
-            "type": "Toggle",
-            "icon": "outfit-boots",
-            "entries": null
-          },
-          {
-            "name": "Hat",
-            "type": "Toggle",
-            "icon": "outfit-hat",
-            "entries": null
-          },
-          {
-            "name": "Skirt",
-            "type": "Toggle",
-            "icon": "outfit-skirt",
-            "entries": null
-          },
-          {
             "name": "Vest",
             "type": "Toggle",
             "icon": "outfit-vest",
-            "entries": null
-          },
-          {
-            "name": "Short Hair",
-            "type": "Toggle",
-            "icon": "hair-short",
             "entries": null
           },
           {
@@ -989,9 +944,22 @@
           },
           {
             "name": "Vanish",
-            "type": "Toggle",
+            "type": "SubMenu",
             "icon": "vanish",
-            "entries": null
+            "entries": [
+              {
+                "name": "Puff",
+                "type": "Toggle",
+                "icon": "blink",
+                "entries": null
+              },
+              {
+                "name": "Leave a Log",
+                "type": "Toggle",
+                "icon": "log",
+                "entries": null
+              }
+            ]
           },
           {
             "name": "Censor",
@@ -1267,33 +1235,9 @@
         "icon": "outfit",
         "entries": [
           {
-            "name": "Boots",
-            "type": "Toggle",
-            "icon": "outfit-boots",
-            "entries": null
-          },
-          {
-            "name": "Hat",
-            "type": "Toggle",
-            "icon": "outfit-hat",
-            "entries": null
-          },
-          {
-            "name": "Skirt",
-            "type": "Toggle",
-            "icon": "outfit-skirt",
-            "entries": null
-          },
-          {
             "name": "Vest",
             "type": "Toggle",
             "icon": "outfit-vest",
-            "entries": null
-          },
-          {
-            "name": "Short Hair",
-            "type": "Toggle",
-            "icon": "hair-short",
             "entries": null
           },
           {
@@ -1317,9 +1261,22 @@
           },
           {
             "name": "Vanish",
-            "type": "Toggle",
+            "type": "SubMenu",
             "icon": "vanish",
-            "entries": null
+            "entries": [
+              {
+                "name": "Puff",
+                "type": "Toggle",
+                "icon": "blink",
+                "entries": null
+              },
+              {
+                "name": "Leave a Log",
+                "type": "Toggle",
+                "icon": "log",
+                "entries": null
+              }
+            ]
           },
           {
             "name": "Censor",
@@ -1606,10 +1563,23 @@
                 "entries": null
               },
               {
-                "name": "Turn it",
-                "type": "RadialPuppet",
-                "icon": "turn",
-                "entries": null
+                "name": "More",
+                "type": "SubMenu",
+                "icon": "icon-more-a",
+                "entries": [
+                  {
+                    "name": "Turn it",
+                    "type": "RadialPuppet",
+                    "icon": "turn",
+                    "entries": null
+                  },
+                  {
+                    "name": "Light",
+                    "type": "RadialPuppet",
+                    "icon": "set-light",
+                    "entries": null
+                  }
+                ]
               }
             ]
           },
@@ -1629,6 +1599,12 @@
             "name": "Clear All",
             "type": "Button",
             "icon": "clear-all",
+            "entries": null
+          },
+          {
+            "name": "Light",
+            "type": "RadialPuppet",
+            "icon": "set-light",
             "entries": null
           }
         ]
@@ -1674,12 +1650,6 @@
             "entries": null
           },
           {
-            "name": "Short Hair",
-            "type": "Toggle",
-            "icon": "hair-short",
-            "entries": null
-          },
-          {
             "name": "Shuffle",
             "type": "Toggle",
             "icon": "shuffle",
@@ -1700,9 +1670,22 @@
           },
           {
             "name": "Vanish",
-            "type": "Toggle",
+            "type": "SubMenu",
             "icon": "vanish",
-            "entries": null
+            "entries": [
+              {
+                "name": "Puff",
+                "type": "Toggle",
+                "icon": "blink",
+                "entries": null
+              },
+              {
+                "name": "Leave a Log",
+                "type": "Toggle",
+                "icon": "log",
+                "entries": null
+              }
+            ]
           },
           {
             "name": "Censor",
@@ -1844,12 +1827,6 @@
             "type": "Toggle",
             "icon": "outfit-vest",
             "entries": null
-          },
-          {
-            "name": "Short Hair",
-            "type": "Toggle",
-            "icon": "hair-short",
-            "entries": null
           }
         ]
       },
@@ -1949,12 +1926,6 @@
             "entries": null
           },
           {
-            "name": "Short Hair",
-            "type": "Toggle",
-            "icon": "hair-short",
-            "entries": null
-          },
-          {
             "name": "Shuffle",
             "type": "Toggle",
             "icon": "shuffle",
@@ -1975,9 +1946,22 @@
           },
           {
             "name": "Vanish",
-            "type": "Toggle",
+            "type": "SubMenu",
             "icon": "vanish",
-            "entries": null
+            "entries": [
+              {
+                "name": "Puff",
+                "type": "Toggle",
+                "icon": "blink",
+                "entries": null
+              },
+              {
+                "name": "Leave a Log",
+                "type": "Toggle",
+                "icon": "log",
+                "entries": null
+              }
+            ]
           },
           {
             "name": "Censor",
@@ -2097,33 +2081,9 @@
         "icon": "outfit",
         "entries": [
           {
-            "name": "Boots",
-            "type": "Toggle",
-            "icon": "outfit-boots",
-            "entries": null
-          },
-          {
-            "name": "Hat",
-            "type": "Toggle",
-            "icon": "outfit-hat",
-            "entries": null
-          },
-          {
-            "name": "Skirt",
-            "type": "Toggle",
-            "icon": "outfit-skirt",
-            "entries": null
-          },
-          {
             "name": "Vest",
             "type": "Toggle",
             "icon": "outfit-vest",
-            "entries": null
-          },
-          {
-            "name": "Short Hair",
-            "type": "Toggle",
-            "icon": "hair-short",
             "entries": null
           },
           {
@@ -2147,9 +2107,244 @@
           },
           {
             "name": "Vanish",
-            "type": "Toggle",
+            "type": "SubMenu",
             "icon": "vanish",
+            "entries": [
+              {
+                "name": "Puff",
+                "type": "Toggle",
+                "icon": "blink",
+                "entries": null
+              },
+              {
+                "name": "Leave a Log",
+                "type": "Toggle",
+                "icon": "log",
+                "entries": null
+              }
+            ]
+          },
+          {
+            "name": "Censor",
+            "type": "SubMenu",
+            "icon": "censor",
+            "entries": [
+              {
+                "name": "Head",
+                "type": "SubMenu",
+                "icon": "censor-head",
+                "entries": [
+                  {
+                    "name": "Always",
+                    "type": "Toggle",
+                    "icon": "when-always",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Mirrors",
+                    "type": "Toggle",
+                    "icon": "when-mirrors",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Photos",
+                    "type": "Toggle",
+                    "icon": "when-photos",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors Or Photos",
+                    "type": "Toggle",
+                    "icon": "when-mirrors-or-photos",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors In Photos",
+                    "type": "Toggle",
+                    "icon": "when-mirrors-in-photos",
+                    "entries": null
+                  }
+                ]
+              },
+              {
+                "name": "Whole Body",
+                "type": "SubMenu",
+                "icon": "censor-body",
+                "entries": [
+                  {
+                    "name": "Always",
+                    "type": "Toggle",
+                    "icon": "when-always",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Mirrors",
+                    "type": "Toggle",
+                    "icon": "when-mirrors",
+                    "entries": null
+                  },
+                  {
+                    "name": "In Photos",
+                    "type": "Toggle",
+                    "icon": "when-photos",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors Or Photos",
+                    "type": "Toggle",
+                    "icon": "when-mirrors-or-photos",
+                    "entries": null
+                  },
+                  {
+                    "name": "Mirrors In Photos",
+                    "type": "Toggle",
+                    "icon": "when-mirrors-in-photos",
+                    "entries": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Busy",
+            "type": "Toggle",
+            "icon": "busy",
             "entries": null
+          }
+        ]
+      },
+      {
+        "name": "AFK",
+        "type": "Toggle",
+        "icon": "away",
+        "entries": null
+      },
+      {
+        "name": "Invisible",
+        "type": "Toggle",
+        "icon": "unseen",
+        "entries": null
+      },
+      {
+        "name": "Whiteboard",
+        "type": "SubMenu",
+        "icon": "screen",
+        "entries": [
+          {
+            "name": "Slide 1",
+            "type": "Toggle",
+            "icon": "slide-1",
+            "entries": null
+          },
+          {
+            "name": "Slide 2",
+            "type": "Toggle",
+            "icon": "slide-2",
+            "entries": null
+          },
+          {
+            "name": "Slide 3",
+            "type": "Toggle",
+            "icon": "slide-3",
+            "entries": null
+          },
+          {
+            "name": "Slide 4",
+            "type": "Toggle",
+            "icon": "slide-4",
+            "entries": null
+          },
+          {
+            "name": "Slide 5",
+            "type": "Toggle",
+            "icon": "slide-5",
+            "entries": null
+          },
+          {
+            "name": "Slide 6",
+            "type": "Toggle",
+            "icon": "slide-6",
+            "entries": null
+          },
+          {
+            "name": "Slide 7",
+            "type": "Toggle",
+            "icon": "slide-7",
+            "entries": null
+          },
+          {
+            "name": "Slide 8",
+            "type": "Toggle",
+            "icon": "slide-8",
+            "entries": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "cass-prairie",
+    "menu": [
+      {
+        "name": "Face Tracking",
+        "type": "Toggle",
+        "icon": "face-tracking",
+        "entries": null
+      },
+      {
+        "name": "Outfit",
+        "type": "SubMenu",
+        "icon": "outfit",
+        "entries": [
+          {
+            "name": "Hat",
+            "type": "Toggle",
+            "icon": "outfit-hat",
+            "entries": null
+          },
+          {
+            "name": "Vest",
+            "type": "Toggle",
+            "icon": "outfit-vest",
+            "entries": null
+          },
+          {
+            "name": "Shuffle",
+            "type": "Toggle",
+            "icon": "shuffle",
+            "entries": null
+          }
+        ]
+      },
+      {
+        "name": "Tricks",
+        "type": "SubMenu",
+        "icon": "tricks",
+        "entries": [
+          {
+            "name": "Bonk Hammer",
+            "type": "Toggle",
+            "icon": "hammer",
+            "entries": null
+          },
+          {
+            "name": "Vanish",
+            "type": "SubMenu",
+            "icon": "vanish",
+            "entries": [
+              {
+                "name": "Puff",
+                "type": "Toggle",
+                "icon": "blink",
+                "entries": null
+              },
+              {
+                "name": "Leave a Log",
+                "type": "Toggle",
+                "icon": "log",
+                "entries": null
+              }
+            ]
           },
           {
             "name": "Censor",
@@ -2276,9 +2471,22 @@
           },
           {
             "name": "Vanish",
-            "type": "Toggle",
+            "type": "SubMenu",
             "icon": "vanish",
-            "entries": null
+            "entries": [
+              {
+                "name": "Puff",
+                "type": "Toggle",
+                "icon": "blink",
+                "entries": null
+              },
+              {
+                "name": "Leave a Log",
+                "type": "Toggle",
+                "icon": "log",
+                "entries": null
+              }
+            ]
           },
           {
             "name": "Censor",
@@ -2589,10 +2797,23 @@
                 "entries": null
               },
               {
-                "name": "Turn it",
-                "type": "RadialPuppet",
-                "icon": "turn",
-                "entries": null
+                "name": "More",
+                "type": "SubMenu",
+                "icon": "icon-more-a",
+                "entries": [
+                  {
+                    "name": "Turn it",
+                    "type": "RadialPuppet",
+                    "icon": "turn",
+                    "entries": null
+                  },
+                  {
+                    "name": "Light",
+                    "type": "RadialPuppet",
+                    "icon": "set-light",
+                    "entries": null
+                  }
+                ]
               }
             ]
           },
@@ -2612,6 +2833,12 @@
             "name": "Clear All",
             "type": "Button",
             "icon": "clear-all",
+            "entries": null
+          },
+          {
+            "name": "Light",
+            "type": "RadialPuppet",
+            "icon": "set-light",
             "entries": null
           }
         ]
@@ -2966,6 +3193,12 @@
                     "entries": null
                   },
                   {
+                    "name": "Light",
+                    "type": "RadialPuppet",
+                    "icon": "set-light",
+                    "entries": null
+                  },
+                  {
                     "name": "Set down",
                     "type": "Button",
                     "icon": "drop",
@@ -3003,6 +3236,12 @@
                     "entries": null
                   },
                   {
+                    "name": "Light",
+                    "type": "RadialPuppet",
+                    "icon": "set-light",
+                    "entries": null
+                  },
+                  {
                     "name": "Set down",
                     "type": "Button",
                     "icon": "drop",
@@ -3037,6 +3276,12 @@
                     "name": "Size",
                     "type": "RadialPuppet",
                     "icon": "size",
+                    "entries": null
+                  },
+                  {
+                    "name": "Light",
+                    "type": "RadialPuppet",
+                    "icon": "set-light",
                     "entries": null
                   },
                   {
@@ -3101,6 +3346,12 @@
                 "name": "Leads there (off: to me)",
                 "type": "Toggle",
                 "icon": "portal-leads",
+                "entries": null
+              },
+              {
+                "name": "Light",
+                "type": "RadialPuppet",
+                "icon": "set-light",
                 "entries": null
               },
               {
@@ -3353,6 +3604,12 @@
                     "entries": null
                   }
                 ]
+              },
+              {
+                "name": "Light",
+                "type": "RadialPuppet",
+                "icon": "set-light",
+                "entries": null
               },
               {
                 "name": "Clear all",
@@ -3716,6 +3973,12 @@
                     "entries": null
                   },
                   {
+                    "name": "Light",
+                    "type": "RadialPuppet",
+                    "icon": "set-light",
+                    "entries": null
+                  },
+                  {
                     "name": "Set down",
                     "type": "Button",
                     "icon": "drop",
@@ -3753,6 +4016,12 @@
                     "entries": null
                   },
                   {
+                    "name": "Light",
+                    "type": "RadialPuppet",
+                    "icon": "set-light",
+                    "entries": null
+                  },
+                  {
                     "name": "Set down",
                     "type": "Button",
                     "icon": "drop",
@@ -3787,6 +4056,12 @@
                     "name": "Size",
                     "type": "RadialPuppet",
                     "icon": "size",
+                    "entries": null
+                  },
+                  {
+                    "name": "Light",
+                    "type": "RadialPuppet",
+                    "icon": "set-light",
                     "entries": null
                   },
                   {
@@ -3851,6 +4126,12 @@
                 "name": "Leads there (off: to me)",
                 "type": "Toggle",
                 "icon": "portal-leads",
+                "entries": null
+              },
+              {
+                "name": "Light",
+                "type": "RadialPuppet",
+                "icon": "set-light",
                 "entries": null
               },
               {
@@ -4095,6 +4376,12 @@
                             "entries": null
                           },
                           {
+                            "name": "Light",
+                            "type": "RadialPuppet",
+                            "icon": "set-light",
+                            "entries": null
+                          },
+                          {
                             "name": "Set down",
                             "type": "Button",
                             "icon": "drop",
@@ -4126,6 +4413,12 @@
                             "entries": null
                           },
                           {
+                            "name": "Light",
+                            "type": "RadialPuppet",
+                            "icon": "set-light",
+                            "entries": null
+                          },
+                          {
                             "name": "Set down",
                             "type": "Button",
                             "icon": "drop",
@@ -4154,6 +4447,12 @@
                             "name": "Size",
                             "type": "RadialPuppet",
                             "icon": "size",
+                            "entries": null
+                          },
+                          {
+                            "name": "Light",
+                            "type": "RadialPuppet",
+                            "icon": "set-light",
                             "entries": null
                           },
                           {
@@ -4202,6 +4501,12 @@
                         "entries": null
                       },
                       {
+                        "name": "Light",
+                        "type": "RadialPuppet",
+                        "icon": "set-light",
+                        "entries": null
+                      },
+                      {
                         "name": "Set down",
                         "type": "Button",
                         "icon": "drop",
@@ -4224,6 +4529,12 @@
                         "name": "Set out",
                         "type": "Toggle",
                         "icon": "set-out",
+                        "entries": null
+                      },
+                      {
+                        "name": "Light",
+                        "type": "RadialPuppet",
+                        "icon": "set-light",
                         "entries": null
                       },
                       {
@@ -4270,6 +4581,12 @@
                         "entries": null
                       },
                       {
+                        "name": "Light",
+                        "type": "RadialPuppet",
+                        "icon": "set-light",
+                        "entries": null
+                      },
+                      {
                         "name": "Set down",
                         "type": "Button",
                         "icon": "drop",
@@ -4301,6 +4618,12 @@
                         "entries": null
                       },
                       {
+                        "name": "Light",
+                        "type": "RadialPuppet",
+                        "icon": "set-light",
+                        "entries": null
+                      },
+                      {
                         "name": "Set down",
                         "type": "Button",
                         "icon": "drop",
@@ -4329,6 +4652,12 @@
                         "name": "Set out",
                         "type": "Toggle",
                         "icon": "set-out",
+                        "entries": null
+                      },
+                      {
+                        "name": "Light",
+                        "type": "RadialPuppet",
+                        "icon": "set-light",
                         "entries": null
                       },
                       {
@@ -4395,6 +4724,12 @@
                     "entries": null
                   }
                 ]
+              },
+              {
+                "name": "Light",
+                "type": "RadialPuppet",
+                "icon": "set-light",
+                "entries": null
               },
               {
                 "name": "Clear all",

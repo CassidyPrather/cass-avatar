@@ -21,7 +21,6 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import argparse
-import json
 import math
 
 import bpy
@@ -86,11 +85,12 @@ def main():
     parser.add_argument("--out", required=True)
     parser.add_argument("--size", type=int, default=600)
     parser.add_argument("--worn", default="", help="a tile of gestures.json's posesWhile: render the poses as held while it is worn")
+    parser.add_argument("--wardrobe", default="", help="the wardrobe the open model wears, where gestures.json has poses of its own for it (inWardrobe)")
     args = parser.parse_args(argv)
     out = pathlib.Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
 
-    gestures = json.loads((cass_spec.SPEC_DIR / "gestures.json").read_text(encoding="utf-8"))
+    gestures = cass_spec.load_gestures(args.wardrobe or None)
     skeleton = cass_spec.load_skeleton()
     armature = next(obj for obj in preview.export_objects() if obj.type == "ARMATURE")
     bones = {bone.name for bone in armature.pose.bones}
@@ -101,7 +101,8 @@ def main():
         raise SystemExit(f"gesture_poses: gestures.json gives no poses for {garment}")
     preview.apply_discards(False, f"{garment}=1" if garment else "")
     camera = preview.setup_render(args.size)
-    table = gestures["poses"] if garment is None else gestures["posesWhile"][garment]
+    # A pose the garment does not give is held under it as it is without it.
+    table = {**gestures["poses"], **(gestures["posesWhile"][garment] if garment else {})}
     names = list(dict.fromkeys(["rest"] + list(table)))
     moves = {}
     if garment is not None:
@@ -112,7 +113,8 @@ def main():
             for shape, weight in shapes.items():
                 bpy.data.objects[mesh].data.shape_keys.key_blocks[shape].value = weight / 100.0
     for name in names:
-        own = {} if garment else expand(gestures.get("moves", {}).get(name, {}), bones)
+        under = gestures.get("poseMovesWhile", {}).get(garment, {})
+        own = expand(under.get(name, gestures.get("moves", {}).get(name, {})), bones)
         hold(armature, expand(table.get(name, {}), bones), moves or own)
         for view, direction in views.items():
             preview.aim(camera, direction, Vector((0.0, 0.0, head.z + 0.16)), 0.75, 1.0, args.size)

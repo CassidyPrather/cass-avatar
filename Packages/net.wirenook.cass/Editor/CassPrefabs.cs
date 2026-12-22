@@ -529,6 +529,21 @@ namespace Wirenook.Cass.Editor
                     bone.maxSquish = 0f;
                     bone.stretchMotion = 0f;
                     break;
+                case "hem":
+                    // The lowest part of the tiered skirt, one bone to each leg in front and one behind,
+                    // under bones that go with the legs by constraints (carried.py). Everything that has to
+                    // be right is done by those; this lets the hem trail and settle (physics.json).
+                    bone.stiffness = 0.2f;
+                    bone.gravityFalloff = 1f;
+                    bone.limitType = VRCPhysBoneBase.LimitType.Hinge;
+                    var length = CassSpec.Skeleton().Extra.First(extra => extra.Name == chainRoot.name).Length;
+                    if (length <= 0f) throw new InvalidDataException("skeleton.json: " + chainRoot.name + " is a chain of one bone and needs a `length`.");
+                    bone.endpointPosition = new Vector3(0f, length, 0f);
+                    Touchable(bone, false);
+                    bone.maxStretch = 0f;
+                    bone.maxSquish = 0f;
+                    bone.stretchMotion = 0f;
+                    break;
                 default:
                     throw new InvalidDataException("skeleton.json: \"" + physics + "\" (on " + chainRoot.name + ") is not a known set of physics settings.");
             }
@@ -696,16 +711,19 @@ namespace Wirenook.Cass.Editor
 
         /// <summary>
         /// A bone that is carried part of the way with a limb: the skirt's
-        /// lifts, which the chains in front of each thigh hang from. Both
-        /// are children of the hips, and the constraint works on their
-        /// rotations against the hips, so the helper takes the given share
-        /// of however far the limb has turned from rest, on every axis. The
-        /// cloth is then where the leg is going before any physics has run.
+        /// lifts, which the chains in front of each thigh hang from, and
+        /// what the tiered skirt hangs on (blender/scripts/kitbash/carried.py).
+        /// The constraint works on both rotations against their parents, so
+        /// the helper takes the given share of however far the limb has
+        /// turned from rest, on every axis. The cloth is then where the leg
+        /// is going before any physics has run.
         /// </summary>
         public static void ConfigureFollow(Transform helper, Transform source, float weight)
         {
-            if (helper.parent != source.parent)
-                throw new InvalidDataException(helper.name + " follows " + source.name + " but does not share its parent; the constraint measures both against it.");
+            // The constraint gives the helper the source's turn against its parent as a turn against its own. That is
+            // the same turn where the parent is the same, or where the two rest alike on two parents.
+            if (helper.parent != source.parent && Quaternion.Angle(RestRotation(helper), RestRotation(source)) > 0.5f)
+                throw new InvalidDataException(helper.name + " follows " + source.name + " but neither shares its parent nor rests on its own as " + source.name + " does; the constraint would turn it some other way.");
             var constraint = Ensure<VRCRotationConstraint>(helper.gameObject);
             // Measured from rest: a helper left turned by an earlier weight would bake that turn in.
             constraint.IsActive = false;

@@ -102,7 +102,7 @@ verify() {
 }
 
 # The wardrobes Blender builds (blender/scripts/cass_spec.py, WARDROBES). The first is the one the prefabs hold.
-WARDROBES="western cyber casual"
+WARDROBES="western cyber casual prairie"
 
 # The wardrobes made from a bought outfit (LOCAL_WARDROBES there), each with the GUID of the file
 # it is made from (LOCAL_SOURCES): built only where the Unity project has that file, and what is
@@ -154,6 +154,7 @@ case "$command" in
         "$blender" -b --factory-startup blender/cass.blend --python blender/scripts/sway.py -- --out "$out" | grep "^sway:"
         "$blender" -b --factory-startup blender/cass.blend --python blender/scripts/gesture_poses.py -- --out "$out" > /dev/null
         "$blender" -b --factory-startup blender/cass.blend --python blender/scripts/gesture_poses.py -- --out "$out" --worn outfit.default.hat > /dev/null
+        "$blender" -b --factory-startup blender/cass-prairie.blend --python blender/scripts/gesture_poses.py -- --out "$out/prairie" --worn outfit.default.hat --wardrobe prairie > /dev/null
         echo "pictures in $out"
         ;;
     gaits)
