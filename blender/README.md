@@ -240,7 +240,7 @@ head and its ends on the chest, so some of it is inside something as it
 rests. It is not a simulation. Colliders are not applied, so where a chain
 has one the game stops it sooner than the picture shows.
 
-`gesture_poses.py` turns the ear and tail bones as Unity's animator does
+`gesture_poses.py` turns and moves the ear and tail bones as Unity's animator does
 (`CassFx.PoseLayer`) for every pose of `Spec/gestures.json` and writes
 `pose_<name>_<view>.png`, or with `--worn outfit.default.hat`
 `pose_<name>_worn_<view>.png`: the hat on, the ears moved and the shapes
@@ -714,7 +714,10 @@ root where the first ears had it, so `Spec/gestures.json` and the hat's seat
 are unchanged. That root is 4 cm up from the new ears' foot, under the
 hair. The model's `Ear2` begins half way along Cor's, and `Ear3` and the tip
 are Cor's.
-The weights are Cor's, bone for bone. The low-polygon level keeps two
+The third bone's weights are Cor's. Below them the first two bones share the
+ear at their joint, and the head holds the bottom of it and lets go over the
+next 10 cm (`EAR_LET_GO`), so that no pose slides the bottom about under the
+hair. The low-polygon level keeps two
 fifths of the ears' triangles (`NEW_EARS_KEEP`): 1,676 of 4,192, two thirds
 of which are the tufts'. Their picture is `art/ears/cass-ears-color.png`
 (2048): the hair's yellow going to orange at the tip, pink in the hollow,

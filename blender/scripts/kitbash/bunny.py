@@ -102,6 +102,12 @@ NEW_EARS_SCALE = 1.2
 # out through the hair (2026-12-18); the ear now turns where it comes out of the hair, and what is
 # below that is the head's and holds still.
 EAR_PIVOT_UP = 0.04
+# From where to where up the ear, from that same root (metres), the head lets go of it. It is the
+# head's at the very bottom and all its own bones' by the end, so a pose leaves the bottom where it
+# is and the lean grows up the lower ear. Cor's weights gave the head only what is far below the
+# root, and the bottom slid up to 18 mm with the poses; let go over 2 cm, it stayed but bent at a
+# corner (2026-12-22).
+EAR_LET_GO = (-0.03, 0.075)
 # What blender/scripts/make_hair_sheets.py lays out: per material, where on its picture the hair's
 # own painting is (and the flat colours Akane's short hair was drawn in, until it was retired).
 SHEETS = cass_spec.PACKAGE / "Textures" / "cass-hair-sheets.json"
@@ -991,8 +997,9 @@ def _new_ears(ctx, shift):
     these, still under the hair, and a centimetre from where Cor's second
     bone begins. The second bone begins `EAR_SECOND_FROM` of the way along
     Cor's second, about where Cor's weights pass from the first bone to the
-    second, and the third and the tip are Cor's. The weights are Cor's, bone
-    for bone.
+    second, and the third and the tip are Cor's. The third bone's weights are
+    Cor's; below them the first two share the ear at their joint, and the head
+    holds the bottom of it (`EAR_LET_GO`).
     """
     pieces, bones = take([NEW_EARS], RETOPO_SOURCE)
     piece = pieces[NEW_EARS]
@@ -1041,14 +1048,15 @@ def _new_ears(ctx, shift):
         from . import casual      # casual.py reads this module, so it is not read at the top of it
         mesh, mine = casual._thin(mesh, mine, keep)
         one = common.coords(mesh)
-    # Up from the pivot: what Cor gave the first bone, under it, is the head's; the second bone's
-    # share is split between the first two at the joint between them; the third's is the third's.
+    # The third bone's share is as Cor painted it; the rest is split between the first two at the
+    # joint between them. Of all of it, the head keeps the bottom (`EAR_LET_GO`).
     along = (one - left[0]) @ axis
     split = np.clip(((one - left[1]) @ axis + 0.01) / 0.02, 0.0, 1.0)
     split = split * split * (3.0 - 2.0 * split)
-    second = mine["Ear2.L"]
-    held = mine["Ear1.L"]
-    mine = {"Ear1.L": second * (1.0 - split), "Ear2.L": second * split, "Ear3.L": mine["Ear3.L"]}
+    third = mine["Ear3.L"]
+    free = smoothstep(*EAR_LET_GO, (one - root) @ axis)
+    mine = {"Ear1.L": (1.0 - third) * (1.0 - split) * free, "Ear2.L": (1.0 - third) * split * free, "Ear3.L": third * free}
+    held = 1.0 - free
     print(f"ears: turned {EAR_PIVOT_UP * 1000:.0f} mm further up; {int(np.sum((held > 0.5) & (along < 0)))} vertices below it held by the head")
     # The other ear is the mirror modifier's in Cor's file, which is not the mesh's own: it is made here.
     count = len(one)

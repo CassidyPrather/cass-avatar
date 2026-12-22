@@ -407,7 +407,8 @@ they are the only layers that touch the MMD-named shapes.
 **Ears and tail.** An expression can also name a `pose` from the same file:
 perked, spread, relaxed, drooping, pinned back, or one ear cocked for a
 wink. A pose turns the ear and tail bones, given per bone as degrees
-forward, outward and of twist about the avatar's own axes. A layer of its
+forward, outward and of twist about the avatar's own axes, and may move
+them too (`moves`, in metres along the same axes). A layer of its
 own reads both hands (the right hand wins when its expression has a pose),
 so it keeps working in MMD worlds and with a face tracker. The ears bend
 from the base: the first bone takes most of each turn. Their PhysBones
@@ -415,11 +416,14 @@ swing around whatever pose is held, and may swing furthest at the base
 too.
 
 The ears and the tail are Cor's, on Cor's bones (three to an ear, two in
-the tail) with Cor's weights. Bare-headed the generator widens each ear
-at the foot, so that it is at its widest where it goes into the hair. The
-poses were dialled down on 2026-12-11, to roughly half their old angles:
-the cocked ear used to fold 112° forward over its three bones (108° over
-two under the hat), which crumpled the tip, and now folds 44° (38°).
+the tail). The bottom of each ear belongs to the head and stays where it
+is in every pose; the ear lets go of it over the next 10 cm
+(`EAR_LET_GO` in `kitbash/bunny.py`). Bare-headed, Cor posed the ears by
+hand in Unity (2026-12-22), moving their roots as well as turning them:
+relaxed and drooping, they lie folded over the top of the head. Perked,
+and every pose under the hat, are the older ones, which were dialled down
+on 2026-12-11 to roughly half their angles because folds of 108° and more
+over two or three bones crumpled the tip.
 `blender/scripts/gesture_poses.py` renders every pose on the built model,
 bare-headed and under the hat, so one that folds an ear over itself or
 puts it through the head or the hat is seen before it is tried in game;

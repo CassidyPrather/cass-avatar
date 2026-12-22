@@ -4,7 +4,8 @@
 
 The poses are held by the animator in Unity (CassFx.PoseLayer), which turns
 each bone about the avatar's own axes: [forward, out, twist] in degrees,
-the turn of a bone carried by the turns of the bones under it. This script
+the turn of a bone carried by the turns of the bones under it, and moves
+its joint along them where `moves` says so. This script
 turns the bones the same way, so a pose that folds an ear over itself,
 twists its tip or puts it through the head or the hat is seen in a picture
 before it is seen in game. For each pose it writes `pose_<name>_<view>.png`,
@@ -44,7 +45,7 @@ def _turn(bone, turn):
 
 
 def expand(pose, bones):
-    """{bone name: [forward, out, twist]}: a name without .L or .R stands for both sides, and a sided one overrides it."""
+    """{bone name: its three numbers}: a name without .L or .R stands for both sides, and a sided one overrides it."""
     turns = {}
     for name, turn in pose.items():
         if name in bones:
@@ -71,7 +72,8 @@ def hold(armature, turns, moves):
         under = carried_turn.get(parent, Matrix.Identity(4))
         own = _turn(pose_bone, turns[pose_bone.name]) if pose_bone.name in turns else Matrix.Identity(4)
         out, forward, up = moves.get(pose_bone.name, (0.0, 0.0, 0.0))
-        shift = Matrix.Translation((out * _side(pose_bone), -forward, up))
+        # A move is carried by the turns under the bone, as a local position is in Unity.
+        shift = Matrix.Translation(under.to_3x3() @ Vector((out * _side(pose_bone), -forward, up)))
         pivot = Matrix.Translation(carried.translation)
         pose_bone.matrix = shift @ pivot @ under @ own @ under.inverted() @ pivot.inverted() @ carried
         carried_turn[pose_bone] = under @ own
@@ -110,7 +112,8 @@ def main():
             for shape, weight in shapes.items():
                 bpy.data.objects[mesh].data.shape_keys.key_blocks[shape].value = weight / 100.0
     for name in names:
-        hold(armature, expand(table.get(name, {}), bones), moves)
+        own = {} if garment else expand(gestures.get("moves", {}).get(name, {}), bones)
+        hold(armature, expand(table.get(name, {}), bones), moves or own)
         for view, direction in views.items():
             preview.aim(camera, direction, Vector((0.0, 0.0, head.z + 0.16)), 0.75, 1.0, args.size)
             preview.render(out / f"pose_{name}{'_worn' if garment else ''}_{view}.png")

@@ -78,6 +78,13 @@ namespace Wirenook.Cass.Core
         public Dictionary<string, Dictionary<string, BoneTurn>> Poses = new Dictionary<string, Dictionary<string, BoneTurn>>();
 
         /// <summary>
+        /// How far joints are moved in some of the poses: by pose name, then
+        /// by bone, named as in <see cref="Poses"/>. A pose given again for a
+        /// garment (<see cref="PosesWhile"/>) has the garment's moves instead.
+        /// </summary>
+        public Dictionary<string, Dictionary<string, BoneShift>> Moves = new Dictionary<string, Dictionary<string, BoneShift>>();
+
+        /// <summary>
         /// The name, under a garment in <see cref="PosesWhile"/>, of the turns
         /// held while no expression asks for a pose. Not a pose an expression
         /// can name: without the garment, rest is the model as it was made.
@@ -197,6 +204,12 @@ namespace Wirenook.Cass.Core
             return BothSides(MovesWhile.TryGetValue(wearing, out var moves) ? moves : new Dictionary<string, BoneShift>(), isBone);
         }
 
+        /// <summary>The moves of a pose held without a garment (<see cref="Moves"/>), with the unsided names expanded to both sides.</summary>
+        public Dictionary<string, BoneShift> ExpandPoseMoves(string pose, Func<string, bool> isBone)
+        {
+            return BothSides(Moves.TryGetValue(pose, out var moves) ? moves : new Dictionary<string, BoneShift>(), isBone);
+        }
+
         /// <summary>Whether wearing a garment changes how the bones rest, so that rest is a pose of its own under it.</summary>
         public bool RestsAnotherWay(string wearing)
         {
@@ -259,6 +272,9 @@ namespace Wirenook.Cass.Core
 
             if (Poses.ContainsKey(RestPose))
                 problems.Add("\"" + RestPose + "\" is what the bones do with no pose; a pose cannot have that name.");
+
+            foreach (var pose in Moves.Keys.Where(pose => !Poses.ContainsKey(pose)))
+                problems.Add("Bones are moved in the pose \"" + pose + "\", which gestures.json does not define.");
 
             foreach (var worn in PosesWhile)
             {

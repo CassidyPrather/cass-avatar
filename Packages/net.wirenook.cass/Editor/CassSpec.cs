@@ -181,22 +181,27 @@ namespace Wirenook.Cass.Editor
             layout.Poses = PosesIn((JObject)json["poses"]);
             foreach (var worn in (JObject)json["posesWhile"] ?? new JObject())
                 layout.PosesWhile[worn.Key] = PosesIn((JObject)worn.Value);
-            foreach (var worn in (JObject)json["movesWhile"] ?? new JObject())
+            Dictionary<string, BoneShift> MovesIn(string when, JObject table)
             {
                 var moves = new Dictionary<string, BoneShift>();
-                foreach (var bone in (JObject)worn.Value)
+                foreach (var bone in table)
                 {
                     var metres = bone.Value.Select(value => (float)value).ToList();
                     if (metres.Count != 3)
-                        throw new InvalidDataException("gestures.json: " + worn.Key + " needs [out, forward, up] to move " + bone.Key + " by.");
+                        throw new InvalidDataException("gestures.json: " + when + " needs [out, forward, up] to move " + bone.Key + " by.");
                     if (!skeleton.IsExtra(bone.Key) && !(skeleton.IsExtra(bone.Key + ".L") && skeleton.IsExtra(bone.Key + ".R")))
-                        throw new InvalidDataException("gestures.json: " + worn.Key + " moves \"" + bone.Key +
+                        throw new InvalidDataException("gestures.json: " + when + " moves \"" + bone.Key +
                                                        "\", which is not an extra bone in skeleton.json.");
                     moves[bone.Key] = new BoneShift { Out = metres[0], Forward = metres[1], Up = metres[2] };
                 }
 
-                layout.MovesWhile[worn.Key] = moves;
+                return moves;
             }
+
+            foreach (var pose in (JObject)json["moves"] ?? new JObject())
+                layout.Moves[pose.Key] = MovesIn("pose \"" + pose.Key + "\"", (JObject)pose.Value);
+            foreach (var worn in (JObject)json["movesWhile"] ?? new JObject())
+                layout.MovesWhile[worn.Key] = MovesIn(worn.Key, (JObject)worn.Value);
 
             foreach (var worn in (JObject)json["shapesWhile"] ?? new JObject())
             {
