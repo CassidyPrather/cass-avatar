@@ -612,8 +612,6 @@ Material:
     - _WirenookPartsSway: 0
     - _WirenookScreen: 0
     - _WirenookScreenTile: -1
-    - _WirenookSetLight: 0
-    - _WirenookSetLightLevel: 1
     - _WirenookSign: 0
     - _WirenookSignB: 0
     - _WirenookSignBShow: 0

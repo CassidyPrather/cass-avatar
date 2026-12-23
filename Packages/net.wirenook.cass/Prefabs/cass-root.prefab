@@ -2323,7 +2323,7 @@ MonoBehaviour:
   insideBounds: 0
   radius: 0.065
   height: 0.5935556
-  position: {x: -0.00000000957309, y: 0.23177782, z: -0.000000009313224}
+  position: {x: -0.00000000957309, y: 0.23177782, z: -0.000000007450579}
   rotation: {x: 0, y: 0, z: 0, w: 1}
   bonesAsSpheres: 0
   globalCollision: 0
@@ -2826,7 +2826,7 @@ MonoBehaviour:
   insideBounds: 0
   radius: 0.085
   height: 0.5647145
-  position: {x: -2.6645353e-15, y: 0.19735724, z: -0.000000001920853}
+  position: {x: -2.6645353e-15, y: 0.19735724, z: -0.0000000019208533}
   rotation: {x: 0, y: 0, z: 0, w: 1}
   bonesAsSpheres: 0
   globalCollision: 0
@@ -3143,7 +3143,7 @@ MonoBehaviour:
   insideBounds: 0
   radius: 0.085
   height: 0.5647145
-  position: {x: 0.0000000037252867, y: 0.19735724, z: -0.0000000037834984}
+  position: {x: 0.0000000037252867, y: 0.19735724, z: -0.000000003783499}
   rotation: {x: 0, y: 0, z: 0, w: 1}
   bonesAsSpheres: 0
   globalCollision: 0
@@ -4093,9 +4093,9 @@ MonoBehaviour:
   shapeType: 1
   insideBounds: 0
   radius: 0.158
-  height: 0.35581195
-  position: {x: 2.220446e-15, y: 0.27549994, z: -0.002999897}
-  rotation: {x: -0.100988455, y: 0, z: -3.3635976e-14, w: 0.9948876}
+  height: 0.35581198
+  position: {x: 4.440892e-15, y: 0.2755, z: -0.0029998966}
+  rotation: {x: -0.10098838, y: 0, z: -6.7271906e-14, w: 0.9948876}
   bonesAsSpheres: 0
   globalCollision: 0
   globalCollisionAllowSelf: 1
@@ -4801,7 +4801,7 @@ MonoBehaviour:
   insideBounds: 0
   radius: 0.04
   height: 0.38
-  position: {x: 0, y: 0.18792915, z: -0.018209526}
+  position: {x: 0, y: 0.18792917, z: -0.018209523}
   rotation: {x: -0.000000017561188, y: 0, z: -0.7071068, w: 0.7071068}
   bonesAsSpheres: 0
   globalCollision: 0
@@ -5667,7 +5667,7 @@ MonoBehaviour:
   insideBounds: 0
   radius: 0.065
   height: 0.5935556
-  position: {x: 0.000000009053357, y: 0.23177782, z: -0.000000005587934}
+  position: {x: 0.000000009053357, y: 0.23177782, z: -0.0000000037252894}
   rotation: {x: 0, y: 0, z: 0, w: 1}
   bonesAsSpheres: 0
   globalCollision: 0

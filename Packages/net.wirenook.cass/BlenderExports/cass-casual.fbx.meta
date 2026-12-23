@@ -586,7 +586,7 @@ ModelImporter:
     - name: SkirtThigh3.L
       parentName: 
       position: {x: 0.0000000055879354, y: 0.23203187, z: 0.000000014901161}
-      rotation: {x: -0.004534061, y: 0.0001359439, z: 0.0005091951, w: 0.9999896}
+      rotation: {x: -0.004534061, y: 0.00013594389, z: 0.0005091951, w: 0.99998957}
       scale: {x: 0.9999999, y: 1, z: 1}
     - name: SkirtLift.R
       parentName: 
@@ -621,7 +621,7 @@ ModelImporter:
     - name: SkirtThigh3.R
       parentName: 
       position: {x: -0.0000000055879354, y: 0.23203187, z: 0.000000052154064}
-      rotation: {x: -0.004534074, y: -0.00013601092, z: -0.0005091788, w: 0.9999896}
+      rotation: {x: -0.004534074, y: -0.0001360109, z: -0.0005091788, w: 0.99998957}
       scale: {x: 1, y: 1.0000001, z: 1}
     - name: SkirtRoot
       parentName: 
@@ -662,7 +662,7 @@ ModelImporter:
     - name: SkirtRear1.L
       parentName: 
       position: {x: -0.13793369, y: 0.0000000060898007, z: -0.07334065}
-      rotation: {x: 0.8439175, y: -0.07512831, z: -0.50960666, w: -0.14986639}
+      rotation: {x: 0.8439175, y: -0.07512832, z: -0.50960666, w: -0.1498664}
       scale: {x: 1.0000004, y: 1, z: 1.0000001}
     - name: SkirtRear2.L
       parentName: 
@@ -677,7 +677,7 @@ ModelImporter:
     - name: SkirtRear1.R
       parentName: 
       position: {x: 0.13793369, y: 0.0000000060898007, z: -0.07334065}
-      rotation: {x: 0.8439175, y: 0.07512831, z: 0.50960666, w: -0.14986639}
+      rotation: {x: 0.8439175, y: 0.07512832, z: 0.50960666, w: -0.1498664}
       scale: {x: 1.0000004, y: 1, z: 1.0000001}
     - name: SkirtRear2.R
       parentName: 
@@ -742,7 +742,7 @@ ModelImporter:
     - name: Ear1.L
       parentName: 
       position: {x: -0.04814048, y: 0.25126207, z: 0.020152418}
-      rotation: {x: 0.15883228, y: -0.15438715, z: -0.0011627564, w: 0.9751592}
+      rotation: {x: 0.15883228, y: -0.15438716, z: -0.0011627564, w: 0.9751593}
       scale: {x: 0.99999994, y: 1, z: 1}
     - name: Ear2.L
       parentName: 
@@ -758,7 +758,7 @@ ModelImporter:
     - name: Ear1.R
       parentName: 
       position: {x: 0.048140485, y: 0.25126207, z: 0.020152418}
-      rotation: {x: 0.15883228, y: 0.15438715, z: 0.0011627564, w: 0.9751592}
+      rotation: {x: 0.15883228, y: 0.15438716, z: 0.0011627564, w: 0.9751593}
       scale: {x: 0.99999994, y: 1, z: 1}
     - name: Ear2.R
       parentName: 
@@ -909,7 +909,7 @@ ModelImporter:
     - name: Index3.L
       parentName: 
       position: {x: 0.000000049360096, y: 0.023219997, z: -0.00000011944212}
-      rotation: {x: 0.0070925932, y: -0.00483041, z: -0.0029529482, w: 0.9999589}
+      rotation: {x: 0.0070925932, y: -0.0048304093, z: -0.0029529482, w: 0.9999588}
       scale: {x: 1.0000001, y: 1, z: 1.0000001}
     - name: Little1.L
       parentName: 
@@ -984,7 +984,7 @@ ModelImporter:
     - name: Shoulder.R
       parentName: 
       position: {x: 0.019334655, y: 0.18873625, z: -0.016724119}
-      rotation: {x: -0.46531183, y: -0.42333785, z: -0.5231223, w: 0.57498974}
+      rotation: {x: -0.46531183, y: -0.42333782, z: -0.5231223, w: 0.5749897}
       scale: {x: 0.9999999, y: 1, z: 0.99999976}
     - name: UpperArm.R
       parentName: 
@@ -1014,7 +1014,7 @@ ModelImporter:
     - name: Index3.R
       parentName: 
       position: {x: -0, y: 0.02321984, z: 0.00000006053597}
-      rotation: {x: 0.007092669, y: 0.0048305234, z: 0.002953166, w: 0.9999589}
+      rotation: {x: 0.007092669, y: 0.004830523, z: 0.002953166, w: 0.9999588}
       scale: {x: 0.9999999, y: 1.0000001, z: 1.0000001}
     - name: Little1.R
       parentName: 

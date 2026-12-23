@@ -582,7 +582,7 @@ ModelImporter:
     - name: SkirtThigh2.L
       parentName: 
       position: {x: 0.000000012572855, y: 0.21496077, z: -0.000000048428774}
-      rotation: {x: -0.03767326, y: 0.0005054793, z: 0.0016233528, w: 0.9992887}
+      rotation: {x: -0.03767326, y: 0.00050547934, z: 0.0016233528, w: 0.99928874}
       scale: {x: 0.99999994, y: 1.0000001, z: 0.99999994}
     - name: SkirtThigh3.L
       parentName: 
@@ -845,12 +845,12 @@ ModelImporter:
     - name: HairFront3.R
       parentName: 
       position: {x: 0.0000000018626451, y: 0.09299446, z: 0.0000000055879354}
-      rotation: {x: -0.017601505, y: 0.005728877, z: 0.052821383, w: 0.99843246}
+      rotation: {x: -0.017601505, y: 0.0057288767, z: 0.052821383, w: 0.9984324}
       scale: {x: 1.0000001, y: 0.99999994, z: 1.0000001}
     - name: HairSide1.L
       parentName: 
       position: {x: -0.121999994, y: -0.030208109, z: -0.040500008}
-      rotation: {x: 0.7963034, y: 0.008541324, z: -0.5874133, w: -0.14412992}
+      rotation: {x: 0.7963034, y: 0.008541325, z: -0.5874133, w: -0.14412993}
       scale: {x: 0.99999934, y: 1, z: 0.9999983}
     - name: HairSide2.L
       parentName: 
@@ -865,7 +865,7 @@ ModelImporter:
     - name: HairSide1.R
       parentName: 
       position: {x: 0.12200001, y: -0.030208109, z: -0.040500008}
-      rotation: {x: 0.7963034, y: -0.008541348, z: 0.5874133, w: -0.1441299}
+      rotation: {x: 0.7963034, y: -0.008541349, z: 0.5874133, w: -0.14412992}
       scale: {x: 0.99999934, y: 1, z: 0.99999833}
     - name: HairSide2.R
       parentName: 
@@ -895,7 +895,7 @@ ModelImporter:
     - name: Hand.L
       parentName: 
       position: {x: 4.75211e-10, y: 0.26100132, z: 0.00000071547686}
-      rotation: {x: -0.017348565, y: 0.017490167, z: -0.004366463, w: 0.99968696}
+      rotation: {x: -0.017348565, y: 0.017490169, z: -0.004366463, w: 0.999687}
       scale: {x: 1, y: 1.0000001, z: 0.9999999}
     - name: Index1.L
       parentName: 
@@ -960,7 +960,7 @@ ModelImporter:
     - name: Thumb1.L
       parentName: 
       position: {x: -0.012351066, y: 0.013818312, z: -0.020660747}
-      rotation: {x: 0.13716899, y: -0.627129, z: 0.39883673, w: 0.65484583}
+      rotation: {x: 0.13716899, y: -0.6271291, z: 0.39883673, w: 0.6548459}
       scale: {x: 1, y: 0.9999999, z: 0.99999994}
     - name: Thumb2.L
       parentName: 
@@ -985,7 +985,7 @@ ModelImporter:
     - name: Shoulder.R
       parentName: 
       position: {x: 0.019324854, y: 0.18864074, z: -0.016715685}
-      rotation: {x: -0.46531197, y: -0.4233377, z: -0.52312243, w: 0.5749896}
+      rotation: {x: -0.46531197, y: -0.42333767, z: -0.52312243, w: 0.57498956}
       scale: {x: 1, y: 1.0000001, z: 0.9999997}
     - name: UpperArm.R
       parentName: 
@@ -1000,7 +1000,7 @@ ModelImporter:
     - name: Hand.R
       parentName: 
       position: {x: 4.5747583e-10, y: 0.2610012, z: 0.00000011255834}
-      rotation: {x: -0.01734857, y: -0.017490797, z: 0.004366459, w: 0.99968696}
+      rotation: {x: -0.01734857, y: -0.017490799, z: 0.004366459, w: 0.999687}
       scale: {x: 1, y: 1.0000002, z: 0.9999999}
     - name: Index1.R
       parentName: 
@@ -1035,7 +1035,7 @@ ModelImporter:
     - name: Middle1.R
       parentName: 
       position: {x: 0.0032477502, y: 0.07609674, z: 0.005791763}
-      rotation: {x: -0.026100712, y: 0.018554399, z: 0.00630772, w: 0.9994672}
+      rotation: {x: -0.026100712, y: 0.0185544, z: 0.00630772, w: 0.99946725}
       scale: {x: 0.99999994, y: 0.99999976, z: 1.0000001}
     - name: Middle2.R
       parentName: 
