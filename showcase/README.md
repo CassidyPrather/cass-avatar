@@ -22,14 +22,26 @@ its shapes into 29 expressions. `site/life.js` combines those with speech,
 blinking and gaze.
 
 `build/check_face.py` adds every mouth shape for speech to every expression and
-measures the skin near the mouth that ends up folded over:
+measures the skin near the mouth that ends up folded over. It leaves out the
+underside of the jaw, which turns from sight when the mouth opens. A fold under
+0.2 mm² is not counted.
 
 | Face | Mixes | With folds | Worst |
 | --- | --- | --- | --- |
-| Old (Akane's) | 154 | 154 | 286 mm² |
-| New | 406 | 1 | 2.8 mm² (laughing + "aa") |
+| Old (Akane's) | 154 | 151 | 246 mm² |
+| `head.py` as it stands | 406 | 0 | 0.2 mm² |
 
-The page halves a laugh while she speaks, so it never shows that last one.
+Each candidate below has its own mouth, so the one that is picked needs its own
+run. The worst mix so far is 5.6 mm², on F, the one with the smallest mouth.
+
+### The next face
+
+The face on the page was turned down on its looks. `build/head.py` now makes its
+replacement: the skull is the CC0 head's (`skull.py`), and the eyes, lashes, brows
+and mouth are settings. `build/designs.py` has eight candidates, A to H, and
+`build/variants.py` builds a page for each. Until one is picked, `site/cass.glb`
+is still the old prototype, last built at commit 22e3a1d; running `make.py` replaces it.
+`head.fringe` makes optional inner bangs.
 
 ## The costume
 

@@ -21,52 +21,52 @@ Everything is a function of a State; a blendshape is a function that edits
 one, and its offsets are the difference it makes.
 """
 import copy
+import pathlib
 
 import numpy as np
-from scipy.interpolate import CubicSpline, PchipInterpolator, RectBivariateSpline
+from scipy.interpolate import RectBivariateSpline
 from scipy.sparse import coo_matrix, diags
 from scipy.sparse.linalg import splu
-from scipy.spatial import Delaunay
+from scipy.spatial import Delaunay, cKDTree
 
 from lib import Mesh, grid_tris, join, mix, normals, rgb, smooth
 
 C = np.array([0.0, -0.02, 1.60])          # the middle of the skull; every contour below is about it
 D = np.pi / 180
 
-# --- the head, drawn as contours: (distance out, height) seen from the side at each angle round from the front
-TOP, BOTTOM = 0.121, -0.080
-CONTOUR = {
-    0: [(.055, .1095), (.088, .083), (.1035, .045), (.1065, .018), (.1045, -.006), (.1040, -.022), (.1068, -.042), (.1078, -.058),
-        (.1058, -.071), (.1040, -.084), (.1010, -.0955), (.0940, -.1035), (.078, -.1040), (.045, -.094)],
-    22: [(.056, .1095), (.091, .083), (.1070, .045), (.1095, .018), (.1065, -.006), (.1055, -.022), (.1085, -.042), (.1078, -.058),
-         (.1030, -.073), (.0950, -.087), (.0840, -.0955), (.066, -.0965), (.040, -.089)],
-    45: [(.058, .1095), (.094, .083), (.1105, .045), (.1145, .018), (.1130, -.006), (.1125, -.022), (.1110, -.040), (.1040, -.057),
-         (.0910, -.0725), (.0740, -.084), (.055, -.0865), (.030, -.083)],
-    90: [(.060, .1090), (.095, .083), (.1075, .045), (.1090, .018), (.1075, -.008), (.1035, -.030), (.0930, -.050), (.0720, -.066), (.045, -.074), (.022, -.078)],
-    135: [(.056, .1095), (.088, .083), (.1030, .045), (.1050, .010), (.1000, -.022), (.0880, -.046), (.0600, -.062), (.03, -.072)],
-    180: [(.054, .1080), (.086, .083), (.1000, .045), (.1010, .008), (.0960, -.024), (.0840, -.048), (.0550, -.062), (.028, -.072)],
-}
-NOSE = (1.5620, 0.0068)                   # height of its tip, and how far it stands out
+# --- the design: what one face has that another has not. designs.py has the variants; lengths are metres
+BASE = dict(
+    # the skull: cheeks fuller by `cheek`, the chin let down by `chin`, the jaw narrowed by `jaw` (all may be negative)
+    cheek=0.0, chin=0.0, jaw=0.0, nose=(1.5610, .0052),
+    # an eye: its middle, half its width, how far the lids stand from the middle and how square they are, the slant from
+    # the inner corner to the outer, and `skew`, which moves the highest point outwards
+    eye=(.0530, 1.5770), eye_w=.0250, up=.0225, lo=.0165, up_shape=(2.6, .60), lo_shape=(2.5, .66), slant=.0020, skew=0.0,
+    # the lash: thickness at the inner corner, the middle and the outer corner; the wing beyond the corner (length, angle
+    # in degrees up from sideways); spikes (where, angle, length, width); the lower lash's strength; the crease's height
+    lash=(.0012, .0050, .0062), wing=(.0060, -25), spikes=(), under=1.0, crease=.0085, lash_col=("#4a2415", "#a4622f"),
+    # the iris and its lights: (kind, x, z, width, height, turn)
+    iris=(.0172, .0225), iris_at=(-.0010, .0010), pupil_z=0.0,
+    shines=(("oval", -.0052, .0080, .0046, .0058, .3), ("star", .0056, -.0080, .0034, .0040, 0), ("oval", .0020, -.0120, .0012, .0014, 0)),
+    lid_shade=.0070,
+    # brow: middle, half its length, thickness, arch, slope in radians (positive: outer end down)
+    brow=(.0500, 1.6200), brow_len=.0180, brow_thick=.0036, brow_arch=.0036, brow_tilt=0.0, brow_col=("#9a5a24", "#c98232"),
+    # mouth: height, size of everything about it, half its width before that, how far the corners rise
+    mouth_z=1.5240, mouth_size=.86, mouth_w=.0138, mouth_curve=.0022, lip_line=1.0, underlip=0.0,
+    blush=.42, blush_at=(.0640, 1.5480), freckles=0, mole=None, nose_mark=1.0,
+)
+DESIGN = dict(BASE)
+
+# The skull is Akane's (CC0, see CREDITS.md): its distance from C by direction, with the eyes, the nose and the neck filled over.
+SKULL = np.load(pathlib.Path(__file__).with_name("skull.npy")).astype(float)
+NOSE = BASE["nose"]                       # height of its tip, and how far it stands out
 
 
 def _radius():
-    el = np.linspace(-90, 90, 181) * D
-    rows, az = [], []
-    for a, pts in CONTOUR.items():
-        p = np.array([(0, BOTTOM), *pts[::-1], (0, TOP)])
-        e, r = np.arctan2(p[:, 1], p[:, 0]), np.hypot(p[:, 0], p[:, 1])
-        order = np.argsort(e)
-        rows.append(PchipInterpolator(e[order], r[order])(el))
-        az.append(a * D)
-    fine = np.linspace(0, np.pi, 121)
-    table = CubicSpline(az, np.array(rows), axis=0, bc_type="clamped")(fine)
-    # Pchip leaves faint creases at the drawn points; one pass of blur takes them out.
-    k = np.exp(-0.5 * (np.arange(-6, 7) / 2.4) ** 2); k /= k.sum()
-    pad = np.concatenate([table[:, 6:0:-1], table, table[:, -2:-8:-1]], 1)
-    table = np.stack([np.convolve(row, k, "valid") for row in pad])
-    pad = np.concatenate([table[6:0:-1], table, table[-2:-8:-1]], 0)
-    table = np.stack([np.convolve(col, k, "valid") for col in pad.T], 1)
-    return RectBivariateSpline(fine, el, table, kx=3, ky=3)
+    el, az = np.linspace(-90, 90, 181) * D, np.linspace(0, np.pi, 121)
+    A, E = np.meshgrid(az, el, indexing="ij")
+    bump = lambda a, e, sa, se: np.exp(-0.5 * ((A / D - a) / sa) ** 2 - 0.5 * ((E / D - e) / se) ** 2)
+    r = SKULL + DESIGN["cheek"] * bump(48, -26, 20, 13) - DESIGN["jaw"] * bump(62, -40, 24, 16) + DESIGN["chin"] * bump(0, -48, 26, 13)
+    return RectBivariateSpline(az, el, r, kx=3, ky=3)
 
 
 RADIUS = _radius()
@@ -118,24 +118,37 @@ SKIN = rgb("#ffe2d0")
 BLUSH = rgb("#ff9c8f")
 LINE = rgb("#4a1f1c")
 LASH, LASH_TIP = rgb("#33160f"), rgb("#8a4322")
-BROW = rgb("#a8621f")
 LIP = rgb("#6a2422")
 
 # --- the face at rest ----------------------------------------------------
-EYE = np.array([0.0500, 1.5850])
-EYE_W = 0.0238
 S_EYE = np.sin(np.pi / 2 * np.linspace(-1, 1, 27))      # -1 the inner corner, 1 the outer
 S_LIP = np.sin(np.pi / 2 * np.linspace(-1, 1, 41))      # -1 the character's right, 1 the left
-MOUTH_Z = 1.5275
-SIZE = 1.14                               # of the whole mouth
+EYE, EYE_W, MOUTH_Z, SIZE, BROW_AT = np.array(BASE["eye"]), BASE["eye_w"], BASE["mouth_z"], BASE["mouth_size"], BASE["brow"]
+
+
+def use(**design):
+    """Makes every later State, Skin and build() that of this design: BASE with changes."""
+    global RADIUS, FRONT, NOSE, EYE, EYE_W, MOUTH_Z, SIZE, BROW_AT
+    unknown = set(design) - set(BASE)
+    assert not unknown, unknown
+    DESIGN.clear(); DESIGN.update(BASE); DESIGN.update(design)
+    NOSE, EYE, EYE_W = DESIGN["nose"], np.array(DESIGN["eye"]), DESIGN["eye_w"]
+    MOUTH_Z, SIZE, BROW_AT = DESIGN["mouth_z"], DESIGN["mouth_size"], DESIGN["brow"]
+    RADIUS = _radius()
+    FRONT = _front_table()
+
+
+def _tilt():
+    return DESIGN["slant"] * S_EYE
 
 
 class Eye:
     def __init__(self):
         s = S_EYE
-        tilt = -.0040 + (s + 1) / 2 * .0052
-        self.up = tilt + .0196 * (1 - np.abs(s) ** 2.5) ** .62 * (1 + .05 * s)
-        self.lo = tilt - .0132 * (1 - np.abs(s) ** 2.3) ** .75 * (1 + .16 * s)
+        d, tilt = DESIGN, _tilt()
+        (p, q), (pl, ql) = d["up_shape"], d["lo_shape"]
+        self.up = tilt + d["up"] * (1 - np.abs(s) ** p) ** q * (1 + d["skew"] * s)
+        self.lo = tilt - d["lo"] * (1 - np.abs(s) ** pl) ** ql * (1 + .10 * s)
         self.x = EYE_W * s
         self.lash, self.lash_up, self.crease = 1.0, 1.0, 1.0
         self.iris = dict(scale=1.0, sx=1.0, dx=0.0, dz=0.0, shine=1.0, sparkle=0.0)
@@ -147,8 +160,8 @@ class State:
     def __init__(self):
         self.eye = {"L": Eye(), "R": Eye()}
         s = S_LIP
-        self.w, self.dx, self.dz = .0152, 0.0, 0.0
-        self.c = .0021 * s ** 2 - .0004
+        self.w, self.dx, self.dz = DESIGN["mouth_w"], 0.0, 0.0
+        self.c = DESIGN["mouth_curve"] * s ** 2 - .0004
         self.gu, self.gl = np.zeros_like(s), np.zeros_like(s)
         self.jaw, self.teeth, self.under, self.tongue, self.lick, self.fang, self.puff = 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0
         self.shade = 1.0
@@ -163,7 +176,8 @@ def dome(s, p=2.0, q=.6):
 def mouth(w=0.0, c=None, up=0.0, lo=0.0, p=2.0, q=.6, jaw=None, dz=0.0, dx=0.0, **more):
     """A mouth shape: lips parted by `up` and `lo` metres, corners out by w, the line moved by c(s)."""
     def edit(st):
-        st.w += w; st.dx += dx; st.dz += dz
+        st.w += w * (DESIGN["mouth_w"] / .0152 if w < 0 else 1)      # a small mouth has less to draw in
+        st.dx += dx; st.dz += dz
         if c is not None:
             st.c = st.c + c(S_LIP)
         st.gu = st.gu + up * dome(S_LIP, p, q)
@@ -189,14 +203,14 @@ def _close(e, line, lo_share, lash_up):
 
 
 def blink(e):
-    line = -.0040 + (S_EYE + 1) / 2 * .0052 - .0098 * (1 - np.abs(S_EYE) ** 2.2) ** .9
+    line = _tilt() - DESIGN["lo"] * .70 * (1 - np.abs(S_EYE) ** 2.2) ** .9
     e.up, e.lo = line.copy(), line - .0002
     e.lash_up, e.crease = -.55, 1.5
     e.iris["shine"] = 0.0
 
 
 def happy(e):
-    line = -.0062 + (S_EYE + 1) / 2 * .0034 + .0135 * (1 - np.abs(S_EYE) ** 1.9) ** .85
+    line = _tilt() * .6 - .0030 + DESIGN["up"] * .60 * (1 - np.abs(S_EYE) ** 1.9) ** .85
     e.up, e.lo = line.copy(), line - .0002
     e.lash_up, e.crease = 1.0, .2
 
@@ -204,7 +218,7 @@ def happy(e):
 def lids(up=1.0, lo=1.0, slope=0.0, flat=None):
     """Lids moved by a share of where they rest. slope > 0 lowers the outer end of the upper lid."""
     def fn(e):
-        tilt = -.0040 + (S_EYE + 1) / 2 * .0052
+        tilt = _tilt()
         u = tilt + (e.up - tilt) * up - slope * (S_EYE * .5 + .1) * (1 - np.abs(S_EYE) ** 4)
         if flat is not None:
             u = np.minimum(u, u * .12 + (tilt + flat) * .88) if up == 1.0 else u
@@ -361,88 +375,105 @@ def strip(cols, rows=2):
 
 
 def lash_parts(side):
-    out = []
-    s = np.linspace(-1.02, 1.0, 40)
-    # thick towards the outer corner, thin at the inner
-    thick = .0008 + .0030 * smooth(-1.0, .25, s) + .0010 * smooth(.3, 1.0, s)
-    col = mix(LASH_TIP, LASH, smooth(-1.0, -.55, s) * (1 - .55 * smooth(.72, 1.0, s)))
-
-    def upper(st):
-        e = st.eye[side]
-        x, z = eye_curve(st, side, "up", np.clip(s, -1, 1))
-        k = e.lash
-        # an open lash stands on the lid; a closed one lies along the line, a little to each side of it
-        grow = thick * k * (.72 + .28 * np.clip(e.lash_up, -1, 1))
-        drop = .0006 * k + thick * k * .25 * np.clip(-e.lash_up, 0, 1)
-        return np.stack([x, x, x]), np.stack([z - drop, z + grow * .45, z + grow]), np.stack([s * 0 - .0006, s * 0 - .0016, s * 0 - .0006]) + (1 - k) * .006
-    out.append(Part("lash", "line", upper, strip(40, 3), np.concatenate([mix(col, LASH, .5 + 0 * s), col, mix(col, LASH_TIP, .35 + 0 * s)])))
-
-    # Spikes: (where on the lid, which way it points out and up, how long, how wide)
-    spikes = [(.975, .95, .40, .0092, .0066), (.80, .84, .66, .0044, .0040)]
+    out, d0 = [], DESIGN
     sign = 1.0 if side == "L" else -1.0
-    for at, ox, oz, length, width in spikes:
-        t = np.linspace(0, 1, 7)
+    LASH, LASH_TIP = rgb(d0["lash_col"][0]), rgb(d0["lash_col"][1])
+    # One band along the lid, thick as the design says, running on past the outer corner as the wing.
+    n, m = 40, 9
+    s = np.linspace(-1.0, 1.0, n)
+    a, b, c = d0["lash"]
+    thick = np.interp(s, [-1, 0, .7, 1], [a, b, c, c]) * smooth(-1.06, -.86, s)
+    length, angle = d0["wing"]
+    w = np.linspace(0, 1, m + 1)[1:]
+    total = n + m
+    along = np.r_[s, 1 + .3 * w]
+    col = mix(LASH_TIP, LASH, smooth(-1.0, -.45, along) * (1 - .5 * smooth(.9, 1.3, along)))
 
-        def spike(st, at=at, ox=ox, oz=oz, length=length, width=width, t=t):
+    def band(st):
+        e = st.eye[side]
+        x, z = eye_curve(st, side, "up", s)
+        x = np.abs(x)
+        # Thickness lies across the lid, so the band goes round the corner instead of thinning there.
+        k = np.exp(-0.5 * (np.arange(-4, 5) / 2) ** 2); k /= k.sum()
+        blur = lambda v: np.convolve(np.pad(v, 4, mode="reflect", reflect_type="odd"), k, "valid")
+        tx, tz = np.gradient(blur(x)), np.gradient(blur(z))
+        h = np.hypot(tx, tz) + 1e-9
+        nx, nz = -tz / h, tx / h
+        nx, nz = nx * .55, np.maximum(nz, .25)
+        open_ = np.clip(e.lash_up, -1, 1)
+        up_share, down = .80 + .20 * open_, .0007 + .30 * thick * np.clip(-open_, 0, 1)
+        g = thick * e.lash
+        # the wing: from the corner, out and to its angle; a closed eye's points down
+        ang = angle * D if open_ > 0 else -abs(angle) * D * .4 - .35
+        wx, wz = x[-1] + np.cos(ang) * length * w, z[-1] + np.sin(ang) * length * w + (c * .35) * (1 - w) * np.sign(open_)
+        taper = (1 - w) ** .75
+        lx, lz = np.r_[x - nx * down * e.lash, wx - np.sin(-ang) * 0], np.r_[z - nz * down * e.lash, wz - c * .45 * taper * e.lash]
+        hx, hz = np.r_[x + nx * g * up_share, wx], np.r_[z + nz * g * up_share, wz + c * .55 * taper * e.lash]
+        mx, mz = (lx + hx) / 2, (lz + hz) / 2
+        back = (1 - e.lash) * .006
+        return sign * np.stack([lx, mx, hx]), np.stack([lz, mz, hz]), np.stack([np.full(total, -.0006), np.full(total, -.0018), np.full(total, -.0006)]) + back
+    out.append(Part("lash", "line", band, strip(total, 3), np.concatenate([LASH + 0 * col, mix(col, LASH, .45), mix(col, LASH_TIP, .55)])))
+
+    for at, angle_, length_, width in d0["spikes"]:
+        t = np.linspace(0, 1, 7)
+        ox, oz = np.cos(angle_ * D), np.sin(angle_ * D)
+
+        def spike(st, at=at, ox=ox, oz=oz, length=length_, width=width, t=t):
             e = st.eye[side]
             x, z = eye_curve(st, side, "up", np.array([at]))
             lift = np.clip(e.lash_up, -1, 1)
-            base = z[0] + (.0016 * lift + .0004)
-            curve = t + .0 * t
-            cx = np.abs(x[0]) + ox * length * curve
-            cz = base + length * (oz * lift * curve ** 1.35)
+            base = z[0] + np.interp(at, s, thick) * .45 * lift
+            cx = np.abs(x[0]) + ox * length * t
+            cz = base + length * oz * lift * t ** 1.3
             half = width / 2 * (1 - t) ** .8 * e.lash
-            # the width lies across the direction of the spike
             nx, nz = -oz * lift, ox
-            n = np.hypot(nx, nz) + 1e-9
-            nx, nz = nx / n, nz / n
+            n_ = np.hypot(nx, nz) + 1e-9
+            nx, nz = nx / n_, nz / n_
             return sign * np.stack([cx - nx * half, cx + nx * half]), np.stack([cz - nz * half, cz + nz * half]), np.full((2, 7), -.0011) + (1 - e.lash) * .006
         out.append(Part("spike", "line", spike, strip(7), np.tile(mix(LASH, LASH_TIP, smooth(.3, 1, t) * .8), (2, 1))))
 
     # The lower lash: a fine line that fades in towards the outer corner.
-    s2 = np.linspace(-.25, 1.0, 22)
-    t2 = .0011 * smooth(-.25, .7, s2) + .0002
+    s2 = np.linspace(-.35, 1.0, 26)
+    t2 = (.0010 * smooth(-.35, .6, s2) + .0001) * d0["under"]
 
     def lower(st):
         e = st.eye[side]
         x, z = eye_curve(st, side, "lo", s2)
-        return np.stack([x, x]), np.stack([z + .0003, z - t2 * e.lash]), np.full((2, 22), -.0006) + (1 - e.lash) * .006
-    out.append(Part("under", "line", lower, strip(22), np.tile(mix(rgb("#a4553a"), LASH, smooth(0, .9, s2)), (2, 1))))
+        return np.stack([x, x]), np.stack([z + .0003, z - t2 * e.lash]), np.full((2, 26), -.0006) + (1 - e.lash) * .006
+    out.append(Part("under", "line", lower, strip(26), np.tile(mix(rgb("#c9785f"), LASH, smooth(-.1, .95, s2) * .8), (2, 1))))
 
     # The crease of the lid.
-    s3 = np.linspace(-.66, .84, 20)
-    t3 = .0009 * np.sin(np.pi * np.linspace(0, 1, 20)) ** .6
+    s3 = np.linspace(-.62, .80, 20)
+    t3 = .0009 * np.sin(np.pi * np.linspace(0, 1, 20)) ** .6 * (d0["crease"] > 0)
 
     def crease(st):
         e, rest = st.eye[side], Eye()
         x, _ = eye_curve(st, side, "up", s3)
-        z = EYE[1] + np.interp(s3, S_EYE, rest.up) + .0070 + .30 * (np.interp(s3, S_EYE, e.up) - np.interp(s3, S_EYE, rest.up)) * min(1.0, e.crease)
+        r = np.interp(s3, S_EYE, rest.up)
+        z = EYE[1] + r * .72 + .28 * d0["up"] + d0["crease"] + .30 * (np.interp(s3, S_EYE, e.up) - r) * min(1.0, e.crease)
         k = np.clip(e.crease, 0, 1)
         return np.stack([x, x]), np.stack([z - t3 * .5 * k, z + t3 * .5 * k]), np.full((2, 20), -.0005) + (1 - k) * .005
-    out.append(Part("crease", "line", crease, strip(20), np.tile(rgb("#c9785f"), (40, 1))))
+    out.append(Part("crease", "line", crease, strip(20), np.tile(rgb("#d08a70"), (40, 1))))
     return out
-
-
-BROW_AT = (.0500, 1.6262)
 
 
 def brow_part(side):
     t = np.linspace(-1, 1, 24)
     sign = 1.0 if side == "L" else -1.0
-    thick = .0054 * (1 - .60 * smooth(-.2, 1.0, t)) * np.clip((1 - np.abs(t) ** 8), 0, 1) ** .7
+    thick = DESIGN["brow_thick"] * (1 - .60 * smooth(-.2, 1.0, t)) * np.clip((1 - np.abs(t) ** 8), 0, 1) ** .7
 
     def place(st):
         b = st.eye[side].brow
-        half = .0215
+        half = DESIGN["brow_len"]
         x = t * half
-        z = (.0040 + b["arch"]) * (1 - (t - .15) ** 2) + b["inner"] * smooth(.5, -1, t)
+        z = (DESIGN["brow_arch"] + b["arch"]) * (1 - (t - .15) ** 2) + b["inner"] * smooth(.5, -1, t)
         # turned about its middle; the slope is small enough for a shear to do
-        z = z - np.tan(b["tilt"]) * x * .9
+        z = z - np.tan(b["tilt"] + DESIGN["brow_tilt"]) * x * .9
         k = thick * b["thick"]
         cx = BROW_AT[0] + x + b["dx"]
         cz = BROW_AT[1] + z + b["dz"]
         return sign * np.stack([cx, cx, cx]), np.stack([cz - k / 2, cz, cz + k / 2]), np.stack([t * 0 - .0008, t * 0 - .0020, t * 0 - .0008])
-    col = mix(BROW, rgb("#c98232"), smooth(.2, 1, t) * .7)
+    col = mix(rgb(DESIGN["brow_col"][0]), rgb(DESIGN["brow_col"][1]), smooth(.2, 1, t) * .7)
     return Part("brow", "brow", place, strip(24, 3), np.concatenate([col * .86, col, col]))
 
 
@@ -450,7 +481,7 @@ def mouth_line_parts():
     out = []
     s = np.linspace(-1.0, 1.0, 61)
     end = 1 - np.abs(s) ** 10
-    tu = (.00062 + .00030 * (1 - s ** 2)) * (.35 + .65 * end)
+    tu = (.00062 + .00030 * (1 - s ** 2)) * (.35 + .65 * end) * DESIGN["lip_line"]
     tl = (.00030 + .00026 * np.exp(-(s / .5) ** 2)) * (.35 + .65 * end)
     s_ext = s * (1 + .05 * np.abs(s) ** 24)
 
@@ -472,13 +503,13 @@ def mouth_line_parts():
     def under(st):
         x = st.dx + t * .0046
         z = MOUTH_Z + st.dz + np.interp(0, S_LIP, st.c - st.gl) - .0068 + .0008 * t ** 2
-        k = .0006 * (1 - t ** 2) ** .6
+        k = .0006 * (1 - t ** 2) ** .6 * DESIGN["underlip"]
         return np.stack([x, x]), np.stack([z - k, z + k]), np.full((2, 13), -.0004)
     out.append(Part("underlip", "line", under, strip(13), np.tile(rgb("#eeb09a"), (26, 1))))
 
     # The nose: one small mark just under its tip.
     def nose(st):
-        x = np.array([-.0013, .0013, .0007, -.0007])
+        x = np.array([-.0013, .0013, .0007, -.0007]) * DESIGN["nose_mark"]
         z = NOSE[0] - np.array([.0014, .0014, .0030, .0030])
         return x, z, np.full(4, -.0005)
     out.append(Part("nose", "line", nose, [(0, 1, 2), (0, 2, 3)], np.tile(rgb("#cf7f6b"), (4, 1))))
@@ -487,7 +518,7 @@ def mouth_line_parts():
 
 def fang_part():
     out = []
-    for sign in (1, -1):
+    for sign in (1,):
         def fang(st, sign=sign):
             at = sign * .42
             x, z = lip_curve(st, "up", np.array([at]))
@@ -581,6 +612,23 @@ def inside_parts():
     return out
 
 
+def spot_parts():
+    """Freckles over the nose and cheeks, and a beauty mark: always there."""
+    out, dots = [], []
+    if DESIGN["freckles"]:
+        rng = np.random.default_rng(4)
+        while len(dots) < DESIGN["freckles"]:
+            x, z = rng.normal(0, .034), DESIGN["blush_at"][1] + .009 + rng.normal(0, .0048)
+            if .008 < abs(x) < .072 and z < EYE[1] - DESIGN["lo"] - .003 and all(np.hypot(x - a, z - b) > .0046 for a, b, _, _ in dots):
+                dots.append((x, z, rng.uniform(.0007, .0013), rgb("#d98a62")))
+    if DESIGN["mole"]:
+        dots.append((*DESIGN["mole"], .0013, rgb("#5a2c22")))
+    ux, uz, tri = disc(10)
+    for x, z, r, colour in dots:
+        out.append(Part("spot", "line", lambda st, x=x, z=z, r=r: (x + ux * r, z + uz * r, np.full(len(ux), -.0004)), tri, np.tile(colour, (len(ux), 1))))
+    return out
+
+
 # The iris texture is an atlas of four square pictures, left to right: iris, heart, star, swirl.
 def iris_parts(side):
     out = []
@@ -594,11 +642,11 @@ def iris_parts(side):
     for k in range(2):
         b0 = 1 + 40 * k
         tri += [t for i in range(40) for t in ((b0 + i, b0 + 40 + i, b0 + 40 + (i + 1) % 40), (b0 + i, b0 + 40 + (i + 1) % 40, b0 + (i + 1) % 40))]
-    for cell, (name, w, h) in enumerate((("iris", .0158, .0192), ("heart", .0172, .0172), ("star", .0184, .0184), ("swirl", .0178, .0178))):
+    for cell, (name, w, h) in enumerate((("iris", *DESIGN["iris"]), ("heart", .0172, .0172), ("star", .0184, .0184), ("swirl", .0178, .0178))):
         def iris(st, name=name, w=w, h=h):
             i, show = st.eye[side].iris, st.eye[side].show[name]
             k = i["scale"] * show if name == "iris" else show
-            cx, cz = sign * (EYE[0] - .0012) + i["dx"], EYE[1] + .0026 + i["dz"]
+            cx, cz = sign * (EYE[0] + DESIGN["iris_at"][0]) + i["dx"], EYE[1] + DESIGN["iris_at"][1] + i["dz"]
             return cx + ux * w * k, cz + uz * h * k, .0042 + .0030 * (1 - rr ** 2) + (1 - show) * .004 + cell * .0001
         uv = np.stack([(cell + .5 + ux * .485) / 4, .5 - uz * .485], 1)
         out.append(Part("iris_" + name, "iris", iris, tri, np.ones((len(ux), 3)), uv))
@@ -622,8 +670,8 @@ def white_parts(side):
     out = []
     sign = 1.0 if side == "L" else -1.0
     r, c = 9, 15
-    u, v = np.meshgrid(np.linspace(-1.16, 1.16, c), np.linspace(-1.2, 1.25, r))
-    X, Z = sign * (EYE[0] + EYE_W * u), EYE[1] + np.where(v > 0, v * .0200, v * .0150)
+    u, v = np.meshgrid(np.linspace(-1.05, 1.05, c), np.linspace(-1.12, 1.12, r))
+    X, Z = sign * (EYE[0] + EYE_W * u), EYE[1] + np.where(v > 0, v * (DESIGN["up"] + abs(DESIGN["slant"])), v * (DESIGN["lo"] + abs(DESIGN["slant"])))
     top = smooth(-.1, .95, v.reshape(-1))
     out.append(Part("white", "eyewhite", lambda st: (X, Z, np.full(X.shape, .0088)), grid_tris(r, c), mix(rgb("#ffffff"), rgb("#d9dcf2"), top)))
     s = np.linspace(-1, 1, 27)
@@ -631,7 +679,7 @@ def white_parts(side):
     def shade(st):
         x, z = eye_curve(st, side, "up", s)
         zl = eye_curve(st, side, "lo", s)[1]
-        d = .0062 * (1 - s ** 4 * .7)
+        d = DESIGN["lid_shade"] * (1 - s ** 4 * .7)
         low = np.maximum(z - d, np.minimum(zl, z))
         return np.stack([x, x]), np.stack([z + .0010, low]), np.full((2, 27), .0026)
     col = np.concatenate([np.tile([*rgb("#2c2358"), .55], (27, 1)), np.tile([*rgb("#2c2358"), 0.0], (27, 1))])
@@ -646,12 +694,12 @@ def white_parts(side):
             i = st.eye[side].iris
             k = np.clip(i["shine"], 0, 1) * (st.eye[side].show["iris"]) if key == "shine" else i["sparkle"]
             g = i["scale"] ** .5
-            return (sign * (EYE[0] - .0012) + i["dx"] * .82 + (cx * g + x1 * k * g), EYE[1] + .0022 + i["dz"] * .82 + cz * g + z1 * k * g, np.full(len(ux), d) + (1 - k) * .004)
+            return (sign * (EYE[0] + DESIGN["iris_at"][0]) + i["dx"] * .82 + (cx * g + x1 * k * g), EYE[1] + DESIGN["iris_at"][1] + i["dz"] * .82 + cz * g + z1 * k * g, np.full(len(ux), d) + (1 - k) * .004)
         out.append(Part("shine", "shine", place, tri, np.ones((len(ux), 3))))
     # Light comes from the character's right and above, on both eyes alike.
-    shine(disc(), -.0052, .0068, .0040, .0050, "shine", rot=.35)
-    shine(twinkle(4, .34), .0058, -.0072, .0034, .0040, "shine")
-    shine(disc(12), .0020, -.0098, .0011, .0012, "shine")
+    kinds = {"oval": disc(), "star": twinkle(4, .34), "spark": twinkle(4, .20), "ring": disc(12)}
+    for kind, cx, cz, w, h, rot in DESIGN["shines"]:
+        shine(kinds[kind], cx, cz, w, h, "shine", rot=rot)
     shine(twinkle(4, .3), .0056, .0040, .0052, .0062, "sparkle", d=.0022)
     shine(disc(), -.0066, -.0066, .0026, .0030, "sparkle", d=.0022)
     shine(disc(12), -.0014, .0118, .0013, .0015, "sparkle", d=.0022)
@@ -736,22 +784,22 @@ def surface_marks():
 
     line = lambda a, b, n=8: np.array(a) + (np.array(b) - np.array(a)) * np.linspace(0, 1, n)[:, None]
     for sign in (1, -1):
-        patch("blush", sign * .0590, 1.5560, .0190, .0110, rgb("#ff6f6a"), .62)
+        patch("blush", sign * DESIGN["blush_at"][0], DESIGN["blush_at"][1], .0190, .0110, rgb("#ff6f6a"), .62)
         for i in range(3):
-            x = .0510 + i * .0072
-            ribbon("hatch", line((sign * (x + .0024) if sign > 0 else -(x - .0024), 1.5625), (sign * (x - .0024) if sign > 0 else -(x + .0024), 1.5510)), .0013, rgb("#f0564f"))
+            x = DESIGN["blush_at"][0] - .0080 + i * .0066
+            ribbon("hatch", line((sign * (x + .0024) if sign > 0 else -(x - .0024), DESIGN["blush_at"][1] + .0050), (sign * (x - .0024) if sign > 0 else -(x + .0024), DESIGN["blush_at"][1] - .0050)), .0013, rgb("#f0564f"))
         # tears standing on the lower lid
-        patch("well", sign * .0410, 1.5735, .0085, .0040, rgb("#bfe9ff"), 1.0, d=-.0009, soft=14)
-        patch("well", sign * .0590, 1.5738, .0085, .0042, rgb("#bfe9ff"), 1.0, d=-.0009, soft=14)
-        patch("well", sign * .0590 - .003, 1.5748, .0022, .0014, rgb("#ffffff"), 1.0, d=-.0012, soft=14)
-        patch("well", sign * .0410 - .003, 1.5745, .0022, .0014, rgb("#ffffff"), 1.0, d=-.0012, soft=14)
+        lid = EYE[1] - DESIGN["lo"] + .0017
+        for dx, dz in ((-.009, 0), (.009, .0003)):
+            patch("well", sign * (EYE[0] + dx), lid + dz, .0085, .0042, rgb("#bfe9ff"), 1.0, d=-.0009, soft=14)
+            patch("well", sign * (EYE[0] + dx) - .003, lid + dz + .001, .0022, .0014, rgb("#ffffff"), 1.0, d=-.0012, soft=14)
         t = np.linspace(0, 1, 16)
-        for x0, w in ((.0530, .0080),):
-            run = np.stack([sign * (x0 + .001 * t - .017 * t ** 2.4), 1.5730 - .0540 * t], 1)
-            ribbon("stream", run, w, rgb("#9fdcff"), .92, taper=(.75, 1.0), centre=(sign * x0, 1.573))
-            ribbon("stream", run + [sign * -.0012 - .0012, 0], w * .22, rgb("#ffffff"), .95, d=-.0013, taper=(.75, .3), centre=(sign * x0, 1.573))
-    patch("flush", 0, 1.5600, .0800, .0125, rgb("#ff5a52"), .66)
-    ribbon("drool", np.stack([np.full(12, .0125) + .0006 * np.sin(np.linspace(0, 3, 12)), 1.5262 - np.linspace(0, .0190, 12)], 1), .0040, rgb("#bfe6ff"), .95, taper=(.5, 1.0), centre=(.0125, 1.5262))
+        x0, w = EYE[0] + .003, .0080
+        run = np.stack([sign * (x0 + .001 * t - .017 * t ** 2.4), lid - (lid - 1.5190) * t], 1)
+        ribbon("stream", run, w, rgb("#9fdcff"), .92, taper=(.75, 1.0), centre=(sign * x0, lid))
+        ribbon("stream", run + [sign * -.0012 - .0012, 0], w * .22, rgb("#ffffff"), .95, d=-.0013, taper=(.75, .3), centre=(sign * x0, lid))
+    patch("flush", 0, DESIGN["blush_at"][1] + .006, .0800, .0125, rgb("#ff5a52"), .66)
+    ribbon("drool", np.stack([np.full(12, .0125) + .0006 * np.sin(np.linspace(0, 3, 12)), MOUTH_Z - .0013 - np.linspace(0, .0190, 12)], 1), .0040, rgb("#bfe6ff"), .95, taper=(.5, 1.0), centre=(.0125, MOUTH_Z - .0013))
     # Gloom: the upper face goes dark blue, with pen lines hanging in it.
     r, c = 7, 21
     u, v = np.meshgrid(np.linspace(-1, 1, c), np.linspace(0, 1, r))
@@ -862,12 +910,18 @@ class Skin:
         v = np.stack([kept[:, 0], front(kept[:, 0], kept[:, 1]), kept[:, 1]], 1)
         # the rest of the head, by direction
         extra = []
-        for e in np.arange(-88, 89, 4.0):
-            k = max(1, int(round(330 * np.cos(e * D) / 5.0)))
-            a = (np.arange(k) + .5 * (int(e) // 4 % 2)) / k * 330 - 165
-            inside = (np.abs(a) < 64) & (e < 40) & (e > -49)
-            extra.append(np.stack([a[~inside], np.full((~inside).sum(), e)], 1))
+        for e in np.arange(-88, 89, 3.0):
+            k = max(1, int(round(330 * np.cos(e * D) / 3.6)))
+            a = (np.arange(k) + .5 * (int(e) // 3 % 2)) / k * 330 - 165
+            extra.append(np.stack([a, np.full(k, e)], 1))
         extra = np.concatenate(extra) * D
+        # wherever the front's own points leave room
+        gap = cKDTree(v).query(on_head(extra[:, 0], extra[:, 1]))[0]
+        hole = np.zeros(len(extra), bool)
+        there = on_head(extra[:, 0], extra[:, 1])
+        for key in "LRM":
+            hole |= _inside(there[:, [0, 2]], loops[key]) & (there[:, 1] < -.05)
+        extra = extra[(gap > .0042) & ~hole]
         v = np.concatenate([v, on_head(extra[:, 0], extra[:, 1])])
         self.n_front = len(kept)
         # flatten the sphere about the face and join the dots
@@ -917,7 +971,7 @@ class Skin:
         self.Lfb = L[free][:, handles]
         self.lu = splu(L[free][:, free].tocsc())
         z = v[:, 2]
-        self.jaw = (1 - smooth(1.512, MOUTH_Z + .0015, z)) * (1 - smooth(28 * D, 66 * D, np.abs(az))) * (1 - smooth(-.098, -.045, v[:, 1]))
+        self.jaw = (1 - smooth(MOUTH_Z - .0155, MOUTH_Z + .0015, z)) * (1 - smooth(28 * D, 66 * D, np.abs(az))) * (1 - smooth(-.098, -.045, v[:, 1]))
         # The skin about the mouth is carried along with the line of the lips, less and less out to 32 mm. What is
         # left for the harmonic solve is the parting of the lips, which is nothing at the corners: a corner pulled
         # out by itself would drag a point through the skin in front of it.
@@ -928,6 +982,10 @@ class Skin:
         self.along = np.clip(v[:, 0] / half, -1, 1)
         # how far the depth follows the surface: not at all where the head turns away from the front
         self.forward = (1 - smooth(48 * D, 64 * D, np.abs(az))) * smooth(-44 * D, -36 * D, el) * (1 - smooth(30 * D, 38 * D, el))
+        e = 1e-3                              # nor where it is steep, where a small slide would be a large step back
+        steep = np.hypot(front(v[:, 0] + e, z) - front(v[:, 0] - e, z), front(v[:, 0], z + e) - front(v[:, 0], z - e)) / (2 * e)
+        lips = np.isin(np.arange(n), handles)
+        self.forward *= np.where(lips, 1, 1 - smooth(.9, 1.6, steep))
 
     def pose(self, st, base=False):
         v = self.ajar
@@ -946,7 +1004,8 @@ class Skin:
         d += ride
         p = v.copy()
         p[:, 0] += d[:, 0]; p[:, 2] += d[:, 1]
-        p[:, 1] += self.forward * (front(p[:, 0], p[:, 2]) - front(v[:, 0], v[:, 2]))
+        slide = np.linalg.norm(d, axis=1) * 1.6                         # past the edge of the face there is no surface to follow
+        p[:, 1] += self.forward * np.clip(front(p[:, 0], p[:, 2]) - front(v[:, 0], v[:, 2]), -slide, slide)
         p[:, 2] -= jaw
         p[:, 1] += jaw * .22
         if st.puff:
@@ -959,15 +1018,81 @@ class Skin:
         return p
 
 
+def _cover(hair):
+    """y of the frontmost hair at (x, z), and whether there is any: what the inner bangs must stay behind."""
+    v = hair.v[hair.tri]
+    v = v[(v[..., 1].mean(1) < -.07) & (v[..., 2].max(1) > 1.58) & (np.abs(v[..., 0]).min(1) < .12)]
+    a, b, c = v[:, 0], v[:, 1] - v[:, 0], v[:, 2] - v[:, 0]
+    det = b[:, 0] * c[:, 2] - b[:, 2] * c[:, 0]
+    keep = np.abs(det) > 1e-12
+    a, b, c, det = a[keep], b[keep], c[keep], det[keep]
+
+    def at(x, z):
+        dx, dz = x[:, None] - a[None, :, 0], z[:, None] - a[None, :, 2]
+        u, w = (dx * c[:, 2] - dz * c[:, 0]) / det, (dz * b[:, 0] - dx * b[:, 2]) / det
+        y = np.where((u >= -.01) & (w >= -.01) & (u + w <= 1.01), a[None, :, 1] + u * b[:, 1] + w * c[:, 1], np.inf)
+        return y.min(1)
+    return at
+
+
+def fringe(head_index, bone_count, hair=None, locks=None):
+    """Inner bangs: flat tapering locks from under the parting, lying over the forehead."""
+    locks = locks or [  # root x, tip x, tip height, width, sideways bow, how far in front
+        (-.044, -.084, 1.594, .036, -.012, 0), (-.030, -.060, 1.606, .040, -.010, 1), (-.010, -.031, 1.603, .044, -.010, 2),
+        (-.004, -.005, 1.612, .036, .003, 0), (.010, .025, 1.604, .042, .008, 1), (.026, .054, 1.612, .036, .010, 2), (.044, .085, 1.594, .034, .012, 0)]
+    cover = _cover(hair) if hair is not None else None
+    n, m = 18, 9
+    out = []
+    for x0, x1, z1, wide, bow, layer in locks:
+        t = np.linspace(0, 1, n)[:, None]
+        u = np.linspace(-1, 1, m)[None]
+        cx = x0 + (x1 - x0) * t ** 1.25 + bow * np.sin(np.pi * t)
+        cz = 1.716 + (z1 - 1.716) * t
+        half = wide / 2 * np.clip(1 - t ** 2.5, 0, 1) ** .78 * (.66 + .34 * np.sin(np.pi * np.clip(t + .05, 0, 1))) + 2e-4
+        x = cx + u * half
+        z = cz + .10 * half * u * np.sign(x1 - x0)
+        off = -.0040 + .0165 * np.sin(np.pi * np.clip(t * .80, 0, 1)) ** .8 * (.55 + .45 * t) + .0014 * layer
+        y = front(np.clip(cx, -.09, .09) + 0 * u, cz + 0 * u) - off - .0055 * (1 - u ** 2) * (half / wide * 2) + .10 * np.abs(x - cx)
+        if cover is not None:
+            # behind the outer hair: how far each row must go back, eased from row to row
+            limit = cover(x.ravel(), z.ravel()).reshape(x.shape)
+            push = np.where(np.isfinite(limit), np.maximum(limit + .0060 - y, 0), 0).max(1)
+            reach = np.abs(np.arange(n)[:, None] - np.arange(n)[None])
+            y = y + np.max(push[None] * np.clip(1 - reach / 6, 0, 1) ** 1.5, 1)[:, None]
+            # but never into the forehead
+            y = np.minimum(y, front(np.clip(x, -.1, .1), z) - .0012 - .0022 * layer - .0040 * (1 - u ** 2) * smooth(0, .3, t))
+            y = np.where(np.isfinite(limit), np.maximum(y, limit + .0045), y)      # where hair hides them, behind it at any price
+        front_ = np.stack([x, y, z], -1).reshape(-1, 3)
+        back = front_ + [0, .0010, 0]
+        gold = mix(rgb("#ffc552"), rgb("#ff9e3d"), smooth(.45, 1.0, t))
+        strand = 1 - .10 * np.exp(-((u - .35) / .10) ** 2) * smooth(.1, .5, t) - .08 * np.exp(-((u + .45) / .08) ** 2) * smooth(.3, .7, t)
+        col = (np.broadcast_to(gold.reshape(n, 1, 3), (n, m, 3)) * strand[..., None] * (1 - .16 * (1 - smooth(0, .35, t)))[..., None]).reshape(-1, 3)
+        tri = np.array(grid_tris(n, m))
+        if cover is not None:
+            # what lies well under the outer hair is never seen, and would come through it
+            under = np.isfinite(cover(x.ravel(), z.ravel())) & np.isfinite(cover(x.ravel(), z.ravel() - .004))
+            tri = tri[~under[tri].all(1)]
+        f = Mesh("lock", np.concatenate([front_, back]), np.concatenate([tri, tri[:, ::-1] + n * m]), "bangs", col=np.concatenate([col, col * .8]))
+        c = np.cross(f.v[tri[:, 1]] - f.v[tri[:, 0]], f.v[tri[:, 2]] - f.v[tri[:, 0]])
+        if c[:, 1].sum() > 0:
+            f.tri = f.tri[:, ::-1]
+        f.n = normals(f.v, f.tri)
+        f.w = np.zeros((len(f.v), bone_count)); f.w[:, head_index] = 1
+        out.append(f)
+    mesh = join("Bangs", out)
+    mesh.outline = True
+    return mesh
+
+
 def skin_colour(v):
     x, y, z = v.T
     col = np.tile(SKIN, (len(v), 1))
     f = y < -.05
-    cheek = np.exp(-0.5 * (((np.abs(x) - .061) / .0150) ** 2 + ((z - 1.5545) / .0105) ** 2)) * f
-    col = mix(col, BLUSH, cheek * .42)
+    cheek = np.exp(-0.5 * (((np.abs(x) - DESIGN["blush_at"][0]) / .0150) ** 2 + ((z - DESIGN["blush_at"][1]) / .0100) ** 2)) * f
+    col = mix(col, BLUSH, cheek * DESIGN["blush"])
     nose = np.exp(-0.5 * ((x / .0050) ** 2 + ((z - NOSE[0] + .001) / .0042) ** 2)) * f
     col = mix(col, rgb("#ffb9a4"), nose * .55)
-    lid = np.exp(-0.5 * (((np.abs(x) - .052) / .020) ** 2 + ((z - 1.6085) / .0050) ** 2)) * f
+    lid = np.exp(-0.5 * (((np.abs(x) - EYE[0]) / .020) ** 2 + ((z - EYE[1] - DESIGN["up"] - .006) / .0050) ** 2)) * f
     col = mix(col, rgb("#ffb8a2"), lid * .40)
     lip = np.exp(-0.5 * ((x / .011) ** 2 + ((z - MOUTH_Z + .0015) / .0036) ** 2)) * f
     col = mix(col, rgb("#ffb0a2"), lip * .30)
@@ -1001,7 +1126,7 @@ def build(head_index, bone_count):
     n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]
     n *= np.sign(np.einsum("ij,ij->i", n, v - C))[:, None]
     ball = (v - C) / np.linalg.norm(v - C, axis=1)[:, None]
-    k = (.45 * smooth(-.05, -.09, v[:, 1]))[:, None]
+    k = (.80 * smooth(-.04, -.085, v[:, 1]))[:, None]
     full.n = n * (1 - k) + ball * k
     for name, st in states.items():
         d = skin.pose(st) - v
@@ -1021,7 +1146,7 @@ def build(head_index, bone_count):
     out = {"FaceSkin": join("FaceSkin", [full] + rims)}
     parts = [p for side in "LR" for p in lash_parts(side)] + mouth_line_parts() + fang_part() + inside_parts()
     parts += [brow_part(side) for side in "LR"]
-    parts += [p for side in "LR" for f in (iris_parts, white_parts, symbol_parts) for p in f(side)] + surface_marks()
+    parts += [p for side in "LR" for f in (iris_parts, white_parts, symbol_parts) for p in f(side)] + surface_marks() + spot_parts()
     groups = {}
     for p in parts:
         base = p.at(rest)

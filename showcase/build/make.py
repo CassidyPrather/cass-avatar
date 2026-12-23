@@ -17,6 +17,7 @@ import outfit
 from lib import Glb, Mesh, join, rgb, rounder
 
 SITE = HERE.parent / "site"
+BANGS = False                             # head.fringe, which is not Cor's hair but goes under it
 
 
 def load(path):
@@ -44,6 +45,8 @@ def main():
     face["FaceSkin"].outline = True
     meshes += face.values()
     hair = taken(data, "Hair", "hair", tiles={(2, 3)})
+    if BANGS:
+        meshes.append(head.fringe(index["Head"], len(bones), hair))
     # the old tail was made to sit on bare skin; this one sits on the skirt
     for b in bones:
         if b["name"].startswith("Tail"):

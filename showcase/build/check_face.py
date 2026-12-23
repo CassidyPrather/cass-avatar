@@ -27,7 +27,9 @@ def folded(base, tri, moved):
         return ((b - a)[:, 0] * (c - a)[:, 1] - (b - a)[:, 1] * (c - a)[:, 0]) / 2
     r, m = facing(base), facing(moved)
     # only skin that is seen at rest: what faces inwards there is the inside of a lip
-    front = r * np.sign(np.median(r)) > 2e-9
+    size = np.linalg.norm(np.cross(base[tri[:, 1]] - base[tri[:, 0]], base[tri[:, 2]] - base[tri[:, 0]]), axis=1) / 2
+    # and what is nearly edge-on is the underside of the jaw, which turns from sight when the mouth opens
+    front = (r * np.sign(np.median(r)) > 2e-9) & (np.abs(r) > .35 * size)
     return np.abs(m[front & (r * m < 0) & (np.abs(m) > 2e-8)]).sum() * 1e4
 
 
@@ -82,9 +84,10 @@ def report(title, rows):
     return bad
 
 
-rows, gap = new_face()
-bad = report("new face", rows)
-print(f"new face: closest the lips come is {gap * 1000:+.3f} mm")
-if len(sys.argv) > 1:
-    report("old face", old_face(sys.argv[1]))
-sys.exit(bool(bad) or gap < -1e-5)
+if __name__ == "__main__":
+    rows, gap = new_face()
+    bad = report("new face", rows)
+    print(f"new face: closest the lips come is {gap * 1000:+.3f} mm")
+    if len(sys.argv) > 1:
+        report("old face", old_face(sys.argv[1]))
+    sys.exit(bool(bad) or gap < -1e-5)

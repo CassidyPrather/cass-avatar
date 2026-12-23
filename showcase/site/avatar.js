@@ -8,6 +8,7 @@ const INK = 0x7a4a52;
 const LOOKS = {
   skin: { shade: 0xf6b8a4, deep: 0xe89a92, edge: 0.46, soft: 0.08, rim: 0.25, outline: 1.0, line: 0xa85f55, receive: 0.85 },
   hair: { map: 'hair.webp', shade: 0xe3a88c, deep: 0xc98579, edge: 0.46, soft: 0.03, rim: 0.5, outline: 1.0, line: 0x9a5a48, stencil: 1, receive: 0.8 },
+  bangs: { shade: 0xe3a88c, deep: 0xc98579, edge: 0.46, soft: 0.03, rim: 0.5, outline: 1.0, line: 0x9a5a48, stencil: 1, receive: 0.8 },
   line: { flat: true, lift: 0.00006 },
   brow: { flat: true, lift: 0.00006, overHair: true },
   mouth: { flat: true },
