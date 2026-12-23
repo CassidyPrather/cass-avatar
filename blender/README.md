@@ -86,25 +86,54 @@ CC0 (`CREDITS.md`). It builds `cass-casual.blend` and
 wardrobe's do: nothing in it is bought. Like `fancy` it is built as the
 western wardrobe, which makes every bone, and each `Outfit_` object is then
 replaced under its own name (`casual.dress`). Unity exchanges meshes by
-name, so every garment name has to be some piece of it:
+name, so every garment name has to be some piece of it. The third column is
+the `prairie` wardrobe, described below:
 
-| Mesh | Tile | casual |
+| Mesh | casual | prairie |
 | --- | --- | --- |
-| `Outfit_Sweater` | `outfit.default.top` | the sweater's knit |
-| `Outfit_Skirt` | `outfit.default.top` | the sweater's ribbing: neck, cuffs and hem |
-| `Outfit_Shorts` | `always` | the shorts |
-| `Outfit_Boots` | `always` | the boots' uppers and laces |
-| `Outfit_Hat` | `always` | the boots' soles and heels |
-| `Outfit_Vest` | `always` | the socks |
+| `Outfit_Sweater` | the sweater's knit | the same, tucked into the skirt |
+| `Outfit_Skirt` | the sweater's ribbing: neck, cuffs and hem | the tiered skirt |
+| `Outfit_Shorts` | the shorts | the sweater's ribbing: neck and cuffs |
+| `Outfit_Boots` | the boots' uppers and laces, and the socks | the same, with the soles and heels |
+| `Outfit_Hat` | the boots' soles and heels | the hat, on `outfit.default.hat` |
+| `Outfit_Vest` | the vest and the bandana, on `outfit.vest.layer` | the same, the vest hanging over the skirt |
 
-Where it differs from the wardrobes above:
+What each piece is cut from, its tile and how much of it the lite level
+keeps are in `WARDROBES` in `casual.py`.
 
-- The western vest is worn over the sweater, cut longer
-  (`casual.build_vest`) and moved onto it (`casual._refit`). It is
-  joined into the skin's object, as the socks have its name, and keeps
-  its own tile, `outfit.vest.layer`.
-- Nothing can be worn in place of the shorts or the boots, so they are on
-  `always`, and the Skirt, Hat and Boots switches change nothing. There is no hat (`plainWardrobes` in `Spec/gestures.json`).
+`--wardrobe prairie` is the second outfit of the same module, a western one
+after a drawing of Cor's: Cor's sweater and boots with a tiered gingham
+skirt and a hat. It builds and exports `cass-prairie` and
+`cass-prairie-lite`. The vest, the bandana, the pin, the skirt and the hat
+are in `cass-vest-and-skirt.blend`, each laid out for its own finished
+picture in `art/casual/`; the skirt and the hat have a second, lighter mesh
+there for the lite level.
+
+Where these two differ from the wardrobes above:
+
+- The vest and the bandana come off (`outfit.vest.layer`), and the prairie
+  hat (`outfit.default.hat`). Nothing can be worn in place of the shorts,
+  the skirt or the boots, so they are on `always`. The casual wardrobe has
+  no hat (`plainWardrobes` in `Spec/gestures.json`). The prairie one rests
+  with its hat on, and Android and iOS keep both it and the vest
+  (`wardrobeRests` in `Spec/uv-tiles.json`).
+- The pin is polished brass, which only the avatar's own material draws, so
+  it is joined into the skin's object, on the vest's tile
+  (`casual.finish`).
+- The tiered skirt and the hem of the vest are carried by the legs with
+  constraints and not by physics (`kitbash/carried.py`), so they go with
+  the legs in the same frame and on every platform. On PC the lowest part
+  of the skirt swings a little besides (`hem` in `Spec/physics.json`). The
+  bones for it are in every wardrobe's skeleton; the build drops those
+  nothing hangs on.
+- Skin the prairie outfit can never bare is left out of its model
+  (`casual._bare`), and a dark cover closes the skirt off inside.
+- The ears come up through the crown of the prairie hat where they grow,
+  and are not moved or pinched. The shape keys the western hat uses are
+  made again for it (`casual._under_hat`): `EarsUnderHat` draws the tufts
+  together inside the crown, and `HairUnderHat` keeps the hair under the
+  hat and over the scalp. Its poses and what Unity does with them are under
+  `inWardrobe` in `Spec/gestures.json`.
 - The sweater does not follow the arms' twist helpers (`LOOSE` in
   `casual.py`): what Cor painted on `UpperArmTwist` and `LowerArmTwist` is
   given to the arm bones they belong to. A helper turns part of the way
@@ -119,19 +148,19 @@ Where it differs from the wardrobes above:
   its own in `art/casual/`: the shorts' is Cor's bake, and
   `scripts/bake_casual.py` bakes the sweater's, the socks' and the boots'
   from the materials in Cor's file. The pictures share a sheet with the
-  hair (`cass-hair-casual`, below), so this wardrobe has no more materials
-  than any other. Cor's own layouts overlap and repeat, so the bake and the
+  hair (`cass-hair-casual` and `cass-hair-prairie`, below), so these
+  wardrobes have no more materials than any other. Cor's own layouts overlap and repeat, so the bake and the
   build both move each panel to a place of its own (`casual.lay_out`,
   `PLACES`).
-- Cor's garments are modelled once, finely. The lite level keeps a part of
-  each (`KEEP`: about a fifth to a third of the triangles); the socks are a
-  few faces as they are.
+- The garments are modelled once, finely. The lite level keeps a part of
+  each (about a tenth to a third of the triangles), but for the socks,
+  which are a few faces as they are.
 - The boots have a block heel and a platform. The feet are drawn down into
-  them by Cor's shape key `High Heels`, which is this wardrobe's resting
+  them by Cor's shape key `High Heels`, which is these wardrobes' resting
   shape, and the whole figure, skeleton included, is stood up by the height
-  of the sole (`casual.stand`): 81 mm. This is the one wardrobe that moves
+  of the sole (`casual.stand`): 81 mm. These are the ones that move
   bones. Unity takes the skeleton's rest, the Avatar description and a
-  raised viewpoint from this wardrobe's own export for a variant that wears
+  raised viewpoint from the wardrobe's own export for a variant that wears
   it (`CassBuildPlugin.Stand`).
 
 ## Files
@@ -141,7 +170,8 @@ Where it differs from the wardrobes above:
 | `cass.blend`, `cass-lite.blend` | The model at each level. One collection, `Export`, holds what is exported. |
 | `sources/` | The trimmed third-party assets the build starts from (see below). |
 | `cass-rigged-clothes.blend` | Cor's working file: the hair and its cap, the ears, the tail and the casual wardrobe, modelled by hand on a copy of this generator's skeleton. `kitbash/bunny.py` and `casual.py` take their meshes from it. Not generator output; never overwritten by a build. |
-| `textures/` | The pictures that file's materials are drawn from, which it links by relative path (`textures/README.md`). |
+| `cass-vest-and-skirt.blend` | The vest, its pin, the bandana, the tiered skirt and the western hat of the casual and prairie wardrobes, on this generator's skeleton before it is stood up on heels. `casual.py` takes its meshes from it. Not generator output; never overwritten by a build. |
+| `textures/` | The pictures `cass-rigged-clothes.blend`'s materials are drawn from, which it links by relative path (`textures/README.md`). |
 | `cass-new-hair.blend` | Cor's earlier working file for the hair, ears and tail. The generator no longer reads it; it is kept as their source. |
 | `poses/` | Cor's lists of bone rotations for testing that file by hand (`poses/README.md`). |
 | `scripts/intake.py` | Trims the downloaded source archives into `sources/`. |
@@ -170,7 +200,8 @@ Where it differs from the wardrobes above:
 | `kitbash/bunny.py` | Cor's hair, ears and tail, taken from `cass-rigged-clothes.blend` into every wardrobe as `Hair`, `Ears` and `Tail`: the hair's parting, its six chains and their weights, the ears widened at the foot, their shape key for the hat, and the material of their own they are drawn with. |
 | `kitbash/hair.py` | The middle of the skull that head-wear is placed by (`skull_centre`). It made Akane's short hair until that was retired. |
 | `kitbash/sweep.py`, `hat.py` | Swept strands (the neckerchief's ends); the hat. |
-| `kitbash/casual.py` | The casual wardrobe: Cor's sweater, shorts, socks and heeled boots put in place of the western garments, thinned for `lite`, and the figure stood up on its heels. |
+| `kitbash/casual.py` | The casual and prairie wardrobes: Cor's sweater, shorts, socks and heeled boots, and the vest, bandana, tiered skirt and hat made to go with them, put in place of the western garments, thinned for `lite`, and the figure stood up on its heels. |
+| `kitbash/carried.py` | The bones that carry the tiered skirt and the vest's hem with the legs, and their weights. |
 | `kitbash/stamp.py` | Marks a `.blend` as generator output and detects hand edits. |
 
 ## Commands
@@ -178,7 +209,7 @@ Where it differs from the wardrobes above:
 Run from the repository root. `BLENDER` overrides the `blender` found on PATH.
 
 ```bash
-scripts/cass.sh build                            # every wardrobe (western, cyber, casual; fancy where its outfit is) at both levels
+scripts/cass.sh build                            # every wardrobe (western, cyber, casual, prairie; fancy where its outfit is) at both levels
 scripts/cass.sh export                           # validate, export and verify every FBX file, refresh Unity
 scripts/cass.sh sway [DIR]                       # every chain at its limit and every ear pose, in pictures (default dist/validation/sway)
 python blender/scripts/make_hair_sheets.py       # the hair's sheets again, after a picture in art/hair/ or art/casual/ changes
@@ -240,13 +271,15 @@ head and its ends on the chest, so some of it is inside something as it
 rests. It is not a simulation. Colliders are not applied, so where a chain
 has one the game stops it sooner than the picture shows.
 
-`gesture_poses.py` turns the ear and tail bones as Unity's animator does
+`gesture_poses.py` turns and moves the ear and tail bones as Unity's animator does
 (`CassFx.PoseLayer`) for every pose of `Spec/gestures.json` and writes
 `pose_<name>_<view>.png`, or with `--worn outfit.default.hat`
 `pose_<name>_worn_<view>.png`: the hat on, the ears moved and the shapes
 held as `posesWhile`, `movesWhile` and `shapesWhile` have them. A pose that
 folds an ear over itself, twists its tip or puts it through the head or
 the hat is seen there before it is seen in game.
+`--wardrobe prairie`, on `blender/cass-prairie.blend`, takes the poses that
+wardrobe has of its own.
 
 `scripts/cass.sh sway [DIR]` runs `sway.py` and then `gesture_poses.py`
 bare-headed and under the hat, on `blender/cass.blend`. Run it whenever
@@ -511,8 +544,8 @@ the skirt and the vest (`PARTS` in `build_cass.py`).
   named `cass`, with `Textures/cass-atlas.png` as its base colour, except
   on `Hair`, `Ears` and `Tail`, which are drawn with the wardrobe's hair
   sheet (`cass_spec.hair_material`): `cass-hair-bunny`, or
-  `cass-hair-casual` in the casual wardrobe, whose clothes are on that
-  sheet too. `validate.py` allows a wardrobe those and, for `fancy`, the
+  `cass-hair-casual` and `cass-hair-prairie` in those wardrobes, whose
+  clothes are on that sheet too. `validate.py` allows a wardrobe those and, for `fancy`, the
   bought outfit's three (`cass_spec.own_materials`).
 - At most 70,000 triangles at the full level, everything counted, before the
   build removes anything. At lite the tiles that are shown at rest may have
@@ -563,7 +596,9 @@ Every mesh has exactly two UV layers, in this order.
    from `art/hair/hair-color.png` and `hair-highlights.png`:
    `Textures/cass-hair-bunny.png` is that picture with the squares, and
    `cass-hair-casual.png` has it in the left five eighths and the casual
-   clothes' pictures (`art/casual/`) in the rest. Where each part is on each sheet is
+   clothes' pictures (`art/casual/`) in the rest and in the part of the
+   tail's picture that nothing wears; `cass-hair-prairie.png` is the same
+   with the skirt in place of the shorts, and the hat. Where each part is on each sheet is
    `Textures/cass-hair-sheets.json`, which `bunny.py` and `casual.py`
    place UVs by. Unity makes a material for each sheet
    (`CassMaterials.HairMaterials`).
@@ -665,7 +700,7 @@ garments are still from `cass-rigged-clothes.blend`.
 
 | Object | What it is |
 | --- | --- |
-| `Hair Retopo` | The whole hair as one mesh of 1,501 vertices (2,906 triangles): a shell over the head and the locks that leave it. It needs no cap of scalp. |
+| `Hair Retopo` | The whole hair as one mesh of 1,896 vertices (3,508 triangles): a shell over the head and the locks that leave it, which needs no cap of scalp, and a fringe over the forehead. The fringe is three open strands of 385 vertices (582 triangles) that touch nothing else of the mesh, on the hair's picture, with a material of their own (`Hair Retopo Bangs`, the hair's, fading to an alpha of 0.35 at the tips). They are weighted to `Head` at the roots and to `HairBang1` and `2` below. The low-polygon level keeps 36 in 100 of the fringe's triangles (`BANGS_KEEP`), taken from the roots, under the swoops, so that the tips keep their shape. The build gives the fringe a material of its own too (`cass-hair-<sheet>-fringe`), which Unity draws transparent on PC by the mask `make_hair_sheets.py` lays out from `art/hair/retopo/layers-fade.png`; on Android and iOS it is drawn opaque with the rest of the hair, which saves the slot. |
 | `Shorts` | Denim shorts with a rolled hem, 611 vertices (1,168 triangles), weighted to `Hips` and the two upper legs. The low-polygon level keeps 7 in 10 of its triangles. |
 | `Armature` | Cor's rig. Its hair hangs from six chains of three under `HairRoot`: `HairFront` and `HairSide` where the model has them, and `HairSwoop` along the lock that sweeps out from each temple, where the model has `HairBack`. The ears' bones are `Ear1`-`3` and `EarEnd`, `.L` and `.R`, under `Head`: the new ears', which took the names of the first ears' when those were removed. |
 | `CassEars` | New rabbit ears with tufts of fluff at the foot. One ear of 1,133 vertices (1,048 quads) and a Mirror modifier for the other; weighted to `Ear1`-`3`. |
@@ -681,6 +716,20 @@ generator makes the weights itself either way: it takes from Cor's only how
 much of each vertex the head holds, and shares the rest among the model's
 chains the vertex hangs nearest (`bunny.place_weights`, as for the short
 hair).
+
+Cor's rig also has a chain of two bones for the fringe, `HairBang1` and `2`
+under `HairRoot`, down the middle of the forehead. The model has no such
+chain yet, for the same reason it has no `HairSwoop`, so the head holds the
+whole fringe and it does not swing. Its weights in Cor's file are ready for
+the chain when the model has one.
+
+The fringe's material is Cor's mark for where the hair is to fade out
+towards its tips, as on the avatar the ears were modelled after. The generator
+tells the fringe from the rest of the hair by it (`RETOPO_BANGS`) and then
+gives it a second material on the hair's sheet, `cass-hair-*-fringe`, which
+Unity makes transparent (`CassMaterials`). A PC build then draws all of the
+sheet with that one, so it is no slot more, and an Android or iOS build
+draws the fringe opaque.
 
 In Cor's file the hair's material is layered (`art/hair/retopo/layers-*.png`:
 gradient, painted colour, shading, outlines); `Hair Retopo Flat` is the same
@@ -702,7 +751,10 @@ root where the first ears had it, so `Spec/gestures.json` and the hat's seat
 are unchanged. That root is 4 cm up from the new ears' foot, under the
 hair. The model's `Ear2` begins half way along Cor's, and `Ear3` and the tip
 are Cor's.
-The weights are Cor's, bone for bone. The low-polygon level keeps two
+The third bone's weights are Cor's. Below them the first two bones share the
+ear at their joint, and the head holds the bottom of it and lets go over the
+next 10 cm (`EAR_LET_GO`), so that no pose slides the bottom about under the
+hair. The low-polygon level keeps two
 fifths of the ears' triangles (`NEW_EARS_KEEP`): 1,676 of 4,192, two thirds
 of which are the tufts'. Their picture is `art/ears/cass-ears-color.png`
 (2048): the hair's yellow going to orange at the tip, pink in the hollow,

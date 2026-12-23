@@ -44,7 +44,7 @@ namespace Wirenook.Validation.Editor
                 var collider = head.GetComponent<VRCPhysBoneColliderBase>();
                 var worn = animator.parameters.Where(parameter => parameter.name.StartsWith("Worn/")).Select(parameter => parameter.name).ToList();
                 var wear = Enumerable.Range(0, animator.layerCount).FirstOrDefault(index => animator.GetLayerName(index) == "Shuffle Wear");
-                var poses = Enumerable.Range(0, animator.layerCount).First(index => animator.GetLayerName(index) == "Poses");
+                var poses = Enumerable.Range(0, animator.layerCount).Last(index => animator.GetLayerName(index).StartsWith("Poses"));
 
                 // The editor's animator carries out no parameter driver; the ears read the hands through
                 // parameters drivers keep (CassFx.SettleLayer), so do what VRChat would on entering a state.

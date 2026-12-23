@@ -78,6 +78,13 @@ namespace Wirenook.Cass.Core
         public Dictionary<string, Dictionary<string, BoneTurn>> Poses = new Dictionary<string, Dictionary<string, BoneTurn>>();
 
         /// <summary>
+        /// How far joints are moved in some of the poses: by pose name, then
+        /// by bone, named as in <see cref="Poses"/>. A pose given again for a
+        /// garment (<see cref="PosesWhile"/>) has the garment's moves instead.
+        /// </summary>
+        public Dictionary<string, Dictionary<string, BoneShift>> Moves = new Dictionary<string, Dictionary<string, BoneShift>>();
+
+        /// <summary>
         /// The name, under a garment in <see cref="PosesWhile"/>, of the turns
         /// held while no expression asks for a pose. Not a pose an expression
         /// can name: without the garment, rest is the model as it was made.
@@ -100,6 +107,15 @@ namespace Wirenook.Cass.Core
         /// under its crown.
         /// </summary>
         public Dictionary<string, Dictionary<string, BoneShift>> MovesWhile = new Dictionary<string, Dictionary<string, BoneShift>>();
+
+        /// <summary>
+        /// Other moves for some of the poses, made instead of those in
+        /// <see cref="Moves"/> while a garment is worn that moves no bones
+        /// itself: by the id of the garment's tile, then by pose name, then
+        /// by bone.
+        /// </summary>
+        public Dictionary<string, Dictionary<string, Dictionary<string, BoneShift>>> PoseMovesWhile =
+            new Dictionary<string, Dictionary<string, Dictionary<string, BoneShift>>>();
 
         /// <summary>
         /// Blendshapes held while a garment is worn, whatever pose is held:
@@ -197,6 +213,15 @@ namespace Wirenook.Cass.Core
             return BothSides(MovesWhile.TryGetValue(wearing, out var moves) ? moves : new Dictionary<string, BoneShift>(), isBone);
         }
 
+        /// <summary>A pose's own moves (<see cref="Moves"/>), with the unsided names expanded to both sides.</summary>
+        /// <param name="wearing">The tile of a garment being worn, to get them as they are made under it (<see cref="PoseMovesWhile"/>).</param>
+        public Dictionary<string, BoneShift> ExpandPoseMoves(string pose, Func<string, bool> isBone, string wearing = null)
+        {
+            if (wearing != null && PoseMovesWhile.TryGetValue(wearing, out var worn) && worn.TryGetValue(pose, out var under))
+                return BothSides(under, isBone);
+            return BothSides(Moves.TryGetValue(pose, out var moves) ? moves : new Dictionary<string, BoneShift>(), isBone);
+        }
+
         /// <summary>Whether wearing a garment changes how the bones rest, so that rest is a pose of its own under it.</summary>
         public bool RestsAnotherWay(string wearing)
         {
@@ -260,12 +285,25 @@ namespace Wirenook.Cass.Core
             if (Poses.ContainsKey(RestPose))
                 problems.Add("\"" + RestPose + "\" is what the bones do with no pose; a pose cannot have that name.");
 
+            foreach (var pose in Moves.Keys.Where(pose => !Poses.ContainsKey(pose)))
+                problems.Add("Bones are moved in the pose \"" + pose + "\", which gestures.json does not define.");
+
             foreach (var worn in PosesWhile)
             {
                 if (!knownTiles.Contains(worn.Key))
                     problems.Add("Poses are given for while the tile \"" + worn.Key + "\" is worn, which uv-tiles.json does not define.");
                 foreach (var pose in worn.Value.Keys.Where(pose => pose != RestPose && !Poses.ContainsKey(pose)))
                     problems.Add("The pose \"" + pose + "\" is given for while " + worn.Key + " is worn, but not on its own.");
+            }
+
+            foreach (var worn in PoseMovesWhile)
+            {
+                if (!knownTiles.Contains(worn.Key))
+                    problems.Add("Poses are moved while the tile \"" + worn.Key + "\" is worn, which uv-tiles.json does not define.");
+                if (MovesWhile.TryGetValue(worn.Key, out var garment) && garment.Count > 0)
+                    problems.Add(worn.Key + " moves bones itself, so the moves given for single poses under it would not be used.");
+                foreach (var pose in worn.Value.Keys.Where(pose => !Poses.ContainsKey(pose)))
+                    problems.Add("Bones are moved in the pose \"" + pose + "\" while " + worn.Key + " is worn, which gestures.json does not define.");
             }
 
             foreach (var worn in ShapesWhile.Keys.Where(tile => !knownTiles.Contains(tile)))

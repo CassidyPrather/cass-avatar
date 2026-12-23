@@ -81,6 +81,29 @@ namespace Wirenook.Cass.Editor
             return found;
         }
 
+        /// <summary>
+        /// The tiles as a wardrobe has them (uv-tiles.json, `wardrobeRests`):
+        /// what it wears at rest where that is not what the rest wear, and
+        /// what of it Android and iOS builds keep although they leave it
+        /// off the others.
+        /// </summary>
+        public static TileLayout Tiles(string wardrobe)
+        {
+            var layout = Tiles();
+            if (string.IsNullOrEmpty(wardrobe) || !(Read("uv-tiles.json")["wardrobeRests"] is JObject all) || !(all[wardrobe] is JObject own)) return layout;
+            foreach (var entry in own.Properties())
+            {
+                var tile = layout.Tiles.FirstOrDefault(candidate => candidate.Id == entry.Name) ??
+                           throw new InvalidDataException("uv-tiles.json: wardrobeRests." + wardrobe + " names \"" + entry.Name + "\", which is not a tile.");
+                if (tile.Toggle == null)
+                    throw new InvalidDataException("uv-tiles.json: wardrobeRests." + wardrobe + " names \"" + entry.Name + "\", which has no switch.");
+                tile.Shown = (bool?)entry.Value["shown"] ?? tile.Shown;
+                tile.Mobile = (bool?)entry.Value["mobile"] ?? tile.Mobile;
+            }
+
+            return layout;
+        }
+
         public static TileLayout Tiles()
         {
             var json = Read("uv-tiles.json");
@@ -116,7 +139,18 @@ namespace Wirenook.Cass.Editor
             return layout;
         }
 
-        public static GestureLayout Gestures()
+        /// <summary>The wardrobes with poses of their own for a garment (gestures.json, `inWardrobe`).</summary>
+        public static List<string> WardrobesWithPoses()
+        {
+            return ((JObject)Read("gestures.json")["inWardrobe"] ?? new JObject()).Properties().Select(own => own.Name).ToList();
+        }
+
+        /// <summary>
+        /// The gestures, expressions and poses; or, given a wardrobe, as it
+        /// has them (gestures.json, `inWardrobe`), its garments being others
+        /// on the same tiles.
+        /// </summary>
+        public static GestureLayout Gestures(string wardrobe = null)
         {
             var json = Read("gestures.json");
             var values = json["gestureValues"].ToObject<Dictionary<string, int>>();
@@ -181,21 +215,41 @@ namespace Wirenook.Cass.Editor
             layout.Poses = PosesIn((JObject)json["poses"]);
             foreach (var worn in (JObject)json["posesWhile"] ?? new JObject())
                 layout.PosesWhile[worn.Key] = PosesIn((JObject)worn.Value);
-            foreach (var worn in (JObject)json["movesWhile"] ?? new JObject())
+            Dictionary<string, BoneShift> MovesIn(string when, JObject table)
             {
                 var moves = new Dictionary<string, BoneShift>();
-                foreach (var bone in (JObject)worn.Value)
+                foreach (var bone in table)
                 {
                     var metres = bone.Value.Select(value => (float)value).ToList();
                     if (metres.Count != 3)
-                        throw new InvalidDataException("gestures.json: " + worn.Key + " needs [out, forward, up] to move " + bone.Key + " by.");
+                        throw new InvalidDataException("gestures.json: " + when + " needs [out, forward, up] to move " + bone.Key + " by.");
                     if (!skeleton.IsExtra(bone.Key) && !(skeleton.IsExtra(bone.Key + ".L") && skeleton.IsExtra(bone.Key + ".R")))
-                        throw new InvalidDataException("gestures.json: " + worn.Key + " moves \"" + bone.Key +
+                        throw new InvalidDataException("gestures.json: " + when + " moves \"" + bone.Key +
                                                        "\", which is not an extra bone in skeleton.json.");
                     moves[bone.Key] = new BoneShift { Out = metres[0], Forward = metres[1], Up = metres[2] };
                 }
 
-                layout.MovesWhile[worn.Key] = moves;
+                return moves;
+            }
+
+            foreach (var pose in (JObject)json["moves"] ?? new JObject())
+                layout.Moves[pose.Key] = MovesIn("pose \"" + pose.Key + "\"", (JObject)pose.Value);
+            foreach (var worn in (JObject)json["movesWhile"] ?? new JObject())
+                layout.MovesWhile[worn.Key] = MovesIn(worn.Key, (JObject)worn.Value);
+            if (!string.IsNullOrEmpty(wardrobe) && json["inWardrobe"]?[wardrobe] is JObject own)
+            {
+                foreach (var worn in (JObject)own["posesWhile"] ?? new JObject())
+                    layout.PosesWhile[worn.Key] = PosesIn((JObject)worn.Value);
+                foreach (var worn in (JObject)own["movesWhile"] ?? new JObject())
+                {
+                    layout.MovesWhile[worn.Key] = MovesIn(worn.Key, (JObject)worn.Value);
+                    // A garment that moves nothing asks for no pose to be given again.
+                    if (layout.MovesWhile[worn.Key].Count == 0) layout.MovesWhile.Remove(worn.Key);
+                }
+
+                foreach (var worn in (JObject)own["poseMovesWhile"] ?? new JObject())
+                    layout.PoseMovesWhile[worn.Key] = ((JObject)worn.Value).Properties().ToDictionary(
+                        pose => pose.Name, pose => MovesIn("pose \"" + pose.Name + "\" under " + worn.Key, (JObject)pose.Value));
             }
 
             foreach (var worn in (JObject)json["shapesWhile"] ?? new JObject())
@@ -263,6 +317,7 @@ namespace Wirenook.Cass.Editor
                     Physics = (string)token["physics"],
                     Tile = (string)token["tile"],
                     PcOnly = (bool?)token["pcOnly"] ?? false,
+                    Length = (float?)token["length"] ?? 0f,
                     FollowSource = follow == null ? null : (string)follow["source"],
                     FollowWeight = follow == null ? 0f : (float)follow["weight"],
                     FollowWeightAlone = follow == null ? 0f : (float?)follow["weightAlone"] ?? (float)follow["weight"],
@@ -282,6 +337,7 @@ namespace Wirenook.Cass.Editor
                     Physics = (token["physics"] ?? new JArray()).Select(name => (string)name).ToList(),
                     Tile = (string)token["tile"],
                     Chains = token["chains"]?.Select(name => (string)name).ToList(),
+                    NotIn = (token["notIn"] ?? new JArray()).Select(name => (string)name).ToList(),
                 };
                 if ((collider.To == null) == (collider.Span == null) ||
                     (collider.Span != null && (collider.Span.Count != 2 || collider.Span.Any(point => point.Length != 3))))
@@ -494,6 +550,12 @@ namespace Wirenook.Cass.Editor
         /// </summary>
         public bool PcOnly;
 
+        /// <summary>
+        /// On a chain root that is the whole chain, one bone with none under
+        /// it: how long it is, in metres. The model has no leaf bone to say.
+        /// </summary>
+        public float Length;
+
         /// <summary>On a bone that is carried with a limb: the bone it turns with. Null elsewhere.</summary>
         public string FollowSource;
 
@@ -563,6 +625,9 @@ namespace Wirenook.Cass.Editor
         /// kept to the chains that can reach it.
         /// </summary>
         public List<string> Chains;
+
+        /// <summary>The wardrobes it is left out of, whose garment on <see cref="Tile"/> is another one.</summary>
+        public List<string> NotIn = new List<string>();
     }
 
     public sealed class VariantSpec

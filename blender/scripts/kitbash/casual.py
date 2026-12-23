@@ -1,36 +1,46 @@
-"""The casual wardrobe: Cor's high-necked sweater, shorts, socks and heeled boots.
+"""Cor's clothes, in two outfits: `casual` (sweater, shorts, socks, heeled boots) and `prairie` (the same sweater and boots with a tiered skirt and a hat).
 
-Cor fitted and weighted these to the body in `blender/cass-rigged-clothes.blend`
-(the file the ears and tail come from; bunny.py). The shorts are a later pair,
-modelled by hand, from `blender/cass-retopo-hair-shorts.blend` (`ELSEWHERE`). The sweater, the
-socks and the shorts are Cor's own. The boots are from ShimaeWorkShop's
-CoatSet, which is CC0 (CREDITS.md). This module puts them on a model the
-generator has built, in place of the western garments, the way fancy.py
-puts a bought outfit on: Unity exchanges meshes by name on one skeleton, so
-every garment name there is has to be some piece of this wardrobe.
+Cor fitted and weighted the sweater, the socks and the boots to the body in
+`blender/cass-rigged-clothes.blend` (the file the ears and tail come from;
+bunny.py). The shorts are a later pair, modelled by hand, from
+`blender/cass-retopo-hair-shorts.blend`. The boots are from ShimaeWorkShop's
+CoatSet, which is CC0 (CREDITS.md). The vest, the bandana, the pin, the
+tiered skirt and the hat were modelled for Cor over those, from a drawing of
+Cor's, and are in `blender/cass-vest-and-skirt.blend` (`ELSEWHERE`). This
+module puts them on a model the generator has built, in place of the western
+garments, the way fancy.py puts a bought outfit on: Unity exchanges meshes by
+name on one skeleton, so every garment name there is has to be some piece of
+the wardrobe (`WARDROBES`).
 
-    Outfit_Sweater   the sweater's knit                        outfit.default.top
-    Outfit_Skirt     the sweater's ribbing: neck, cuffs, hem   outfit.default.top
-    Outfit_Shorts    the shorts                                always
-    Outfit_Boots     the boots' uppers and laces               always
-    Outfit_Hat       the boots' soles and heels                always
-    Outfit_Vest      the socks                                 always
+    name             casual                                    prairie
+    Outfit_Sweater   the sweater's knit                        the same, tucked into the skirt
+    Outfit_Skirt     the sweater's ribbing: neck, cuffs, hem   the tiered skirt
+    Outfit_Shorts    the shorts                                the sweater's ribbing: neck and cuffs
+    Outfit_Boots     the boots' uppers and laces, the socks    the same
+    Outfit_Hat       the boots' soles and heels                the hat
+    Outfit_Vest      the vest and the bandana                  the same
 
-Only the sweater and the vest come off. The vest is the western wardrobe's
-layer (its suede vest, the neckerchief and the MERX badge), kept over Cor's
-sweater (`WESTERN_VEST`): once the cloth has been worn, which goes by the
-garment's name, it is joined into the skin's object, which has its material,
-and the socks take its name (`keep_vest`). It stays on its own tile, so the menu's Vest switch takes it off. There is nothing to wear in
-place of the shorts or the boots, so they are on `always`. The ears have no hat to make way for (Spec/gestures.json,
-`plainWardrobes`).
+The vest and the bandana come off (`outfit.vest.layer`), and in `prairie` the
+hat (`outfit.default.hat`), which rests on there (uv-tiles.json,
+`wardrobeRests`). There is nothing to wear in place of the shorts, the skirt
+or the boots, so they are on `always`, and what skin the prairie outfit can
+never bare is not in its model (`_bare`). The pin is polished brass, which
+only the avatar's own material draws, and an object has one material: it goes
+into the skin's object, on the vest's tile (`finish`). So does the darkness
+inside the skirt.
 
-What they are drawn with. Every garment is drawn as Cor painted it, each from
-one picture: the shorts' Cor painted, with its stitching and pockets, and
-blender/scripts/bake_casual.py bakes the others' from Cor's materials (the
-sweater's jersey, ribbing and painted shading, the knit of the socks, the
-boots' leather as Cor recoloured it). They share a sheet with the hair
-(blender/scripts/make_hair_sheets.py), so this wardrobe has no more materials
-than any other.
+The skirt and the hem of the vest go with the legs by constraints and not by
+physics (carried.py).
+
+What they are drawn with. Every garment has one picture. The shorts' Cor
+painted, with its stitching and pockets; blender/scripts/bake_casual.py bakes
+the sweater's, the boots' and the socks' from Cor's materials (the sweater's
+jersey, ribbing and painted shading, the knit of the socks, the boots'
+leather as Cor recoloured it). The vest's, the bandana's, the skirt's and the
+hat's are finished pictures too, and their meshes are laid out by them
+already (`BakeUV`). They share a sheet with the hair
+(blender/scripts/make_hair_sheets.py), one sheet to a wardrobe, so neither has
+more materials than any other.
 
 A baked picture needs every face to have a place of its own, and Cor's
 layouts are for cloth that repeats: the sweater is laid out as a sewing
@@ -48,38 +58,61 @@ from this wardrobe's own export for a variant that wears it
 (CassBuildPlugin.UseModel).
 """
 
+import itertools
 import math
+from collections import namedtuple
 
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 from mathutils.kdtree import KDTree
 
 import cass_spec
 
-from . import bunny, common, garments, rig
+from . import bunny, carried, common, hat, rig
 
-# Each garment name: the object of Cor's file it is cut from, which of its faces (by the
-# material they had there; None is all) and the tile.
-PIECES = {
-    "Outfit_Sweater": ("Sweater High", ("Sweater Wool",), "outfit.default.top"),
-    "Outfit_Skirt": ("Sweater High", ("Sweater Rib Cuff", "Sweater Rib Neck", "Sweater Rib Hem"), "outfit.default.top"),
-    "Outfit_Shorts": ("Shorts", None, "always"),
-    "Outfit_Boots": ("Boots", ("Cloth",), "always"),
-    "Outfit_Hat": ("Boots", ("Boots Rubber",), "always"),
-    "Outfit_Vest": ("Socks", None, "always"),
+# A piece of a garment: the object it is cut from, which of its faces (by the material they had in
+# that file; None is all), the tile, and what the low-polygon level has of it, since the phone build
+# has a quarter of the triangles to spend: how much of it is kept, or another object, made lighter.
+Piece = namedtuple("Piece", "source faces tile lite")
+RIBBING = ("Sweater Rib Cuff", "Sweater Rib Neck", "Sweater Rib Hem")
+VEST_TILE, HAT_TILE = "outfit.vest.layer", "outfit.default.hat"
+# What each garment name is, by wardrobe.
+WARDROBES = {
+    "casual": {
+        "Outfit_Sweater": (Piece("Sweater High", ("Sweater Wool",), "outfit.default.top", 0.22),),
+        "Outfit_Skirt": (Piece("Sweater High", RIBBING, "outfit.default.top", 0.3),),
+        "Outfit_Shorts": (Piece("Shorts", None, "always", 0.7),),
+        "Outfit_Boots": (Piece("Boots", ("Cloth",), "always", 0.2), Piece("Socks", None, "always", 1.0)),
+        "Outfit_Hat": (Piece("Boots", ("Boots Rubber",), "always", 0.3),),
+        "Outfit_Vest": (Piece("Vest", None, VEST_TILE, 0.16), Piece("Bandana", None, VEST_TILE, 0.16)),
+    },
+    "prairie": {
+        "Outfit_Sweater": (Piece("Sweater High", ("Sweater Wool",), "outfit.default.top", 0.17),),
+        "Outfit_Skirt": (Piece("Tiered Skirt", None, "always", "Tiered Skirt Low"),),
+        "Outfit_Shorts": (Piece("Sweater High", RIBBING, "outfit.default.top", 0.3),),
+        "Outfit_Boots": (Piece("Boots", ("Cloth",), "always", 0.145), Piece("Boots", ("Boots Rubber",), "always", 0.3), Piece("Socks", None, "always", 1.0)),
+        "Outfit_Hat": (Piece("Western Hat", None, HAT_TILE, "Western Hat Low"),),
+        "Outfit_Vest": (Piece("Vest", None, VEST_TILE, 0.08), Piece("Bandana", None, VEST_TILE, 0.09)),
+    },
 }
 # The picture each object is drawn from: its name on the sheet (cass-hair-sheets.json), and in
 # art/casual/ with "-color.png" after it.
-PICTURES = {"Shorts": "shorts", "Sweater High": "sweater", "Boots": "boots", "Socks": "socks"}
-# The UV layer each object's picture is laid out by. The shorts have theirs from Cor; `lay_out`
-# makes the others'.
+PICTURES = {"Shorts": "shorts", "Sweater High": "sweater", "Boots": "boots", "Socks": "socks",
+            "Vest": "vest", "Bandana": "bandana", "Tiered Skirt": "skirt", "Western Hat": "western-hat"}
+# The UV layer each object's picture is laid out by. The shorts have theirs from Cor, and what is
+# in OUTFITS has it already; `lay_out` makes the others'.
 BAKE_UV = "BakeUV"
-# Objects that are in another file of Cor's than the rest: the file, and the UV layer there that
+OUTFITS = cass_spec.REPO / "blender" / "cass-vest-and-skirt.blend"
+PIN = "Vest Pin"
+# Objects that are in another file than the rest: the file, and the UV layer there that
 # their picture is laid out by. The shorts are the ones Cor modelled by hand and painted
 # (art/casual/shorts-color.png); the pair cut from the body, `Pants`, is still in the first file.
-ELSEWHERE = {"Shorts": (bunny.RETOPO_SOURCE, "UVMap")}
+ELSEWHERE = {"Shorts": (bunny.RETOPO_SOURCE, "UVMap"), PIN: (OUTFITS, None),
+             **{name: (OUTFITS, BAKE_UV) for name in ("Vest", "Bandana", "Tiered Skirt", "Tiered Skirt Low", "Western Hat", "Western Hat Low")}}
+# The vest's hem lies further out where there is a skirt under it.
+OVER_SKIRT = "Over Skirt"
 # For each object `lay_out` lays out: Cor's layer that its materials are drawn by, and where each
 # panel goes on its picture, (u0, v0, u1, v1). A panel is the faces of one material in Cor's
 # file, on one side of the body, that face up in Cor's layout (the front of the wool and the
@@ -102,10 +135,8 @@ PLACES = {
 }
 GUTTER = 0.004   # kept clear inside each place's edges, so that panels do not bleed into one another
 # Edges that turn more sharply than this many degrees are shaded as edges; the cloth has none.
-SHARP = {"Boots": 50.0}
-# How much of each of Cor's garments the low-polygon level keeps: they are modelled once, finely,
-# and the phone build has a quarter of the triangles to spend. The socks are a few faces as they are.
-KEEP = {"full": {}, "lite": {"Outfit_Sweater": 0.22, "Outfit_Skirt": 0.3, "Outfit_Shorts": 0.7, "Outfit_Boots": 0.2, "Outfit_Hat": 0.3}}
+SHARP = {"Boots": 50.0, PIN: 35.0}
+PIN_LITE = 0.12
 # Cor's garments that hang loose about the arm. Cor weighted the sleeves as the skin is weighted:
 # between each arm bone and its twist helper (skeleton.json, `twist`), which turns part of the way
 # with the wrist so that the forearm winds evenly. Skin is a centimetre or two from the bone, and
@@ -115,23 +146,34 @@ KEEP = {"full": {}, "lite": {"Outfit_Sweater": 0.22, "Outfit_Skirt": 0.3, "Outfi
 # wind with the arm inside it, so what these garments had on a helper is its bone's instead.
 LOOSE = ("Sweater High",)
 HEELS = "High Heels"
-# The western vest, neckerchief and badge worn over Cor's sweater (asked for 2026-12-18, to tie the
-# two looks together). The socks are made as SOCKS, and take the name `Outfit_Vest` once cloth.wear
-# has given the vest its suede and the vest has gone into the skin's object.
-WESTERN_VEST = True
-SOCKS = "Outfit_CasualSocks"
-# The western vest ends just under the waist, since a skirt flares out from there. Cor's sweater goes on
-# down over the shorts, and a vest that short rode up the back of it. This one hangs to the sweater's
-# ribbing, which shows below the fringe (`_refit` then lays it on the sweater).
-VEST_DROP = 0.185
-VEST_RINGS = 7
-VEST_SETTLE = 0.022      # how far round each point the move from one sweater to the other is evened out
-VEST_ROUND = 0.016       # how far round each point below the arms its furthest point counts
-VEST_CLEAR = 0.005       # how much room there is at least between the two
+# The names of the objects that are drawn with the avatar's own material and go into the skin's.
+SKIN_BOUND = ("Outfit_Pin", "Outfit_Dark")
 # The skin below the middle of the calf is hidden while boots are worn. These boots are short,
 # so the skin above their socks goes with the leg instead: everything this far below the top
 # of the socks and up.
 SOCK_COVER = 0.02
+# The sweater tucked into the prairie skirt: the top of its waistband and where the sweater ends
+# inside it, the waistband's half-width and half-depth and its middle, how far up the sweater is
+# drawn in to it, and how much of it blouses over the band.
+WAISTBAND = 1.1195
+TUCKED = 0.022
+WAIST = (0.128, 0.080, -0.047)
+DRAWN_IN = 0.062
+BLOUSE = 0.020
+# Under the prairie skirt the legs go this high and no higher: what is above would come through the
+# cloth of a lap, and is never seen.
+LEGS_TO = 0.7795
+# The dark that closes the skirt off inside: how high its rim is, and how far inside the cloth.
+DARK_AT, DARK_INSIDE = 0.800, 0.024
+# How the prairie hat is worn: the middle of the head inside its crown, from where the hair is drawn in under it, and
+# how small the tufts at the foot of an ear are drawn together there, and how far below the ear's root.
+HAT_MIDDLE = (0.0, -0.0306, 1.6635)
+TUFTS_UNDER_HAT, TUFTS_DOWN = 0.15, 0.08
+# The foot of an ear, which is under the hat, would lift off the hair as the ear is folded over and be seen under the brim: how far
+# below the hat it is wholly drawn in, how much, and to how far below the ear's root.
+FOOT_FROM, FOOT_TO, FOOT_IN, FOOT_DOWN = 0.003, 0.018, 0.85, 0.03
+# How far under the hat the hair is kept, how far over the scalp, and the most it is let out for that.
+HAT_CLEAR, HAIR_OVER_SCALP, HAIR_LET_OUT = 0.003, 0.0015, 0.004
 
 
 def lay_out(mesh, face_materials, name):
@@ -207,167 +249,215 @@ def _settle(points, target, what, exact):
     return np.array([index for _co, index, _distance in found])
 
 
-def _thin(mesh, weights, keep):
-    """The mesh with `keep` of its triangles, and the weights its remaining vertices then have."""
+def _thin(mesh, weights, keep, spare=None):
+    """The mesh with `keep` of its triangles, and the weights its remaining vertices then have.
+
+    `spare` is, for each vertex, how much of it is to be spared: 1 where the shape matters most.
+    """
     holder = bpy.data.objects.new("casual-thin", mesh)
     bpy.context.scene.collection.objects.link(holder)
     common.set_weights(holder, weights)
     modifier = holder.modifiers.new("Thin", "DECIMATE")
     modifier.decimate_type = "COLLAPSE"
     modifier.ratio = keep
+    if spare is not None:
+        group = holder.vertex_groups.new(name="Spare")
+        for number, share in enumerate(spare):
+            group.add([number], float(share), "REPLACE")
+        modifier.vertex_group = group.name
+        modifier.invert_vertex_group = True
+        modifier.vertex_group_factor = 4.0
     depsgraph = bpy.context.evaluated_depsgraph_get()
     thinned = bpy.data.meshes.new_from_object(holder.evaluated_get(depsgraph), preserve_all_data_layers=True, depsgraph=depsgraph)
+    # Two sides of a thin strip can come to be one face twice, which the FBX would lose.
+    thinned.validate()
     holder.modifiers.remove(modifier)
     holder.data = thinned
     bpy.data.meshes.remove(mesh)
-    kept = common.weights_of(holder)
+    kept = {name: share for name, share in common.weights_of(holder).items() if name != "Spare"}
     holder.vertex_groups.clear()
     bpy.data.objects.remove(holder)
     return thinned, kept
 
 
-def build_vest(ctx):
-    """The western vest at the length that goes with Cor's sweater, with no skirt for its fringe to lie over."""
-    skirt = ctx.pop("skirt")
-    obj = garments.build_vest(ctx, garments.vest_cut(drop=VEST_DROP, rings=VEST_RINGS))
-    ctx["skirt"] = skirt
+def _tuck(mesh, weights):
+    """The sweater as it is worn inside a skirt: it ends under the waistband, is drawn in to it, and blouses a little over it."""
+    co = common.coords(mesh)
+    gone = (co[:, 2] < WAISTBAND - TUCKED) & (np.abs(co[:, 0]) < 0.27)
+    bunny._without(mesh, gone)
+    co = co[~gone]
+    wide, deep, middle = WAIST
+    near = (np.abs(co[:, 0]) < 0.2) & (co[:, 2] < WAISTBAND + 0.075)
+    x, y, z = co[:, 0], co[:, 1] - middle, co[:, 2]
+    drawn = np.where(near, (1.0 - common.smoothstep(WAISTBAND - 0.004, WAISTBAND + DRAWN_IN, z)) ** 1.35, 0.0)
+    scale = (1.0 - drawn) + drawn / np.maximum(np.hypot(x / wide, y / deep), 1e-6)
+    falls = BLOUSE * common.smoothstep(WAISTBAND, WAISTBAND + 0.045, z) * (1.0 - common.smoothstep(WAISTBAND + 0.045, WAISTBAND + 0.09, z))
+    common.set_coords(mesh, np.column_stack((x * scale, middle + y * scale, z - np.where(near, falls, 0.0))))
+    mesh.update()
+    return {name: values[~gone] for name, values in weights.items()}
+
+
+def _bare(ctx):
+    """Takes away the skin that the prairie outfit covers and has no switch to uncover."""
+    skin, tiles = ctx["skin"], ctx["tiles"]
+    zones = {tuple(np.floor(cass_spec.tile_uv(tiles["by_id"][zone])).astype(int)) for zone in ("body.torso", "body.arms", "body.hips", "body.feet")}
+    legs = tuple(np.floor(cass_spec.tile_uv(tiles["by_id"]["body.legs"])).astype(int))
+    work = bmesh.new()
+    work.from_mesh(skin.data)
+    layer = work.loops.layers.uv[cass_spec.UV_TILE]
+    before = len(work.faces)
+    doomed = []
+    for face in work.faces:
+        at = tuple(math.floor(value) for value in face.loops[0][layer].uv)
+        if at in zones or (at == legs and max(vertex.co.z for vertex in face.verts) > LEGS_TO):
+            doomed.append(face)
+    bmesh.ops.delete(work, geom=doomed, context="FACES")
+    work.to_mesh(skin.data)
+    work.free()
+    skin.data.update()
+    print(f"casual: {len(doomed)} of the skin's {before} faces are under the skirt, the sweater and the boots for good, and are left out")
+
+
+def _dark(ctx):
+    """What is seen looking up the skirt: a dark cover from the cloth in over the ends of the legs, and on the low-polygon level,
+    whose material is not drawn from behind, the inside of the cloth."""
+    full = ctx["level"] == "full"
+    part = common.Part("Outfit_Dark", "always")
+    around = 36 if full else 12
+    bearings = [360.0 * step / around for step in range(around)]
+    rim = part.verts([carried.on_cloth(bearing, DARK_AT, DARK_INSIDE) for bearing in bearings])
+    if not full:
+        hem = part.verts([carried.on_cloth(bearing, carried.BOTTOM + 0.02, DARK_INSIDE) for bearing in bearings])
+        part.loft([rim, hem], "void", flip=False)
+    middle = part.verts([carried.on_cloth(bearing, DARK_AT, DARK_INSIDE) * (0.5, 0.5, 1.0) + (0.0, -0.012, 0.055) for bearing in bearings])
+    part.loft([middle, rim], "void", flip=False)
+    part.fan(middle, (0.0, -0.030, DARK_AT + 0.075), "void", flip=True)
+    obj = part.to_object(ctx["collection"], ctx["armature"], ctx["material"], ctx["palette"], ctx["tiles"], recalc=False)
+    common.set_weights(obj, carried.skirt_weights(common.coords(obj.data)))
     return obj
 
 
-def _refit(vest, was, hem, armpit, sweater):
-    """Moves the vest from the western sweater it was cut on (`was`, a BVH) to Cor's, which is fuller, most of all at the back.
+def _under_hat(ctx, worn):
+    """The hair's and the ears' shapes for the hat: made for the western one, they are made again for this one."""
+    collection, armature = ctx["collection"], ctx["armature"]
+    tree, head = common.bvh_of(worn), common.bvh_of(collection.objects["Body"])
+    middle = np.array(HAT_MIDDLE)
 
-    `hem` is how low the western sweater reached, and `armpit` where the sleeves begin.
+    def beyond(point):
+        """How far out through the hat a point is, seen from the middle of the head."""
+        away = point - middle
+        far = np.linalg.norm(away)
+        at, _normal, _face, reach = tree.ray_cast(Vector(middle), Vector(away / far), 0.5)
+        return 0.0 if at is None else max(0.0, far - (reach - HAT_CLEAR))
 
-    Each point of the vest keeps the height it had over the one over the
-    other. The move is evened out over the vest so that it keeps its own
-    shape rather than taking on the sweater's folds, and what lies on the
-    vest (the stitching, the badge, the fringe, the neckerchief) goes where
-    the vest under it goes. The vest is then weighted like the new sweater.
-    """
-    mesh = vest.data
-    start = common.coords(mesh)
-    edges = np.array([tuple(edge.vertices) for edge in mesh.edges])
-    part = np.arange(len(start))
-    while True:
-        low = np.minimum(part[edges[:, 0]], part[edges[:, 1]])
-        after = part.copy()
-        np.minimum.at(after, edges[:, 0], low)
-        np.minimum.at(after, edges[:, 1], low)
-        if (after == part).all():
-            break
-        part = after
-    height = {name: np.ptp(start[part == name, 2]) for name in np.unique(part)}
-    shell = part == max(height, key=height.get)
-    mine = np.flatnonzero(shell)
+    def draw_in(index, by):
+        """Draws a point in towards the middle of the head, but not under the scalp, which would then show."""
+        away = under[index] - middle
+        far = np.linalg.norm(away)
+        scalp = head.ray_cast(Vector(middle), Vector(away / far), 0.5)[3] or 0.0
+        under[index] = middle + away / far * min(far, max(0.3 * far, far - by, scalp + HAIR_OVER_SCALP))
 
-    def over(tree, points):
-        found = [tree.find_nearest(point) for point in points]
-        normals = np.array([tuple(normal) for _at, normal, _face, _far in found])
-        away = points - np.array([tuple(at) for at, _normal, _face, _far in found])
-        return (away * normals).sum(axis=1), normals
+    locks = collection.objects["Hair"]
+    keys = locks.data.shape_keys.key_blocks
+    bare = common.key_coords(keys["Basis"])
+    under = bare.copy()
+    for index in range(len(under)):
+        out = beyond(under[index])
+        if out:
+            draw_in(index, out)
+    # A face between points that are inside can still come through where the hat is narrower.
+    faces = [tuple(face.vertices) for face in locks.data.polygons]
+    for _round in range(6):
+        for corners in faces:
+            if np.linalg.norm(under[list(corners)] - middle, axis=1).min() > 0.26:
+                continue
+            spots = [under[list(corners)].mean(axis=0)] + [(under[a] + under[b]) / 2 for a, b in zip(corners, corners[1:] + corners[:1])]
+            out = max(beyond(spot) for spot in spots)
+            if out > 0.001:
+                for index in corners:
+                    draw_in(index, out)
+    # And one between points that are over the scalp can still pass under a curve of it, and there are gaps in the hair that
+    # the tufts cover without the hat: under the hat, the hair is let out over both.
+    before = under.copy()
+    let_out = np.zeros(len(under))
+    room = np.full(len(under), HAIR_LET_OUT)
+    for index in np.flatnonzero(np.linalg.norm(under - middle, axis=1) < 0.17):
+        away = under[index] - middle
+        far = np.linalg.norm(away)
+        reach = tree.ray_cast(Vector(middle), Vector(away / far), 0.5)[3]
+        if reach is not None:
+            room[index] = np.clip(reach - 0.001 - far, 0.0, HAIR_LET_OUT)
+    for _round in range(8):
+        for corners in faces:
+            corners = list(corners)
+            points = under[corners]
+            if np.linalg.norm(points - middle, axis=1).max() > 0.17 or points[:, 2].min() < middle[2]:
+                continue
+            each = np.eye(len(corners))
+            short = 0.0
+            # Its middle, towards each corner, across from each, and the middle of every line between two: a face of four may be folded.
+            for share in (np.ones(len(corners)), *(each * 2 + 1), *(1.0 - each), *(a + b for a, b in itertools.combinations(each, 2))):
+                away = (points * share[:, None]).sum(axis=0) / share.sum() - middle
+                far = np.linalg.norm(away)
+                scalp = head.ray_cast(Vector(middle), Vector(away / far), 0.5)[3]
+                if scalp is not None and scalp - far < 0.004:
+                    short = max(short, scalp + HAIR_OVER_SCALP - far)
+            let_out[corners] = np.minimum(room[corners], let_out[corners] + short)
+            outward = before[corners] - middle
+            under[corners] = before[corners] + outward / np.linalg.norm(outward, axis=1)[:, None] * let_out[corners][:, None]
+    pressed = int((np.abs(under - bare).max(axis=1) > 1e-6).sum())
+    common.set_key_coords(keys[hat.HAIR_SHAPE], under)
 
-    new = common.bvh_of(sweater)
-    cut = start[mine]
-    had, facing = over(was, cut)
-    # Below the western sweater's hem there was nothing for it to lie on; nor is a height taken from far off.
-    wanted = np.where((np.abs(had) < 0.02) & (cut[:, 2] > hem), had, garments.VEST_EASE)
-    # The move is one smooth field through space, not a matter of each vertex: the turned-in edges
-    # have two rows of them a few millimetres apart, which frayed when each went its own way.
-    weight = np.zeros(len(start))
-    for polygon in mesh.polygons:
-        weight[list(polygon.vertices)] += polygon.area / len(polygon.vertices)
-    apart = ((cut[:, None] - cut[None]) ** 2).sum(axis=2)
-    close = np.exp(-apart / (2.0 * VEST_SETTLE ** 2))
-    share = close * (weight[mine] + 1e-9)
-    share /= share.sum(axis=1)[:, None]
-    tucked = (had < 0.0) & (cut[:, 2] > hem)
+    # The ears come up through the hat where they grow, and what is above it is as it was. The tufts at their feet would show
+    # as specks on the felt, and are drawn together inside, and so are the feet themselves.
+    ears = collection.objects["Ears"]
+    keys = ears.data.shape_keys.key_blocks
+    result = common.key_coords(keys["Basis"])
+    work = bmesh.new()
+    work.from_mesh(ears.data)
+    parts = sorted(bunny._islands(work), key=len)
+    work.free()
+    for part in parts[:-2]:
+        side = "L" if result[part, 0].mean() > 0.0 else "R"
+        root = np.array(rig.head_of(armature, f"Ear1.{side}"))
+        result[part] = root - (0.0, 0.0, TUFTS_DOWN) + (result[part] - root) * TUFTS_UNDER_HAT
+    for part in parts[-2:]:
+        side = "L" if result[part, 0].mean() > 0.0 else "R"
+        foot = np.array(rig.head_of(armature, f"Ear1.{side}")) - (0.0, 0.0, FOOT_DOWN)
+        for index in part:
+            below = tree.ray_cast(Vector(result[index]), Vector((0.0, 0.0, 1.0)), 0.2)[3]
+            if below is not None:
+                share = np.clip((below - FOOT_FROM) / (FOOT_TO - FOOT_FROM), 0.0, 1.0)
+                result[index] += (foot - result[index]) * FOOT_IN * share * share * (3.0 - 2.0 * share)
+    common.set_key_coords(keys[bunny.EAR_SHAPE], result)
+    print(f"casual: {pressed} of the hair's points are drawn in under the hat, and the ears come up through its crown")
 
-    # About the shoulders: out from the old sweater's surface.
-    out = share @ facing
-    out /= np.linalg.norm(out, axis=1)[:, None]
 
-    def short(far, least):
-        """How much further out each point has to go to be `least` over the new sweater."""
-        has, faces = over(new, cut + out * far[:, None])
-        return np.clip((least - has) / np.maximum((faces * out).sum(axis=1), 0.5), -0.02, 0.02)
-
-    far = np.zeros(len(cut))
-    for _ in range(8):
-        far = share @ (far + short(far, wanted))
-    # Evened out, it is a little inside where the sweater bulges. There it is lifted clear, and what is round the bulge with it.
-    for _ in range(6):
-        far = share @ (far + (np.maximum(0.0, short(far, np.minimum(wanted, VEST_CLEAR))) * close).max(axis=1))
-    far[tucked] += short(far, had)[tucked]
-
-    # Below the arms the body is a tube, and the old sweater ended long before this one does: level and
-    # straight out from the middle, to the furthest the new sweater comes round about there. Its seams
-    # lap over each other, so which surface of it is nearest says little.
-    middle = 0.5 * (cut[:, 1].min() + cut[:, 1].max())
-
-    def polar(points):
-        return np.arctan2(points[:, 0], middle - points[:, 1]), np.hypot(points[:, 0], points[:, 1] - middle)
-
-    cloth = common.coords(sweater.data)
-    cloth = np.concatenate([cloth] + [np.array([cloth[list(polygon.vertices)].mean(axis=0) for polygon in sweater.data.polygons])])
-    cloth = cloth[(np.abs(cloth[:, 0]) < 0.2) & (cloth[:, 2] < armpit - 0.06)]
-    cloth_bearing, cloth_reach = polar(cloth)
-
-    def short_of(points):
-        """How much further out the sweater comes, round about each point, than the point is."""
-        bearing, reach = polar(points)
-        round_about = np.abs(np.angle(np.exp(1j * (bearing[:, None] - cloth_bearing[None])))) * reach[:, None] < VEST_ROUND
-        near = round_about & (np.abs(points[:, 2, None] - cloth[None, :, 2]) < VEST_ROUND)
-        furthest = np.where(near, cloth_reach[None], 0.0).max(axis=1)
-        return np.where(furthest > 0.0, furthest - reach, -1.0)
-
-    needed = short_of(cut)
-    needed = np.where(needed > -1.0, needed + VEST_CLEAR, 0.0)
-    level = share @ needed
-    for _ in range(3):
-        level += (np.maximum(0.0, needed - 0.001 - level) * close ** 2).max(axis=1)
-    level[tucked] -= 2.0 * VEST_CLEAR
-    bearing, _reach = polar(cut)
-    straight = np.column_stack((np.sin(bearing), -np.cos(bearing), np.zeros(len(cut))))
-
-    above = common.smoothstep(armpit - 0.13, armpit - 0.07, cut[:, 2])[:, None]
-    move = out * far[:, None] * above + straight * level[:, None] * (1.0 - above)
-
-    tree = KDTree(len(cut))
-    for index, point in enumerate(cut):
-        tree.insert(point, index)
-    tree.balance()
-    end = start.copy()
-    end[mine] = cut + move
-    for index in np.flatnonzero(~shell):
-        near = tree.find_n(start[index], 6)
-        share = np.array([1.0 / (distance + 0.002) for _at, _index, distance in near])
-        end[index] += (move[[at for _at, at, _distance in near]] * share[:, None]).sum(axis=0) / share.sum()
-    # The fringe hangs free below the hem, where the sweater's ribbing comes out again.
-    fringe = np.flatnonzero(~shell & (start[:, 2] < cut[:, 2].min() + 0.002))
-    bearing, _reach = polar(end[fringe])
-    out = np.maximum(0.0, short_of(end[fringe]) + 0.6 * VEST_CLEAR)
-    end[fringe] += np.column_stack((np.sin(bearing), -np.cos(bearing), np.zeros(len(fringe)))) * out[:, None]
-    common.set_coords(mesh, end)
-    mesh.update()
-    common.set_weights(vest, common.SkinSource(sweater).sample(end))
-    print(f"casual: the vest, from {end[:, 2].min():.3f} m up, moved onto Cor's sweater by up to {np.linalg.norm(move, axis=1).max() * 1000:.0f} mm")
+def _at_level(piece, level):
+    """The piece as a level has it: `lite` is then how much of the object is kept."""
+    if level != "lite":
+        return piece._replace(lite=1.0)
+    return piece._replace(source=piece.lite, lite=1.0) if isinstance(piece.lite, str) else piece
 
 
 def dress(ctx):
-    """Puts Cor's garments in place of the western ones on the model built so far."""
-    collection, armature, tiles = ctx["collection"], ctx["armature"], ctx["tiles"]
-    was, hem = common.bvh_of(ctx["sweater"]), common.coords(ctx["sweater"].data)[:, 2].min() + 0.005
+    """Puts the wardrobe's garments in place of the western ones on the model built so far."""
+    collection, armature, tiles, level = ctx["collection"], ctx["armature"], ctx["tiles"], ctx["level"]
+    wardrobe = {name: [_at_level(piece, level) for piece in parts] for name, parts in WARDROBES[ctx["wardrobe"]].items()}
+    skirted = ctx["wardrobe"] == "prairie"
     layout = bunny.sheet(ctx["wardrobe"])
-    wanted = {source for source, _faces, _tile in PIECES.values()} | {"Skin"}
-    pieces, _bones = bunny.take(sorted(wanted - set(ELSEWHERE)))
-    for source, (file, layer) in ELSEWHERE.items():
-        found, _bones = bunny.take([source], file)
-        mesh = found[source].mesh
-        for other in [entry.name for entry in mesh.uv_layers if entry.name != layer]:
-            mesh.uv_layers.remove(mesh.uv_layers[other])
-        mesh.uv_layers[layer].name = BAKE_UV
-        pieces[source] = found[source]
+    sources = {piece.source for parts in wardrobe.values() for piece in parts} | {"Skin", PIN}
+    pieces, _bones = bunny.take(sorted(sources - set(ELSEWHERE)))
+    for file in {ELSEWHERE[name][0] for name in sources & set(ELSEWHERE)}:
+        found, _bones = bunny.take(sorted(name for name in sources & set(ELSEWHERE) if ELSEWHERE[name][0] == file), file)
+        pieces.update(found)
+    for name in sources & set(ELSEWHERE):
+        layer = ELSEWHERE[name][1]
+        if layer is not None:
+            mesh = pieces[name].mesh
+            for other in [entry.name for entry in mesh.uv_layers if entry.name != layer]:
+                mesh.uv_layers.remove(mesh.uv_layers[other])
+            mesh.uv_layers[layer].name = BAKE_UV
     known = {bone.name for bone in armature.data.bones}
     twists = {entry["name"]: entry["parent"] for entry in cass_spec.load_skeleton()["extra"] if "twist" in entry}
 
@@ -375,70 +465,77 @@ def dress(ctx):
     skin = ctx["skin"]
     theirs = pieces["Skin"]
     mine = common.coords(skin.data)
-    match = _settle(mine, common.coords(theirs.mesh), "the skin", ctx["level"] == "full")
+    match = _settle(mine, common.coords(theirs.mesh), "the skin", level == "full")
     common.set_coords(skin.data, mine + (theirs.keys[HEELS] - common.coords(theirs.mesh))[match])
     skin.data.update()
     for source in PLACES:
         lay_out(pieces[source].mesh, pieces[source].face_materials, source)
     socks = pieces["Socks"]
     common.set_coords(socks.mesh, socks.keys[HEELS])
+    top = common.coords(socks.mesh)[:, 2].max() - SOCK_COVER
 
-    for name, (source, faces, tile) in PIECES.items():
-        if WESTERN_VEST and name == "Outfit_Vest":
-            name = SOCKS
-            old = None
-        else:
-            old = collection.objects[name]
-        if old is not None and old.data.shape_keys:
+    # What was made over the sweater hangs where the outfit wants it.
+    for name in ("Vest", PIN):
+        if skirted:
+            common.set_coords(pieces[name].mesh, pieces[name].keys[OVER_SKIRT])
+    pieces["Vest"].weights = carried.vest_weights(common.coords(pieces["Vest"].mesh), pieces["Vest"].weights)
+    for name in sources & {"Tiered Skirt", "Tiered Skirt Low"}:
+        pieces[name].weights = carried.skirt_weights(common.coords(pieces[name].mesh))
+
+    for name in wardrobe:
+        old = collection.objects[name]
+        if old.data.shape_keys:
             raise RuntimeError(f"casual: {name} has shape keys, which its stand-in would have to have too")
-        if old is not None:
-            old_data = old.data
-            bpy.data.objects.remove(old)
-            if old_data.users == 0:
-                bpy.data.meshes.remove(old_data)
+        old_data = old.data
+        bpy.data.objects.remove(old)
+        if old_data.users == 0:
+            bpy.data.meshes.remove(old_data)
+    for name, parts in wardrobe.items():
+        made = []
+        for piece in parts:
+            source = piece.source
+            mesh, weights = _cut(pieces[source], piece.faces)
+            if skirted and source == "Sweater High":
+                weights = _tuck(mesh, weights)
+            if piece.lite < 1.0:
+                mesh, weights = _thin(mesh, weights, piece.lite)
+            if source in LOOSE:
+                for helper, bone in twists.items():
+                    if helper in weights:
+                        weights[bone] = weights.get(bone, 0.0) + weights.pop(helper)
+            mesh.name = name
+            stray = sorted(group for group, values in weights.items() if group not in known and np.any(values > 1e-6))
+            if stray:
+                raise RuntimeError(f"casual: {source} is weighted to bones the model does not have: {stray}")
+            # Unity fans a many-sided face from one corner; leave it nothing bigger than a quad.
+            bunny._quads(mesh)
+            bunny._keep_layer(mesh, BAKE_UV)
+            bunny._on_sheet(mesh, layout["layout"][PICTURES[source.removesuffix(" Low")]])
+            obj = common.finish_object(mesh, name if not made else f"{name}_{source}", collection, armature, bunny.material(ctx), None, tiles, None,
+                                       [piece.tile] * len(mesh.polygons), sharp_angle=SHARP.get(source))
+            common.set_weights(obj, weights)
+            print(f"casual: {name} is {source}" + (f" ({', '.join(piece.faces)})" if piece.faces else "")
+                  + f", {common.triangle_count(mesh)} triangles, on {piece.tile}")
+            made.append(obj)
+        if made[0].name != name:
+            raise RuntimeError(f"casual: the new object came out named {made[0].name}, not {name}")
+        for other in made[1:]:
+            common.join(made[0], other)
 
-        mesh, weights = _cut(pieces[source], faces)
-        if name in KEEP[ctx["level"]]:
-            mesh, weights = _thin(mesh, weights, KEEP[ctx["level"]][name])
-        if source in LOOSE:
-            for helper, bone in twists.items():
-                if helper in weights:
-                    weights[bone] = weights.get(bone, 0.0) + weights.pop(helper)
-        mesh.name = name
-        stray = sorted(group for group, values in weights.items() if group not in known and np.any(values > 1e-6))
-        if stray:
-            raise RuntimeError(f"casual: {source} is weighted to bones the model does not have: {stray}")
-        # Unity fans a many-sided face from one corner; leave it nothing bigger than a quad.
-        bunny._quads(mesh)
-        bunny._keep_layer(mesh, BAKE_UV)
-        bunny._on_sheet(mesh, layout["layout"][PICTURES[source]])
-        obj = common.finish_object(mesh, name, collection, armature, bunny.material(ctx), None, tiles, None,
-                                   [tile] * len(mesh.polygons), sharp_angle=SHARP.get(source))
-        common.set_weights(obj, weights)
-        if obj.name != name:
-            raise RuntimeError(f"casual: the new object came out named {obj.name}, not {name}")
-        print(f"casual: {name} is {source}" + (f" ({', '.join(faces)})" if faces else "") + f", {common.triangle_count(mesh)} triangles, on {tile}")
+    # The pin, in the avatar's own brass.
+    mesh, weights = pieces[PIN].mesh.copy(), pieces[PIN].weights
+    if level == "lite":
+        mesh, weights = _thin(mesh, weights, PIN_LITE)
+    bunny._quads(mesh)
+    pin = common.finish_object(mesh, "Outfit_Pin", collection, armature, ctx["material"], ctx["palette"], tiles, ["brass"] * len(mesh.polygons),
+                               [VEST_TILE] * len(mesh.polygons), sharp_angle=SHARP[PIN])
+    common.set_weights(pin, weights)
     for piece in pieces.values():
         bpy.data.meshes.remove(piece.mesh)
-
-    if WESTERN_VEST:
-        # On the wool and the ribbing both: they are one sweater, and two objects.
-        both = []
-        for name in ("Outfit_Sweater", "Outfit_Skirt"):
-            both.append(collection.objects[name].copy())
-            both[-1].data = both[-1].data.copy()
-            collection.objects.link(both[-1])
-        whole = both[0]
-        common.join(whole, both[1])
-        _refit(collection.objects["Outfit_Vest"], was, hem, rig.head_of(armature, "UpperArm.L")[2] - 0.065, whole)
-        data = whole.data
-        bpy.data.objects.remove(whole)
-        bpy.data.meshes.remove(data)
 
     # Short boots: the skin above the socks is the leg's, and is not hidden with the feet. The
     # skin is cut along that line first, since a face of the low-polygon leg runs from the ankle to
     # the middle of the calf and is on one side of it or the other only once it is two.
-    top = common.coords(collection.objects[SOCKS if WESTERN_VEST else "Outfit_Vest"].data)[:, 2].max() - SOCK_COVER
     feet, legs = (cass_spec.tile_uv(tiles["by_id"][zone]) for zone in ("body.feet", "body.legs"))
     work = bmesh.new()
     work.from_mesh(skin.data)
@@ -460,19 +557,21 @@ def dress(ctx):
     work.free()
     skin.data.update()
     print(f"casual: {moved} faces of the skin above the socks (over {top:.3f} m) go with the leg, not the feet")
+    if skirted:
+        _bare(ctx)
+        _dark(ctx)
+        _under_hat(ctx, collection.objects["Outfit_Hat"])
 
 
-def keep_vest(ctx):
-    """Joins the socks into the western vest, so that every garment name is the western model's (see the top)."""
-    if not WESTERN_VEST:
-        return
-    collection = ctx["collection"]
-    vest, socks, skin = collection.objects["Outfit_Vest"], collection.objects[SOCKS], ctx["skin"]
-    triangles = common.triangle_count(vest.data)
-    # An object has one material: the vest is drawn with the skin's, and goes into the skin's object.
-    common.join(skin, vest)
-    socks.name = socks.data.name = "Outfit_Vest"
-    print(f"casual: the western vest ({triangles} triangles) is worn over the sweater, in the skin's object on its own tile")
+def finish(ctx):
+    """Joins what is drawn with the avatar's own material into the skin's object, so that every garment name is the western model's.
+
+    It waits until the cloth has been worn (cloth.wear), which goes by the garments' names.
+    """
+    for name in SKIN_BOUND:
+        obj = ctx["collection"].objects.get(name)
+        if obj is not None:
+            common.join(ctx["skin"], obj)
 
 
 def stand(ctx):

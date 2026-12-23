@@ -34,6 +34,23 @@ namespace Wirenook.Cass.Editor
         public const string PlainControllerPath = CassSpec.GeneratedFolder + "/cass-plain-fx.controller";
 
         /// <summary>
+        /// The other way about: one layer that says those garments are worn,
+        /// for an Android or iOS build of a wardrobe that rests with them on
+        /// (uv-tiles.json, `wardrobeRests`). Such a build shows them for
+        /// good, whatever the wearer's switch says on PC, and the ears have
+        /// to make way for good with them.
+        /// </summary>
+        public const string DressedControllerPath = CassSpec.GeneratedFolder + "/cass-dressed-fx.controller";
+
+        /// <summary>
+        /// The pose layer as a wardrobe has it that wears another garment on
+        /// a tile the poses follow (gestures.json, `inWardrobe`), for a
+        /// build to lay over the shared one. It writes every bone and shape
+        /// the shared one does.
+        /// </summary>
+        public static string PosesControllerPath(string wardrobe) => CassSpec.GeneratedFolder + "/cass-" + wardrobe + "-poses-fx.controller";
+
+        /// <summary>
         /// The animator parameter that says whether a garment the poses
         /// follow (gestures.json, `posesWhile`) is on the figure: 1 while
         /// its tile is shown, 0 while it is not. Nothing sets it; the clips
@@ -147,13 +164,17 @@ namespace Wirenook.Cass.Editor
 
             fx.Save();
 
-            var plain = ControllerBuilder.Rebuild(PlainControllerPath);
-            foreach (var garment in Garments(gestures)) plain.Float(Worn(garment));
-            plain.Layer("Plainly Worn").State("Plain", plain.Clip("plainly worn", clip =>
+            HoldWorn(PlainControllerPath, "Plainly Worn", "Plain", gestures, 0f);
+            HoldWorn(DressedControllerPath, "Always Worn", "Dressed", gestures, 1f);
+            foreach (var wardrobe in CassSpec.WardrobesWithPoses())
             {
-                foreach (var garment in Garments(gestures)) clip.Parameter(Worn(garment), 0f);
-            }));
-            plain.Save();
+                var own = ControllerBuilder.Rebuild(PosesControllerPath(wardrobe));
+                own.Bool(Afk).Bool(Away);
+                foreach (var hand in new[] { Hand.Left, Hand.Right }) own.Int(Settled(hand));
+                foreach (var garment in Garments(gestures)) own.Float(Worn(garment));
+                PoseLayer(own, CassSpec.Gestures(wardrobe), tiles, "Poses: " + wardrobe);
+                own.Save();
+            }
         }
 
         /// <summary>
@@ -552,6 +573,18 @@ namespace Wirenook.Cass.Editor
             }
         }
 
+        /// <summary>A controller of one layer that holds <see cref="Worn"/> of every garment the poses follow at one value.</summary>
+        private static void HoldWorn(string path, string layer, string state, GestureLayout gestures, float value)
+        {
+            var controller = ControllerBuilder.Rebuild(path);
+            foreach (var garment in Garments(gestures)) controller.Float(Worn(garment));
+            controller.Layer(layer).State(state, controller.Clip(layer.ToLowerInvariant(), clip =>
+            {
+                foreach (var garment in Garments(gestures)) clip.Parameter(Worn(garment), value);
+            }));
+            controller.Save();
+        }
+
         /// <summary>
         /// Ears and tail follow the hand gestures too, as bone poses from
         /// gestures.json. They get a layer of their own rather than riding
@@ -561,12 +594,13 @@ namespace Wirenook.Cass.Editor
         /// Here one state machine reads both hands and the right hand wins
         /// only when its expression has a pose.
         ///
-        /// A pose is stored per bone as a turn about the avatar's axes; it
-        /// is converted here to the local rotation each bone needs, measured
-        /// on the model at rest. The PhysBones on these chains are marked as
+        /// A pose is stored per bone as a turn about the avatar's axes, and
+        /// for some a move along them; both are converted here to the local
+        /// rotation and position the bone needs, measured on the model at
+        /// rest. The PhysBones on these chains are marked as
         /// animated, so physics swings around the pose instead of the rest.
         /// </summary>
-        private static void PoseLayer(ControllerBuilder fx, GestureLayout gestures, TileLayout tiles)
+        private static void PoseLayer(ControllerBuilder fx, GestureLayout gestures, TileLayout tiles, string name = "Poses")
         {
             if (gestures.Poses.Count == 0) return;
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(CassSpec.ModelPath);
@@ -589,19 +623,25 @@ namespace Wirenook.Cass.Editor
 
             var names = gestures.Poses.Keys.ToList();
             var free = names.ToDictionary(pose => pose, pose => gestures.ExpandPose(pose, skeleton.IsExtra));
-            var under = names.Where(pose => garment != null && gestures.PosesWhile.TryGetValue(garment, out var given) && given.ContainsKey(pose))
+            // A pose the garment gives no turns of its own for is still held with its shapes.
+            var under = names.Where(pose => garment != null)
                 .ToDictionary(pose => pose, pose => gestures.ExpandPose(pose, skeleton.IsExtra, garment));
             var restUnder = garment != null && gestures.RestsAnotherWay(garment)
                 ? gestures.ExpandPose(GestureLayout.RestPose, skeleton.IsExtra, garment)
                 : null;
             var moves = garment == null ? new Dictionary<string, BoneShift>() : gestures.ExpandMoves(garment, skeleton.IsExtra);
+            var freeMoves = names.ToDictionary(pose => pose, pose => gestures.ExpandPoseMoves(pose, skeleton.IsExtra));
+            Dictionary<string, BoneShift> MovesUnder(string pose) =>
+                moves.Count > 0 ? moves : gestures.ExpandPoseMoves(pose, skeleton.IsExtra, garment);
+            // Every joint that any pose or the garment moves; each clip says where all of them are.
+            var movable = freeMoves.Values.Concat(names.Select(MovesUnder)).SelectMany(pose => pose.Keys).Concat(moves.Keys).Distinct().OrderBy(name => name).ToList();
             var transforms = model.GetComponentsInChildren<Transform>(true);
             Transform Bone(string name) => transforms.FirstOrDefault(transform => transform.name == name) ??
                                            throw new InvalidOperationException("The model has no bone named \"" + name + "\".");
             // Every clip writes every posed bone, so no pose can leave another's bones where they were.
             var bones = free.Values.Concat(under.Values).Append(restUnder ?? new Dictionary<string, BoneTurn>())
-                .SelectMany(pose => pose.Keys).Concat(moves.Keys).Distinct().OrderBy(name => name).Select(Bone).ToList();
-            var moved = moves.Keys.OrderBy(name => name).Select(Bone).ToList();
+                .SelectMany(pose => pose.Keys).Concat(movable).Distinct().OrderBy(name => name).Select(Bone).ToList();
+            var moved = movable.Select(Bone).ToList();
             // Shapes the garment holds (the hair pressed down, the ears pinched): off in every other clip.
             var shaped = new List<(string path, string shape, float weight)>();
             if (garment != null && gestures.ShapesWhile.TryGetValue(garment, out var byMesh))
@@ -619,7 +659,7 @@ namespace Wirenook.Cass.Editor
                 }
             }
 
-            AnimationClip Clip(string name, Dictionary<string, BoneTurn> turns, bool wearing = false) => fx.Clip("pose " + name, clip =>
+            AnimationClip Clip(string pose, Dictionary<string, BoneTurn> turns, Dictionary<string, BoneShift> shifts, bool wearing = false) => fx.Clip("pose " + pose, clip =>
             {
                 foreach (var bone in bones)
                 {
@@ -635,7 +675,9 @@ namespace Wirenook.Cass.Editor
 
                 foreach (var bone in moved)
                 {
-                    var position = Moved(model.transform, bone, wearing ? moves[bone.name] : default);
+                    var shift = default(BoneShift);
+                    shifts?.TryGetValue(bone.name, out shift);
+                    var position = Moved(model.transform, bone, shift);
                     var path = AnimationUtility.CalculateTransformPath(bone, model.transform);
                     clip.Constant(path, typeof(Transform), "m_LocalPosition.x", position.x)
                         .Constant(path, typeof(Transform), "m_LocalPosition.y", position.y)
@@ -645,14 +687,14 @@ namespace Wirenook.Cass.Editor
                 foreach (var (path, shape, weight) in shaped) clip.Blendshape(path, shape, wearing ? weight : 0f);
             });
 
-            var layer = fx.Layer("Poses");
-            var rest = layer.State("Rest", Clip("rest", null));
-            var restingUnder = restUnder == null ? null : layer.State("Rest under " + garment, Clip("rest under " + garment, restUnder, true));
+            var layer = fx.Layer(name);
+            var rest = layer.State("Rest", Clip("rest", null, null));
+            var restingUnder = restUnder == null ? null : layer.State("Rest under " + garment, Clip("rest under " + garment, restUnder, moves, true));
             var held = gestures.Expressions.Values.Select(expression => expression.Pose).Where(pose => pose != null).Distinct()
                 .OrderBy(pose => pose).ToList();
-            var states = held.ToDictionary(pose => pose, pose => layer.State(pose, Clip(pose, free[pose])));
+            var states = held.ToDictionary(pose => pose, pose => layer.State(pose, Clip(pose, free[pose], freeMoves[pose])));
             var statesUnder = held.Where(under.ContainsKey)
-                .ToDictionary(pose => pose, pose => layer.State(pose + " under " + garment, Clip(pose + " under " + garment, under[pose], true)));
+                .ToDictionary(pose => pose, pose => layer.State(pose + " under " + garment, Clip(pose + " under " + garment, under[pose], MovesUnder(pose), true)));
 
             // One transition for a pose that is held one way, two for a pose the garment changes.
             IEnumerable<TransitionBuilder> Into(string pose, float fade)
@@ -697,9 +739,9 @@ namespace Wirenook.Cass.Editor
                 // these leave as soon as nobody is away, and a gesture's state
                 // that did so would be left and entered again without end, the
                 // ears swinging for as long as the hand held it.
-                var away = layer.State("Away", Clip(AwayPose, free[AwayPose]));
+                var away = layer.State("Away", Clip(AwayPose, free[AwayPose], freeMoves[AwayPose]));
                 var awayUnder = under.TryGetValue(AwayPose, out var hanging)
-                    ? layer.State("Away under " + garment, Clip(AwayPose + " under " + garment, hanging, true))
+                    ? layer.State("Away under " + garment, Clip(AwayPose + " under " + garment, hanging, MovesUnder(AwayPose), true))
                     : null;
                 // Each way into the pose once for each sign of being away.
                 foreach (var sign in new[] { Afk, Away })

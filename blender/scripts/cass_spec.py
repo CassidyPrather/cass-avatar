@@ -58,16 +58,25 @@ LEVEL_PROP = "wirenook_level"
 # tail and skeleton, each at both levels. Every wardrobe has the same mesh names, bones,
 # blendshapes and UV tiles, so Unity exchanges one for another by mesh name, as it does the
 # levels. The value is what a wardrobe adds to the file names: cass-cyber.blend, cass-cyber-lite.fbx.
-WARDROBES = {"western": "", "cyber": "-cyber", "fancy": "-fancy", "casual": "-casual"}
+WARDROBES = {"western": "", "cyber": "-cyber", "fancy": "-fancy", "casual": "-casual", "prairie": "-prairie"}
 # The hair, the ears and the tail are Cor's in every wardrobe (kitbash/bunny.py), and are drawn
-# with a material of their own beside the shared one: Cor's picture. The casual wardrobe's has
-# its shorts on it as well (blender/scripts/make_hair_sheets.py).
-HAIR_MATERIALS = {"casual": "cass-hair-casual"}
+# with a material of their own beside the shared one: Cor's picture. The casual and the prairie
+# wardrobes' have their clothes on them as well (blender/scripts/make_hair_sheets.py).
+HAIR_MATERIALS = {"casual": "cass-hair-casual", "prairie": "cass-hair-prairie"}
 HAIR_MATERIAL = "cass-hair-bunny"
 
 
 def hair_material(wardrobe):
     return HAIR_MATERIALS.get(wardrobe, HAIR_MATERIAL)
+
+
+# The hair's fringe fades out towards its tips, so it is drawn with a transparent material beside
+# the hair's own, on the same sheet (CassMaterials.FringeSuffix is the same).
+FRINGE_SUFFIX = "-fringe"
+
+
+def fringe_material(wardrobe):
+    return hair_material(wardrobe) + FRINGE_SUFFIX
 
 
 # Wardrobes made from a bought outfit that is only on the machine of whoever holds its licence
@@ -95,7 +104,7 @@ WARDROBE_PROP = "wirenook_wardrobe"
 
 def own_materials(wardrobe):
     """The materials a wardrobe draws some meshes with besides the shared one."""
-    return tuple(LOCAL_WARDROBES.get(wardrobe, ())) + (hair_material(wardrobe),)
+    return tuple(LOCAL_WARDROBES.get(wardrobe, ())) + (hair_material(wardrobe), fringe_material(wardrobe))
 
 
 def outputs(level, wardrobe="western"):
@@ -183,8 +192,12 @@ def load_proportions():
     return _load(SPEC_DIR / "proportions.json")
 
 
-def load_gestures():
-    return _load(SPEC_DIR / "gestures.json")
+def load_gestures(wardrobe=None):
+    """The pose table, or as a wardrobe has it whose garments on the tiles the poses follow are others (`inWardrobe`)."""
+    gestures = _load(SPEC_DIR / "gestures.json")
+    for table, own in gestures.get("inWardrobe", {}).get(wardrobe, {}).items():
+        gestures[table] = {**gestures.get(table, {}), **own}  # a garment that is there with nothing asks for nothing
+    return gestures
 
 
 def load_skeleton():

@@ -111,6 +111,11 @@
       "label": "Vanishing act"
     },
     {
+      "icon": "screen",
+      "group": "other",
+      "label": "Whiteboard"
+    },
+    {
       "icon": "walk",
       "group": "other",
       "label": "Walk styles to choose between"
@@ -205,7 +210,9 @@
     {
       "slug": "cass-contacts",
       "platforms": [
-        "pc"
+        "pc",
+        "android",
+        "ios"
       ],
       "cells": {
         "hammer": "pc",
@@ -221,7 +228,9 @@
     {
       "slug": "cass-shuffle",
       "platforms": [
-        "pc"
+        "pc",
+        "android",
+        "ios"
       ],
       "cells": {
         "hammer": "pc",
@@ -233,10 +242,12 @@
     {
       "slug": "cass-gaits",
       "platforms": [
-        "pc"
+        "pc",
+        "android",
+        "ios"
       ],
       "cells": {
-        "walk": "pc"
+        "walk": "all"
       }
     },
     {
@@ -255,6 +266,21 @@
     },
     {
       "slug": "cass-casual",
+      "platforms": [
+        "pc",
+        "android",
+        "ios"
+      ],
+      "cells": {
+        "hammer": "pc",
+        "vanish": "pc",
+        "censor": "pc",
+        "busy": "pc",
+        "screen": "pc"
+      }
+    },
+    {
+      "slug": "cass-prairie",
       "platforms": [
         "pc",
         "android",
@@ -285,7 +311,9 @@
     {
       "slug": "wirenook-contacts",
       "platforms": [
-        "pc"
+        "pc",
+        "android",
+        "ios"
       ],
       "cells": {
         "contact-kit": "pc",
@@ -325,11 +353,13 @@
     {
       "slug": "tragedian-crypt",
       "platforms": [
-        "pc"
+        "pc",
+        "android",
+        "ios"
       ],
       "cells": {
-        "presence": "pc",
-        "game-master": "pc",
+        "presence": "all",
+        "game-master": "all",
         "megaphone": "pc",
         "flight": "pc",
         "carry": "pc",

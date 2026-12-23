@@ -1,6 +1,6 @@
 """Builds the avatar model from its source assets and the modelled parts.
 
-    blender -b --factory-startup --python blender/scripts/build_cass.py -- [--level full|lite] [--wardrobe western|cyber|casual|fancy] [--force] [--output PATH]
+    blender -b --factory-startup --python blender/scripts/build_cass.py -- [--level full|lite] [--wardrobe western|cyber|casual|prairie|fancy] [--force] [--output PATH]
 
 `full` writes blender/cass.blend and `lite` blender/cass-lite.blend; both
 share one skeleton and one texture. The body is SiroinoSotai, the head is
@@ -12,7 +12,7 @@ the tail are Cor's, taken from blender/cass-rigged-clothes.blend
 `--wardrobe cyber` builds the same figure in the other set of garments
 (kitbash/cyber.py) and writes blender/cass-cyber.blend or cass-cyber-lite.blend.
 Only the six outfit meshes differ; their names, the bones and the tiles do not.
-`casual` (kitbash/casual.py) and `fancy` (kitbash/fancy.py) are built as the
+`casual` and `prairie` (kitbash/casual.py) and `fancy` (kitbash/fancy.py) are built as the
 western wardrobe and then have their garments put in its place.
 
 The output is deterministic. The scene is stamped as generator output with a
@@ -35,7 +35,7 @@ from mathutils import Matrix, Vector
 
 import cass_spec
 import validate
-from kitbash import atlas, body, bunny, casual, cloth, common, cyber, decals, face, fancy, garments, hat, rig, stamp
+from kitbash import atlas, body, bunny, carried, casual, cloth, common, cyber, decals, face, fancy, garments, hat, rig, stamp
 
 SOURCES = {
     "body": (cass_spec.SOURCES_DIR / "siroino-body.blend", "siroino-{level}", "siroino-armature"),
@@ -87,9 +87,11 @@ PARTS = {
 # A wardrobe that is a bought outfit is the western one, which makes every bone, with its
 # garments exchanged afterwards (fancy.dress).
 PARTS["fancy"] = PARTS["western"]
-# So is the casual wardrobe, which is Cor's garments (casual.dress).
-# Its vest is the western one cut longer.
-PARTS["casual"] = tuple(casual.build_vest if build is garments.build_vest else build for build in PARTS["western"])
+# So are the two of Cor's garments (casual.dress).
+CORS = ("casual", "prairie")
+for _name in CORS:
+    PARTS[_name] = PARTS["western"]
+
 
 def parse_args():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -259,7 +261,8 @@ def build_scene(level, wardrobe):
     decals.build(context["head"], context["palette"], context["tiles"])
     for build in PARTS[wardrobe]:
         build(context)
-    if wardrobe == "casual":
+    carried.add_bones(context["armature"])
+    if wardrobe in CORS:
         casual.dress(context)
     # The clothes that are a kind of cloth wear its patch of the atlas in place of their swatch.
     # What is drawn from a sheet of its own has no swatch to exchange, wherever its coordinates fall.
@@ -267,8 +270,8 @@ def build_scene(level, wardrobe):
                context["palette"], context["armature"])
     if wardrobe == "fancy":
         fancy.dress(context)
-    if wardrobe == "casual":
-        casual.keep_vest(context)
+    if wardrobe in CORS:
+        casual.finish(context)
         casual.stand(context)
     scene[cass_spec.LEVEL_PROP] = level
     scene[cass_spec.WARDROBE_PROP] = wardrobe

@@ -305,6 +305,17 @@ an outline) and none of the atlas's masks, and a model brings the one it
 is painted for with its meshes. The sheets are shown at 4096 on PC and at
 2048 on Android and iOS.
 
+The hair's fringe fades out towards its tips, which takes a transparent
+material and would be a slot more. So a PC build draws the whole sheet
+with one: the fringe's (`cass-hair-*-fringe`, whose mask says how opaque
+each place is, white everywhere else), given the hair's outline
+(`CassMaterials.WithFringe`, `CassBuildPlugin.DrawHairWithFringe`). It
+writes depth and is drawn before the sky, so what is opaque looks as it
+did. The fringe has no outline of its own: the width goes by the vertex
+colours, which are black there. The shader is the shared toon shader's
+transparent passes with an outline, `Shaders/Toon/lts_trans_o.lilcontainer`
+in this package. On Android and iOS the fringe is opaque.
+
 The short hair was flat on purpose: its locks passed through one another,
 and a colour that changes along a lock shows every line where they do. The
 two tones along each of its strands were the shader's light and shadow,
@@ -348,7 +359,10 @@ lilToon's flat mask, so the face is lit as one plane that faces the way the
 avatar does, and goes into shade all at once, with the neck and the hair,
 only when the light is well behind. `Textures/cass-atlas-outline.png` is
 the same with the author's own outline mask on the painted face: the jaw
-keeps its line, and the eyes, the nose and the mouth have none. The body's
+keeps its line, and the eyes, the nose and the mouth have none. Where that
+mask is black the outline is left out (`_OutlineDeleteMesh`) and not only
+drawn with no width, which left a thin line at each corner of a frown,
+where the skin folds. The body's
 skin keeps its shadow: it is modelled to be lit. `FacePreview` (below)
 shows the face large, under each light, with expressions held.
 
@@ -407,7 +421,8 @@ they are the only layers that touch the MMD-named shapes.
 **Ears and tail.** An expression can also name a `pose` from the same file:
 perked, spread, relaxed, drooping, pinned back, or one ear cocked for a
 wink. A pose turns the ear and tail bones, given per bone as degrees
-forward, outward and of twist about the avatar's own axes. A layer of its
+forward, outward and of twist about the avatar's own axes, and may move
+them too (`moves`, in metres along the same axes). A layer of its
 own reads both hands (the right hand wins when its expression has a pose),
 so it keeps working in MMD worlds and with a face tracker. The ears bend
 from the base: the first bone takes most of each turn. Their PhysBones
@@ -415,11 +430,14 @@ swing around whatever pose is held, and may swing furthest at the base
 too.
 
 The ears and the tail are Cor's, on Cor's bones (three to an ear, two in
-the tail) with Cor's weights. Bare-headed the generator widens each ear
-at the foot, so that it is at its widest where it goes into the hair. The
-poses were dialled down on 2026-12-11, to roughly half their old angles:
-the cocked ear used to fold 112° forward over its three bones (108° over
-two under the hat), which crumpled the tip, and now folds 44° (38°).
+the tail). The bottom of each ear belongs to the head and stays where it
+is in every pose; the ear lets go of it over the next 10 cm
+(`EAR_LET_GO` in `kitbash/bunny.py`). Bare-headed, Cor posed the ears by
+hand in Unity (2026-12-22), moving their roots as well as turning them:
+relaxed and drooping, they lie folded over the top of the head. Perked,
+and every pose under the hat, are the older ones, which were dialled down
+on 2026-12-11 to roughly half their angles because folds of 108° and more
+over two or three bones crumpled the tip.
 `blender/scripts/gesture_poses.py` renders every pose on the built model,
 bare-headed and under the hat, so one that folds an ear over itself or
 puts it through the head or the hat is seen before it is tried in game;
@@ -441,6 +459,18 @@ off. A capsule the size of the crown (`colliders` in
 `Spec/skeleton.json`, with a `tile`) is switched on with the hat and
 keeps their physics off it. Blender checks the ears' move against the hat
 it built, and stops if `gestures.json` has other numbers.
+
+The hat of the prairie wardrobe is seated further back and is made to have
+the ears come up through it where they grow: they are not moved, hold the
+same poses as bare-headed, and have no capsule to keep clear of. The two
+that fold an ear over the head stop above the brim, 30 and 42 degrees
+sooner, and those and the one that spreads the ears leave out the drop
+they have bare-headed (`poseMovesWhile`), which would show the feet of the
+ears under the brim. What of an ear is under the hat is drawn in while the
+hat is on, for the same reason (`casual.py`, `_under_hat`).
+Its differences are under `inWardrobe` in `Spec/gestures.json`; the build
+lays a pose layer made from them over the shared one
+(`CassBuildPlugin.HoldOwnPoses`).
 
 The layer does not follow the hat's switch. It follows an animator
 parameter that the clips showing and hiding the hat's tile animate
@@ -525,7 +555,8 @@ children.
 | `cass-shuffle` | Medium | `cass` with the outfit shuffle taken as far as it goes: each viewer's roll can also dress her from the cyber wardrobe, or stand the robot in her place. On Android and iOS it is `cass`. See [The shuffle, with guests](#the-shuffle-with-guests). |
 | `cass-gaits` | Good | A sampler for choosing how the avatar walks: every walk style of the locomotion package, with a Walk style menu to switch between them in game. Not a variant of `cass`. See below. |
 | `cass-cyber` | Good | `cass` in the cyber wardrobe: a techwear jacket with lit seams, a utility vest, a pleated skirt with a lit hem, chunky boots and a headset in place of the hat. It crashes while away where `cass` vanishes. See [Wardrobes](#wardrobes). |
-| `cass-casual` | Good | `cass` in the casual wardrobe, which is Cor's: a high-necked knitted sweater, denim shorts, socks and heeled lace-up boots, under the western vest and neckerchief cut longer. The vest comes off; the Skirt, Hat and Boots switches have nothing to change here. The boots have a heel, so the figure stands 8 cm taller, on a skeleton raised to match. See [Wardrobes](#wardrobes). |
+| `cass-casual` | Good | `cass` in the casual wardrobe, which is Cor's: a high-necked knitted sweater, denim shorts, socks and heeled lace-up boots, with an open brown vest, a brass pin and a red bandana. The vest and the bandana come off; the Skirt, Hat and Boots switches have nothing to change here. The boots have a heel, so the figure stands 8 cm taller, on a skeleton raised to match. See [Wardrobes](#wardrobes). |
+| `cass-prairie` | Medium | `cass` in the prairie wardrobe, a western outfit after a drawing of Cor's: a hat the ears come up through, Cor's sweater tucked into a tiered gingham skirt, the heeled lace-up boots, and the casual wardrobe's vest, pin and bandana. The hat is on to begin with; the hat, the vest and the bandana come off. The skirt goes with the legs on every platform. See [Wardrobes](#wardrobes). |
 | `cass-quickhack` | Very Poor | The cyber build carrying Quick Hack by DiNe Shop, a bought prop that is not in this repository. Uploaded private, and only made where the prop has been imported. The prop is made for PC alone, so Android and iOS get `cass-cyber`. See [Assets that are not in the repository](#assets-that-are-not-in-the-repository). |
 | `cass-fancy` | Medium | `cass` in the fancy wardrobe: Romantic Oath by Zorra Arce, a bought outfit refitted to this figure (a shirt and waistcoat, shorts over tights, a tailcoat and a cape), which is not in this repository. The Vest switch takes the tailcoat off and the Skirt switch the cape. Android and iOS get a thinned copy without the tailcoat. Uploaded private, and only made where the outfit has been imported and the wardrobe built from it. See [Wardrobes](#wardrobes). |
 | `wirenook-bot` | Good | Not cass at all: a low-poly robot with a sprite face, carrying the same drop-in features. See [The robot](#the-robot). |
@@ -1494,12 +1525,10 @@ low-polygon one keeps a fifth to a third of each garment's triangles),
 and `scripts/cass.sh build` and `export` make it with the others. What
 differs about it:
 
-- The western vest, neckerchief and badge are worn over the sweater and
-  are the one thing the Outfit menu takes off. A skirt flares out from
-  under the western cut, which ends at the waist; this one hangs to the
-  sweater's ribbing, and is laid on Cor's sweater, which is up to 5 cm
-  fuller at the back (`build_vest` and `_refit`). It is drawn as the
-  western one is, with the palette.
+- An open dark brown vest to the hips, with a brass pin on the chest, and
+  a deep red bandana are worn over the sweater, and are the one thing the
+  Outfit menu takes off. The hem of the vest goes with the thighs
+  (`blender/scripts/kitbash/carried.py`).
 - Nothing can be worn in place of the shorts or the boots, so they are
   always shown, and the Skirt, Hat and Boots switches change nothing. There is no hat for
   the ears to make way for (`plainWardrobes`).
@@ -1520,6 +1549,18 @@ differs about it:
   raised as far (`CassBuildPlugin.Stand`).
 
 It is on VRChat. Nobody has yet said how it looks in a client.
+
+`prairie` (`cass-prairie`) is a western outfit after a drawing of Cor's:
+Cor's sweater tucked into a tiered gingham skirt to mid-calf, the same
+heeled boots, a hat, and the casual wardrobe's vest, pin and bandana. The
+skirt is carried by the legs with constraints, so it goes with them on
+Android and iOS too, where the western skirt has no physics to do it; on PC
+its hem swings a little besides
+(`blender/scripts/kitbash/carried.py`). Tried on some thousand poses of
+the legs in Blender, a leg comes through in a few extreme ones: a deep
+curtsy, an ankle laid on the other knee. The hat is on to begin with
+(`wardrobeRests` in `Spec/uv-tiles.json`), and the Hat and Vest switches
+are the ones its menu offers. It has not been looked at in a client.
 
 The cyber wardrobe's cyan and magenta lines are the palette's two glowing
 swatches, and they do glow: the build bakes an emission mask for the atlas
@@ -1802,17 +1843,18 @@ What that costs on Android and iOS:
 
 | Variant | Mobile rank | Triangles | Skinned + static meshes | Material slots |
 | --- | --- | --- | --- | --- |
-| `cass`, `cass-lite`, `cass-shuffle`, `cass-gaits` | Medium | 13,214 | 2 + 0 | 2 |
-| `cass-cyber`, `cass-quickhack` | Medium | 13,160 | 2 + 0 | 2 |
-| `cass-casual`, `cass-contacts` | Medium | 14,768 | 2 + 0 | 2 |
+| `cass`, `cass-lite`, `cass-shuffle`, `cass-gaits` | Medium | 13,428 | 2 + 0 | 2 |
+| `cass-cyber`, `cass-quickhack` | Medium | 13,374 | 2 + 0 | 2 |
+| `cass-casual`, `cass-contacts` | Medium | 14,982 | 2 + 0 | 2 |
+| `cass-prairie` | Medium | 14,895 | 2 + 0 | 2 |
 | `cass-fancy` | Medium | 14,774 | 2 + 0 | 2 |
-| `cass-adv` | Very Poor | 19,704 | 2 + 6 | 10 |
-| `cass-flashlight` | Very Poor | 18,132 | 2 + 4 | 8 |
-| `cass-lantern` | Very Poor | 18,278 | 2 + 5 | 9 |
+| `cass-adv` | Very Poor | 19,918 | 2 + 6 | 10 |
+| `cass-flashlight` | Very Poor | 18,346 | 2 + 4 | 8 |
+| `cass-lantern` | Very Poor | 18,492 | 2 + 5 | 9 |
 | `wirenook-bot`, `wirenook-bot-priv`, `wirenook-contacts`, `wirenook-manifolds` | Medium | 2,325 | 2 + 0 | 2 |
 | `tragedian`, `tragedian-crypt` | Medium | 8,354 | 2 + 0 | 2 |
 
-`cass` is 1,800 triangles short of Medium's limit of 15,000 (the hat rests off now, and is cut there with the rest of what rests hidden) and `cass-casual`, whose sweater and boots are the fullest clothes, 200, so anything added to
+`cass` is 1,570 triangles short of Medium's limit of 15,000 (the hat rests off now, and is cut there with the rest of what rests hidden) and `cass-casual`, whose sweater and boots are the fullest clothes, 18, so anything added to
 what the lite level shows at rest has to be paid for there; that is what
 keeps the vest off mobile. What rests hidden (the shorts, the hat) or
 is marked as too much for mobile (the vest) is cut out of the mobile build
@@ -2000,15 +2042,16 @@ copy:
 
 | Variant | Rank | Triangles | Skinned + static meshes | Material slots | Bones | Synced bits |
 | --- | --- | --- | --- | --- | --- | --- |
-| `cass-lite` | Good | 17,621 | 2 + 0 | 4 | 116 | 7 of 256 |
-| `cass` | Good | 53,758 | 2 + 3 | 7 | 117 | 86 of 256 |
-| `cass-adv` | Medium | 58,126 | 2 + 12 | 16 | 111 | 253 of 256 |
-| `cass-flashlight` | Poor (one light) | 56,548 | 2 + 8 | 12 | 106 | 242 of 256 |
-| `cass-lantern` | Poor (one light) | 56,694 | 2 + 9 | 13 | 106 | 242 of 256 |
-| `cass-contacts` | Medium | 59,937 | 3 + 11 | 16 | 140 | 256 of 256 |
-| `cass-gaits` | Good | 52,484 | 2 + 0 | 4 | 116 | 15 of 256 |
-| `cass-cyber` | Good | 49,532 | 2 + 3 | 7 | 107 | 86 of 256 |
-| `cass-casual` | Good | 52,854 | 2 + 4 | 8 | 87 | 94 of 256 |
+| `cass-lite` | Good | 17,835 | 2 + 0 | 4 | 116 | 7 of 256 |
+| `cass` | Good | 54,326 | 2 + 3 | 7 | 117 | 86 of 256 |
+| `cass-adv` | Medium | 60,152 | 2 + 12 | 16 | 113 | 253 of 256 |
+| `cass-flashlight` | Poor (one light) | 58,574 | 2 + 8 | 12 | 108 | 242 of 256 |
+| `cass-lantern` | Poor (one light) | 58,720 | 2 + 9 | 13 | 108 | 242 of 256 |
+| `cass-contacts` | Medium | 61,963 | 3 + 11 | 16 | 142 | 256 of 256 |
+| `cass-gaits` | Good | 53,052 | 2 + 0 | 4 | 116 | 15 of 256 |
+| `cass-cyber` | Good | 50,101 | 2 + 3 | 7 | 107 | 86 of 256 |
+| `cass-casual` | Good | 54,880 | 2 + 4 | 8 | 89 | 94 of 256 |
+| `cass-prairie` | Medium | 63,354 | 2 + 3 | 7 | 97 | 86 of 256 |
 | `cass-quickhack` | Very Poor (the prop's 38 meshes and 56 material slots) | 52,452 | 3 + 41 | 63 | 109 | 98 of 256 |
 | `cass-fancy` | Medium (ten material slots: the outfit's three beside the avatar's own) | 43,328 | 2 + 3 | 10 | 103 | 86 of 256 |
 
@@ -2017,7 +2060,7 @@ Medium's sixteen material slots exactly: one more thing left standing in
 the world takes either to Poor. (Cor's hair has a material of its own,
 which is a slot; it was paid for with the slot the outfit shuffle's
 watcher used to take for a triangle of no size, so the counts are what
-they were.) `cass-contacts` is 10,000 triangles under the 70,000 past
+they were.) `cass-contacts` is 8,000 triangles under the 70,000 past
 which an avatar is Very Poor since the short hair was retired
 (2026-12-20; it was 174 under), and has no synced bit left of the 256
 an avatar may sync: the light dial of the shape collector took its last
@@ -2447,7 +2490,11 @@ Not checked, because only the client can:
   colliders and says nothing of feel. The older ears were stiffened after
   a note from wearing them (more pull, less spring), and after a second
   note bent from the base, in their poses and in their swing; the limit
-  is now 20° at the base and about a third of that at the tip.
+  is now 20° at the base and about a third of that at the tip. On
+  2026-12-22 they were let swing a little more at Cor's wish (pull 0.6,
+  spring 0.2, immobile 0.8, from 0.85, 0.08 and 0.95): in the editor they
+  sway about two degrees in a run and lie still while a pose is held. That
+  has not been felt in a client.
 - **The skirt.** Worn once on physics alone, where a quick knee came
   straight through it. The lifts that now carry its front with the thighs,
   and the mobile build's skirt that has only those, are checked in Blender,

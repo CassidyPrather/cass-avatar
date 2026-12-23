@@ -644,6 +644,30 @@ namespace Wirenook.Cass.Tests
         }
 
         [Test]
+        public void APoseMayMoveItsBonesAsWellAsTurnThem()
+        {
+            var layout = Posed();
+            var bones = new[] { "Ear1.L", "Ear1.R", "Ear2.L", "Ear2.R", "Tail1" };
+            var known = new[] { "EyeClosedLeft", "EyeClosedRight", "MouthSmile", "Blush", "BrowDown", "MouthFrown" };
+            layout.Moves["droop"] = new Dictionary<string, BoneShift>
+            {
+                { "Ear1", new BoneShift { Out = 0.04f, Up = -0.02f } },
+                { "Ear1.R", new BoneShift { Forward = 0.01f } },
+            };
+
+            var moves = layout.ExpandPoseMoves("droop", name => bones.Contains(name));
+            CollectionAssert.AreEquivalent(new[] { "Ear1.L", "Ear1.R" }, moves.Keys.ToList());
+            Assert.AreEqual(0.04f, moves["Ear1.L"].Out);
+            Assert.AreEqual(0f, moves["Ear1.R"].Out);
+            Assert.AreEqual(0.01f, moves["Ear1.R"].Forward);
+            Assert.AreEqual(0, layout.ExpandPoseMoves("back", name => bones.Contains(name)).Count);
+
+            Assert.AreEqual(0, layout.Validate(known, new string[0]).Count);
+            layout.Moves["sideways"] = new Dictionary<string, BoneShift>();
+            Assert.AreEqual(1, layout.Validate(known, new string[0]).Count, "no pose of that name to move");
+        }
+
+        [Test]
         public void PosesUnderAGarmentNeedAKnownTileAndAPoseOfTheSameName()
         {
             var layout = Posed();
@@ -723,6 +747,27 @@ namespace Wirenook.Cass.Tests
             };
             Assert.AreEqual(0, layout.Validate(known, new[] { "hat" }).Count);
             Assert.AreEqual(1, layout.Validate(known, new string[0]).Count(problem => problem.Contains("moved")), "the tile is not in the layout");
+        }
+
+        [Test]
+        public void APoseCanHaveOtherMovesUnderAGarment()
+        {
+            var layout = Posed();
+            var bones = new[] { "Ear1.L", "Ear1.R", "Tail1" };
+            var known = new[] { "EyeClosedLeft", "EyeClosedRight", "MouthSmile", "Blush", "BrowDown", "MouthFrown" };
+            layout.Moves["droop"] = new Dictionary<string, BoneShift> { { "Ear1", new BoneShift { Out = 0.04f, Up = -0.03f } } };
+            layout.Moves["back"] = new Dictionary<string, BoneShift> { { "Ear1", new BoneShift { Forward = -0.02f } } };
+            layout.PoseMovesWhile["hat"] = new Dictionary<string, Dictionary<string, BoneShift>>
+            {
+                { "droop", new Dictionary<string, BoneShift> { { "Ear1", new BoneShift { Out = 0.04f } } } },
+            };
+            Assert.AreEqual(-0.03f, layout.ExpandPoseMoves("droop", name => bones.Contains(name))["Ear1.L"].Up);
+            Assert.AreEqual(0f, layout.ExpandPoseMoves("droop", name => bones.Contains(name), "hat")["Ear1.L"].Up);
+            // One that is not given for the garment is moved as it is without it.
+            Assert.AreEqual(-0.02f, layout.ExpandPoseMoves("back", name => bones.Contains(name), "hat")["Ear1.R"].Forward);
+
+            Assert.AreEqual(0, layout.Validate(known, new[] { "hat" }).Count);
+            Assert.AreEqual(1, layout.Validate(known, new string[0]).Count, "the tile is not in the layout");
         }
 
         [Test]

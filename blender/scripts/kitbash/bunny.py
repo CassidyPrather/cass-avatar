@@ -10,7 +10,8 @@ The hair is the one Cor retopologised (`HAIR`, `_retopo_hair`): one mesh, a
 shell over the head with the locks that leave it, on a picture of its own
 (`art/hair/retopo/`), kept in `blender/cass-retopo-hair-shorts.blend`. It
 hangs from the six chains described below, as far as Cor had each vertex
-swing. What follows about locks, the parting and the crown is the hair
+swing. The fringe over the forehead is part of it, the faces with a
+material of their own (`RETOPO_BANGS`), and is held by the head. What follows about locks, the parting and the crown is the hair
 before it, which `HAIR = "locks"` still builds.
 
 The first hair. Cor's locks are tubes of four-sided rings. Three of them lay
@@ -53,7 +54,7 @@ All three are drawn with a material of their own (`sheet`), which Unity
 makes from the picture (CassMaterials) and gives the renderer with the mesh
 (CassBuildPlugin.UseModel). The same meshes serve both levels, but for the
 ears, of which the low-polygon level keeps two fifths of the triangles
-(`NEW_EARS_KEEP`).
+(`NEW_EARS_KEEP`), and the fringe, of which it keeps 36 in 100 (`BANGS_KEEP`), the most at the tips.
 """
 
 import json
@@ -76,6 +77,11 @@ SOURCE = cass_spec.REPO / "blender" / "cass-rigged-clothes.blend"
 RETOPO_SOURCE = cass_spec.REPO / "blender" / "cass-retopo-hair-shorts.blend"
 RETOPO_HAIR = "Hair Retopo"
 RETOPO_PICTURE = "hair-retopo"
+# The fringe Cor added to it: three strands over the forehead, on the hair's picture. They are
+# the faces of the hair that have this material of Cor's.
+RETOPO_BANGS = "Hair Retopo Bangs"
+# How much of the fringe's triangles each level keeps.
+BANGS_KEEP = {"full": 1.0, "lite": 0.36}
 # Which of Cor's hair the model wears: "retopo", or "locks" for the swept locks and their cap.
 HAIR = "retopo"
 # Cor's later ears, in the same file, with tufts at the foot and a picture of their own (art/ears/).
@@ -96,6 +102,12 @@ NEW_EARS_SCALE = 1.2
 # out through the hair (2026-12-18); the ear now turns where it comes out of the hair, and what is
 # below that is the head's and holds still.
 EAR_PIVOT_UP = 0.04
+# From where to where up the ear, from that same root (metres), the head lets go of it. It is the
+# head's at the very bottom and all its own bones' by the end, so a pose leaves the bottom where it
+# is and the lean grows up the lower ear. Cor's weights gave the head only what is far below the
+# root, and the bottom slid up to 18 mm with the poses; let go over 2 cm, it stayed but bent at a
+# corner (2026-12-22).
+EAR_LET_GO = (-0.03, 0.075)
 # What blender/scripts/make_hair_sheets.py lays out: per material, where on its picture the hair's
 # own painting is (and the flat colours Akane's short hair was drawn in, until it was retired).
 SHEETS = cass_spec.PACKAGE / "Textures" / "cass-hair-sheets.json"
@@ -186,6 +198,21 @@ def material(ctx):
         tree.nodes.active = picture
         ctx["hair_material"], ctx["hair_sheet"] = made, layout
     return ctx["hair_material"]
+
+
+def fringe_material(ctx):
+    """The fringe's: the hair's sheet, seen through as far as the sheet's mask says. Unity has a transparent one by this name."""
+    if "fringe_material" not in ctx:
+        made = material(ctx).copy()
+        made.name = cass_spec.fringe_material(ctx["wardrobe"])
+        tree = made.node_tree
+        shader = next(node for node in tree.nodes if node.type == "BSDF_PRINCIPLED")
+        fade = tree.nodes.new("ShaderNodeTexImage")
+        fade.image = bpy.data.images.load(str(cass_spec.PACKAGE / "Textures" / f"{made.name}.png"), check_existing=True)
+        fade.image.colorspace_settings.name = "Non-Color"
+        tree.links.new(fade.outputs["Color"], shader.inputs["Alpha"])
+        ctx["fringe_material"] = made
+    return ctx["fringe_material"]
 
 
 class _Piece:
@@ -294,10 +321,10 @@ def _on_sheet(mesh, rect):
     common.set_uv(mesh, cass_spec.UV_PALETTE, uv * (scale_u, scale_v) + (left, bottom))
 
 
-def _finish(ctx, mesh, name, tile, weights, smooth=True):
+def _finish(ctx, mesh, name, tile, weights, smooth=True, drawn=None):
     """A piece as an object of the model: tiles, the hair's material, the skeleton and its weights."""
     common.ensure_uv_layers(mesh)
-    obj = common.finish_object(mesh, name, ctx["collection"], ctx["armature"], material(ctx), None, ctx["tiles"], None,
+    obj = common.finish_object(mesh, name, ctx["collection"], ctx["armature"], drawn or material(ctx), None, ctx["tiles"], None,
                                [tile] * len(mesh.polygons), smooth=smooth)
     common.set_weights(obj, weights)
     return obj
@@ -681,6 +708,17 @@ def _swept_hair(ctx, shift, centre, layout):
     return obj
 
 
+def _without(mesh, gone):
+    """Takes the vertices marked in `gone` off the mesh, with the faces they are in. The rest keep their order."""
+    work = bmesh.new()
+    work.from_mesh(mesh)
+    work.verts.ensure_lookup_table()
+    bmesh.ops.delete(work, geom=[work.verts[index] for index in np.nonzero(gone)[0]], context="VERTS")
+    work.to_mesh(mesh)
+    work.free()
+    mesh.update()
+
+
 def _retopo_hair(ctx, shift, layout):
     """Cor's retopologised hair: one mesh, a shell over the head with the locks that leave it, drawn from its own picture.
 
@@ -689,6 +727,15 @@ def _retopo_hair(ctx, shift, layout):
     (`place_weights`), so that they follow the chains if those are moved: each
     vertex swings as much as Cor had it swing, which is all that the head does
     not hold of it, on the chains it hangs nearest.
+
+    The fringe over the forehead is three strands of the same mesh that touch
+    nothing else of it, with a material of their own in Cor's file
+    (`RETOPO_BANGS`), which fades out towards the tips. They have a second
+    material here too (`fringe_material`), which Unity draws transparent on PC
+    and as the rest of the hair on Android and iOS. Cor hung them from a chain of two
+    bones (`HairBang1` and `2`), which the model does not have: the head holds
+    all of them. They are taken off the hair here, thinned for the low-polygon
+    level, and joined on again.
     """
     pieces, bones = take([RETOPO_HAIR], RETOPO_SOURCE)
     piece = pieces[RETOPO_HAIR]
@@ -697,6 +744,24 @@ def _retopo_hair(ctx, shift, layout):
         raise RuntimeError(f"hair: the head joint in {RETOPO_SOURCE.name} is {off * 1000:.1f} mm from where Cor's first file has it; "
                            "the hair cannot be placed by it")
     mesh = piece.mesh
+    of_fringe = np.zeros(len(mesh.vertices), dtype=bool)
+    for polygon, name in zip(mesh.polygons, piece.face_materials):
+        if name == RETOPO_BANGS:
+            of_fringe[list(polygon.vertices)] = True
+    if not of_fringe.any():
+        raise RuntimeError(f"hair: none of {RETOPO_HAIR} in {RETOPO_SOURCE.name} has the material {RETOPO_BANGS}; the fringe cannot be told from the rest")
+    if any(name != RETOPO_BANGS and of_fringe[list(polygon.vertices)].any() for polygon, name in zip(mesh.polygons, piece.face_materials)):
+        raise RuntimeError(f"hair: the fringe ({RETOPO_BANGS}) shares vertices with the rest of the hair; it cannot be taken off it")
+    fringe = mesh.copy()
+    _without(fringe, ~of_fringe)
+    _without(mesh, of_fringe)
+    _keep_layer(fringe, "UVMap")
+    _on_sheet(fringe, layout["layout"][RETOPO_PICTURE])
+    _quads(fringe)
+    for name in [entry.name for entry in fringe.attributes
+                 if not entry.is_internal and not entry.is_required and entry.data_type in ("FLOAT", "INT", "BOOLEAN")
+                 and entry.name not in ("sharp_edge", "sharp_face", "uv_seam", "crease_edge", "material_index")]:
+        fringe.attributes.remove(fringe.attributes[name])
     _keep_layer(mesh, "UVMap")
     _on_sheet(mesh, layout["layout"][RETOPO_PICTURE])
     _quads(mesh)
@@ -707,11 +772,23 @@ def _retopo_hair(ctx, shift, layout):
         mesh.attributes.remove(mesh.attributes[name])
     mesh.transform(Matrix.Translation(shift))
     mesh.update()
-    held = piece.weights.get("Head", np.zeros(len(mesh.vertices)))
+    held = piece.weights.get("Head", np.zeros(len(of_fringe)))[~of_fringe]
     swinging = np.clip(1.0 - held, 0.0, 1.0)
     obj = _finish(ctx, mesh, "Hair", LOCKS_TILE, place_weights(common.coords(mesh), swinging, shift))
     print(f"hair: Cor's retopologised hair, {common.triangle_count(mesh)} triangles, {int((swinging > 0.5).sum())} of its "
           f"{len(mesh.vertices)} vertices more the chains' than the head's")
+    keep = BANGS_KEEP[ctx["level"]]
+    if keep < 1.0:
+        from . import casual      # casual.py reads this module, so it is not read at the top of it
+        # The tips are what is seen of it, so the triangles go from the roots, which lie under the swoops.
+        height = common.coords(fringe)[:, 2]
+        tip = (height.max() - height) / (height.max() - height.min())
+        fringe, _held = casual._thin(fringe, {"Head": np.ones(len(fringe.vertices))}, keep, tip)
+    fringe.transform(Matrix.Translation(shift))
+    fringe.update()
+    print(f"hair: Cor's fringe, {common.triangle_count(fringe)} triangles, all the head's")
+    common.join(obj, _finish(ctx, fringe, "HairBangs", LOCKS_TILE, {"Head": np.ones(len(fringe.vertices))},
+                             drawn=fringe_material(ctx)))
     return obj
 
 
@@ -920,8 +997,9 @@ def _new_ears(ctx, shift):
     these, still under the hair, and a centimetre from where Cor's second
     bone begins. The second bone begins `EAR_SECOND_FROM` of the way along
     Cor's second, about where Cor's weights pass from the first bone to the
-    second, and the third and the tip are Cor's. The weights are Cor's, bone
-    for bone.
+    second, and the third and the tip are Cor's. The third bone's weights are
+    Cor's; below them the first two share the ear at their joint, and the head
+    holds the bottom of it (`EAR_LET_GO`).
     """
     pieces, bones = take([NEW_EARS], RETOPO_SOURCE)
     piece = pieces[NEW_EARS]
@@ -970,14 +1048,15 @@ def _new_ears(ctx, shift):
         from . import casual      # casual.py reads this module, so it is not read at the top of it
         mesh, mine = casual._thin(mesh, mine, keep)
         one = common.coords(mesh)
-    # Up from the pivot: what Cor gave the first bone, under it, is the head's; the second bone's
-    # share is split between the first two at the joint between them; the third's is the third's.
+    # The third bone's share is as Cor painted it; the rest is split between the first two at the
+    # joint between them. Of all of it, the head keeps the bottom (`EAR_LET_GO`).
     along = (one - left[0]) @ axis
     split = np.clip(((one - left[1]) @ axis + 0.01) / 0.02, 0.0, 1.0)
     split = split * split * (3.0 - 2.0 * split)
-    second = mine["Ear2.L"]
-    held = mine["Ear1.L"]
-    mine = {"Ear1.L": second * (1.0 - split), "Ear2.L": second * split, "Ear3.L": mine["Ear3.L"]}
+    third = mine["Ear3.L"]
+    free = smoothstep(*EAR_LET_GO, (one - root) @ axis)
+    mine = {"Ear1.L": (1.0 - third) * (1.0 - split) * free, "Ear2.L": (1.0 - third) * split * free, "Ear3.L": third * free}
+    held = 1.0 - free
     print(f"ears: turned {EAR_PIVOT_UP * 1000:.0f} mm further up; {int(np.sum((held > 0.5) & (along < 0)))} vertices below it held by the head")
     # The other ear is the mirror modifier's in Cor's file, which is not the mesh's own: it is made here.
     count = len(one)
