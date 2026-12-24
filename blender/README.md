@@ -201,7 +201,8 @@ Where these two differ from the wardrobes above:
 | `kitbash/hair.py` | The middle of the skull that head-wear is placed by (`skull_centre`). It made Akane's short hair until that was retired. |
 | `kitbash/sweep.py`, `hat.py` | Swept strands (the neckerchief's ends); the hat. |
 | `kitbash/casual.py` | The casual and prairie wardrobes: Cor's sweater, shorts, socks and heeled boots, and the vest, bandana, tiered skirt and hat made to go with them, put in place of the western garments, thinned for `lite`, and the figure stood up on its heels. |
-| `kitbash/carried.py` | The bones that carry the tiered skirt and the vest's hem with the legs, and their weights. |
+| `kitbash/carried.py` | The bones that carry the tiered skirt, the rodeo skirt and the vest's hem with the legs, and their weights. |
+| `kitbash/rodeo.py`, `sewing.py`, `../rodeo_trims.py` | The rodeo wardrobe: the stage costume, cut from the body and lofted round it at either level; what cuts, gathers, pipes and fringes it; and the plain colours of its trimmings. |
 | `kitbash/stamp.py` | Marks a `.blend` as generator output and detects hand edits. |
 
 ## Commands
@@ -209,7 +210,7 @@ Where these two differ from the wardrobes above:
 Run from the repository root. `BLENDER` overrides the `blender` found on PATH.
 
 ```bash
-scripts/cass.sh build                            # every wardrobe (western, cyber, casual, prairie; fancy where its outfit is) at both levels
+scripts/cass.sh build                            # every wardrobe (western, cyber, casual, prairie, rodeo; fancy where its outfit is) at both levels
 scripts/cass.sh export                           # validate, export and verify every FBX file, refresh Unity
 scripts/cass.sh sway [DIR]                       # every chain at its limit and every ear pose, in pictures (default dist/validation/sway)
 python blender/scripts/make_hair_sheets.py       # the hair's sheets again, after a picture in art/hair/ or art/casual/ changes
@@ -279,7 +280,7 @@ held as `posesWhile`, `movesWhile` and `shapesWhile` have them. A pose that
 folds an ear over itself, twists its tip or puts it through the head or
 the hat is seen there before it is seen in game.
 `--wardrobe prairie`, on `blender/cass-prairie.blend`, takes the poses that
-wardrobe has of its own.
+wardrobe has of its own, and `--wardrobe rodeo` does on `cass-rodeo.blend`.
 
 `scripts/cass.sh sway [DIR]` runs `sway.py` and then `gesture_poses.py`
 bare-headed and under the hat, on `blender/cass.blend`. Run it whenever
@@ -544,7 +545,7 @@ the skirt and the vest (`PARTS` in `build_cass.py`).
   named `cass`, with `Textures/cass-atlas.png` as its base colour, except
   on `Hair`, `Ears` and `Tail`, which are drawn with the wardrobe's hair
   sheet (`cass_spec.hair_material`): `cass-hair-bunny`, or
-  `cass-hair-casual` and `cass-hair-prairie` in those wardrobes, whose
+  `cass-hair-casual`, `cass-hair-prairie` and `cass-hair-rodeo` in those wardrobes, whose
   clothes are on that sheet too. `validate.py` allows a wardrobe those and, for `fancy`, the
   bought outfit's three (`cass_spec.own_materials`).
 - At most 70,000 triangles at the full level, everything counted, before the
@@ -598,8 +599,10 @@ Every mesh has exactly two UV layers, in this order.
    `cass-hair-casual.png` has it in the left five eighths and the casual
    clothes' pictures (`art/casual/`) in the rest and in the part of the
    tail's picture that nothing wears; `cass-hair-prairie.png` is the same
-   with the skirt in place of the shorts, and the hat. Where each part is on each sheet is
-   `Textures/cass-hair-sheets.json`, which `bunny.py` and `casual.py`
+   with the skirt in place of the shorts, and the hat; `cass-hair-rodeo.png`
+   has the rodeo costume's pictures (`art/rodeo/`) and its plain colours
+   there. Where each part is on each sheet is
+   `Textures/cass-hair-sheets.json`, which `bunny.py`, `casual.py` and `rodeo.py`
    place UVs by. Unity makes a material for each sheet
    (`CassMaterials.HairMaterials`).
 2. `Tile` selects the toggle group. All loops of a face sit inside one tile of

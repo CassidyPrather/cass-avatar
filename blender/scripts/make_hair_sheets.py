@@ -22,6 +22,9 @@ Textures:
                             clothes in the rest (CASUAL)
     cass-hair-prairie.png   the same with the prairie wardrobe's clothes: the skirt in place of the
                             shorts, and the hat (PRAIRIE). The vest's and the bandana's pictures are on both.
+    cass-hair-rodeo.png     the hair, the ears and the tail with the rodeo wardrobe's pictures (art/rodeo/, drawn by
+                            art/rodeo/draw.py) and the strip of plain colours its trimmings are drawn in
+                            (rodeo_trims.py) (RODEO)
     cass-hair-<sheet>-fringe.png  for each sheet, how opaque the hair's fringe is (white: wholly;
                             art/hair/retopo/layers-fade.png, which is Cor's), laid out as the sheet
                             is: the mask of the fringe's transparent material on PC
@@ -43,7 +46,10 @@ after a model build that repaints the atlas (scripts/cass.sh build does).
 import json
 import pathlib
 
+import numpy as np
 from PIL import Image, ImageDraw
+
+import rodeo_trims
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 ART = REPO / "art"
@@ -84,6 +90,11 @@ CASUAL_FREE = (0.40625, 0.75)
 # And on the prairie wardrobe's, which is the casual one's with the skirt where the shorts are, and the hat.
 PRAIRIE = {**{name: rect for name, rect in CASUAL.items() if name != "shorts"},
            "skirt": [0.375, 0.5, 0.625, 0.0], "western-hat": [0.21875, 0.18359375, 0.40625, 0.5244140625]}
+# And on the rodeo wardrobe's: its pictures on the right, and the buckle and the plain colours over the tail.
+RODEO = {**{name: CASUAL[name] for name in ("hair-retopo", "hair", "ears")},
+         "skirt": [0.375, 0.375, 0.625, 0.0], "jacket": [0.375, 0.375, 0.625, 0.375], "boot": [0.1875, 0.25, 0.625, 0.75],
+         "stocking": [0.125, 0.125, 0.8125, 0.75], "belt": [0.1875, 0.09375, 0.8125, 0.890625],
+         "buckle": [0.1875, 0.140625, 0.40625, 0.0625], "trims": [0.21875, 0.234375, 0.40625, 0.25]}
 # How far up its picture the tail comes. Pictures laid over the rest of it may not go below that.
 TAIL_ENDS = 0.0725
 SWATCH_PITCH = 160
@@ -101,6 +112,31 @@ def hair_pictures():
     # The ears' is 2048; it is on the sheets at half that or less.
     ears = Image.open(ART / "ears" / "cass-ears-color.png").convert("RGB")
     return {"hair": Image.alpha_composite(colour, highlights).convert("RGB"), "hair-retopo": retopo, "ears": ears}
+
+
+def rodeo_pictures():
+    """The costume's pictures, with the shade its folds had as it was designed put into the skirt's, and the plain colours."""
+    pictures = {name: Image.open(ART / "rodeo" / f"{name}-color.webp").convert("RGB") for name in ("skirt", "jacket", "boot", "stocking", "belt", "buckle")}
+    skirt = np.asarray(pictures["skirt"], float)
+    rows, cols = skirt.shape[:2]
+    down, across = np.mgrid[0:rows, 0:cols]
+    down, across = (down + 0.5) / rows, (across + 0.5) / cols - 0.5
+
+    def smooth(a, b, x):
+        t = np.clip((x - a) / (b - a), 0.0, 1.0)
+        return t * t * (3.0 - 2.0 * t)
+
+    # The picture goes round the skirt four times and there are sixteen folds: four to a picture, and five gathers to a fold.
+    fold = np.abs((across * 4.0) % 1.0 * 2.0 - 1.0)
+    gather = 0.5 + 0.5 * np.cos(across * 40.0 * np.pi)
+    dim = 1.0 - 0.30 * smooth(0.62, 1.0, fold) * smooth(0.02, 0.30, down) - 0.34 * gather * smooth(0.34, 0.02, down) * 0.75
+    pictures["skirt"] = Image.fromarray(np.uint8(np.clip(skirt * dim[..., None] ** np.array((1.15, 1.1, 0.75)), 0.0, 255.0)))
+    strips = []
+    for low, high in rodeo_trims.RAMPS.values():
+        along = np.clip((np.linspace(0.0, 1.0, 512) - rodeo_trims.MARGIN) / (1.0 - 2.0 * rodeo_trims.MARGIN), 0.0, 1.0)[:, None]
+        strips.append(np.repeat((np.array(rodeo_trims.rgb(low)) * (1.0 - along) + np.array(rodeo_trims.rgb(high)) * along)[None], 32, 0))
+    pictures["trims"] = Image.fromarray(np.uint8(np.round(np.concatenate(strips))))
+    return pictures
 
 
 def check(rects):
@@ -159,13 +195,13 @@ def main():
 
     for name in (CASUAL.keys() | PRAIRIE.keys()) - pictures.keys():
         pictures[name] = Image.open(ART / "casual" / f"{name}-color.png").convert("RGB")
-    for material, rects in (("cass-hair-casual", CASUAL), ("cass-hair-prairie", PRAIRIE)):
+    for material, rects, own in (("cass-hair-casual", CASUAL, {}), ("cass-hair-prairie", PRAIRIE, {}), ("cass-hair-rodeo", RODEO, rodeo_pictures())):
         check(rects)
-        sheet, places = lay_out(rects, pictures, CASUAL_FREE)
+        sheet, places = lay_out(rects, {**pictures, **own}, CASUAL_FREE)
         sheet.save(TEXTURES / f"{material}.png", optimize=True)
         sheets[material] = {**rects, "swatches": places}
 
-    for name, rects in (("cass-hair-bunny", BUNNY), ("cass-hair-casual", CASUAL), ("cass-hair-prairie", PRAIRIE)):
+    for name, rects in (("cass-hair-bunny", BUNNY), ("cass-hair-casual", CASUAL), ("cass-hair-prairie", PRAIRIE), ("cass-hair-rodeo", RODEO)):
         fade_mask(rects).save(TEXTURES / f"{name}-fringe.png", optimize=True)
 
     (TEXTURES / "cass-hair-sheets.json").write_text(json.dumps(sheets, indent=2) + "\n", encoding="utf-8")

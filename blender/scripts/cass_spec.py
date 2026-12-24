@@ -58,11 +58,11 @@ LEVEL_PROP = "wirenook_level"
 # tail and skeleton, each at both levels. Every wardrobe has the same mesh names, bones,
 # blendshapes and UV tiles, so Unity exchanges one for another by mesh name, as it does the
 # levels. The value is what a wardrobe adds to the file names: cass-cyber.blend, cass-cyber-lite.fbx.
-WARDROBES = {"western": "", "cyber": "-cyber", "fancy": "-fancy", "casual": "-casual", "prairie": "-prairie"}
+WARDROBES = {"western": "", "cyber": "-cyber", "fancy": "-fancy", "casual": "-casual", "prairie": "-prairie", "rodeo": "-rodeo"}
 # The hair, the ears and the tail are Cor's in every wardrobe (kitbash/bunny.py), and are drawn
-# with a material of their own beside the shared one: Cor's picture. The casual and the prairie
-# wardrobes' have their clothes on them as well (blender/scripts/make_hair_sheets.py).
-HAIR_MATERIALS = {"casual": "cass-hair-casual", "prairie": "cass-hair-prairie"}
+# with a material of their own beside the shared one: Cor's picture. The casual, the prairie and
+# the rodeo wardrobes' have their clothes on them as well (blender/scripts/make_hair_sheets.py).
+HAIR_MATERIALS = {"casual": "cass-hair-casual", "prairie": "cass-hair-prairie", "rodeo": "cass-hair-rodeo"}
 HAIR_MATERIAL = "cass-hair-bunny"
 
 

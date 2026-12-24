@@ -149,6 +149,16 @@
       "worstRankMobile": "Medium"
     },
     {
+      "slug": "cass-rodeo",
+      "extends": "cass",
+      "wardrobe": "rodeo",
+      "about": "cass in the rodeo wardrobe, a stage costume in the way of the western tailors, embroidered with a night sky: a midnight bolero with fringed yokes and sleeves, a ruffled blouse with a bolo tie, a champion's buckle, a full skirt over petticoats, inlaid boots with spurs, and a hat far too small to keep the sun off, pinned beside the left ear (blender/scripts/kitbash/rodeo.py). The skirt goes with the legs by constraints and not by physics, on every platform. The hat is on to begin with (uv-tiles.json, wardrobeRests), and the Outfit menu offers it and the shuffle. The body the costume covers is not in this model. It uploads private until Cassidy has seen it in game.",
+      "unreleased": true,
+      "worstRank": "Good",
+      "features": [],
+      "worstRankMobile": "Medium"
+    },
+    {
       "slug": "cass-cor-test",
       "extends": "cass-casual",
       "wardrobe": "casual",

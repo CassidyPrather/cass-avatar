@@ -1,6 +1,6 @@
 """Builds the avatar model from its source assets and the modelled parts.
 
-    blender -b --factory-startup --python blender/scripts/build_cass.py -- [--level full|lite] [--wardrobe western|cyber|casual|prairie|fancy] [--force] [--output PATH]
+    blender -b --factory-startup --python blender/scripts/build_cass.py -- [--level full|lite] [--wardrobe western|cyber|casual|prairie|rodeo|fancy] [--force] [--output PATH]
 
 `full` writes blender/cass.blend and `lite` blender/cass-lite.blend; both
 share one skeleton and one texture. The body is SiroinoSotai, the head is
@@ -12,7 +12,7 @@ the tail are Cor's, taken from blender/cass-rigged-clothes.blend
 `--wardrobe cyber` builds the same figure in the other set of garments
 (kitbash/cyber.py) and writes blender/cass-cyber.blend or cass-cyber-lite.blend.
 Only the six outfit meshes differ; their names, the bones and the tiles do not.
-`casual` and `prairie` (kitbash/casual.py) and `fancy` (kitbash/fancy.py) are built as the
+`casual` and `prairie` (kitbash/casual.py), `rodeo` (kitbash/rodeo.py) and `fancy` (kitbash/fancy.py) are built as the
 western wardrobe and then have their garments put in its place.
 
 The output is deterministic. The scene is stamped as generator output with a
@@ -35,7 +35,7 @@ from mathutils import Matrix, Vector
 
 import cass_spec
 import validate
-from kitbash import atlas, body, bunny, carried, casual, cloth, common, cyber, decals, face, fancy, garments, hat, rig, stamp
+from kitbash import atlas, body, bunny, carried, casual, cloth, common, cyber, decals, face, fancy, garments, hat, rig, rodeo, stamp
 
 SOURCES = {
     "body": (cass_spec.SOURCES_DIR / "siroino-body.blend", "siroino-{level}", "siroino-armature"),
@@ -91,6 +91,8 @@ PARTS["fancy"] = PARTS["western"]
 CORS = ("casual", "prairie")
 for _name in CORS:
     PARTS[_name] = PARTS["western"]
+# And the stage costume (rodeo.dress).
+PARTS["rodeo"] = PARTS["western"]
 
 
 def parse_args():
@@ -264,6 +266,8 @@ def build_scene(level, wardrobe):
     carried.add_bones(context["armature"])
     if wardrobe in CORS:
         casual.dress(context)
+    if wardrobe == "rodeo":
+        rodeo.dress(context)
     # The clothes that are a kind of cloth wear its patch of the atlas in place of their swatch.
     # What is drawn from a sheet of its own has no swatch to exchange, wherever its coordinates fall.
     cloth.wear([obj for obj in collection.objects if obj.type == "MESH" and context["material"].name in obj.data.materials],
@@ -273,6 +277,8 @@ def build_scene(level, wardrobe):
     if wardrobe in CORS:
         casual.finish(context)
         casual.stand(context)
+    if wardrobe == "rodeo":
+        rodeo.finish(context)
     scene[cass_spec.LEVEL_PROP] = level
     scene[cass_spec.WARDROBE_PROP] = wardrobe
     return scene

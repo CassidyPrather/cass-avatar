@@ -145,7 +145,7 @@
     { "bone": "UpperLeg.R", "to": "LowerLeg.R", "radius": 0.085, "physics": ["skirt"] },
     { "bone": "LowerLeg.L", "to": "Foot.L", "radius": 0.065, "physics": ["skirt", "hem"] },
     { "bone": "LowerLeg.R", "to": "Foot.R", "radius": 0.065, "physics": ["skirt", "hem"] },
-    { "bone": "Head", "span": [[0, 0.001, 0.256], [0, -0.007, 0.295]], "radius": 0.158, "physics": ["ears"], "tile": "outfit.default.hat", "notIn": ["prairie"] },
+    { "bone": "Head", "span": [[0, 0.001, 0.256], [0, -0.007, 0.295]], "radius": 0.158, "physics": ["ears"], "tile": "outfit.default.hat", "notIn": ["prairie", "rodeo"] },
     { "bone": "Chest", "span": [[0.15, -0.057, 0.18], [-0.15, -0.057, 0.18]], "radius": 0.04, "physics": ["hair"], "chains": ["HairSide"] }
   ]
 }

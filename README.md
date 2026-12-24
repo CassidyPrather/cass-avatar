@@ -557,6 +557,7 @@ children.
 | `cass-cyber` | Good | `cass` in the cyber wardrobe: a techwear jacket with lit seams, a utility vest, a pleated skirt with a lit hem, chunky boots and a headset in place of the hat. It crashes while away where `cass` vanishes. See [Wardrobes](#wardrobes). |
 | `cass-casual` | Good | `cass` in the casual wardrobe, which is Cor's: a high-necked knitted sweater, denim shorts, socks and heeled lace-up boots, with an open brown vest, a brass pin and a red bandana. The vest and the bandana come off; the Skirt, Hat and Boots switches have nothing to change here. The boots have a heel, so the figure stands 8 cm taller, on a skeleton raised to match. See [Wardrobes](#wardrobes). |
 | `cass-prairie` | Medium | `cass` in the prairie wardrobe, a western outfit after a drawing of Cor's: a hat the ears come up through, Cor's sweater tucked into a tiered gingham skirt, the heeled lace-up boots, and the casual wardrobe's vest, pin and bandana. The hat is on to begin with; the hat, the vest and the bandana come off. The skirt goes with the legs on every platform. See [Wardrobes](#wardrobes). |
+| `cass-rodeo` | Good | `cass` in the rodeo wardrobe, a stage costume embroidered with a night sky: a midnight bolero with fringed yokes and sleeves, a ruffled blouse and a bolo tie, a champion's buckle, a full skirt over petticoats, inlaid boots with spurs, and a very small hat pinned beside the left ear. The hat is on to begin with, and is all that comes off. Uploaded private until it has been seen in a client. See [Wardrobes](#wardrobes). |
 | `cass-quickhack` | Very Poor | The cyber build carrying Quick Hack by DiNe Shop, a bought prop that is not in this repository. Uploaded private, and only made where the prop has been imported. The prop is made for PC alone, so Android and iOS get `cass-cyber`. See [Assets that are not in the repository](#assets-that-are-not-in-the-repository). |
 | `cass-fancy` | Medium | `cass` in the fancy wardrobe: Romantic Oath by Zorra Arce, a bought outfit refitted to this figure (a shirt and waistcoat, shorts over tights, a tailcoat and a cape), which is not in this repository. The Vest switch takes the tailcoat off and the Skirt switch the cape. Android and iOS get a thinned copy without the tailcoat. Uploaded private, and only made where the outfit has been imported and the wardrobe built from it. See [Wardrobes](#wardrobes). |
 | `wirenook-bot` | Good | Not cass at all: a low-poly robot with a sprite face, carrying the same drop-in features. See [The robot](#the-robot). |
@@ -1562,6 +1563,22 @@ curtsy, an ankle laid on the other knee. The hat is on to begin with
 (`wardrobeRests` in `Spec/uv-tiles.json`), and the Hat and Vest switches
 are the ones its menu offers. It has not been looked at in a client.
 
+`rodeo` (`cass-rodeo`) is a stage costume in the way of the western tailors,
+embroidered with a night sky: a midnight bolero with pointed yokes and
+fringe, a ruffled blouse, a bolo tie whose clasp is a ringed planet, a
+champion's buckle, a full skirt with an embroidered border over petticoats,
+inlaid boots with spurs, and a hat far too small to keep the sun off. It was
+designed for a web page, on the branch `claude/inspiring-franklin-6g2v23`,
+together with new faces that were turned down; here it is worn with the
+face, hair, ears and tail every variant has. `blender/scripts/kitbash/rodeo.py`
+cuts it from the body at both levels, and `art/rodeo/draw.py` draws its
+embroidery. The skirt goes with the legs by the prairie skirt's constraints,
+on every platform, and does not swing. The hat is on to begin with and
+presses nothing down: the ears hold their bare-headed poses beside it, but
+for the two that fold them over, where the left one is kept behind the brim
+(`inWardrobe` in `Spec/gestures.json`). Its Outfit menu offers the Hat and
+the shuffle. It has not been looked at in a client.
+
 The cyber wardrobe's cyan and magenta lines are the palette's two glowing
 swatches, and they do glow: the build bakes an emission mask for the atlas
 (`cass-atlas-emission.png`, the palette's own mask in the atlas's layout)
@@ -1847,6 +1864,7 @@ What that costs on Android and iOS:
 | `cass-cyber`, `cass-quickhack` | Medium | 13,374 | 2 + 0 | 2 |
 | `cass-casual`, `cass-contacts` | Medium | 14,982 | 2 + 0 | 2 |
 | `cass-prairie` | Medium | 14,895 | 2 + 0 | 2 |
+| `cass-rodeo` | Medium | 14,976 | 2 + 0 | 2 |
 | `cass-fancy` | Medium | 14,774 | 2 + 0 | 2 |
 | `cass-adv` | Very Poor | 19,918 | 2 + 6 | 10 |
 | `cass-flashlight` | Very Poor | 18,346 | 2 + 4 | 8 |
@@ -2052,6 +2070,7 @@ copy:
 | `cass-cyber` | Good | 50,101 | 2 + 3 | 7 | 107 | 86 of 256 |
 | `cass-casual` | Good | 54,880 | 2 + 4 | 8 | 89 | 94 of 256 |
 | `cass-prairie` | Medium | 63,354 | 2 + 3 | 7 | 97 | 86 of 256 |
+| `cass-rodeo` | Good | 60,900 | 2 + 3 | 7 | 89 | 86 of 256 |
 | `cass-quickhack` | Very Poor (the prop's 38 meshes and 56 material slots) | 52,452 | 3 + 41 | 63 | 109 | 98 of 256 |
 | `cass-fancy` | Medium (ten material slots: the outfit's three beside the avatar's own) | 43,328 | 2 + 3 | 10 | 103 | 86 of 256 |
 

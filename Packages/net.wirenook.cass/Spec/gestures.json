@@ -167,6 +167,15 @@
           "droop": { "Ear1": [0.039, 0, 0] }
         }
       }
+    },
+    "rodeo": {
+      "posesWhile": {
+        "outfit.default.hat": {
+          "relaxed": { "Ear1": [83.4, 17.9, -87.3], "Ear1.L": [74, 22, -100], "Ear3": [0, 3, 0] },
+          "droop": { "Ear1": [83.4, 17.9, -37], "Ear1.L": [70, 26, -88], "Ear2.L": [0, 8, 0], "Tail1": [-14, 0, 0] }
+        }
+      },
+      "movesWhile": { "outfit.default.hat": {} }
     }
   }
 }
