@@ -2221,6 +2221,14 @@ recorded per avatar id through the SDK's own call. Not yet seen in a
 client. Worth looking at first: `cass-prairie`'s skirt from behind at a
 sprint, where the raised heel lifts the back of it high.
 
+**`cass-rodeo` went up later that day**, for PC, Android and iOS, private
+(`unreleased` in `Spec/variants.json`), with an avatar of its own. Nothing the
+other variants are built from had changed, and they were left as they were.
+The rights agreement was the owner's, given in words for that run, and
+recorded for that one id. A bundle built the same way draws as it should in
+the editor. Not yet seen in a client; to make it public afterwards, take
+`unreleased` away, rebuild and run `scripts/cass.sh publish cass-rodeo`.
+
 The rights agreement on 2026-12-11 was the owner's, given in words for every
 avatar as configured, and recorded for them through the SDK's own call
 (`VRC.SDKBase.VRCCopyrightAgreement.Agree`); that was for the one run.
@@ -2291,6 +2299,7 @@ that would tell the explanations apart.
 | `cass-cyber` | `avtr_6e4d8fa5-248c-49c2-ab94-f95251452992` | PC, Android, iOS |
 | `cass-casual` | `avtr_203aa514-e2df-4544-bbff-7006622921be` | PC, Android, iOS |
 | `cass-prairie` | `avtr_d017da0c-f6e0-4575-b57d-2dfe41abcb52` | PC, Android, iOS |
+| `cass-rodeo` (private) | `avtr_5b9184ac-405f-407c-8689-b9db3b31cbed` | PC, Android, iOS |
 | `cass-quickhack` (private) | `avtr_03ae9d5a-620a-4000-a0a0-8ad4dae77823` | PC, Android, iOS |
 | `wirenook-bot` | `avtr_bf5b646b-a4a3-4ea7-85e4-e8985c7e8dd0` | PC, Android, iOS |
 | `wirenook-bot-priv` (private) | `avtr_076d1071-d8e9-44b1-8f4e-06cc024ab217` | PC |
