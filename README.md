@@ -2274,6 +2274,13 @@ recorded for that one id. A bundle built the same way draws as it should in
 the editor. Not yet seen in a client; to make it public afterwards, take
 `unreleased` away, rebuild and run `scripts/cass.sh publish cass-rodeo`.
 
+**`cass` and `cass-adv` went up on 2026-12-28**, for PC, Android and iOS,
+with that day's maintenance (`docs/POSTMORTEM.md`), to be tried in a
+client before the rest. The other cass variants and the bots
+are built and pass `verify`, but VRChat still holds their earlier versions. The
+rights agreement was the owner's, given in words for that run, and
+recorded for those two ids. Not yet seen in a client.
+
 The rights agreement on 2026-12-11 was the owner's, given in words for every
 avatar as configured, and recorded for them through the SDK's own call
 (`VRC.SDKBase.VRCCopyrightAgreement.Agree`); that was for the one run.

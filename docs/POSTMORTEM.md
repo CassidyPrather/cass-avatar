@@ -1815,8 +1815,9 @@ word. What each turned out to be:
 
 ## 2026-12-28: maintenance
 
-Worked out in Blender and in code. **None of it has been in a client yet**,
-and only the mending of the PhysBones has been in Unity.
+Worked out in Blender and in code, then built and verified in Unity for
+every variant and platform. `cass` and `cass-adv` were uploaded that day.
+**None of it has been seen in a client yet.**
 
 - **Hair through the chest when looking down.** One capsule across the
   shoulders pushed only the side locks, and VRChat never turns the last
