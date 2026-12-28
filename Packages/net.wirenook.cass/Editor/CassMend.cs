@@ -49,9 +49,9 @@ namespace Wirenook.Cass.Editor
         public const string TickLayer = "Mend Tick";
 
         /// <summary>
-        /// The layer under every other that holds the bones of animated chains where they
-        /// rest. A pose that moves one is laid over it. Without this, a
-        /// bone no clip places stays in the heap for good once its chain has locked up:
+        /// The layer that holds the bones of animated chains where they rest, those
+        /// that no other clip places. Without this, such a bone stays in the heap for
+        /// good once its chain has locked up:
         /// the chain reads the heap as its rest, and no switching off and on brings it back.
         /// </summary>
         public const string RestLayer = "Mend Rest";
@@ -142,7 +142,7 @@ namespace Wirenook.Cass.Editor
             fx.Bool("IsLocal");
             string Path(Component part) => AnimationUtility.CalculateTransformPath(part.transform, avatar.transform);
             var animated = chains.Where(chain => chain.isAnimated && !chain.parameter.StartsWith(Prefix, StringComparison.Ordinal)).ToList();
-            Rest(avatar, animated, Path);
+            Rest(avatar, fx, animated, Path);
             Refresh(fx, animated, Path);
 
             fx.Layer(TickLayer).State("Tick", fx.Clip("mend: tick", clip =>
@@ -185,12 +185,7 @@ namespace Wirenook.Cass.Editor
             wait.To(off).AfterTime(1f);
 
             // After every layer that switches a chain with its garment.
-            Merge(avatar, "Mend", fx, 2000);
-        }
-
-        private static void Merge(GameObject avatar, string name, ControllerBuilder fx, int priority)
-        {
-            var holder = new GameObject(name);
+            var holder = new GameObject("Mend");
             holder.transform.SetParent(avatar.transform, false);
             var merge = holder.AddComponent<ModularAvatarMergeAnimator>();
             merge.animator = fx.Controller;
@@ -198,16 +193,18 @@ namespace Wirenook.Cass.Editor
             merge.pathMode = MergeAnimatorPathMode.Absolute;
             merge.matchAvatarWriteDefaults = true;
             merge.deleteAttachedAnimator = false;
-            merge.layerPriority = priority;
+            merge.layerPriority = 2000;
         }
 
-        private static void Rest(GameObject avatar, List<VRCPhysBone> animated, Func<Component, string> path)
+        private static void Rest(GameObject avatar, ControllerBuilder fx, List<VRCPhysBone> animated, Func<Component, string> path)
         {
             // Ears that share a component are still beside it here (GatherEars).
             var bones = animated.SelectMany(chain => chain.name != EarsObject ? Moved(chain.GetRootTransform(), chain)
                 : Ears(chain.transform.parent).SelectMany(ear => Moved(ear, chain))).Distinct().ToList();
             if (bones.Count == 0) return;
-            var fx = ControllerBuilder.InMemory("mend rest");
+            // What a pose moves the avatar's own layers put back, in every state. This layer
+            // comes after them and would hold it against them.
+            var posed = Posed(avatar);
             fx.Layer(RestLayer).State("Rest", fx.Clip("mend: rest", clip =>
             {
                 foreach (var bone in bones)
@@ -215,14 +212,24 @@ namespace Wirenook.Cass.Editor
                     // Unity leaves out a property that no clip ever moves from where it starts, and
                     // then nothing writes it. So each drifts, by less than anyone can see.
                     var turned = bone.localRotation * Quaternion.Euler(DriftAngle, DriftAngle, DriftAngle);
-                    for (var axis = 0; axis < 3; axis++) Drift(clip, path(bone), "m_LocalPosition." + "xyz"[axis], bone.localPosition[axis], bone.localPosition[axis] + DriftLength);
-                    for (var axis = 0; axis < 4; axis++) Drift(clip, path(bone), "m_LocalRotation." + "xyzw"[axis], bone.localRotation[axis], turned[axis]);
+                    for (var axis = 0; axis < 3 && !posed.Contains(bone.name + " m_LocalPosition"); axis++) Drift(clip, path(bone), "m_LocalPosition." + "xyz"[axis], bone.localPosition[axis], bone.localPosition[axis] + DriftLength);
+                    for (var axis = 0; axis < 4 && !posed.Contains(bone.name + " m_LocalRotation"); axis++) Drift(clip, path(bone), "m_LocalRotation." + "xyzw"[axis], bone.localRotation[axis], turned[axis]);
                 }
 
                 clip.Loop();
             }));
-            // Before the avatar's own layers, whose poses go over it.
-            Merge(avatar, "Mend Rest", fx, -2000);
+        }
+
+        /// <summary>What the FX layers of an avatar being built place, as a bone's name and "m_LocalPosition" or "m_LocalRotation".</summary>
+        private static HashSet<string> Posed(GameObject avatar)
+        {
+            var controllers = avatar.GetComponentsInChildren<ModularAvatarMergeAnimator>(true)
+                .Where(merge => merge.layerType == VRCAvatarDescriptor.AnimLayerType.FX).Select(merge => merge.animator)
+                .Concat(avatar.GetComponent<VRCAvatarDescriptor>().baseAnimationLayers
+                    .Where(layer => layer.type == VRCAvatarDescriptor.AnimLayerType.FX).Select(layer => layer.animatorController));
+            return new HashSet<string>(controllers.Where(controller => controller != null).SelectMany(controller => controller.animationClips).Distinct()
+                .SelectMany(AnimationUtility.GetCurveBindings).Where(binding => binding.type == typeof(Transform))
+                .Select(binding => binding.path.Substring(binding.path.LastIndexOf('/') + 1) + " " + binding.propertyName.Split('.')[0].Replace("localEulerAnglesRaw", "m_LocalRotation")));
         }
 
         /// <summary>How far the resting bones drift, in metres and in degrees.</summary>
