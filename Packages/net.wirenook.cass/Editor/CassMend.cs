@@ -134,8 +134,10 @@ namespace Wirenook.Cass.Editor
                 fx.Float(Parameter(watch.bone) + VRCPhysBoneBase.PARAM_ANGLE);
             }
 
-            // Whatever swung a chain out of place is forgotten when it is switched off.
-            foreach (var chain in chains) chain.resetWhenDisabled = true;
+            // Whatever swung a chain out of place is forgotten when it is switched off. For an
+            // animated one the clips see to that, by the next frame; put back by the component
+            // it would show for a frame as it was built, and not in its pose.
+            foreach (var chain in chains) chain.resetWhenDisabled = !chain.isAnimated;
 
             fx.Bool("IsLocal");
             string Path(Component part) => AnimationUtility.CalculateTransformPath(part.transform, avatar.transform);
@@ -210,14 +212,26 @@ namespace Wirenook.Cass.Editor
             {
                 foreach (var bone in bones)
                 {
-                    for (var axis = 0; axis < 3; axis++) clip.Constant(path(bone), typeof(Transform), "m_LocalPosition." + "xyz"[axis], bone.localPosition[axis]);
-                    for (var axis = 0; axis < 4; axis++) clip.Constant(path(bone), typeof(Transform), "m_LocalRotation." + "xyzw"[axis], bone.localRotation[axis]);
+                    // Unity leaves out a property that no clip ever moves from where it starts, and
+                    // then nothing writes it. So each drifts, by less than anyone can see.
+                    var turned = bone.localRotation * Quaternion.Euler(DriftAngle, DriftAngle, DriftAngle);
+                    for (var axis = 0; axis < 3; axis++) Drift(clip, path(bone), "m_LocalPosition." + "xyz"[axis], bone.localPosition[axis], bone.localPosition[axis] + DriftLength);
+                    for (var axis = 0; axis < 4; axis++) Drift(clip, path(bone), "m_LocalRotation." + "xyzw"[axis], bone.localRotation[axis], turned[axis]);
                 }
 
                 clip.Loop();
             }));
             // Before the avatar's own layers, whose poses go over it.
             Merge(avatar, "Mend Rest", fx, -2000);
+        }
+
+        /// <summary>How far the resting bones drift, in metres and in degrees.</summary>
+        private const float DriftLength = 0.00005f;
+        private const float DriftAngle = 0.02f;
+
+        private static void Drift(ClipBuilder clip, string path, string property, float from, float to)
+        {
+            clip.Curve(path, typeof(Transform), property, new AnimationCurve(new Keyframe(0f, from), new Keyframe(2f, to), new Keyframe(4f, from)));
         }
 
         /// <summary>The bones a PhysBone moves, from its root down.</summary>
@@ -388,7 +402,7 @@ namespace Wirenook.Cass.Editor
                 var path = AnimationUtility.CalculateTransformPath(bone.transform, built.transform);
                 if (!switched.Contains(path)) yield return "The PhysBone on " + path + " would stay locked up: the \"" + Layer + "\" layer does not switch it.";
                 if (bone.GetComponents<VRCPhysBoneBase>()[0] != bone) yield return "The PhysBone on " + path + " would stay locked up: it is the second on its object, which no animation reaches.";
-                if (!bone.resetWhenDisabled) yield return "The PhysBone on " + path + " does not go back to rest when it is switched off.";
+                if (!bone.resetWhenDisabled && !bone.isAnimated) yield return "The PhysBone on " + path + " does not go back to rest when it is switched off.";
             }
         }
     }
