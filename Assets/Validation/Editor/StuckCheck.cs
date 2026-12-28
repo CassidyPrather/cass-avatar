@@ -118,6 +118,11 @@ namespace Wirenook.Validation.Editor
             private readonly StringBuilder _report = new StringBuilder();
             private int _shock, _frame = -Rate, _lastWrong, _failed, _broken;
             private float _calm;
+            private bool _switched;
+            private readonly List<VRCPhysBoneBase> _resting = new List<VRCPhysBoneBase>();
+
+            /// <summary>The frame, counted back from the next shock, at which the chains switched off after the last come on again.</summary>
+            private const int Woken = -Rate / 2 + 9;
 
             public Session(string slug, string view)
             {
@@ -204,6 +209,15 @@ namespace Wirenook.Validation.Editor
                     .Where(entry => entry.count > 0).Select(entry => entry.name + " (" + entry.count + " bones)"));
             }
 
+            /// <summary>Where the bones out of place are, for each chain that has any, and what the mending makes of it.</summary>
+            private string Where()
+            {
+                var bones = _chains.Where(entry => entry.chain.isActiveAndEnabled).SelectMany(entry => entry.bones.Select((bone, i) => (bone, rest: entry.rest[i], entry.chain)))
+                    .Where(entry => Lost(entry.bone.localPosition) || (entry.bone.localPosition - entry.rest).magnitude > Close)
+                    .Select(entry => entry.bone.name + " at " + entry.bone.localPosition.ToString("0.0000") + ", rests at " + entry.rest.ToString("0.0000") + (entry.chain.isAnimated ? ", animated" : ""));
+                return string.Join("; ", bones) + "; watched " + string.Join(", ", _watches.Select(watch => watch.param_AngleValue.ToString("0.000"))) + (_switched ? "; was switched off and on" : "; was never switched off");
+            }
+
             private void Step()
             {
                 try
@@ -217,6 +231,18 @@ namespace Wirenook.Validation.Editor
 
                     if (_frame < 0)
                     {
+                        if (_frame == Woken)
+                        {
+                            foreach (var chain in _resting) chain.enabled = true;
+                            _resting.Clear();
+                        }
+                        else if (_frame == -1 && Wrong() != "")
+                        {
+                            Fail("switching them off and on did not put right: " + Where());
+                            foreach (var entry in _chains)
+                                for (var i = 0; i < entry.bones.Count; i++) entry.bones[i].localPosition = entry.rest[i];
+                        }
+
                         _frame++;
                         return;
                     }
@@ -225,10 +251,15 @@ namespace Wirenook.Validation.Editor
                     if (_frame < frames) act(_frame);
                     var wrong = Wrong();
                     if (_frame >= frames && wrong != "") _lastWrong = _frame;
-                    if (++_frame < frames + Wait) return;
+                    if (_mend >= 0 && _fx.GetCurrentAnimatorStateInfo(_mend).IsName("Off")) _switched = true;
+                    ++_frame;
+                    // What the watch misses, the regular restart has to put right.
+                    var least = frames + Wait;
+                    var most = _off || wrong == "" ? least : frames + (int)((CassMend.RefreshSeconds + 2f) * Rate);
+                    if (_frame < Mathf.Max(least, most)) return;
 
                     if (wrong == "") _report.AppendLine("mended " + name + (_lastWrong > 0 ? ", after " + ((_lastWrong - frames + 1f) / Rate).ToString("0.0") + " s" : ": nothing broke"));
-                    else if (!_off) Fail(name + ": still broken: " + wrong);
+                    else if (!_off) Fail(name + ": still broken: " + wrong + ": " + Where());
                     else
                     {
                         _broken++;
@@ -237,14 +268,17 @@ namespace Wirenook.Validation.Editor
                     }
 
                     // Each starts from a figure in order, watched as if nothing had happened for a while.
+                    // They are off for a few frames, as the layer has them: off and on within one
+                    // frame, a chain may keep what it had.
                     foreach (var entry in _chains.Where(entry => entry.chain.isActiveAndEnabled).ToList())
                     {
                         entry.chain.enabled = false;
-                        entry.chain.enabled = true;
+                        _resting.Add(entry.chain);
                     }
 
                     if (_mend >= 0) _fx.Play("Watching", _mend);
                     _lastWrong = 0;
+                    _switched = false;
                     _frame = -Rate / 2;
                     if (++_shock < _shocks.Count) return;
 

@@ -32,6 +32,13 @@ namespace Wirenook.Cass.Editor
     /// and once they are passed over they stay behind. VRChat reports the angle
     /// between the two to the animator of everyone who sees the avatar, so
     /// everyone mends their own view of it, and nothing is synced.
+    ///
+    /// Whether a bone locks up hangs on how numbers happen to round, and the ears and the
+    /// tail now and then do when the watched bones do not. They are also
+    /// started afresh every so often, whatever the watch says
+    /// (<see cref="RefreshLayer"/>). And a chain that is animated takes its rest from
+    /// where its bones are, which once it has locked up is in a heap, so
+    /// something has to hold them where they belong (<see cref="RestLayer"/>).
     /// </summary>
     public static class CassMend
     {
@@ -40,6 +47,23 @@ namespace Wirenook.Cass.Editor
 
         /// <summary>The layer that keeps the watched bones ticking.</summary>
         public const string TickLayer = "Mend Tick";
+
+        /// <summary>
+        /// The layer under every other that holds the bones of animated chains where they
+        /// rest. A pose that moves one is laid over it. Without this, a
+        /// bone no clip places stays in the heap for good once its chain has locked up:
+        /// the chain reads the heap as its rest, and no switching off and on brings it back.
+        /// </summary>
+        public const string RestLayer = "Mend Rest";
+
+        /// <summary>
+        /// The layer that starts the ears and the tail afresh every <see cref="RefreshSeconds"/>,
+        /// unless somebody is holding one or has posed it. At rest nothing is seen of it; in a
+        /// run it is a twitch of the ears.
+        /// </summary>
+        public const string RefreshLayer = "Mend Refresh";
+
+        public const float RefreshSeconds = 30f;
 
         /// <summary>The clip that switches every PhysBone off.</summary>
         public const string OffClip = "mend: physics off";
@@ -115,6 +139,9 @@ namespace Wirenook.Cass.Editor
 
             fx.Bool("IsLocal");
             string Path(Component part) => AnimationUtility.CalculateTransformPath(part.transform, avatar.transform);
+            var animated = chains.Where(chain => chain.isAnimated && !chain.parameter.StartsWith(Prefix, StringComparison.Ordinal)).ToList();
+            Rest(avatar, animated, Path);
+            Refresh(fx, animated, Path);
 
             fx.Layer(TickLayer).State("Tick", fx.Clip("mend: tick", clip =>
             {
@@ -155,7 +182,13 @@ namespace Wirenook.Cass.Editor
             trial.To(watching).AfterTime(1f);
             wait.To(off).AfterTime(1f);
 
-            var holder = new GameObject("Mend");
+            // After every layer that switches a chain with its garment.
+            Merge(avatar, "Mend", fx, 2000);
+        }
+
+        private static void Merge(GameObject avatar, string name, ControllerBuilder fx, int priority)
+        {
+            var holder = new GameObject(name);
             holder.transform.SetParent(avatar.transform, false);
             var merge = holder.AddComponent<ModularAvatarMergeAnimator>();
             merge.animator = fx.Controller;
@@ -163,8 +196,60 @@ namespace Wirenook.Cass.Editor
             merge.pathMode = MergeAnimatorPathMode.Absolute;
             merge.matchAvatarWriteDefaults = true;
             merge.deleteAttachedAnimator = false;
-            // After every layer that switches a chain with its garment.
-            merge.layerPriority = 2000;
+            merge.layerPriority = priority;
+        }
+
+        private static void Rest(GameObject avatar, List<VRCPhysBone> animated, Func<Component, string> path)
+        {
+            // Ears that share a component are still beside it here (GatherEars).
+            var bones = animated.SelectMany(chain => chain.name != EarsObject ? Moved(chain.GetRootTransform(), chain)
+                : Ears(chain.transform.parent).SelectMany(ear => Moved(ear, chain))).Distinct().ToList();
+            if (bones.Count == 0) return;
+            var fx = ControllerBuilder.InMemory("mend rest");
+            fx.Layer(RestLayer).State("Rest", fx.Clip("mend: rest", clip =>
+            {
+                foreach (var bone in bones)
+                {
+                    for (var axis = 0; axis < 3; axis++) clip.Constant(path(bone), typeof(Transform), "m_LocalPosition." + "xyz"[axis], bone.localPosition[axis]);
+                    for (var axis = 0; axis < 4; axis++) clip.Constant(path(bone), typeof(Transform), "m_LocalRotation." + "xyzw"[axis], bone.localRotation[axis]);
+                }
+
+                clip.Loop();
+            }));
+            // Before the avatar's own layers, whose poses go over it.
+            Merge(avatar, "Mend Rest", fx, -2000);
+        }
+
+        /// <summary>The bones a PhysBone moves, from its root down.</summary>
+        private static IEnumerable<Transform> Moved(Transform from, VRCPhysBone chain)
+        {
+            if (chain.ignoreTransforms.Contains(from)) yield break;
+            yield return from;
+            foreach (Transform child in from)
+                foreach (var bone in Moved(child, chain)) yield return bone;
+        }
+
+        private static void Refresh(ControllerBuilder fx, List<VRCPhysBone> animated, Func<Component, string> path)
+        {
+            if (animated.Count == 0) return;
+            foreach (var chain in animated)
+            {
+                if (string.IsNullOrEmpty(chain.parameter)) chain.parameter = Prefix + chain.GetRootTransform().name;
+                fx.Bool(chain.parameter + VRCPhysBoneBase.PARAM_ISGRABBED).Bool(chain.parameter + VRCPhysBoneBase.PARAM_ISPOSED);
+            }
+
+            var layer = fx.Layer(RefreshLayer);
+            var settled = layer.State("Settled", fx.Clip("mend: settled", clip => clip.Hold(RefreshSeconds)));
+            var due = layer.State("Due", fx.Empty);
+            var off = layer.State("Refresh", fx.Clip("mend: refresh", clip =>
+            {
+                foreach (var chain in animated) clip.Constant(path(chain), typeof(VRCPhysBone), "m_Enabled", 0f, 0.1f);
+            }));
+            settled.To(due).AfterTime(1f);
+            var free = due.To(off);
+            foreach (var chain in animated)
+                free.IfFalse(chain.parameter + VRCPhysBoneBase.PARAM_ISGRABBED).IfFalse(chain.parameter + VRCPhysBoneBase.PARAM_ISPOSED);
+            off.To(settled).AfterTime(1f);
         }
 
         /// <summary>
@@ -224,9 +309,13 @@ namespace Wirenook.Cass.Editor
         {
             var holder = avatar.GetComponentsInChildren<VRCPhysBone>(true).Select(bone => bone.transform).FirstOrDefault(bone => bone.name == EarsObject);
             if (holder == null) return;
-            foreach (var ear in holder.parent.Cast<Transform>().Where(bone => bone.name.StartsWith("Ear1.", StringComparison.Ordinal)).ToList())
-                ear.SetParent(holder, false);
+            foreach (var ear in Ears(holder.parent)) ear.SetParent(holder, false);
             if (holder.childCount != 2) throw new InvalidOperationException("Expected two ears beside " + EarsObject + " and found " + holder.childCount + ".");
+        }
+
+        private static List<Transform> Ears(Transform head)
+        {
+            return head.Cast<Transform>().Where(bone => bone.name.StartsWith("Ear1.", StringComparison.Ordinal)).ToList();
         }
 
         private static VRCPhysBone Watch(Transform on, string parameter, List<Transform> ticking)
@@ -283,7 +372,8 @@ namespace Wirenook.Cass.Editor
             var bones = built.GetComponentsInChildren<VRCPhysBoneBase>(true);
             if (bones.Length == 0) yield break;
 
-            foreach (var name in new[] { Layer, TickLayer })
+            foreach (var name in bones.Any(bone => bone.isAnimated && bone.parameter != Parameter(HumanBodyBones.Head) && bone.parameter != Parameter(HumanBodyBones.Neck))
+                         ? new[] { Layer, TickLayer, RestLayer, RefreshLayer } : new[] { Layer, TickLayer })
                 if (fx == null || fx.layers.All(layer => layer.name != name))
                     yield return "It has PhysBones and no \"" + name + "\" layer to bring them back when they lock up.";
             if (bones.All(bone => bone.parameter != Parameter(HumanBodyBones.Head)))
