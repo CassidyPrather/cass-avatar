@@ -1944,6 +1944,26 @@ validation on the result. Anything that fails stops an upload after the
 build, so it is cheaper to hear about it here (it is how sound effects
 that did not load in the background were found).
 
+`StuckCheck` is the check that physics comes back. A PhysBone whose bone
+comes out with no length for a single frame is passed over by VRChat from
+then on, and the ears and the hair lose their middle until the avatar is
+reset. Every build of cass's figure therefore carries a few unseen bones
+that lock up when the hair does, and a "Mend" layer that switches the
+PhysBones off and on when they have (`CassMend`; nothing is synced, and
+each viewer's client mends its own view). It costs a PC build two PhysBone
+components and a mobile one one, which leaves a mobile build of `cass`
+exactly at Medium's limits of 6 components and 32 bones: a new chain there
+has to take another's place. `verify` fails a PhysBone the layer does not
+reach. To see it work, in play mode (a few minutes):
+
+```bash
+python3 scripts/unity-bridge.py invoke Wirenook.Validation.Editor.StuckCheck.Start cass others
+python3 scripts/unity-bridge.py invoke Wirenook.Validation.Editor.StuckCheck.Report
+```
+
+`own` in place of `others` is the wearer's view, and `off` shows what
+stays broken without the mending.
+
 `scripts/cass.sh sway [DIR]` is the check for what swings and what the
 ear poses do, and it runs in Blender on `blender/cass.blend`, not on a
 build. PhysBones cannot be run outside VRChat, but the worst they can do

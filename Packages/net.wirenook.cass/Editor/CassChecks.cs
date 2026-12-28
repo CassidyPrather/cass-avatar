@@ -64,6 +64,7 @@ namespace Wirenook.Cass.Editor
                 {
                     MmdContract(built, problems);
                     Blendshapes(built, problems);
+                    problems.AddRange(CassMend.Problems(built, Fx(built)));
                 }
                 else if (HasFace(slug) && built.transform.Find(CassSpec.Blendshapes().Mesh)?.GetComponent<SkinnedMeshRenderer>() == null)
                 {

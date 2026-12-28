@@ -1815,8 +1815,8 @@ word. What each turned out to be:
 
 ## 2026-12-28: maintenance
 
-Worked out in Blender and in code. **None of it has been in Unity or in a
-client yet.**
+Worked out in Blender and in code. **None of it has been in a client yet**,
+and only the mending of the PhysBones has been in Unity.
 
 - **Hair through the chest when looking down.** One capsule across the
   shoulders pushed only the side locks, and VRChat never turns the last
@@ -1861,3 +1861,31 @@ client yet.**
 - **`cass` is dressed by Cor.** The casual wardrobe is what every `cass`
   wears unless it is there to wear something else; `cass-casual` and
   `cass-cor-test` are deprecated.
+- **Ears and hair with the middle missing**, seen by several friends at once
+  on `cass-adv`, and cured by a reset. It is the PhysBones locking up.
+  VRChat's solver (`SolveChain`, SDK 3.10.6) works each frame out from the
+  last and passes over a bone shorter than 8 micrometres. A figure that is
+  a few thousand kilometres off for one frame, or at a position that is
+  not a number, gets bones of no length, and they are never looked at
+  again: the first bone of each chain follows the head and the rest lie
+  in a heap at its end, or nowhere. Shown in the editor on the live build
+  with the SDK's own solver, down to the picture. **What put the avatar
+  out of place for a frame that night is not known**: the log shows no
+  error, only the reset nine minutes later. So the build does not prevent
+  it, it recovers: `CassMend` watches a few unseen bones that lock up
+  under the same conditions and switches every PhysBone off and on. In the
+  editor every shock tried was mended, in 0.2 s where the build noticed at
+  once. By how the angle is read, it can take a little over a second.
+  - The angle parameter of the hair itself does not give a lock-up away:
+    a bone that is passed over adds nothing to it. The watched bones
+    tick their resting pose back and forth instead, and one that is
+    locked up stays behind.
+  - A bone locks up only if it lags: the first watched bones were stiff,
+    and went on working while the hair broke.
+  - Of 106 jumps that broke something, by distance and direction, the
+    watched bones missed eight, all of them at a slant to the axes and
+    breaking only the ears or the tail. None that broke the hair was missed.
+  - An animation can switch only the first component of a kind on an
+    object. The hair has two, so the build gives each its own.
+  - The other avatars' PhysBones (the bot's, the meta-avatar's) are not
+    mended.

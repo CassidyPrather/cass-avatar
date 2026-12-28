@@ -1,0 +1,261 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using nadena.dev.modular_avatar.core;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEngine;
+using VRC.Dynamics;
+using VRC.SDK3.Avatars.Components;
+using VRC.SDK3.Dynamics.PhysBone.Components;
+using Wirenook.Assets.Editor;
+
+namespace Wirenook.Cass.Editor
+{
+    /// <summary>
+    /// Brings the avatar's PhysBones back when they have locked up.
+    ///
+    /// VRChat works a PhysBone out from where it was the frame before. If the
+    /// avatar is somewhere absurd for one frame (a million metres off, or
+    /// nowhere a number can say), a bone can come out with no length, and
+    /// VRChat then passes over every bone that has none, for good. The first
+    /// bone of a chain still follows the head; the ones after it sit in a
+    /// heap at its end or are not drawn at all. People see ears and hair
+    /// with the middle missing until the avatar is reset, each on their own
+    /// machine. Switching the component off and on starts the chain afresh,
+    /// which is all a reset does for it.
+    ///
+    /// So the build adds something that locks up when they do, and layers
+    /// that watch it (<see cref="Build"/>): a few bones nobody sees, on a
+    /// PhysBone that allows no swing. Their resting pose ticks back and
+    /// forth, so while they work they are always exactly where they rest,
+    /// and once they are passed over they stay behind. VRChat reports the angle
+    /// between the two to the animator of everyone who sees the avatar, so
+    /// everyone mends their own view of it, and nothing is synced.
+    /// </summary>
+    public static class CassMend
+    {
+        /// <summary>The layer that switches the PhysBones off and on.</summary>
+        public const string Layer = "Mend";
+
+        /// <summary>The layer that keeps the watched bones ticking.</summary>
+        public const string TickLayer = "Mend Tick";
+
+        /// <summary>The clip that switches every PhysBone off.</summary>
+        public const string OffClip = "mend: physics off";
+
+        private const string Prefix = "Mend/";
+
+        /// <summary>
+        /// The bones that are watched on: by others on the head, where the ears and
+        /// the hair are; by the wearer on the neck, because VRChat shrinks the
+        /// wearer's own head to nothing in their own view, and bones of no size are passed
+        /// over too. A mobile build has room for the first only.
+        /// </summary>
+        private static readonly (HumanBodyBones bone, bool own)[] Watches = { (HumanBodyBones.Head, false), (HumanBodyBones.Neck, true) };
+
+        /// <summary>
+        /// Which way each watched bone lies, and how long it is in metres. Whether
+        /// a bone locks up depends on its length, its direction and the
+        /// distance, by how the numbers happen to round; these are the three
+        /// that between them locked up at every distance and direction that broke the hair
+        /// (Assets/Validation/Editor/StuckCheck.cs).
+        /// </summary>
+        private static readonly (Vector3 way, float length)[] Bones =
+        {
+            (new Vector3(0.5f, 0.7f, 0.6f), 0.1f),
+            (new Vector3(0f, 1f, 0f), 0.03f),
+            (new Vector3(-0.5f, 0.3f, -0.8f), 0.03f),
+        };
+
+        private const float Longest = 0.1f;
+
+        /// <summary>How far the resting pose turns with each tick, in degrees, and how long it stays, in seconds.</summary>
+        private const float TickAngle = 90f;
+        private const float TickSeconds = 1f;
+
+        /// <summary>
+        /// The share of a half turn past which a watched bone counts as locked up. One that works
+        /// reports nought; one of no length a half, and one left behind about as much.
+        /// </summary>
+        private const float Stuck = 0.25f;
+
+        /// <summary>Every parameter a watch reports to, by the PhysBone parameter's name.</summary>
+        public static string Parameter(HumanBodyBones bone) => Prefix + bone;
+
+        /// <summary>
+        /// Adds the watched bones and the layers to an avatar being built. Comes after
+        /// whatever takes PhysBones off or puts them on, and before
+        /// Modular Avatar, which merges the layers and follows objects it moves.
+        /// </summary>
+        public static void Build(GameObject avatar, bool mobile)
+        {
+            OneToAnObject(avatar);
+            var chains = avatar.GetComponentsInChildren<VRCPhysBone>(true).ToList();
+            var animator = avatar.GetComponent<Animator>();
+            if (chains.Count == 0 || animator == null || !animator.isHuman) return;
+
+            var fx = ControllerBuilder.InMemory("mend");
+            var watches = Watches.Where(watch => !(mobile && watch.own) && animator.GetBoneTransform(watch.bone) != null).ToList();
+            var ticking = new List<Transform>();
+            foreach (var watch in watches)
+            {
+                chains.Add(Watch(animator.GetBoneTransform(watch.bone), Parameter(watch.bone), ticking));
+                fx.Float(Parameter(watch.bone) + VRCPhysBoneBase.PARAM_ANGLE);
+            }
+
+            // Whatever swung a chain out of place is forgotten when it is switched off.
+            foreach (var chain in chains) chain.resetWhenDisabled = true;
+
+            fx.Bool("IsLocal");
+            string Path(Component part) => AnimationUtility.CalculateTransformPath(part.transform, avatar.transform);
+
+            fx.Layer(TickLayer).State("Tick", fx.Clip("mend: tick", clip =>
+            {
+                foreach (var bone in ticking) Tick(clip.Loop(), Path(bone), bone.localRotation);
+            }));
+
+            var layer = fx.Layer(Layer);
+            var watching = layer.State("Watching");
+            // Only this state says anything about the PhysBones. The others leave them
+            // as they rest, or as the layer that shows the garment they carry has them.
+            var off = layer.State("Off", fx.Clip(OffClip, clip =>
+            {
+                foreach (var chain in chains) clip.Constant(Path(chain), typeof(VRCPhysBone), "m_Enabled", 0f, 0.1f);
+            }));
+            var settle = layer.State("Settle", fx.Clip("mend: settle", clip => clip.Hold(2f)));
+            var trial = layer.State("Trial", fx.Clip("mend: trial", clip => clip.Hold(10f)));
+            // Whatever locked them up is still going on: try again, but not so often that the hair never settles.
+            var wait = layer.State("Wait", fx.Clip("mend: wait", clip => clip.Hold(15f)));
+            var sure = fx.Clip("mend: sure", clip => clip.Hold(0.2f));
+            foreach (var watch in watches)
+            {
+                TransitionBuilder When(TransitionBuilder transition)
+                {
+                    transition.Greater(Parameter(watch.bone) + VRCPhysBoneBase.PARAM_ANGLE, Stuck);
+                    return watch.own ? transition : transition.IfFalse("IsLocal");
+                }
+
+                // One odd frame is not a lock-up.
+                var looking = layer.State("Sure " + watch.bone, sure);
+                When(watching.To(looking));
+                When(looking.To(off).AfterTime(1f));
+                looking.To(watching).AfterTime(1f);
+                When(trial.To(wait));
+            }
+
+            off.To(settle).AfterTime(1f);
+            settle.To(trial).AfterTime(1f);
+            trial.To(watching).AfterTime(1f);
+            wait.To(off).AfterTime(1f);
+
+            var holder = new GameObject("Mend");
+            holder.transform.SetParent(avatar.transform, false);
+            var merge = holder.AddComponent<ModularAvatarMergeAnimator>();
+            merge.animator = fx.Controller;
+            merge.layerType = VRCAvatarDescriptor.AnimLayerType.FX;
+            merge.pathMode = MergeAnimatorPathMode.Absolute;
+            merge.matchAvatarWriteDefaults = true;
+            merge.deleteAttachedAnimator = false;
+            // After every layer that switches a chain with its garment.
+            merge.layerPriority = 2000;
+        }
+
+        /// <summary>
+        /// Gives every PhysBone an object to itself. An animation finds a
+        /// component by its object and its type, so of two on one object it
+        /// can only ever switch the first, and the hair has one for each kind of chain.
+        /// </summary>
+        private static void OneToAnObject(GameObject avatar)
+        {
+            foreach (var shared in avatar.GetComponentsInChildren<VRCPhysBone>(true).GroupBy(bone => bone.gameObject).Where(group => group.Count() > 1).ToList())
+            {
+                var number = 1;
+                foreach (var bone in shared.Skip(1).ToList())
+                {
+                    var root = bone.GetRootTransform();
+                    // Beside the chain and not in it, where it would count as one of its bones.
+                    var holder = new GameObject(shared.Key.name + " Physics " + ++number);
+                    holder.transform.SetParent(root.parent, false);
+                    var moved = holder.AddComponent<VRCPhysBone>();
+                    EditorUtility.CopySerialized(bone, moved);
+                    moved.rootTransform = root;
+                    UnityEngine.Object.DestroyImmediate(bone);
+                }
+            }
+        }
+
+        private static VRCPhysBone Watch(Transform on, string parameter, List<Transform> ticking)
+        {
+            var holder = new GameObject("Mend " + on.name);
+            holder.transform.SetParent(on, false);
+            for (var i = 0; i < Bones.Length; i++)
+            {
+                var bone = new GameObject("Mend " + on.name + " " + (i + 1)).transform;
+                bone.SetParent(holder.transform, false);
+                bone.localRotation = Quaternion.FromToRotation(Vector3.up, Bones[i].way);
+                bone.localScale = Vector3.one * (Bones[i].length / Longest);
+                ticking.Add(bone);
+            }
+
+            var watch = holder.AddComponent<VRCPhysBone>();
+            watch.version = VRCPhysBoneBase.Version.Version_1_1;
+            watch.integrationType = VRCPhysBoneBase.IntegrationType.Simplified;
+            watch.multiChildType = VRCPhysBoneBase.MultiChildType.Ignore;
+            watch.endpointPosition = new Vector3(0f, Longest, 0f);
+            // It has to lag behind a jump, as hair does, to lock up when hair does; the limit
+            // keeps it at rest all the same.
+            watch.pull = 0.3f;
+            watch.spring = 0f;
+            watch.gravity = 0f;
+            watch.immobile = 0f;
+            watch.limitType = VRCPhysBoneBase.LimitType.Angle;
+            watch.maxAngleX = 0f;
+            watch.isAnimated = true;
+            watch.allowCollision = VRCPhysBoneBase.AdvancedBool.False;
+            watch.allowGrabbing = VRCPhysBoneBase.AdvancedBool.False;
+            watch.allowPosing = VRCPhysBoneBase.AdvancedBool.False;
+            watch.parameter = parameter;
+            return watch;
+        }
+
+        private static void Tick(ClipBuilder clip, string path, Quaternion rest)
+        {
+            var turned = rest * Quaternion.Euler(TickAngle, 0f, 0f);
+            if (Quaternion.Dot(rest, turned) < 0f) turned = new Quaternion(-turned.x, -turned.y, -turned.z, -turned.w);
+            const float turn = 0.05f;
+            for (var axis = 0; axis < 4; axis++)
+            {
+                clip.Curve(path, typeof(Transform), "m_LocalRotation." + "xyzw"[axis], new AnimationCurve(
+                    new Keyframe(0f, rest[axis]), new Keyframe(TickSeconds - turn, rest[axis]),
+                    new Keyframe(TickSeconds, turned[axis]), new Keyframe(2f * TickSeconds - turn, turned[axis]),
+                    new Keyframe(2f * TickSeconds, rest[axis])));
+            }
+        }
+
+        /// <summary>What is wrong with the mending of a built avatar: every PhysBone it has must be one the layer switches off and on.</summary>
+        public static IEnumerable<string> Problems(GameObject built, AnimatorController fx)
+        {
+            var bones = built.GetComponentsInChildren<VRCPhysBoneBase>(true);
+            if (bones.Length == 0) yield break;
+
+            foreach (var name in new[] { Layer, TickLayer })
+                if (fx == null || fx.layers.All(layer => layer.name != name))
+                    yield return "It has PhysBones and no \"" + name + "\" layer to bring them back when they lock up.";
+            if (bones.All(bone => bone.parameter != Parameter(HumanBodyBones.Head)))
+                yield return "Nothing on the head shows when the PhysBones have locked up.";
+
+            var off = fx == null ? null : fx.layers.Where(layer => layer.name == Layer).SelectMany(layer => layer.stateMachine.states)
+                .Select(child => child.state).Where(state => state.name == "Off").Select(state => state.motion as AnimationClip).FirstOrDefault(clip => clip != null);
+            var switched = off == null ? new HashSet<string>() : new HashSet<string>(AnimationUtility.GetCurveBindings(off)
+                .Where(binding => binding.propertyName == "m_Enabled" && typeof(VRCPhysBoneBase).IsAssignableFrom(binding.type)).Select(binding => binding.path));
+            foreach (var bone in bones)
+            {
+                var path = AnimationUtility.CalculateTransformPath(bone.transform, built.transform);
+                if (!switched.Contains(path)) yield return "The PhysBone on " + path + " would stay locked up: the \"" + Layer + "\" layer does not switch it.";
+                if (bone.GetComponents<VRCPhysBoneBase>()[0] != bone) yield return "The PhysBone on " + path + " would stay locked up: it is the second on its object, which no animation reaches.";
+                if (!bone.resetWhenDisabled) yield return "The PhysBone on " + path + " does not go back to rest when it is switched off.";
+            }
+        }
+    }
+}

@@ -72,6 +72,9 @@ namespace Wirenook.Cass.Editor
                     CassFancy.ShareOneSheet(root);
                     RemoveMobilePhysics(root, wardrobe);
                 }
+
+                // Last: it counts the PhysBones the build is left with.
+                CassMend.Build(root, WirenookPlatform.IsMobile);
             });
         }
 
