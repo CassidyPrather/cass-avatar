@@ -295,6 +295,17 @@ def check_weights(report, obj, armature):
         report.warn(f"{obj.name}: vertex groups that match no deform bone are ignored by the export: {_few(loose)}")
 
 
+def check_ended_chains(report, skeleton, meshes):
+    """Nothing may hang from a bone the wardrobe's build leaves out of its chain (skeleton.json, `notIn`)."""
+    wardrobe = bpy.context.scene.get(cass_spec.WARDROBE_PROP, "")
+    beyond = {entry["name"] for entry in skeleton["extra"] if wardrobe in entry.get("notIn", [])}
+    for obj in meshes:
+        ended = {group.index: group.name for group in obj.vertex_groups if group.name in beyond}
+        held = {ended[element.group] for vertex in obj.data.vertices for element in vertex.groups if element.group in ended and element.weight > 0.0}
+        if held:
+            report.error(f"{obj.name}: weighted to {_few(sorted(held))}, which the {wardrobe} wardrobe's build does not move (skeleton.json, `notIn`)")
+
+
 def check_materials(report, meshes):
     materials = set()
     for obj in meshes:
@@ -377,6 +388,7 @@ def validate():
     body = next((m for m in meshes if m.name == blendshapes["mesh"]), None)
     if body is not None:
         check_shape_keys(report, blendshapes, body, tile_ids[body.name])
+    check_ended_chains(report, skeleton, meshes)
     check_materials(report, meshes)
     if meshes:
         check_budget(report, meshes, tiles, tile_ids)

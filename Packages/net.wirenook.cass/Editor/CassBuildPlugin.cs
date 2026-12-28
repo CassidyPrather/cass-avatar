@@ -158,7 +158,7 @@ namespace Wirenook.Cass.Editor
         /// (the prairie one's hat): its own pose layer over the shared one
         /// (gestures.json, `inWardrobe`), and none of the capsules it
         /// is to go without (skeleton.json, `notIn`): one that stands for a garment
-        /// it does not have, or one its skirt leaves no room for.
+        /// it does not have.
         /// </summary>
         public static void HoldOwnPoses(GameObject avatar, string wardrobe)
         {
@@ -166,6 +166,28 @@ namespace Wirenook.Cass.Editor
             if (CassSpec.WardrobesWithPoses().Contains(wardrobe))
                 LayOver(avatar, "Poses: " + wardrobe, CassFx.PosesControllerPath(wardrobe));
             RemoveColliders(avatar, collider => collider.NotIn.Contains(wardrobe));
+            EndChains(avatar, CassSpec.Skeleton().Extra.Where(bone => bone.NotIn.Contains(wardrobe)).Select(bone => bone.Name).ToList());
+        }
+
+        /// <summary>
+        /// Ends the chains above the bones a wardrobe's garment does not
+        /// reach (skeleton.json, `notIn`). VRChat counts a collision check
+        /// for every bone of a chain, whether anything is weighted to it or
+        /// not. The bones above move as they did: a PhysBone is worked out
+        /// from the root down, and one that has become the last of its chain
+        /// takes its length from the component's endpoint.
+        /// </summary>
+        public static void EndChains(GameObject avatar, IReadOnlyCollection<string> beyond)
+        {
+            if (beyond.Count == 0) return;
+            foreach (var bone in avatar.GetComponentsInChildren<VRCPhysBoneBase>(true))
+            {
+                var ended = bone.GetRootTransform().GetComponentsInChildren<Transform>(true).Where(child => beyond.Contains(child.name)).ToList();
+                if (ended.Count == 0) continue;
+                if (bone.endpointPosition == Vector3.zero)
+                    throw new InvalidOperationException("The PhysBone on " + bone.name + " has no endpoint, so the bone above the one it ends at would stand still.");
+                bone.ignoreTransforms = bone.ignoreTransforms.Union(ended).ToList();
+            }
         }
 
         /// <summary>

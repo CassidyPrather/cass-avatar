@@ -1821,18 +1821,31 @@ client yet.**
 - **Hair through the chest when looking down.** One capsule across the
   shoulders pushed only the side locks, and VRChat never turns the last
   bone of a chain, so the ends went wherever the head pointed them. There
-  are two capsules now, more gravity, and an end point on the side and
-  back chains. In the casual wardrobe, looking down 22 degrees put 28% of
+  are two capsules now, more gravity, and an end point on every
+  chain. In the casual wardrobe, looking down 22 degrees put 28% of
   the front locks' vertices inside the sweater before and 4% after
   (`preview.py --pose look`, a still settling of the chains and not the
   client's physics). Hanging the hair from the chest by a constraint was
   tried and dropped: it breaks when looking up.
+  The cyber wardrobe first went without the shoulder capsule for want of
+  collision checks, and its side locks clipped more than before. The
+  lowest bones of its skirt's chains carry nothing, since the skirt is
+  short, and were costing 40 checks: its chains now end above them.
+  The settling was checked against the solver in the SDK (3.10.6), stepped
+  at 60 frames a second: the locks come to rest where `settle_hair` puts
+  them, to within 4 cm at a tip, the same place however the head got
+  there, and do not jitter.
 - **The skirt's crease** at the front and back centre was a hard change
   from one leg's bones to the other's. The middle is now a wide band that
   both sides share, wider at the back (`MIDDLE`, `BACK_MIDDLE` in
   `carried.py`). A shallow fold is left at the back when seated.
 - **The neckerchief** stood off the neck like a collar. `common.snug`
   draws it, and the casual sweater's collar, in to a few millimetres.
+  Moved cloth has to be weighted again: the collar kept a share of the
+  shoulders' turn from where it had lain, went 21 mm into the neck with
+  the arms up and stretched its ribs five times over with them down.
+  `common.rehang` gives it the shoulders' share of the skin it now lies
+  on and leaves the head's and the neck's as the maker had them.
 - **Sitting too high.** The base layer's "Sitting" state played VRChat's
   `proxy_sit`, which is a pose for a chair: its body centre is at 0.69
   where standing is 0.95 and the crouch 0.50, with nothing under it. The

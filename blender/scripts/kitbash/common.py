@@ -383,9 +383,10 @@ def snug(co, neck, axis):
     inside the neckerchief and the neckerchief keeps its folds, only
     smaller. It comes in over `SNUG_FROM`, the height at which the cloth
     leaves the chest, and is left alone out on the shoulders (`SNUG_OUT`).
-    `neck` is the skin as a tree, `axis` the neck's line, (from, to).
+    `neck` is the skin as a tree, `axis` the neck's line, (from, to). Returns
+    the points and how far each is the neck's now (0 to 1), for `rehang`.
     """
-    out = co.copy()
+    out, taken = co.copy(), np.zeros(len(co))
     low, high = axis
     for at, point in enumerate(co):
         height = smoothstep(*SNUG_FROM, np.array([point[2]]))[0]
@@ -404,4 +405,24 @@ def snug(co, neck, axis):
         out[at] = point + away * ((near - off) * share if near < off else 0.0)
         # The front, which hung the lowest, comes up under the chin.
         out[at, 2] += SNUG_LIFT * share * max(0.0, -away[1])
-    return out
+        taken[at] = share
+    return out, taken
+
+
+def rehang(table, skin, co, taken):
+    """The weights of what `snug` drew in, by how far it was taken in.
+
+    Cloth that stood out over the shoulders was weighted to them in part. Left
+    so against the neck, it went 2 cm into it when an arm was raised, and its
+    ribs stretched to five times their length with the arms down. It keeps how
+    its maker shared it between the chest, the neck and the head (with the
+    skin's own share it was wrung like a rag when the head turned), and goes
+    with the shoulders only as far as the skin under it does.
+    `skin` is the SkinSource, `co` where the points are now.
+    """
+    limb, nothing = ("Shoulder", "UpperArm", "LowerArm"), np.zeros(len(co))
+    arms = {name: values for name, values in skin.sample(co).items() if name.startswith(limb)}
+    trunk = {name: values for name, values in table.items() if not name.startswith(limb)}
+    trunk["Chest"] = trunk.get("Chest", nothing) + sum(values for name, values in table.items() if name.startswith(limb))
+    near = {name: values * (1.0 - sum(arms.values())) for name, values in trunk.items()} | arms
+    return {name: table.get(name, nothing) * (1.0 - taken) + near.get(name, nothing) * taken for name in {**table, **near}}

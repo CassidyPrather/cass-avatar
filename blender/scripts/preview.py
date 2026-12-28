@@ -6,7 +6,7 @@
     --keys NAME=1,NAME=0.5                 shape key values on Body (bare NAME means 1)
     --each-key NAME,NAME | all             also render the face once per listed key, alone at 1 (key_NNN.png)
     --pose NAME[,NAME]                     render in a pose instead of the rest pose; several give one set of
-                                           pictures each (rest, test, down, forward, raised, twist, reach, wrist, wrist2, wrist3, look, lookdown, lookside, lookup, sit, chair, floor, lotus, walk, run, kick, knee);
+                                           pictures each (rest, test, down, forward, raised, twist, reach, wrist, wrist2, wrist3, look, lookdown, lookside, lookup, turn, shrug, sit, chair, floor, lotus, walk, run, kick, knee);
                                            the skirt is then laid over the legs as its physics would lay it
     --shaded                               studio light instead of flat, to see how the surface shades
     --bare                                 leave the garments out and show the skin zones they hide
@@ -86,6 +86,9 @@ POSES = {
     "lookdown": {**_arms(down=72.0), "Neck": (15, 0, 0), "Head": (25, 0, 0)},
     "lookside": {**_arms(down=72.0), "Neck": (10, 0, 12), "Head": (16, 0, 25)},
     "lookup": {**_arms(down=72.0), "Neck": (-10, 0, 0), "Head": (-20, 0, 0)},
+    # What works at a collar: the head turned as far as it goes, and the shoulders up.
+    "turn": {**_arms(down=72.0), "Neck": (0, 0, 32), "Head": (0, 0, 48)},
+    "shrug": {**_arms(down=60.0), "Shoulder.L": (0, -20, 0), "Shoulder.R": (0, 20, 0)},
     # How people who wear trackers sit: on a chair with the knees apart, on the floor with the legs out
     # in front, and on the floor cross-legged.
     "chair": {**_arms(down=60.0, forward=20.0, elbow=40.0), "UpperLeg.L": (-82, 0, 24), "UpperLeg.R": (-82, 0, -24),

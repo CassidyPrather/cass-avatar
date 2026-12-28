@@ -165,8 +165,9 @@ is written down once, in `Packages/net.wirenook.cass/Spec/`.
   crown, which the ears stop at, and two on `Chest` that keep the hair out of the
   body: a thick one down the breast for the front locks and a thinner one
   across the shoulders for the side and back locks (`chains` says which
-  locks a capsule pushes; the cyber wardrobe goes without the second, to
-  stay within Good's collision checks). A bone
+  locks a capsule pushes). A bone of a chain may name, under `notIn`, the
+  wardrobes whose garment does not reach it; their builds end the chain
+  above it. A bone
   with `follow` is turned part of the way with a limb by a constraint (the
   skirt's two lifts, with the thighs), and a chain marked `pcOnly` has
   physics that Android and iOS builds leave out.
@@ -2104,9 +2105,13 @@ an avatar may sync: the light dial of the shape collector took its last
 three. `cass-adv` has three, and the two with a light fourteen.
 Most of it is the 66 bits each synced position costs; things that are
 never out at once could share one such position, which nothing does yet.
-The western and the cyber wardrobe are at Good's 128 PhysBone collision
-checks: 120 are the chain skirt's and 4 the ears' against the hat, which
-leaves the hair 4. The other wardrobes have no chain skirt, and room.
+Good allows 128 PhysBone collision checks. The hair takes 18 and the ears
+4 against the hat. The cyber wardrobe's chain skirt takes 80, since its
+chains end where the skirt does (`notIn` in `skeleton.json`); all thirty
+bones would take 120. The western wardrobe's skirt does take 120, which
+is past Good, and only `cass-shuffle`, at Medium, wears it. The other
+wardrobes have no chain skirt, and room. These are counted by hand from
+the SDK's rule; `cass.sh verify` measures the build.
 
 Thirty of the bones are the skirt's chains, except in the casual wardrobe, which has no skirt. Good allows 150.
 

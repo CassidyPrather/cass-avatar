@@ -321,6 +321,7 @@ namespace Wirenook.Cass.Editor
                     Tile = (string)token["tile"],
                     PcOnly = (bool?)token["pcOnly"] ?? false,
                     Length = (float?)token["length"] ?? 0f,
+                    NotIn = (token["notIn"] ?? new JArray()).Select(name => (string)name).ToList(),
                     FollowSource = follow == null ? null : (string)follow["source"],
                     FollowWeight = follow == null ? 0f : (float)follow["weight"],
                     FollowWeightAlone = follow == null ? 0f : (float?)follow["weightAlone"] ?? (float)follow["weight"],
@@ -569,6 +570,12 @@ namespace Wirenook.Cass.Editor
         /// </summary>
         public float Length;
 
+        /// <summary>
+        /// On a bone of a chain: the wardrobes whose garment does not reach
+        /// it. Their chain ends at the bone above.
+        /// </summary>
+        public List<string> NotIn = new List<string>();
+
         /// <summary>On a bone that is carried with a limb: the bone it turns with. Null elsewhere.</summary>
         public string FollowSource;
 
@@ -653,7 +660,7 @@ namespace Wirenook.Cass.Editor
 
         /// <summary>
         /// The wardrobes it is left out of: their garment on <see cref="Tile"/>
-        /// is another one, or their skirt leaves no room for the checks.
+        /// is another one.
         /// </summary>
         public List<string> NotIn = new List<string>();
 
