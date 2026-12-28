@@ -1951,10 +1951,13 @@ reset. Every build of cass's figure therefore carries a few unseen bones
 that lock up when the hair does, and a "Mend" layer that switches the
 PhysBones off and on when they have (`CassMend`; nothing is synced, and
 each viewer's client mends its own view). It costs a PC build two PhysBone
-components and a mobile one one, which leaves a mobile build of `cass`
+components (one for what others see, one for the wearer's own view) and a
+mobile one one, which leaves a mobile build of `cass`
 exactly at Medium's limits of 6 components and 32 bones: a new chain there
-has to take another's place. `verify` fails a PhysBone the layer does not
-reach. To see it work, in play mode (a few minutes):
+has to take another's place. The cyber wardrobe's skirt already fills
+Good's eight components on PC, so there the ears share one and the
+wearer's own view is not watched. `verify` fails a PhysBone the layer does
+not reach. To see it work, in play mode (a few minutes):
 
 ```bash
 python3 scripts/unity-bridge.py invoke Wirenook.Validation.Editor.StuckCheck.Start cass others

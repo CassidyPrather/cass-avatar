@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using nadena.dev.modular_avatar.core;
 using nadena.dev.ndmf;
+using nadena.dev.ndmf.animator;
 using UnityEditor;
 using UnityEngine;
 using VRC.Dynamics;
@@ -74,8 +75,13 @@ namespace Wirenook.Cass.Editor
                 }
 
                 // Last: it counts the PhysBones the build is left with.
-                CassMend.Build(root, WirenookPlatform.IsMobile);
+                // The cyber wardrobe's chain skirt leaves its PC build at Good's limit of eight.
+                var tight = wardrobe == "cyber" && !WirenookPlatform.IsMobile;
+                CassMend.Build(root, tight || WirenookPlatform.IsMobile, tight);
             });
+
+            InPhase(BuildPhase.Transforming).AfterPlugin(ModularAvatar).WithRequiredExtension(typeof(AnimatorServicesContext), sequence =>
+                sequence.Run("Put the ears under the physics they share", context => CassMend.GatherEars(context.AvatarRootObject)));
         }
 
         /// <summary>

@@ -50,7 +50,7 @@ namespace Wirenook.Cass.Editor
         /// The bones that are watched on: by others on the head, where the ears and
         /// the hair are; by the wearer on the neck, because VRChat shrinks the
         /// wearer's own head to nothing in their own view, and bones of no size are passed
-        /// over too. A mobile build has room for the first only.
+        /// over too. A build with no room for both has the first only.
         /// </summary>
         private static readonly (HumanBodyBones bone, bool own)[] Watches = { (HumanBodyBones.Head, false), (HumanBodyBones.Neck, true) };
 
@@ -88,15 +88,21 @@ namespace Wirenook.Cass.Editor
         /// whatever takes PhysBones off or puts them on, and before
         /// Modular Avatar, which merges the layers and follows objects it moves.
         /// </summary>
-        public static void Build(GameObject avatar, bool mobile)
+        /// <param name="tight">
+        /// Whether the build is as near its rank's limit of PhysBone components as it
+        /// can be: it goes without the wearer's own watch.
+        /// </param>
+        /// <param name="shareEars">Whether the two ears are to make do with one component, to pay for the watch (<see cref="ShareEars"/>).</param>
+        public static void Build(GameObject avatar, bool tight, bool shareEars = false)
         {
+            if (shareEars) ShareEars(avatar);
             OneToAnObject(avatar);
             var chains = avatar.GetComponentsInChildren<VRCPhysBone>(true).ToList();
             var animator = avatar.GetComponent<Animator>();
             if (chains.Count == 0 || animator == null || !animator.isHuman) return;
 
             var fx = ControllerBuilder.InMemory("mend");
-            var watches = Watches.Where(watch => !(mobile && watch.own) && animator.GetBoneTransform(watch.bone) != null).ToList();
+            var watches = Watches.Where(watch => !(tight && watch.own) && animator.GetBoneTransform(watch.bone) != null).ToList();
             var ticking = new List<Transform>();
             foreach (var watch in watches)
             {
@@ -183,6 +189,44 @@ namespace Wirenook.Cass.Editor
                     UnityEngine.Object.DestroyImmediate(bone);
                 }
             }
+        }
+
+        /// <summary>The object that carries both ears where they share a component.</summary>
+        private const string EarsObject = "Ears Physics";
+
+        /// <summary>
+        /// Puts both ears on one component. They swing as they did; what is
+        /// lost is that two people cannot each hold one. The ears themselves
+        /// come under it later (<see cref="GatherEars"/>).
+        /// </summary>
+        private static void ShareEars(GameObject avatar)
+        {
+            var ears = avatar.GetComponentsInChildren<VRCPhysBone>(true).Where(bone => bone.GetRootTransform().name.StartsWith("Ear1.", StringComparison.Ordinal)).ToList();
+            if (ears.Count != 2) throw new InvalidOperationException("Expected a PhysBone on each ear and found " + ears.Count + ".");
+            var holder = new GameObject(EarsObject);
+            holder.transform.SetParent(ears[0].GetRootTransform().parent, false);
+            var both = holder.AddComponent<VRCPhysBone>();
+            EditorUtility.CopySerialized(ears[0], both);
+            both.rootTransform = holder.transform;
+            both.multiChildType = VRCPhysBoneBase.MultiChildType.Ignore;
+            // An ear's limit eases from its first bone to its second, which are now the second and the third of the chain.
+            var ease = ears[0].maxAngleXCurve;
+            if (ease != null && ease.length > 0)
+                both.maxAngleXCurve = AnimationCurve.Linear(0f, 2f * ease.Evaluate(0f) - ease.Evaluate(1f), 1f, ease.Evaluate(1f));
+            foreach (var ear in ears) UnityEngine.Object.DestroyImmediate(ear);
+        }
+
+        /// <summary>
+        /// Moves the ears under the component they share. Comes after Modular Avatar, while
+        /// the build follows what moves and mends the paths of the clips that pose them.
+        /// </summary>
+        public static void GatherEars(GameObject avatar)
+        {
+            var holder = avatar.GetComponentsInChildren<VRCPhysBone>(true).Select(bone => bone.transform).FirstOrDefault(bone => bone.name == EarsObject);
+            if (holder == null) return;
+            foreach (var ear in holder.parent.Cast<Transform>().Where(bone => bone.name.StartsWith("Ear1.", StringComparison.Ordinal)).ToList())
+                ear.SetParent(holder, false);
+            if (holder.childCount != 2) throw new InvalidOperationException("Expected two ears beside " + EarsObject + " and found " + holder.childCount + ".");
         }
 
         private static VRCPhysBone Watch(Transform on, string parameter, List<Transform> ticking)
