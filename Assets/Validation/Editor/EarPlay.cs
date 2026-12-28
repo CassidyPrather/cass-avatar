@@ -24,7 +24,7 @@ namespace Wirenook.Validation.Editor
     /// parameter drivers, over the avatar's Base, Additive, Gesture and FX
     /// controllers together, since an ear's motion is the sum of them.
     ///
-    ///     scripts/unity-bridge.py invoke Wirenook.Validation.Editor.EarPlay.Start cass-casual held
+    ///     scripts/unity-bridge.py invoke Wirenook.Validation.Editor.EarPlay.Start cass held
     ///     scripts/unity-bridge.py invoke Wirenook.Validation.Editor.EarPlay.Report
     ///
     /// The second argument says what the hands do: "held" (perfectly

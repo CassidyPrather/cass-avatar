@@ -202,21 +202,27 @@ namespace Wirenook.Cass.Editor
                     return (spec: collider, built);
                 }).ToList();
                 var chainRoot = Find(root, chain.Name);
-                // A capsule kept to some of the chains under the root (`chains`) makes two components of
-                // them: the chains it can reach, which it pushes, and the rest, which are spared the checks.
-                var reached = colliders.Where(collider => collider.spec.Chains != null).SelectMany(collider => collider.spec.Chains).Distinct().ToList();
-                var near = chainRoot.Cast<Transform>().Where(child => reached.Any(start => child.name.StartsWith(start, System.StringComparison.Ordinal))).ToList();
-                var far = chainRoot.Cast<Transform>().Except(near).ToList();
-                var split = near.Count > 0 && far.Count > 0;
+                // Chains under one root that different capsules push (`chains`), or whose last bones
+                // swing and do not (physics.json, `tip`), take a component for each kind: every bone a
+                // capsule can push is a check that counts against the rank, so none is spent on a
+                // capsule a chain cannot reach.
+                CassSpec.Physics().TryGetValue(chain.Physics, out var numbers);
+                var parts = chainRoot.Cast<Transform>().GroupBy(child =>
+                        string.Join(",", colliders.Select(collider => collider.spec.Pushes(child.name) ? "1" : "0")) +
+                        (numbers != null && numbers.TipSwings(child.name) ? " tip" : ""))
+                    .Select(group => group.ToList()).ToList();
+                // A chain of one bone has nothing under its root, which is then the chain.
+                if (parts.Count == 0) parts.Add(new List<Transform>());
                 var components = chainRoot.GetComponents<VRCPhysBone>().ToList();
-                while (components.Count < (split ? 2 : 1)) components.Add(chainRoot.gameObject.AddComponent<VRCPhysBone>());
-                foreach (var surplus in components.Skip(split ? 2 : 1)) UnityEngine.Object.DestroyImmediate(surplus, true);
-                components = components.Take(split ? 2 : 1).ToList();
-                for (var part = 0; part < components.Count; part++)
+                while (components.Count < parts.Count) components.Add(chainRoot.gameObject.AddComponent<VRCPhysBone>());
+                foreach (var surplus in components.Skip(parts.Count)) UnityEngine.Object.DestroyImmediate(surplus, true);
+                for (var part = 0; part < parts.Count; part++)
                 {
-                    var pushing = colliders.Where(collider => collider.spec.Chains == null || (split && part == 1) || !split).Select(collider => collider.built).ToList();
+                    var mine = parts[part];
+                    var pushing = colliders.Where(collider => mine.Count == 0 || collider.spec.Pushes(mine[0].name)).Select(collider => collider.built).ToList();
                     var bone = ConfigurePhysBone(chainRoot, chain.Physics, pushing, components[part]);
-                    bone.ignoreTransforms = !split ? new List<Transform>() : part == 0 ? near : far;
+                    if (mine.Count > 0 && numbers != null && numbers.TipSwings(mine[0].name)) bone.endpointPosition = new Vector3(0f, numbers.TipLength, 0f);
+                    bone.ignoreTransforms = chainRoot.Cast<Transform>().Except(mine).ToList();
                     // A chain that carries one garment rests as that garment does, and the
                     // FX layer that shows the garment switches it on (CassFx.OutfitLayers).
                     // Nobody pays for the physics of cloth they cannot see.
@@ -613,7 +619,7 @@ namespace Wirenook.Cass.Editor
         /// of: along the bone from its joint to the next one, or between two
         /// points given from its joint (skeleton.json, `span`). It pushes
         /// nothing else: not the avatar's other chains, and not other
-        /// people's. A bone carries one.
+        /// people's.
         /// </summary>
         private static VRCPhysBoneColliderBase ConfigureCollider(GameObject avatar, BoneCollider spec)
         {
@@ -634,7 +640,12 @@ namespace Wirenook.Cass.Editor
                 until = Point(spec.Span[1]);
             }
 
-            var collider = Ensure<VRCPhysBoneCollider>(bone.gameObject);
+            // The one an earlier rebuild made, or one the spec has no more use for, or another.
+            var onBone = CassSpec.Skeleton().Colliders.Where(other => other.Bone == spec.Bone).ToList();
+            var collider = SkeletonSpec.ColliderOn(bone, spec) as VRCPhysBoneCollider;
+            if (collider == null)
+                collider = bone.GetComponents<VRCPhysBoneCollider>().FirstOrDefault(built => onBone.All(other => SkeletonSpec.ColliderOn(bone, other) != built));
+            if (collider == null) collider = bone.gameObject.AddComponent<VRCPhysBoneCollider>();
             var along = until - from;
             collider.rootTransform = bone;
             collider.shapeType = VRCPhysBoneColliderBase.ShapeType.Capsule;

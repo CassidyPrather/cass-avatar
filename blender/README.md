@@ -509,9 +509,14 @@ the skirt and the vest (`PARTS` in `build_cass.py`).
     limit away from the head by so many degrees, about the bone's X axis
     towards its Z axis, so a bone may swing further out than in; Unity
     finds which hand the export leaves that on (`CassPrefabs.Outward`).
-    The skirt's numbers are not there. One of the spec's `colliders` is a
-    capsule on `Chest` that lies across both shoulders, for the hair: a
-    turned or tilted head would otherwise sweep the locks through them.
+    The skirt's numbers are not there. Two of the spec's `colliders` are
+    capsules on `Chest`, for the hair: a head looking down, up or aside
+    would otherwise push the locks into the chest and the shoulders.
+    `chains` says which locks each one pushes. `tip` names the chains
+    whose last bone swings and collides too, by giving the chain an end
+    point `length` metres past it; VRChat leaves the last bone still
+    otherwise. `preview.py --pose look` (and `lookdown`, `lookside`,
+    `lookup`) lays the hair on the capsules as gravity would.
   - `SkirtRoot` under the hips, and five chains of three under it on each
     side: `SkirtFront` and `SkirtThigh` in front of the leg, then
     `SkirtSide`, `SkirtRear` and `SkirtBack` round to behind it

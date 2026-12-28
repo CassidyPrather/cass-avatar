@@ -363,3 +363,45 @@ def smooth_vertices(mesh, indices, factor=0.5, repeat=1):
 
 def triangle_count(mesh):
     return sum(polygon.loop_total - 2 for polygon in mesh.polygons)
+
+
+# How the collar and the neckerchief are drawn in to the neck (`snug`): the share of its distance from the skin that
+# a point keeps, and the least there is under it; the heights between which that comes in, before the figure is stood
+# on its heels; how far from the neck's middle it fades out again; and how far the front comes up.
+SNUG, SNUG_GAP = 0.28, 0.003
+SNUG_FROM, SNUG_OUT = (1.395, 1.445), (0.115, 0.165)
+SNUG_LIFT = 0.018
+
+
+def snug(co, neck, axis):
+    """Points of what is worn round the neck, drawn in to it.
+
+    A neckerchief was a ring 20 cm across round a neck of 6 cm, and the
+    sweater's collar under it opened as wide: from above one looked down
+    inside both, and it kept nobody warm. Each point keeps a share of how far it stands
+    off the skin at its height and bearing (`SNUG`), so the collar stays
+    inside the neckerchief and the neckerchief keeps its folds, only
+    smaller. It comes in over `SNUG_FROM`, the height at which the cloth
+    leaves the chest, and is left alone out on the shoulders (`SNUG_OUT`).
+    `neck` is the skin as a tree, `axis` the neck's line, (from, to).
+    """
+    out = co.copy()
+    low, high = axis
+    for at, point in enumerate(co):
+        height = smoothstep(*SNUG_FROM, np.array([point[2]]))[0]
+        middle = low + (high - low) * np.clip((point[2] - low[2]) / (high[2] - low[2]), 0.0, 1.0)
+        away = np.array((point[0] - middle[0], point[1] - middle[1], 0.0))
+        reach = float(np.linalg.norm(away))
+        share = height * (1.0 - smoothstep(*SNUG_OUT, np.array([reach]))[0])
+        if share <= 0.0 or reach < 1e-6:
+            continue
+        away /= reach
+        hit = neck.ray_cast(Vector((middle[0], middle[1], point[2])), Vector(away), 0.3)
+        if hit[0] is None or hit[3] >= reach:
+            continue
+        off = reach - hit[3]
+        near = SNUG_GAP + SNUG * off
+        out[at] = point + away * ((near - off) * share if near < off else 0.0)
+        # The front, which hung the lowest, comes up under the chin.
+        out[at, 2] += SNUG_LIFT * share * max(0.0, -away[1])
+    return out

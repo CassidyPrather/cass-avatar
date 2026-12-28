@@ -6,7 +6,7 @@
     --keys NAME=1,NAME=0.5                 shape key values on Body (bare NAME means 1)
     --each-key NAME,NAME | all             also render the face once per listed key, alone at 1 (key_NNN.png)
     --pose NAME[,NAME]                     render in a pose instead of the rest pose; several give one set of
-                                           pictures each (rest, test, down, forward, raised, twist, reach, wrist, wrist2, wrist3, sit, walk, run, kick, knee);
+                                           pictures each (rest, test, down, forward, raised, twist, reach, wrist, wrist2, wrist3, look, lookdown, lookside, lookup, sit, chair, floor, lotus, walk, run, kick, knee);
                                            the skirt is then laid over the legs as its physics would lay it
     --shaded                               studio light instead of flat, to see how the surface shades
     --bare                                 leave the garments out and show the skin zones they hide
@@ -28,11 +28,12 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import argparse
+import json
 import math
 
 import bmesh
 import bpy
-from mathutils import Euler, Matrix, Vector
+from mathutils import Euler, Matrix, Quaternion, Vector
 
 import cass_spec
 
@@ -80,6 +81,19 @@ POSES = {
     "twist": {**_arms(down=65.0, elbow=25.0), "Spine": (18, 0, 22), "Chest": (10, 8, 18), "Head": (0, 0, -20)},
     "sit": {**_arms(down=60.0, forward=20.0, elbow=40.0), "UpperLeg.L": (-88, 0, 0), "UpperLeg.R": (-88, 0, 0),
             "LowerLeg.L": (88, 0, 0), "LowerLeg.R": (88, 0, 0)},
+    # Looking down, a little and a lot, which is where the eyes of a tall figure go, and up.
+    "look": {**_arms(down=72.0), "Neck": (8, 0, 0), "Head": (14, 0, 0)},
+    "lookdown": {**_arms(down=72.0), "Neck": (15, 0, 0), "Head": (25, 0, 0)},
+    "lookside": {**_arms(down=72.0), "Neck": (10, 0, 12), "Head": (16, 0, 25)},
+    "lookup": {**_arms(down=72.0), "Neck": (-10, 0, 0), "Head": (-20, 0, 0)},
+    # How people who wear trackers sit: on a chair with the knees apart, on the floor with the legs out
+    # in front, and on the floor cross-legged.
+    "chair": {**_arms(down=60.0, forward=20.0, elbow=40.0), "UpperLeg.L": (-82, 0, 24), "UpperLeg.R": (-82, 0, -24),
+              "LowerLeg.L": (82, 0, 24), "LowerLeg.R": (82, 0, -24)},
+    "floor": {**_arms(down=60.0, forward=20.0, elbow=20.0), "UpperLeg.L": (-85, 0, 8), "UpperLeg.R": (-85, 0, -8),
+              "LowerLeg.L": (15, 0, 0), "LowerLeg.R": (15, 0, 0)},
+    "lotus": {**_arms(down=60.0, forward=30.0, elbow=40.0), "UpperLeg.L": (-75, 0, 55), "UpperLeg.R": (-75, 0, -55),
+              "LowerLeg.L": (0, 0, -125), "LowerLeg.R": (0, 0, 125)},
     "walk": {**_arms(down=72.0), "UpperLeg.L": (-32, 0, 0), "LowerLeg.L": (18, 0, 0), "UpperLeg.R": (24, 0, 0),
              "LowerLeg.R": (30, 0, 0), "UpperArm.L": (0, 72, 25), "UpperArm.R": (0, -72, 25)},
     "run": {**_arms(down=60.0, elbow=80.0), "UpperLeg.L": (-58, 0, 0), "LowerLeg.L": (75, 0, 0), "UpperLeg.R": (22, 0, 0),
@@ -187,7 +201,9 @@ def apply_pose(pose):
         pose_bone.matrix_basis = rest.inverted() @ target
     bpy.context.view_layer.update()
     turn_twists(armature)
+    carry_followers(armature)
     settle_skirt(armature)
+    settle_hair(armature)
     bpy.context.view_layer.update()
 
 
@@ -229,6 +245,20 @@ def _carried(armature, bone, follow, share):
     own = parent.bone.matrix_local.inverted() @ bone.bone.matrix_local
     pivot = Matrix.Translation(own.translation)
     return parent.matrix @ pivot @ part @ pivot.inverted() @ own
+
+
+def carry_followers(armature):
+    """Turns the bones that follow another by a constraint and by nothing else (skeleton.json, `follow`): the tiered
+    skirt's and the vest's hem go with the legs. The spec lists a bone before those that hang from it. What physics
+    swings below them (SkirtHem, SkirtTrail) stays as it rests on what carries it."""
+    for entry in cass_spec.load_skeleton()["extra"]:
+        if "follow" not in entry or entry.get("physics") == "skirt" or entry["name"] not in armature.pose.bones:
+            continue
+        bone, follow = armature.pose.bones[entry["name"]], entry["follow"]
+        bone.matrix_basis = Matrix.Identity(4)
+        bpy.context.view_layer.update()
+        bone.matrix = _carried(armature, bone, follow, follow["weight"])
+        bpy.context.view_layer.update()
 
 
 def settle_skirt(armature):
@@ -287,6 +317,81 @@ def settle_skirt(armature):
                 bone.matrix_basis = Matrix.Rotation(math.radians(angle), 4, "X")
                 parent, parent_matrix = bone, matrix
                 bone = bone.children[0] if bone.children else None
+
+
+def hair_capsules(armature):
+    """The colliders the hair is kept off, where the pose has them: (start, end, radius, the chains they push)."""
+    out = []
+    for entry in cass_spec.load_skeleton().get("colliders", []):
+        if "hair" not in entry["physics"] or entry.get("tile"):
+            continue
+        bone = armature.pose.bones[entry["bone"]]
+        if "span" in entry:
+            moved = bone.matrix @ bone.bone.matrix_local.inverted()
+            # [left, forward, up], and the figure faces -Y.
+            start, end = (moved @ (bone.bone.head_local + Vector((left, -forward, up))) for left, forward, up in entry["span"])
+        else:
+            start, end = bone.head.copy(), armature.pose.bones[entry["to"]].head.copy()
+        out.append((start, end, entry["radius"], tuple(entry.get("chains", ("Hair",)))))
+    return out
+
+
+def settle_hair(armature):
+    """Lays the hair's chains over the capsules that stand for the chest and the shoulders (skeleton.json, `colliders`).
+
+    Like `settle_skirt` it is where physics would come to rest and not a simulation. Each bone, from the
+    head down, turns from the way it rests on the one above it towards the ground by the share that
+    `gravity` gives, as far as its limit lets it (physics.json; VRChat documents gravity as that share);
+    if that puts it in a capsule it is pushed out by the shortest way, within the same limit.
+    """
+    settings = json.loads((cass_spec.SPEC_DIR / "physics.json").read_text(encoding="utf-8"))["hair"]
+    limit, radius = math.radians(settings["maxAngle"]), settings["radius"]
+    lean = Matrix.Rotation(math.radians(settings["lean"]), 3, "X") @ Vector((0.0, 1.0, 0.0))
+    swung = tuple(settings.get("tip", {}).get("chains", ()))
+    roots = [armature.pose.bones[entry["name"]] for entry in cass_spec.load_skeleton()["extra"]
+             if entry.get("physics") == "hair" and entry["name"] in armature.pose.bones]
+    capsules = hair_capsules(armature)
+    for first in (child for root in roots for child in root.children):
+        pushing = [capsule[:3] for capsule in capsules if first.name.startswith(capsule[3])]
+        bone = first
+        while bone is not None:
+            bone.matrix_basis = Matrix.Identity(4)
+            bpy.context.view_layer.update()
+            carried = bone.matrix.copy()
+            base, turned = carried.translation, carried.to_3x3()
+            rest, middle = (turned @ Vector((0.0, 1.0, 0.0))).normalized(), (turned @ lean).normalized()
+            down = Vector((0.0, 0.0, -1.0))
+            way = rest.copy()
+            if rest.angle(down) > 1e-4:
+                way = Quaternion(rest.cross(down).normalized(), rest.angle(down) * settings["gravity"]) @ rest
+            if middle.angle(way, 0.0) > limit:
+                way = Quaternion(middle.cross(way).normalized(), limit) @ middle
+            for _ in range(24):
+                clear = True
+                for start, end, thick in pushing:
+                    for share in (1.0, 0.7, 0.4):
+                        point = base + way * (bone.bone.length * share)
+                        along = end - start
+                        t = max(0.0, min(1.0, (point - start).dot(along) / along.length_squared))
+                        off = point - (start + along * t)
+                        if off.length < thick + radius - 0.0002:
+                            clear = False
+                            way = (point + off.normalized() * (thick + radius - off.length) - base).normalized()
+                angle = middle.angle(way, 0.0)
+                if angle > limit:
+                    way = Quaternion(middle.cross(way).normalized(), limit) @ middle
+                if clear:
+                    break
+            if way.angle(rest, 0.0) > 1e-4:
+                turn = rest.rotation_difference(way).to_matrix().to_4x4()
+                pivot = Matrix.Translation(base)
+                bone.matrix = pivot @ turn @ pivot.inverted() @ carried
+                bpy.context.view_layer.update()
+            bone = bone.children[0] if bone.children else None
+            if bone is not None and not bone.children and not first.name.startswith(swung):
+                # VRChat turns the last bone of a chain only where the PhysBone is told its length.
+                bone.matrix_basis = Matrix.Identity(4)
+                break
 
 
 def bounds():

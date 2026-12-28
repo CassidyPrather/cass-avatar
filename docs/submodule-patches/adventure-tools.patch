@@ -1,0 +1,39 @@
+diff --git a/Packages/net.wirenook.adventure-tools/Editor/PresenceBuild.cs b/Packages/net.wirenook.adventure-tools/Editor/PresenceBuild.cs
+index 91856e0..c735adc 100644
+--- a/Packages/net.wirenook.adventure-tools/Editor/PresenceBuild.cs
++++ b/Packages/net.wirenook.adventure-tools/Editor/PresenceBuild.cs
+@@ -75,7 +75,7 @@ namespace Wirenook.AdventureTools.Editor
+         public const string ApparitionState = "Drawn as an apparition";
+         public const string VanishedState = "Drawn as mist";
+ 
+-        /// <summary>Seconds an avatar stays undrawn after it loads, on every client.</summary>
++        /// <summary>Seconds an avatar with presence stays undrawn after it loads, on every client.</summary>
+         public const float LoadingSeconds = 0.1f;
+ 
+         public const string UnseenLabel = "Invisible";
+@@ -205,7 +205,11 @@ namespace Wirenook.AdventureTools.Editor
+         /// (<see cref="LoadingSeconds"/>) whatever the parameters say, so
+         /// that an avatar which loads hidden from someone is never shown to
+         /// them on the way: what says it is hidden there is itself worked
+-        /// out by an animator, a frame or two after loading.
++        /// out by an animator, a frame or two after loading. That is for
++        /// avatars with presence. The build has every other avatar start
++        /// drawn (<see cref="WirenookRenderers"/>, StartDrawn): one that
++        /// starts hidden stays so for a viewer whose client stops its
++        /// animator in that moment.
+         ///
+         /// A second layer takes the nameplate away from those who are not
+         /// drawn the figure (<see cref="Presence.NamelessHere"/>), by moving
+diff --git a/SKILL.md b/SKILL.md
+index 2254bf2..cf12d56 100644
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -57,7 +57,7 @@ scripts/build-packages.sh      # VPM .zip + .unitypackage per package -> dist/
+ 
+ - **Whether a renderer is enabled belongs to the invisible switch.** Its one layer animates a stand-in (`WirenookAvatarRenderers`, net.wirenook.assets) that the build spreads to every renderer. Another layer animating `m_Enabled` on a renderer would undo it there. Show and hide by scale.
+ - **Presence does not hide anything itself.** It writes `WN/Hidden`, `WN/Spectral` and `WN/Muted` by animation on each client, and the invisible switch's layer obeys the first. A feature with something that shows and is not a renderer (a light) reads `Presence.NotDrawnHere`. A trick that makes the wearer vanish writes `WN/Vanished` the same way and the layer hides them for it, with its own state ("Drawn as mist") for the wearer's view of themself. What stands in the world on a synced anchor or a placer is `WirenookApart` and not this layer's: a prop that is also carried on its anchor (a real light, until it is placed) goes with the figure by a layer of its own (`AdventureToolsBuild.WithTheFigure`).
+-- **The invisible switch's layer starts undrawn** (its "Loading" state, a tenth of a second) and presence's "Shown" layer starts in whatever a stranger gets under the settings the prefab loads with. Change either and the wearer flashes into view for everyone as it loads. Presence remembers its settings through two saved numbers that only the wearer's client has (`Presence/KeptShown`, `KeptHeard`; the "Presence Kept" layer), never through the synced bits of the two settings, and never keeps "shown to everyone": saving a synced bit would show a wearer to everyone before anything could correct it.
++- **The invisible switch's layer starts undrawn** (its "Loading" state, a tenth of a second) on an avatar with presence. The build has every avatar that rests drawn start drawn instead (`WirenookRenderers.StartDrawn`, net.wirenook.assets), because one that starts hidden stays hidden for whoever's client stops its animator just then. Presence's "Shown" layer starts in whatever a stranger gets under the settings the prefab loads with. Change either and the wearer flashes into view for everyone as it loads. Presence remembers its settings through two saved numbers that only the wearer's client has (`Presence/KeptShown`, `KeptHeard`; the "Presence Kept" layer), never through the synced bits of the two settings, and never keeps "shown to everyone": saving a synced bit would show a wearer to everyone before anything could correct it.
+ - **The spectre is two things**: `_WirenookSpectral` on Wirenook/lilToon through the stand-in for materials (PC), and a material swap to `Generated/spectre-mobile.mat` through the stand-in for renderers, marked for mobile only. A material swap that reached a PC build would stop Avatar Optimizer merging the avatar's meshes (measured: one skinned mesh became four).
+ - **The menu's choices are numbers from 1**, never synced, and the wearer's client turns each into two synced bits with a parameter driver. A menu switch turned off sets its number to 0; the "Keep" states put it back.
+ - **Moving the head needs `WirenookFreeHead` on the avatar's root**, or the build removes the mover (`WirenookBoneTarget`) and warns. The one exception is a mover marked `withWhatItCarries`: the invisible switch's (`PresenceBuild.HidesNameplate`), which takes the head away with everything on it and only ever works while the figure is not drawn. Its layer sets the bone down before it lets go ("Put back", weight 0 for a twentieth of a second): a constraint switched off leaves the bone where it was, which is two thousand kilometres up.

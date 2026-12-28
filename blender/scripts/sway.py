@@ -84,6 +84,8 @@ def blow(armature, found, way):
     wanted = (way + Vector((0.0, 0.0, -DROOP))).normalized()
     for settings, bones in found:
         for number, bone in enumerate(bones):
+            if "tip" in settings and number == len(bones) - 1 and not bones[0].name.startswith(tuple(settings["tip"]["chains"])):
+                continue  # VRChat leaves the last bone as it rests unless the PhysBone is told its length.
             share = number / (len(bones) - 1) if len(bones) > 1 else 0.0
             limit = math.radians(settings["maxAngle"] * (1.0 + (settings.get("tipAngle", 1.0) - 1.0) * share))
             # Where the bone points if physics leaves it alone: as it rests on its parent, carried with the parent.

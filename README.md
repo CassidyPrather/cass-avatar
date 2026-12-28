@@ -162,8 +162,11 @@ is written down once, in `Packages/net.wirenook.cass/Spec/`.
   and `HairBack1` to `3`, each `.L` and `.R`. A chain that carries one
   garment also names that garment's UV tile, and `colliders` lists the
   capsules along the legs that keep the skirt's chains off them, the hat's
-  crown, which the ears stop at, and one across the shoulders (on `Chest`)
-  that keeps the hair out of them. A bone
+  crown, which the ears stop at, and two on `Chest` that keep the hair out of the
+  body: a thick one down the breast for the front locks and a thinner one
+  across the shoulders for the side and back locks (`chains` says which
+  locks a capsule pushes; the cyber wardrobe goes without the second, to
+  stay within Good's collision checks). A bone
   with `follow` is turned part of the way with a limb by a constraint (the
   skirt's two lifts, with the thighs), and a chain marked `pcOnly` has
   physics that Android and iOS builds leave out.
@@ -547,16 +550,15 @@ children.
 
 | Variant | Rank on PC | What it is |
 | --- | --- | --- |
-| `cass-lite` | Good | The one for where performance is tight: the low-polygon model on PC too, locomotion, the Face Tracking switch, the Outfit menu, and the nap while away. Nothing else, and nothing is to be added. |
-| `cass` | Good | Everyday, and what the rest start from: the full model, locomotion baked for this avatar's own skeleton, vanishing while away (a nap on Android and iOS), the party tricks (a bonk hammer, a vanishing act in a puff of smoke, with or without a log left behind, a mosaic censor for the head or the whole body, a busy sign) and the outfit shuffle. |
-| `cass-adv` | Medium | For going out and for leading a group: everything `cass` has, in the casual wardrobe, and flight, a stepladder for a lifted play space, a carry seat, a catch-up portal, four seats to put down in a ring or facing a screen, a laser pointer that can ping the spot it points at, a megaphone, a flashlight and a lantern, screen notices, and a beacon that shows where the wearer is through walls. |
-| `cass-flashlight`, `cass-lantern` | Poor | `cass` in the casual wardrobe with the adventure kit and one real light: a spotlight in the flashlight, or a point light in the lantern, which can be placed in the world. They carry that one tool and not the other. A light ranks an avatar Poor and a second Very Poor, hence one each. On mobile the tool is there without its light. |
-| `cass-contacts` | Medium | For playing with contacts: everything `cass` has, everything in `net.wirenook.contacts` (it reacts to VRChat's standard contact traits, and carries the tester, the shield that burns and the targets), and the shape collector. One avatar to clone for both halves of a test. In the casual wardrobe, for the triangles. On Android and iOS it is `cass-casual`: what it is for is PC only. |
-| `cass-shuffle` | Medium | `cass` with the outfit shuffle taken as far as it goes: each viewer's roll can also dress her from the cyber wardrobe, or stand the robot in her place. On Android and iOS it is `cass`. See [The shuffle, with guests](#the-shuffle-with-guests). |
+| `cass-lite` | Good | The one for where performance is tight: the low-polygon model on PC too, in the casual wardrobe, locomotion, the Face Tracking switch, the Outfit menu, and the nap while away. Nothing else, and nothing is to be added. |
+| `cass` | Good | Everyday, and what the rest start from: the full model in the casual wardrobe, which is Cor's (a high-necked knitted sweater, denim shorts, socks and heeled lace-up boots, with an open brown vest, a brass pin and a red bandana; the vest and the bandana come off, and the boots' heel makes the figure stand 8 cm taller, on a skeleton raised to match; see [Wardrobes](#wardrobes)), locomotion baked for this avatar's own skeleton, vanishing while away (a nap on Android and iOS), the party tricks (a bonk hammer, a vanishing act in a puff of smoke, with or without a log left behind, a mosaic censor for the head or the whole body, a busy sign) and the outfit shuffle. |
+| `cass-adv` | Medium | For going out and for leading a group: everything `cass` has, and flight, a stepladder for a lifted play space, a carry seat, a catch-up portal, four seats to put down in a ring or facing a screen, a laser pointer that can ping the spot it points at, a megaphone, a flashlight and a lantern, screen notices, and a beacon that shows where the wearer is through walls. |
+| `cass-flashlight`, `cass-lantern` | Poor | `cass` with the adventure kit and one real light: a spotlight in the flashlight, or a point light in the lantern, which can be placed in the world. They carry that one tool and not the other. A light ranks an avatar Poor and a second Very Poor, hence one each. On mobile the tool is there without its light. |
+| `cass-contacts` | Medium | For playing with contacts: everything `cass` has, everything in `net.wirenook.contacts` (it reacts to VRChat's standard contact traits, and carries the tester, the shield that burns and the targets), and the shape collector. One avatar to clone for both halves of a test. On Android and iOS it is `cass`: what it is for is PC only. |
+| `cass-shuffle` | Medium | `cass` with the outfit shuffle taken as far as it goes. It wears the western wardrobe, whose hat, skirt, vest and boots are what there is to shuffle, and each viewer's roll can also dress her from the cyber wardrobe, or stand the robot in her place. On Android and iOS it is `cass`. See [The shuffle, with guests](#the-shuffle-with-guests). |
 | `cass-gaits` | Good | A sampler for choosing how the avatar walks: every walk style of the locomotion package, with a Walk style menu to switch between them in game. Not a variant of `cass`. See below. |
 | `cass-cyber` | Good | `cass` in the cyber wardrobe: a techwear jacket with lit seams, a utility vest, a pleated skirt with a lit hem, chunky boots and a headset in place of the hat. It crashes while away where `cass` vanishes. See [Wardrobes](#wardrobes). |
-| `cass-casual` | Good | `cass` in the casual wardrobe, which is Cor's: a high-necked knitted sweater, denim shorts, socks and heeled lace-up boots, with an open brown vest, a brass pin and a red bandana. The vest and the bandana come off; the Skirt, Hat and Boots switches have nothing to change here. The boots have a heel, so the figure stands 8 cm taller, on a skeleton raised to match. See [Wardrobes](#wardrobes). |
-| `cass-prairie` | Medium | `cass` in the prairie wardrobe, a western outfit after a drawing of Cor's: a hat the ears come up through, Cor's sweater tucked into a tiered gingham skirt, the heeled lace-up boots, and the casual wardrobe's vest, pin and bandana. The hat is on to begin with; the hat, the vest and the bandana come off. The skirt goes with the legs on every platform. See [Wardrobes](#wardrobes). |
+| `cass-prairie` | Medium | The one with a skirt: `cass` in the prairie wardrobe, a western outfit after a drawing of Cor's: a hat the ears come up through, Cor's sweater tucked into a tiered gingham skirt, the heeled lace-up boots, and the casual wardrobe's vest, pin and bandana. The hat is on to begin with; the hat, the vest and the bandana come off. The skirt goes with the legs on every platform. It carries the whiteboard on PC. See [Wardrobes](#wardrobes). |
 | `cass-rodeo` | Good | `cass` in the rodeo wardrobe, a stage costume embroidered with a night sky: a midnight bolero with fringed yokes and sleeves, a ruffled blouse and a bolo tie, a champion's buckle, a full skirt over petticoats, inlaid boots with spurs, and a very small hat pinned beside the left ear. The hat is on to begin with, and is all that comes off. Uploaded private until it has been seen in a client. See [Wardrobes](#wardrobes). |
 | `cass-quickhack` | Very Poor | The cyber build carrying Quick Hack by DiNe Shop, a bought prop that is not in this repository. Uploaded private, and only made where the prop has been imported. The prop is made for PC alone, so Android and iOS get `cass-cyber`. See [Assets that are not in the repository](#assets-that-are-not-in-the-repository). |
 | `cass-fancy` | Medium | `cass` in the fancy wardrobe: Romantic Oath by Zorra Arce, a bought outfit refitted to this figure (a shirt and waistcoat, shorts over tights, a tailcoat and a cape), which is not in this repository. The Vest switch takes the tailcoat off and the Skirt switch the cape. Android and iOS get a thinned copy without the tailcoat. Uploaded private, and only made where the outfit has been imported and the wardrobe built from it. See [Wardrobes](#wardrobes). |
@@ -574,6 +576,13 @@ children.
 There were twelve variants, most of them `cass` with one more thing, and
 which one to wear was a question with too many answers. The rule now:
 
+- **Every `cass` wears the casual wardrobe unless it is there to wear
+  something else** (the owner's rule, 2026-12-28). The hair, the sweater
+  and the face are the same on all of them, and another outfit needs a
+  variant that is about that outfit: `cass-prairie` for a skirt,
+  `cass-shuffle` for changing clothes, and `cass-cyber`, `cass-rodeo` and
+  `cass-fancy` for theirs. A wardrobe is not inherited: a variant that
+  names none wears the first one, western.
 - **What a variant carries goes by the rank it is held to and what it is
   for.** `cass-lite` carries nothing it can do without. A variant held to
   Good carries every reusable feature that fits at Good. A variant that is
@@ -657,8 +666,10 @@ which one to wear was a question with too many answers. The rule now:
 | `cass-bunny-test` | `cass` | It was a private trial of Cor's hair, ears and tail. Every cass variant wears them now (2026-12-11). |
 | `cass-fancy-bunny-test` | `cass-fancy` | It was `cass-fancy` with Cor's hair, ears and tail, which `cass-fancy` now has. |
 | `tragedian-probe` | nothing | It was a test rig, `meta` wearing the probe of `net.wirenook.selective-animation`. VRChat stopped returning its avatar and it was not given another (2026-12-12). |
+| `cass-casual` | `cass` | It was `cass` in Cor's clothes, which `cass` now wears (2026-12-28). The whiteboard went to `cass-prairie`. |
+| `cass-cor-test` | `cass` | It was a private trial of Cor's hair, ears and shorts, which `cass` has (2026-12-28). |
 
-Those seven are listed under `deprecated` in `Spec/variants.json`, with
+Those nine are listed under `deprecated` in `Spec/variants.json`, with
 the avatar ids they were uploaded under. Their prefabs are gone from the
 repository. `scripts/cass.sh retire <slug>` takes a deprecated variant's
 avatar down from VRChat; it refuses anything that is not on that list.
@@ -668,7 +679,9 @@ switch in the Outfit menu. It is back, on the avatar id it always had,
 because the shuffle grew past what `cass` can carry at Good; `cass` keeps
 the shuffle it had.
 
-**The Outfit menu** has four switches, each with an icon of its own: the
+**The Outfit menu** of the western wardrobe has four switches (a wardrobe
+with less to take off offers fewer: the casual one, on `cass`, has the
+vest alone), each with an icon of its own: the
 boots, the hat, a tiered gingham skirt, and an open vest with a
 neckerchief worn over the sweater. ("Short Hair", Akane's short hair in
 place of Cor's, was retired on 2026-12-20: Cor's hair is the one
@@ -697,15 +710,16 @@ the avatar change its outfit whenever a viewer looks away from it and
 back. Each viewer's client rolls for itself; nothing but the switch is
 synced, and no two people need see the same outfit. It lays its outfit
 over the wearer's own choices through a layer whose weight the switch
-sets, so switched off it changes nothing. PC only: the outfits are UV
+sets, so switched off it changes nothing. In the casual wardrobe all it
+can change is the vest; `cass-shuffle` has the outfits. PC only: the outfits are UV
 tiles.
 
 #### The shuffle, with guests
 
-`cass-shuffle` is `cass` with a fuller shuffle
+`cass-shuffle` is `cass` in the western wardrobe with a fuller shuffle
 (`Cass Outfit Shuffle (Guests)`, generated by `BotShuffle` in
 `net.wirenook.bot`, the package that knows both avatars). It is a joke,
-and is priced like one. Besides the ten outfits `cass` rolls between, a
+and is priced like one. Besides the outfits of the western wardrobe, a
 viewer's roll can be:
 
 - **Something from the cyber wardrobe**, in seven outfits: all of it, with
@@ -1513,7 +1527,7 @@ one's weights, and the layers are kept apart with the arms let down and
 turned as well as in the pose they are modelled in (see the module's
 docstring). It has only been looked at in editor pictures.
 
-`casual` (`cass-casual`) is Cor's: a high-necked knitted sweater, denim
+`casual` (`cass`, and what does not say otherwise) is Cor's: a high-necked knitted sweater, denim
 shorts, socks and heeled lace-up boots, which Cor fitted and weighted to
 this body in `blender/cass-rigged-clothes.blend`, the file the hair, the
 ears and the tail come from. The sweater, the shorts and the socks are
@@ -1860,9 +1874,9 @@ What that costs on Android and iOS:
 
 | Variant | Mobile rank | Triangles | Skinned + static meshes | Material slots |
 | --- | --- | --- | --- | --- |
-| `cass`, `cass-lite`, `cass-shuffle`, `cass-gaits` | Medium | 13,428 | 2 + 0 | 2 |
+| `cass-shuffle` | Medium | 13,428 | 2 + 0 | 2 |
 | `cass-cyber`, `cass-quickhack` | Medium | 13,374 | 2 + 0 | 2 |
-| `cass-casual`, `cass-contacts` | Medium | 14,982 | 2 + 0 | 2 |
+| `cass`, `cass-lite`, `cass-gaits`, `cass-contacts` | Medium | 14,982 | 2 + 0 | 2 |
 | `cass-prairie` | Medium | 14,895 | 2 + 0 | 2 |
 | `cass-rodeo` | Medium | 14,976 | 2 + 0 | 2 |
 | `cass-fancy` | Medium | 14,774 | 2 + 0 | 2 |
@@ -1872,7 +1886,7 @@ What that costs on Android and iOS:
 | `wirenook-bot`, `wirenook-bot-priv`, `wirenook-contacts`, `wirenook-manifolds` | Medium | 2,325 | 2 + 0 | 2 |
 | `tragedian`, `tragedian-crypt` | Medium | 8,354 | 2 + 0 | 2 |
 
-`cass` is 1,570 triangles short of Medium's limit of 15,000 (the hat rests off now, and is cut there with the rest of what rests hidden) and `cass-casual`, whose sweater and boots are the fullest clothes, 18, so anything added to
+`cass` is 18 triangles short of Medium's limit of 15,000, so anything added to
 what the lite level shows at rest has to be paid for there; that is what
 keeps the vest off mobile. What rests hidden (the shorts, the hat) or
 is marked as too much for mobile (the vest) is cut out of the mobile build
@@ -2074,6 +2088,10 @@ copy:
 | `cass-quickhack` | Very Poor (the prop's 38 meshes and 56 material slots) | 52,452 | 3 + 41 | 63 | 109 | 98 of 256 |
 | `cass-fancy` | Medium (ten material slots: the outfit's three beside the avatar's own) | 43,328 | 2 + 3 | 10 | 103 | 86 of 256 |
 
+(`cass-casual` was `cass` as it is dressed now. The rows of `cass`,
+`cass-lite` and `cass-gaits` here are of the western wardrobe they wore
+until 2026-12-28, and are to be measured again.)
+
 Three of these are close to an edge. `cass-adv` and `cass-contacts` are at
 Medium's sixteen material slots exactly: one more thing left standing in
 the world takes either to Poor. (Cor's hair has a material of its own,
@@ -2086,9 +2104,9 @@ an avatar may sync: the light dial of the shape collector took its last
 three. `cass-adv` has three, and the two with a light fourteen.
 Most of it is the 66 bits each synced position costs; things that are
 never out at once could share one such position, which nothing does yet.
-`cass` itself is at Good's 128 PhysBone collision checks exactly, which
-is why only the hair's two side locks are kept off the shoulders by a
-collider.
+The western and the cyber wardrobe are at Good's 128 PhysBone collision
+checks: 120 are the chain skirt's and 4 the ears' against the hat, which
+leaves the hair 4. The other wardrobes have no chain skirt, and room.
 
 Thirty of the bones are the skirt's chains, except in the casual wardrobe, which has no skirt. Good allows 150.
 
@@ -2297,7 +2315,6 @@ that would tell the explanations apart.
 | `cass-shuffle` | `avtr_3c5130fb-ca48-4958-81ae-1c1087e9eff0` | PC, Android, iOS |
 | `cass-gaits` | `avtr_05927e20-4f35-4d3f-a94a-bacbef962f89` | PC, Android, iOS |
 | `cass-cyber` | `avtr_6e4d8fa5-248c-49c2-ab94-f95251452992` | PC, Android, iOS |
-| `cass-casual` | `avtr_203aa514-e2df-4544-bbff-7006622921be` | PC, Android, iOS |
 | `cass-prairie` | `avtr_d017da0c-f6e0-4575-b57d-2dfe41abcb52` | PC, Android, iOS |
 | `cass-rodeo` (private) | `avtr_5b9184ac-405f-407c-8689-b9db3b31cbed` | PC, Android, iOS |
 | `cass-quickhack` (private) | `avtr_03ae9d5a-620a-4000-a0a0-8ad4dae77823` | PC, Android, iOS |

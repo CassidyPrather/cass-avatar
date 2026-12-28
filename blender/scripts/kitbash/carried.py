@@ -46,7 +46,13 @@ FRONT, BACK = (0.9495, 1.0845), (0.9695, 1.0795)
 KNEE, KNEE_BLEND = 0.5745, 0.09
 SIDES = (55.0, 125.0)
 SWING = (0.340, 0.485)             # what physics may swing: all of it at the first height, none at the second
-MIDDLE = (0.055, 0.070)            # half the width over which one leg's cloth becomes the other's, at the top and at the hem
+# Half the width over which one leg's cloth becomes the other's, at the top and at the hem. At the hem it is wider than
+# the skirt is, so the cloth between the legs is always shared: changed over in 7 cm it folded into a crease down the
+# middle, front and back, as soon as one leg went ahead of the other (69 degrees across an edge at a run, now under 40).
+MIDDLE = (0.100, 0.240)
+# The back's is wider still: it goes with the thighs whole, and with the knees apart on a chair or the floor what was
+# one leg's pulled away from what was the other's (48 degrees across an edge down the middle of the seat, now 15).
+BACK_MIDDLE = (0.220, 0.300)
 # The vest: where its hem lets go of the hips, how much of that its back takes, and where it is still the body's.
 VEST_HEM, VEST_BACK, VEST_BODY = (1.0195, 1.1095), 0.3, (1.0875, 1.1545)
 MIDDLE_Y = -0.045
@@ -99,7 +105,8 @@ def skirt_weights(co):
     back = smoothstep(*SIDES, _bearing(co, MIDDLE_Y + 0.02 * np.clip((WAIST - z) / 0.76, 0.0, 1.0)))
     hips = (1.0 - back) * smoothstep(*FRONT, z) + back * smoothstep(*BACK, z)
     # Which leg's it is. It changes over in the middle, softly.
-    half = MIDDLE[0] + (MIDDLE[1] - MIDDLE[0]) * (1.0 - smoothstep(0.3695, 0.9195, z))
+    top, hem = ((1.0 - back) * front + back * rear for front, rear in zip(MIDDLE, BACK_MIDDLE))
+    half = top + (hem - top) * (1.0 - smoothstep(0.3695, 0.9195, z))
     left = smoothstep(-1.0, 1.0, co[:, 0] / half)
     below = 1.0 - smoothstep(KNEE - KNEE_BLEND, KNEE + KNEE_BLEND, z)
     swings = 1.0 - smoothstep(*SWING, z)

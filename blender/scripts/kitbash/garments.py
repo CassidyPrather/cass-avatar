@@ -890,6 +890,9 @@ def _build_bandana(ctx, under):
                      facing=(0.0, 1.0, 0.2))
     obj = part.to_object(ctx["collection"], ctx["armature"], ctx["material"], ctx["palette"], ctx["tiles"], sharp_angle=50.0,
                          recalc=False)
+    ends = tuple(np.array(rig.head_of(ctx["armature"], bone)) for bone in ("Neck", "Head"))
+    common.set_coords(obj.data, common.snug(common.coords(obj.data), common.bvh_of(ctx["skin"]), ends))
+    obj.data.update()
     common.set_weights(obj, common.SkinSource(ctx["skin"]).sample(common.coords(obj.data)))
     return obj
 

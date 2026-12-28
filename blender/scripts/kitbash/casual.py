@@ -482,6 +482,16 @@ def dress(ctx):
     for name in sources & {"Tiered Skirt", "Tiered Skirt Low"}:
         pieces[name].weights = carried.skirt_weights(common.coords(pieces[name].mesh))
 
+    # What goes round the neck, taken in before anything is thinned, so both levels wear it alike.
+    neck = common.bvh_of(skin)
+    axis = tuple(np.array(rig.head_of(armature, bone)) for bone in ("Neck", "Head"))
+    for name in ("Sweater High", "Bandana"):
+        before = common.coords(pieces[name].mesh)
+        after = common.snug(before, neck, axis)
+        common.set_coords(pieces[name].mesh, after)
+        pieces[name].mesh.update()
+        print(f"casual: {name} is drawn in to the neck, by {np.linalg.norm(after - before, axis=1).max() * 1000:.0f} mm at most")
+
     for name in wardrobe:
         old = collection.objects[name]
         if old.data.shape_keys:

@@ -1812,3 +1812,39 @@ word. What each turned out to be:
   lifted wearer must move before they fly, and how much the hips move.
   `canUseStationFromStation` hiding the prompt is a reading of the
   SDK, not a test.
+
+## 2026-12-28: maintenance
+
+Worked out in Blender and in code. **None of it has been in Unity or in a
+client yet.**
+
+- **Hair through the chest when looking down.** One capsule across the
+  shoulders pushed only the side locks, and VRChat never turns the last
+  bone of a chain, so the ends went wherever the head pointed them. There
+  are two capsules now, more gravity, and an end point on the side and
+  back chains. In the casual wardrobe, looking down 22 degrees put 28% of
+  the front locks' vertices inside the sweater before and 4% after
+  (`preview.py --pose look`, a still settling of the chains and not the
+  client's physics). Hanging the hair from the chest by a constraint was
+  tried and dropped: it breaks when looking up.
+- **The skirt's crease** at the front and back centre was a hard change
+  from one leg's bones to the other's. The middle is now a wide band that
+  both sides share, wider at the back (`MIDDLE`, `BACK_MIDDLE` in
+  `carried.py`). A shallow fold is left at the back when seated.
+- **The neckerchief** stood off the neck like a collar. `common.snug`
+  draws it, and the casual sweater's collar, in to a few millimetres.
+- **Sitting too high.** The base layer's "Sitting" state played VRChat's
+  `proxy_sit`, which is a pose for a chair: its body centre is at 0.69
+  where standing is 0.95 and the crouch 0.50, with nothing under it. The
+  state holds the crouch instead.
+- **Portals let go.** The portal's station ejects its traveller by itself.
+- **Invisible on load, for some people.** Not reproduced; the cause is an
+  inference. The invisible switch's layer began undrawn for a tenth of a
+  second, so a client that stopped the animator there (they do for avatars
+  they cull) never drew the figure. It now begins drawn, except on an
+  avatar with presence, which must not flash into view, and `verify` fails
+  one that does not. An avatar on `afk: vanish` still hides while its
+  wearer is away, as designed.
+- **`cass` is dressed by Cor.** The casual wardrobe is what every `cass`
+  wears unless it is there to wear something else; `cass-casual` and
+  `cass-cor-test` are deprecated.

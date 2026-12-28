@@ -1,0 +1,103 @@
+diff --git a/Packages/net.wirenook.locomotion/Editor/ControllerVerifier.cs b/Packages/net.wirenook.locomotion/Editor/ControllerVerifier.cs
+index b3269f7..767ec37 100644
+--- a/Packages/net.wirenook.locomotion/Editor/ControllerVerifier.cs
++++ b/Packages/net.wirenook.locomotion/Editor/ControllerVerifier.cs
+@@ -481,12 +481,18 @@ namespace Wirenook.Locomotion.Editor
+                 ((aheadHead - hoverHead) * 100f).ToString("F1") + " cm ahead at 4 m/s");
+         }
+ 
++        /// <summary>
++        /// How high the hips of somebody sitting on something real may be, as shares of how high
++        /// they are standing. A chair's seat puts them at a little over half.
++        /// </summary>
++        private const float SeatLowest = 0.45f, SeatHighest = 0.72f;
++
+         /// <summary>
+         /// What the stepladder's bits change. Up on a play space with the
+         /// ladder out, a thumbstick moves the ladder and the wearer stands
+         /// on it; with the ladder put away they fly for as long as they
+-        /// travel; and sitting on something real, they keep a seat's pose
+-        /// however they are moved. Back on the ground and standing, they
++        /// travel; and sitting on something real, they keep a low pose,
++        /// at a chair's height, however they are moved. Back on the ground and standing, they
+         /// walk as before.
+         /// </summary>
+         private void LiftedAndSittingDoNotWalk()
+@@ -558,7 +564,7 @@ namespace Wirenook.Locomotion.Editor
+             // and are the SDK's stand-in clips, which move nothing here.
+             bool still = _bake == null || (onLadder <= 0.02f && onGround > 0.05f);
+             Check("on the ladder nothing walks, without it travel is flight, and sitting keeps its seat",
+-                passed && still && hips < 0.9f * standingHips,
++                passed && still && hips > SeatLowest * standingHips && hips < SeatHighest * standingHips,
+                 seen + "; at 2 m/s an ankle travels " + Millimetres(onLadder) + " on the ladder and " + Millimetres(onGround) +
+                 " on the ground; sitting, the hips are at " + (hips / standingHips).ToString("P0") + " of standing height");
+         }
+diff --git a/Packages/net.wirenook.locomotion/Editor/LocomotionControllers.cs b/Packages/net.wirenook.locomotion/Editor/LocomotionControllers.cs
+index 80d64b4..a7658b0 100644
+--- a/Packages/net.wirenook.locomotion/Editor/LocomotionControllers.cs
++++ b/Packages/net.wirenook.locomotion/Editor/LocomotionControllers.cs
+@@ -186,6 +186,9 @@ namespace Wirenook.Locomotion.Editor
+                 Crouching = Choose("Crouching", (set, label) =>
+                         OffTheLadder(label, GaitTree(builder, trees, set.CrouchIdle, set.Crouching, label, bakes[0].Blend), set.CrouchIdle),
+                     (set, label) => Store(builder, set.CrouchIdle)),
++                // Only somebody with trackers on is ever sitting, so both sets of clips are a
++                // headset's in all but name.
++                Sitting = Choose("Sitting", (set, label) => Store(builder, set.CrouchIdle)),
+                 Prone = bakes[0].Desktop.Prone != null ? Choose("Prone", (set, label) => Store(builder, set.Prone))
+                     : bakes[0].ProneLiesStill ? Proxy("low_crawl_still")
+                     : trees.Between("Prone", VRMode, 0f, ProneTree(trees), 1f, Proxy("low_crawl_still")),
+@@ -262,6 +265,7 @@ namespace Wirenook.Locomotion.Editor
+             {
+                 Standing = Theirs("Standing"),
+                 Crouching = Theirs("Crouching"),
++                Sitting = Proxy("crouch_still"),
+                 Prone = Theirs("Prone"),
+                 Still = Theirs("RestoreTracking"),
+                 Rising = Theirs("SmallHop"),
+@@ -282,6 +286,9 @@ namespace Wirenook.Locomotion.Editor
+         {
+             public Motion Standing;
+             public Motion Crouching;
++
++            /// <summary>Somebody who sits on something real, moved by a thumbstick.</summary>
++            public Motion Sitting;
+             public Motion Prone;
+             public Motion Still;
+             public Motion Rising;
+@@ -591,8 +598,12 @@ namespace Wirenook.Locomotion.Editor
+ 
+             // Sitting on something real, as trackers on the hips and feet say (the stepladder's
+             // watch): the legs are the wearer's own until a thumbstick moves them, when VRChat
+-            // gives the legs to this layer. They are given a seat's pose to slide in, not a walk.
+-            var sitting = layer.State("Sitting", Proxy("sit"));
++            // gives the body to this layer. They slide in a low pose, not a walk, and it is the
++            // crouch: its feet are on the floor the wearer's are on, and its hips about as high
++            // as a chair's. VRChat's own seat pose (proxy_sit), which this was until 2026-12-28,
++            // is made to be hung on a station, which says where the seat is; on a floor, with no
++            // station to put it right, it held the avatar well above the chair.
++            var sitting = layer.State("Sitting", motions.Sitting);
+             foreach (var from in new[] { standing, crouching, prone })
+                 from.To(sitting).Fade(0.25f).Greater(Sat, 0.5f).IfFalse(Seated).IfFalse(Afk);
+             sitting.To(standing).Fade(0.25f).Less(Sat, 0.5f).Or().IfTrue(Seated).Or().IfTrue(Afk);
+diff --git a/README.md b/README.md
+index fb4c34e..ed8cd41 100644
+--- a/README.md
++++ b/README.md
+@@ -496,11 +496,14 @@ remove the `Track(...)` calls in `LocomotionControllers.BuildLocomotionLayer`.
+ 
+ Three states are not the default's. Flying is entered by the flight's
+ switch, or by travelling on a lifted play space with no stepladder (see
+-Stepladder). Sitting plays `proxy_sit` while the stepladder's watch says the
++Stepladder). Sitting plays the crouch, held still, while the stepladder's watch says the
+ wearer is sitting on something real, which it can only say with trackers on
+ the hips and feet: their legs are their own until a thumbstick moves them,
+-when VRChat gives the legs to this layer, and they slide in a seat's pose
+-instead of walking. And the standing and crouched gaits give way to
++when VRChat gives the body to this layer, and they slide in a low pose
++instead of walking. (Until 2026-12-28 it played VRChat's seat pose,
++`proxy_sit`, which is made to hang on a station that says where the seat is.
++With no station it held the avatar well above the chair. Someone who sits on
++the floor still gets a chair's height while they slide.) And the standing and crouched gaits give way to
+ standing still on the ladder.
+ 
+ ### Additive controller

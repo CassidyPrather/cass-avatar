@@ -5,6 +5,7 @@ using System.Linq;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEngine;
+using VRC.Dynamics;
 using Wirenook.Assets.Editor;
 using Wirenook.Cass.Core;
 
@@ -289,6 +290,8 @@ namespace Wirenook.Cass.Editor
                     MaxAngle = (float)token["maxAngle"],
                     TipAngle = (float?)token["tipAngle"] ?? 1f,
                     Lean = (float?)token["lean"] ?? 0f,
+                    TipChains = (token["tip"]?["chains"] ?? new JArray()).Select(name => (string)name).ToList(),
+                    TipLength = (float?)token["tip"]?["length"] ?? 0f,
                 };
             }
 
@@ -343,6 +346,8 @@ namespace Wirenook.Cass.Editor
                     (collider.Span != null && (collider.Span.Count != 2 || collider.Span.Any(point => point.Length != 3))))
                     throw new InvalidDataException("skeleton.json: the collider on " + collider.Bone +
                                                    " needs either `to`, a bone, or `span`, two points of [left, forward, up].");
+                if (spec.Colliders.Any(other => other.Bone == collider.Bone && Mathf.Abs(other.Radius - collider.Radius) < 0.001f))
+                    throw new InvalidDataException("skeleton.json: two colliders on " + collider.Bone + " are the same thickness, which is how those on one bone are told apart.");
                 spec.Colliders.Add(collider);
             }
 
@@ -525,6 +530,14 @@ namespace Wirenook.Cass.Editor
         /// <summary>The capsules that push the chains with one set of physics settings.</summary>
         public IEnumerable<BoneCollider> CollidersFor(string physics) => Colliders.Where(collider => collider.Physics.Contains(physics));
 
+        /// <summary>
+        /// The capsule on an avatar that was made from an entry, or null if
+        /// it is not there. A bone may carry several, which are told apart
+        /// by how thick they are.
+        /// </summary>
+        public static VRCPhysBoneColliderBase ColliderOn(Transform bone, BoneCollider entry) =>
+            bone.GetComponents<VRCPhysBoneColliderBase>().FirstOrDefault(built => Mathf.Abs(built.radius - entry.Radius) < 0.0005f);
+
         public bool IsExtra(string name) => Extra.Any(bone => bone.Name == name);
     }
 
@@ -589,6 +602,18 @@ namespace Wirenook.Cass.Editor
 
         /// <summary>How far the middle of the limit is turned outward, in degrees about the bone's X axis.</summary>
         public float Lean;
+
+        /// <summary>
+        /// The chains whose last bone swings too, by how their first bones'
+        /// names begin, and how long that bone is taken to be, in metres.
+        /// VRChat leaves a chain's last bone as it rests on the one above
+        /// unless the component is told its length.
+        /// </summary>
+        public List<string> TipChains = new List<string>();
+
+        public float TipLength;
+
+        public bool TipSwings(string firstBone) => TipChains.Any(start => firstBone.StartsWith(start, StringComparison.Ordinal));
     }
 
     public sealed class BoneCollider
@@ -626,8 +651,14 @@ namespace Wirenook.Cass.Editor
         /// </summary>
         public List<string> Chains;
 
-        /// <summary>The wardrobes it is left out of, whose garment on <see cref="Tile"/> is another one.</summary>
+        /// <summary>
+        /// The wardrobes it is left out of: their garment on <see cref="Tile"/>
+        /// is another one, or their skirt leaves no room for the checks.
+        /// </summary>
         public List<string> NotIn = new List<string>();
+
+        /// <summary>Whether it pushes the chain that starts with this bone, among those under one of its roots.</summary>
+        public bool Pushes(string firstBone) => Chains == null || Chains.Any(start => firstBone.StartsWith(start, StringComparison.Ordinal));
     }
 
     public sealed class VariantSpec

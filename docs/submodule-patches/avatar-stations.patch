@@ -1,0 +1,101 @@
+diff --git a/Packages/net.wirenook.avatar-stations/Editor/AvatarStationsBuild.cs b/Packages/net.wirenook.avatar-stations/Editor/AvatarStationsBuild.cs
+index cddd40e..c85ed9e 100644
+--- a/Packages/net.wirenook.avatar-stations/Editor/AvatarStationsBuild.cs
++++ b/Packages/net.wirenook.avatar-stations/Editor/AvatarStationsBuild.cs
+@@ -48,6 +48,8 @@ namespace Wirenook.AvatarStations.Editor
+                              // The bus goes on reading out only what is on show.
+                              wanted: new[] { PortalPrefix + "/Door" }) +
+                          System.Environment.NewLine +
++                         "Portal's station: " + PortalLetsGo() +
++                         System.Environment.NewLine +
+                          "Seats: " + SyncedAnchorCheck.Run(SeatsPrefab, Generated + "/seats-fx.controller", "WN/Seats");
+             Debug.Log("[avatar-stations] " + report);
+             return report;
+@@ -228,6 +230,42 @@ namespace Wirenook.AvatarStations.Editor
+             });
+         }
+ 
++        /// <summary>The layer that puts travellers out of the portal's station; the check looks for it.</summary>
++        public const string EjectLayer = "Teleporter Eject";
++
++        /// <summary>
++        /// How often the portal's station lets go of whoever is in it, in seconds, and for how
++        /// long it is off each time: the same as the game master's portal
++        /// (net.wirenook.adventure-tools, PortalTool), and for the same reason. Nobody should
++        /// have to know that a jump is what gets them out.
++        /// </summary>
++        public const float EjectSeconds = 2f;
++        public const float EjectOffSeconds = 0.25f;
++
++        /// <summary>
++        /// Whether the portal lets go of its traveller: a looping clip switches its station off
++        /// for a moment every <see cref="EjectSeconds"/>.
++        /// </summary>
++        private static string PortalLetsGo()
++        {
++            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(TeleporterPrefab);
++            var controller = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(Generated + "/teleporter-fx.controller");
++            var station = prefab != null ? prefab.GetComponentInChildren<VRCStation>(true) : null;
++            var layer = controller != null ? controller.layers.FirstOrDefault(candidate => candidate.name == EjectLayer) : null;
++            var clip = layer?.stateMachine.defaultState?.motion as AnimationClip;
++            var curve = clip == null || station == null ? null
++                : AnimationUtility.GetEditorCurve(clip, EditorCurveBinding.FloatCurve(
++                    AnimationUtility.CalculateTransformPath(station.transform, prefab.transform), typeof(GameObject), "m_IsActive"));
++            if (curve == null || !clip.isLooping || clip.length > EjectSeconds + 0.01f)
++                return "PROBLEM: it never lets go of its traveller; no looping clip switches its station off";
++
++            const int steps = 200;
++            var off = Enumerable.Range(0, steps).Count(step => curve.Evaluate(step * clip.length / steps) < 0.5f) * clip.length / steps;
++            return off < 0.1f || off > 0.5f
++                ? "PROBLEM: its station is off for " + off.ToString("0.00") + " s of every " + clip.length.ToString("0.0") + "; it should be a moment"
++                : "lets go every " + clip.length.ToString("0.0") + " s, the station off for " + off.ToString("0.00") + " s";
++        }
++
+         /// <summary>Prefix of the portal's placer; its bus is this and "/Bus".</summary>
+         private const string PortalPrefix = "WN/Portal";
+ 
+@@ -298,8 +336,8 @@ namespace Wirenook.AvatarStations.Editor
+                 var swirl = FeaturePrefab.Find(model, "Portal.Swirl");
+ 
+                 var station = FeaturePrefab.Child(entrance, "Station");
+-                // Standing, not seated: the traveller arrives on their feet
+-                // and walks or jumps off to let go.
++                // Standing, not seated: the traveller arrives on their feet,
++                // and is let go within EjectSeconds (the layer below).
+                 ConfigureStation(station, arrival.transform, seated: false, new Vector3(0.8f, 1.8f, 0.35f), new Vector3(0f, 0.95f, 0f));
+                 WirenookSounds.Source(entrance, shared: false);
+                 var soundPath = FeaturePrefab.PathTo(root, entrance.transform) + "/" + WirenookSounds.SourceName;
+@@ -349,6 +387,15 @@ namespace Wirenook.AvatarStations.Editor
+                 shut.To(open).IfTrue(doorway.On).IfTrue(doorway.Placed).NotEqual(placer.Aim, doorway.Slot).NotEqual(placer.Arming, doorway.Slot);
+                 open.To(shut).IfFalse(doorway.On).Or().IfFalse(doorway.Placed)
+                     .Or().Equal(placer.Aim, doorway.Slot).Or().Equal(placer.Arming, doorway.Slot);
++
++                // Letting go: every client switches the station off for a moment every few
++                // seconds, and the traveller's own client, whose copy of it holds them, puts
++                // them out where they arrived. Until 2026-12-28 they were carried along behind
++                // the wearer until they thought of walking or jumping.
++                fx.Layer(EjectLayer).State("Letting go", fx.Clip("teleporter lets go", clip => clip
++                    .Active(stationPath, new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(EjectSeconds - EjectOffSeconds - 0.01f, 1f),
++                        new Keyframe(EjectSeconds - EjectOffSeconds, 0f), new Keyframe(EjectSeconds, 0f)))
++                    .Loop()));
+                 fx.Save();
+ 
+                 FeaturePrefab.Merge(root, fx.Controller);
+diff --git a/README.md b/README.md
+index caf2b51..e421ee9 100644
+--- a/README.md
++++ b/README.md
+@@ -73,7 +73,12 @@ portal is a single station split in two: the part that can be clicked stays
+ at the doorway (held in the world by
+ [world-sync](https://github.com/CassidyPrather/world-sync)), while its
+ arrival point is a spot just behind you. The traveller arrives standing and
+-is carried with you until they walk or jump, which lets go.
++is let go within two seconds, without doing anything: the station is
++switched off for a quarter of a second that often (`EjectSeconds`), and
++that puts out whoever is in it. A click that falls in that quarter of a
++second does nothing; the next one works. (Until 2026-12-28 the traveller
++was carried along behind you until they walked or jumped, and most did not
++know to.)
+ 
+ It is set down the way everything else is that these avatars leave
+ standing, with world-sync's `Placer`. "Aim" in its menu shows it to you,

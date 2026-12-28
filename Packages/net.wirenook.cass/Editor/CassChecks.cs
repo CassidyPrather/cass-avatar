@@ -370,6 +370,18 @@ namespace Wirenook.Cass.Editor
 
             // With presence, that is how the wearer hides, and the switch has no entry (CassPrefabs.QuietUnseen).
             var presence = Fx(built).layers.Any(candidate => candidate.name == PresenceLayer);
+
+            // An avatar that hides from people as it loads has to start undrawn. Any other has to
+            // start drawn: one that starts hidden stays so for a viewer whose client stops its
+            // animator before the next state (WirenookRenderers.StartDrawn).
+            var first = layer.stateMachine.defaultState;
+            var firstSays = first != null && first.motion is AnimationClip firstClip
+                ? UnityEditor.AnimationUtility.GetEditorCurve(firstClip, UnityEditor.EditorCurveBinding.FloatCurve("", typeof(Animator), WirenookSignals.Drawn))
+                : null;
+            if (firstSays != null && Mathf.RoundToInt(firstSays.Evaluate(0f)) > 0 == presence)
+                problems.Add("The invisible switch starts in \"" + first.name + "\", " + (presence
+                    ? "which draws an avatar that has presence to people it may be hidden from, as it loads."
+                    : "which hides the avatar as it loads; whoever's client stops its animator there never sees it."));
             var switches = Switches(built.GetComponent<VRCAvatarDescriptor>().expressionsMenu, WirenookSignals.Unseen, new HashSet<UnityEngine.Object>());
             if (switches != (presence ? 0 : 1))
                 problems.Add("The menu has " + switches + " switches for " + WirenookSignals.Unseen + (presence
@@ -695,9 +707,10 @@ namespace Wirenook.Cass.Editor
             var showing = new List<string>();
             foreach (var layer in fx.layers)
             {
-                // The invisible switch starts every avatar undrawn for a
-                // moment, on purpose, and then draws it: one that loads
+                // The invisible switch starts an avatar with presence undrawn
+                // for a moment, on purpose, and then draws it: one that loads
                 // hidden from someone must not be shown to them on the way.
+                // Unseen() above holds every other avatar to starting drawn.
                 // As it rests, an avatar is drawn (or is not, where it says
                 // so itself), which is the right thing for a viewer who
                 // plays no animations.

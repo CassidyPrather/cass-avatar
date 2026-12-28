@@ -150,21 +150,22 @@ namespace Wirenook.Cass.Editor
             var garments = CassFx.Garments(CassSpec.Gestures());
             if (garments.Count == 0) return;
             LayOver(avatar, "Plainly Worn", CassFx.PlainControllerPath);
-            RemoveGarmentColliders(avatar, collider => garments.Contains(collider.Tile));
+            RemoveColliders(avatar, collider => collider.Tile != null && garments.Contains(collider.Tile));
         }
 
         /// <summary>
         /// For a wardrobe with another garment on a tile the poses follow
         /// (the prairie one's hat): its own pose layer over the shared one
-        /// (gestures.json, `inWardrobe`), and none of the capsules that
-        /// stand for the garment it does not have (skeleton.json, `notIn`).
+        /// (gestures.json, `inWardrobe`), and none of the capsules it
+        /// is to go without (skeleton.json, `notIn`): one that stands for a garment
+        /// it does not have, or one its skirt leaves no room for.
         /// </summary>
         public static void HoldOwnPoses(GameObject avatar, string wardrobe)
         {
             if (string.IsNullOrEmpty(wardrobe)) return;
             if (CassSpec.WardrobesWithPoses().Contains(wardrobe))
                 LayOver(avatar, "Poses: " + wardrobe, CassFx.PosesControllerPath(wardrobe));
-            RemoveGarmentColliders(avatar, collider => collider.NotIn.Contains(wardrobe));
+            RemoveColliders(avatar, collider => collider.NotIn.Contains(wardrobe));
         }
 
         /// <summary>
@@ -215,7 +216,7 @@ namespace Wirenook.Cass.Editor
                 foreach (var collider in CassSpec.Skeleton().Colliders.Where(collider => collider.Tile == tile.Id))
                 {
                     var bone = avatar.GetComponentsInChildren<Transform>(true).First(candidate => candidate.name == collider.Bone);
-                    var component = bone.GetComponent<VRCPhysBoneColliderBase>();
+                    var component = SkeletonSpec.ColliderOn(bone, collider);
                     if (component != null) component.enabled = tile.Shown;
                 }
             }
@@ -243,12 +244,14 @@ namespace Wirenook.Cass.Editor
         /// <summary>After the features' own layers, which merge at priority 0: the shuffle says what is worn too.</summary>
         private const int PlainPriority = 1000;
 
-        /// <summary>Takes the colliders that stand for garments (skeleton.json, `tile`) off the avatar and out of the chains' lists.</summary>
-        private static void RemoveGarmentColliders(GameObject avatar, Func<BoneCollider, bool> which)
+        /// <summary>Takes some of the spec's colliders off the avatar and out of the chains' lists.</summary>
+        private static void RemoveColliders(GameObject avatar, Func<BoneCollider, bool> which)
         {
             var bones = avatar.GetComponentsInChildren<Transform>(true);
-            var gone = CassSpec.Skeleton().Colliders.Where(collider => collider.Tile != null && which(collider))
-                .Select(collider => bones.FirstOrDefault(bone => bone.name == collider.Bone)?.GetComponent<VRCPhysBoneColliderBase>())
+            var gone = CassSpec.Skeleton().Colliders.Where(which)
+                .Select(collider => (collider, bone: bones.FirstOrDefault(bone => bone.name == collider.Bone)))
+                .Where(found => found.bone != null)
+                .Select(found => SkeletonSpec.ColliderOn(found.bone, found.collider))
                 .Where(collider => collider != null).ToList();
             if (gone.Count == 0) return;
 
@@ -433,7 +436,7 @@ namespace Wirenook.Cass.Editor
             var tiles = CassSpec.Tiles(wardrobe);
             var skeleton = CassSpec.Skeleton();
             // A collider that stands for a garment this build does not have is pushing for nothing.
-            RemoveGarmentColliders(avatar, collider => !(tiles.Get(collider.Tile).Shown && tiles.Get(collider.Tile).Mobile));
+            RemoveColliders(avatar, collider => collider.Tile != null && !(tiles.Get(collider.Tile).Shown && tiles.Get(collider.Tile).Mobile));
             var cut = new HashSet<string>(skeleton.ChainRoots()
                 .Where(chain => chain.PcOnly || (chain.Tile != null && !(tiles.Get(chain.Tile).Shown && tiles.Get(chain.Tile).Mobile)))
                 .Select(chain => chain.Name));
