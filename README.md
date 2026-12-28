@@ -1956,8 +1956,10 @@ mobile one one, which leaves a mobile build of `cass`
 exactly at Medium's limits of 6 components and 32 bones: a new chain there
 has to take another's place. The cyber wardrobe's skirt already fills
 Good's eight components on PC, so there the ears share one and the
-wearer's own view is not watched. `verify` fails a PhysBone the layer does
-not reach. To see it work, in play mode (a few minutes):
+wearer's own view is not watched. The ears and the tail can lock up when
+the watched bones do not, so they are also started afresh every 30 s,
+unless somebody holds one or has posed it. `verify` fails a PhysBone the
+layer does not reach. To see it work, in play mode (a few minutes):
 
 ```bash
 python3 scripts/unity-bridge.py invoke Wirenook.Validation.Editor.StuckCheck.Start cass others
@@ -2098,23 +2100,20 @@ copy:
 
 | Variant | Rank | Triangles | Skinned + static meshes | Material slots | Bones | Synced bits |
 | --- | --- | --- | --- | --- | --- | --- |
-| `cass-lite` | Good | 17,835 | 2 + 0 | 4 | 116 | 7 of 256 |
-| `cass` | Good | 54,326 | 2 + 3 | 7 | 117 | 86 of 256 |
+| `cass-lite` | Good | 18,136 | 2 + 0 | 4 | 88 | 7 of 256 |
+| `cass` | Good | 54,876 | 2 + 3 | 7 | 89 | 86 of 256 |
 | `cass-adv` | Medium | 60,152 | 2 + 12 | 16 | 113 | 253 of 256 |
 | `cass-flashlight` | Poor (one light) | 58,574 | 2 + 8 | 12 | 108 | 242 of 256 |
 | `cass-lantern` | Poor (one light) | 58,720 | 2 + 9 | 13 | 108 | 242 of 256 |
 | `cass-contacts` | Medium | 61,963 | 3 + 11 | 16 | 142 | 256 of 256 |
-| `cass-gaits` | Good | 53,052 | 2 + 0 | 4 | 116 | 15 of 256 |
-| `cass-cyber` | Good | 50,101 | 2 + 3 | 7 | 107 | 86 of 256 |
-| `cass-casual` | Good | 54,880 | 2 + 4 | 8 | 89 | 94 of 256 |
-| `cass-prairie` | Medium | 63,354 | 2 + 3 | 7 | 97 | 86 of 256 |
+| `cass-gaits` | Good | 53,602 | 2 + 0 | 4 | 88 | 15 of 256 |
+| `cass-cyber` | Good | 50,099 | 2 + 3 | 7 | 107 | 86 of 256 |
+| `cass-prairie` | Medium | 63,358 | 2 + 4 | 8 | 97 | 94 of 256 |
 | `cass-rodeo` | Good | 60,900 | 2 + 3 | 7 | 89 | 86 of 256 |
-| `cass-quickhack` | Very Poor (the prop's 38 meshes and 56 material slots) | 52,452 | 3 + 41 | 63 | 109 | 98 of 256 |
-| `cass-fancy` | Medium (ten material slots: the outfit's three beside the avatar's own) | 43,328 | 2 + 3 | 10 | 103 | 86 of 256 |
+| `cass-quickhack` | Very Poor (the prop's 38 meshes and 56 material slots) | 53,019 | 3 + 41 | 63 | 109 | 98 of 256 |
+| `cass-fancy` | Medium (ten material slots: the outfit's three beside the avatar's own) | 43,896 | 2 + 3 | 10 | 103 | 86 of 256 |
 
-(`cass-casual` was `cass` as it is dressed now. The rows of `cass`,
-`cass-lite` and `cass-gaits` here are of the western wardrobe they wore
-until 2026-12-28, and are to be measured again.)
+(As `verify` measured them on 2026-12-28.)
 
 Three of these are close to an edge. `cass-adv` and `cass-contacts` are at
 Medium's sixteen material slots exactly: one more thing left standing in

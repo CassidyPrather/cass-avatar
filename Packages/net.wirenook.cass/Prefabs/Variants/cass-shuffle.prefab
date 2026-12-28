@@ -13,6 +13,16 @@ PrefabInstance:
       propertyPath: avatarName
       value: cass-shuffle
       objectReference: {fileID: 0}
+    - target: {fileID: 3277673936474467717, guid: 2249dc0c412158a419be7e38dbde81a0,
+        type: 3}
+      propertyPath: credits.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3277673936474467717, guid: 2249dc0c412158a419be7e38dbde81a0,
+        type: 3}
+      propertyPath: credits.Array.data[2]
+      value: Hair, ears and tail by Cor
+      objectReference: {fileID: 0}
     - target: {fileID: 6890539281253530657, guid: 2249dc0c412158a419be7e38dbde81a0,
         type: 3}
       propertyPath: blueprintId
@@ -73,7 +83,8 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 2417432897597046039, guid: 2249dc0c412158a419be7e38dbde81a0, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 8658064087365775311, guid: 2249dc0c412158a419be7e38dbde81a0,

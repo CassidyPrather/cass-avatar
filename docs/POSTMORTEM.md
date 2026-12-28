@@ -1885,6 +1885,19 @@ and only the mending of the PhysBones has been in Unity.
   - Of 106 jumps that broke something, by distance and direction, the
     watched bones missed eight, all of them at a slant to the axes and
     breaking only the ears or the tail. None that broke the hair was missed.
+    For those eight the ears and the tail are switched off and on every
+    30 s, unless held or posed.
+  - Switching them off and on was not enough by itself. An animated
+    PhysBone takes its rest from where its bones are each frame. No clip
+    placed `Ear3` or `Tail2`, so after a lock-up of a few seconds their
+    rest was the heap. The trial on the live code never left one broken
+    for long enough to show it; `StuckCheck` on the finished `cass` did. A
+    layer now holds the bones no other clip places.
+  - That layer first held nothing: Unity leaves out a property that no
+    clip ever moves from where it starts. Its curves drift by 0.05 mm.
+  - An animated chain set to reset when it is switched off shows for a
+    frame as it was built. For a posed ear that was a flash of up to 100
+    degrees at every restart (`EarPlay`), so those chains do not reset.
   - An animation can switch only the first component of a kind on an
     object. The hair has two, so the build gives each its own.
   - The other avatars' PhysBones (the bot's, the meta-avatar's) are not

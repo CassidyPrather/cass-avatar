@@ -474,6 +474,10 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 8229947281932306423}
+    - targetCorrespondingSourceObject: {fileID: 21509155664729701, guid: 8e3692fc4bd37054f838ea05414808dc,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2417432897597046039}
   m_SourcePrefab: {fileID: 100100000, guid: 8e3692fc4bd37054f838ea05414808dc, type: 3}
 --- !u!1 &8317110327304041845 stripped
 GameObject:
@@ -497,7 +501,8 @@ MonoBehaviour:
   credits:
   - 'Body: SiroinoSotai by Siroino'
   - 'Face: Akane by Akayama Minto'
-  - Hair, ears and tail by Cor
+  - Hair, ears, tail and clothes by Cor
+  - 'Boots: CoatSet by ShimaeWorkShop'
   extraTags: []
   carries: []
   unreleased: 0
@@ -515,6 +520,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   flavour: vanish
   mobileFlavour: nap
+--- !u!114 &2417432897597046039
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8317110327304041845}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f03a0062a9559c4ab50238c5c208c79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  wardrobe: casual
 --- !u!4 &8658064087365775311 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 794809305061706975, guid: 8e3692fc4bd37054f838ea05414808dc,
@@ -532,37 +550,37 @@ PrefabInstance:
     - target: {fileID: 3748722679811834878, guid: 58342a6682f80284fb2817699b7322c9,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.00096255436
+      value: 0.0009625408
       objectReference: {fileID: 0}
     - target: {fileID: 3748722679811834878, guid: 58342a6682f80284fb2817699b7322c9,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.05213515
+      value: 0.05213509
       objectReference: {fileID: 0}
     - target: {fileID: 3748722679811834878, guid: 58342a6682f80284fb2817699b7322c9,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.026096359
+      value: -0.026096333
       objectReference: {fileID: 0}
     - target: {fileID: 3748722679811834878, guid: 58342a6682f80284fb2817699b7322c9,
         type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.00021877505
+      value: 0.00021877549
       objectReference: {fileID: 0}
     - target: {fileID: 3748722679811834878, guid: 58342a6682f80284fb2817699b7322c9,
         type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.02878335
+      value: 0.028783325
       objectReference: {fileID: 0}
     - target: {fileID: 3748722679811834878, guid: 58342a6682f80284fb2817699b7322c9,
         type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.6791621
+      value: 0.67916197
       objectReference: {fileID: 0}
     - target: {fileID: 3748722679811834878, guid: 58342a6682f80284fb2817699b7322c9,
         type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.7334238
+      value: 0.73342377
       objectReference: {fileID: 0}
     - target: {fileID: 4264840173705527806, guid: 58342a6682f80284fb2817699b7322c9,
         type: 3}

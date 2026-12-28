@@ -265,7 +265,7 @@
       }
     },
     {
-      "slug": "cass-casual",
+      "slug": "cass-prairie",
       "platforms": [
         "pc",
         "android",
@@ -277,20 +277,6 @@
         "censor": "pc",
         "busy": "pc",
         "screen": "pc"
-      }
-    },
-    {
-      "slug": "cass-prairie",
-      "platforms": [
-        "pc",
-        "android",
-        "ios"
-      ],
-      "cells": {
-        "hammer": "pc",
-        "vanish": "pc",
-        "censor": "pc",
-        "busy": "pc"
       }
     },
     {
