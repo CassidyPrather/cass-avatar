@@ -2278,8 +2278,9 @@ the editor. Not yet seen in a client; to make it public afterwards, take
 iOS, thirty-nine uploads, with that day's maintenance
 (`docs/POSTMORTEM.md`): `cass` and `cass-adv` first, the rest that
 evening. The ranks VRChat holds (`RankProbe.Live`) match the tables here.
-The robots and the game master's variants are built and pass `verify`, but
-VRChat still holds their earlier versions. The rights agreement was the
+The robots, `audience` and the tragedians followed that night, twenty-one
+uploads more, for the sitting pose and the figure that starts drawn; they
+do not have the mending of PhysBones. The rights agreement was the
 owner's, given in words for each run, and recorded per avatar id through
 the SDK's own call. Not yet seen in a client.
 
