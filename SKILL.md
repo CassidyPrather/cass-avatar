@@ -50,6 +50,7 @@ python tools/thumbnail/test_thumbnail.py
 ## Working in the editor
 
 - The editor stays open. Drive it with `scripts/unity-bridge.py`; it works while Unity is in the background. A batch-mode run is not possible while the project is open.
+- [UnityMCP](https://github.com/isuzu-shiranui/UnityMCP) (`jp.shiranui-isuzu.unity-mcp`) is in the project too, for what the bridge has no command for: the console, the hierarchy, screenshots, a C# snippet. `isuzu-unity-cli tools --search <words>` finds a tool and `isuzu-unity-cli call <tool>` runs it.
 - Recompile with `scripts/unity-refresh.sh`, which waits for `scripts/compile-check.py` to pass first. A compile error in the live editor blocks every other tool.
 - `Wirenook.DevTools.Reflect.Describe <Type>` and `Reflect.Serialized <Type>` (via `invoke`) list a type's members and serialized property names. The VRChat SDK is compiled and thinly documented; ask the editor instead of guessing.
 - Rendering several pictures in one editor frame needs `CassPreview.SkinEveryRender`, and a pose plus toggle states has to go through one sampled clip (`CassPreview.Sample`); Unity skins once per frame and resets whatever a sampled clip does not mention.

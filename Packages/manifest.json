@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "jp.shiranui-isuzu.unity-mcp": "https://github.com/isuzu-shiranui/UnityMCP.git?path=jp.shiranui-isuzu.unity-mcp#v4.6.0",
     "net.wirenook.adventure-tools": "file:../modules/adventure-tools/Packages/net.wirenook.adventure-tools",
     "net.wirenook.assets": "file:../modules/wirenook-assets/Packages/net.wirenook.assets",
     "net.wirenook.avatar-stations": "file:../modules/avatar-stations/Packages/net.wirenook.avatar-stations",
