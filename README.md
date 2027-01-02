@@ -2297,6 +2297,14 @@ recorded for that one id. A bundle built the same way draws as it should in
 the editor. Not yet seen in a client; to make it public afterwards, take
 `unreleased` away, rebuild and run `scripts/cass.sh publish cass-rodeo`.
 
+**Ten variants went up on 2027-01-02**, for PC, Android and iOS, thirty
+uploads, with the notes from wearing it (`docs/POSTMORTEM.md`): `cass`,
+`cass-lite`, `cass-adv`, `cass-flashlight`, `cass-lantern`,
+`cass-contacts`, `cass-gaits`, `cass-prairie`, `wirenook-contacts` and
+`wirenook-bot-priv`. The ranks VRChat holds match the tables here. The
+rest did not change. The rights agreement was the owner's, given in words
+for the run. Not yet seen in a client.
+
 **The thirteen cass variants went up on 2026-12-28**, for PC, Android and
 iOS, thirty-nine uploads, with that day's maintenance
 (`docs/POSTMORTEM.md`): `cass` and `cass-adv` first, the rest that
@@ -2379,8 +2387,8 @@ that would tell the explanations apart.
 | `cass-rodeo` (private) | `avtr_5b9184ac-405f-407c-8689-b9db3b31cbed` | PC, Android, iOS |
 | `cass-quickhack` (private) | `avtr_03ae9d5a-620a-4000-a0a0-8ad4dae77823` | PC, Android, iOS |
 | `wirenook-bot` | `avtr_bf5b646b-a4a3-4ea7-85e4-e8985c7e8dd0` | PC, Android, iOS |
-| `wirenook-bot-priv` (private) | `avtr_076d1071-d8e9-44b1-8f4e-06cc024ab217` | PC |
-| `wirenook-contacts` | `avtr_9b9a2c67-0e43-4e29-b752-e10c5f7f6292` | PC |
+| `wirenook-bot-priv` (private) | `avtr_076d1071-d8e9-44b1-8f4e-06cc024ab217` | PC, Android, iOS |
+| `wirenook-contacts` | `avtr_9b9a2c67-0e43-4e29-b752-e10c5f7f6292` | PC, Android, iOS |
 | `wirenook-manifolds` (private) | `avtr_092cd129-2a12-495a-8a7d-346621fb411a` | PC |
 | `audience` | `avtr_93dc487a-4fa4-4e4e-a672-95bfc3f15673` | PC, Android, iOS |
 | `tragedian` | `avtr_94f7f812-36b3-4923-82be-c684d4e14d71` | PC, Android, iOS |
