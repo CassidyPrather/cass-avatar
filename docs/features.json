@@ -111,6 +111,11 @@
       "label": "Vanishing act"
     },
     {
+      "icon": "launcher",
+      "group": "other",
+      "label": "Launcher"
+    },
+    {
       "icon": "screen",
       "group": "other",
       "label": "Whiteboard"
@@ -220,6 +225,7 @@
         "censor": "pc",
         "busy": "pc",
         "contact-kit": "pc",
+        "launcher": "pc",
         "target": "pc",
         "contacts": "pc",
         "tricks": "pc"
@@ -303,6 +309,7 @@
       ],
       "cells": {
         "contact-kit": "pc",
+        "launcher": "pc",
         "target": "pc",
         "contacts": "pc",
         "tricks": "pc"

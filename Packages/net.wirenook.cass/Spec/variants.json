@@ -81,7 +81,7 @@
       "slug": "cass-contacts",
       "extends": "cass",
       "wardrobe": "casual",
-      "about": "The build for playing with contacts, with someone or alone: everything from net.wirenook.contacts (it reacts to VRChat's standard contact traits, and carries the tester that emits each one and launches things, the shield that burns and the targets to set down) and the shape collector, a collect-the-shapes course to lay out in any world. One avatar to clone for both halves of a test. Everything it is for is PC only: on Android and iOS it is cass.",
+      "about": "The build for playing with contacts, with someone or alone: everything from net.wirenook.contacts (it reacts to VRChat's standard contact traits, and carries the tester that emits each one, the launcher whose shots carry them and charge, the shield that burns and the targets to set down) and the shape collector, a collect-the-shapes course to lay out in any world. One avatar to clone for both halves of a test. Everything it is for is PC only: on Android and iOS it is cass.",
       "worstRank": "Medium",
       "features": [
         "Packages/net.wirenook.contacts/Prefabs/Wirenook Contacts.prefab",

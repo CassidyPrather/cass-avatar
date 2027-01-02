@@ -140,8 +140,12 @@ Where these two differ from the wardrobes above:
   with the wrist, which keeps skin from wringing; a loose cuff weighted
   between a bone that turns and one that does not is wrung instead, and
   lost a quarter of its width at a full turn of the wrist. A sleeve stays
-  round the forearm and the hand turns inside it. `preview.py --pose
-  wrist,wrist2,wrist3` shows it.
+  round the forearm and the hand turns inside it. The cuff itself leans the
+  way the hand is bent, on a bone that only leans (`Cuff`, `tilt` in
+  `skeleton.json`; `carried.cuff_weights`). `cuffs.py` measures both
+  faults, and `preview.py --pose wrist,wrist2,wrist3` shows them.
+- The forearm's skin is hidden under a sleeve, but for the last 40 mm
+  before the wrist (`WRIST_SHOWS`): a cuff that leans can be looked into.
 - The boots are short, so the skin from just under the top of the socks
   upward is moved from `body.feet` to the leg's tile (`SOCK_COVER`).
 - Nothing of it is on the palette. Each garment is drawn from a picture of
@@ -158,7 +162,10 @@ Where these two differ from the wardrobes above:
 - The boots have a block heel and a platform. The feet are drawn down into
   them by Cor's shape key `High Heels`, which is these wardrobes' resting
   shape, and the whole figure, skeleton included, is stood up by the height
-  of the sole (`casual.stand`): 81 mm. These are the ones that move
+  of the sole (`casual.stand`): 81 mm. Before that the thighs are made
+  35 mm longer (`casual.lengthen`, `heeledThigh` in
+  `Spec/proportions.json`), since heels raise the eyes, which VRChat sizes
+  an avatar by, and not the legs. These are the wardrobes that move
   bones. Unity takes the skeleton's rest, the Avatar description and a
   raised viewpoint from the wardrobe's own export for a variant that wears
   it (`CassBuildPlugin.Stand`).
@@ -200,8 +207,9 @@ Where these two differ from the wardrobes above:
 | `kitbash/bunny.py` | Cor's hair, ears and tail, taken from `cass-rigged-clothes.blend` into every wardrobe as `Hair`, `Ears` and `Tail`: the hair's parting, its six chains and their weights, the ears widened at the foot, their shape key for the hat, and the material of their own they are drawn with. |
 | `kitbash/hair.py` | The middle of the skull that head-wear is placed by (`skull_centre`). It made Akane's short hair until that was retired. |
 | `kitbash/sweep.py`, `hat.py` | Swept strands (the neckerchief's ends); the hat. |
-| `kitbash/casual.py` | The casual and prairie wardrobes: Cor's sweater, shorts, socks and heeled boots, and the vest, bandana, tiered skirt and hat made to go with them, put in place of the western garments, thinned for `lite`, and the figure stood up on its heels. |
-| `kitbash/carried.py` | The bones that carry the tiered skirt, the rodeo skirt and the vest's hem with the legs, and their weights. |
+| `kitbash/casual.py` | The casual and prairie wardrobes: Cor's sweater, shorts, socks and heeled boots, and the vest, bandana, tiered skirt and hat made to go with them, put in place of the western garments, thinned for `lite`, and the figure given longer thighs and stood up on its heels. |
+| `kitbash/carried.py` | The bones that carry the tiered skirt, the rodeo skirt and the vest's hem with the legs, and the sweater's cuffs with the hands, and their weights. |
+| `cuffs.py` | Counts what of the hand crosses the sweater's cuffs, and how far the sleeve is wrung, over 28 poses of the wrist. Fails past its limits. |
 | `kitbash/rodeo.py`, `sewing.py`, `../rodeo_trims.py` | The rodeo wardrobe: the stage costume, cut from the body and lofted round it at either level; what cuts, gathers, pipes and fringes it; and the plain colours of its trimmings. |
 | `kitbash/stamp.py` | Marks a `.blend` as generator output and detects hand edits. |
 
@@ -480,6 +488,9 @@ the skirt and the vest (`PARTS` in `build_cass.py`).
   - `UpperArmTwist`, `LowerArmTwist` (both sides): the body base's twist
     helpers. They carry weights; Unity gives each a rotation constraint
     from the `twist` entry beside it in the spec.
+  - `Cuff` (both sides): the cuff of a loose sleeve, leaned with the hand
+    by an aim constraint (`tilt`). In every model, and weighted only in the
+    wardrobes with such a sleeve.
   - `Ear1` to `Ear3` (both sides), `Tail1`, `Tail2`: physics chains that
     the gesture poses also turn. They are Cor's bones, where Cor's file
     has them, and the ears and the tail keep Cor's weights.

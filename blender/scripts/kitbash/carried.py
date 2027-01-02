@@ -1,22 +1,30 @@
-"""The bones that carry the tiered skirt and the vest's hem with the legs, and what hangs on them.
+"""The bones that carry the tiered skirt and the vest's hem with the legs and a loose cuff with the hand, and what hangs on them.
 
 The western skirt hangs on chains that physics swings and colliders keep off
 the legs (garments._skirt_bones). Physics comes after the leg: in a quick
 step the leg is through the cloth before the chain is pushed out, and Android
 and iOS have no such chains at all. The tiered skirt (casual.py, `prairie`)
 goes with the legs by constraints instead, which Unity works out in the same
-frame, on every platform (skeleton.json, `follow`):
+frame, on every platform (skeleton.json, `follow`; the cuff's is `tilt`):
 
     SkirtLap    hangs from the hips and turns as the thigh turns, nearly all the way: the front, down to the knee
     SkirtShin   hangs from the lap at the knee and bends with it a little over half as far: the front, below the knee
     SkirtSeat   hangs from the thigh and swings back with the knee: the back, which a heel would come through
     SkirtHem    under the shin, and SkirtTrail under the seat: the lowest part of the cloth, which physics swings on PC
     VestFlap    hangs from the hips and takes a share of the thigh's turn: the hem of the vest, over the skirt or the thighs
+    Cuff        hangs from the forearm at the wrist and leans the way the hand is bent: the cuff of a loose sleeve
 
 What each takes was tried on some thousand poses of the legs: walking,
 sitting, kneeling, dancing, and at random.
 
-Each bone lies as the leg bone it follows does, so that a turn of the one is
+The cuff is a ring, and is carried as one. On the forearm alone it stood
+still while the hand bent, and the heel of the thumb came out through it at
+45 degrees; shared between the hand and the forearm point by point it is
+wrung when the hand turns over (casual.LOOSE), and so is the sleeve behind a
+cuff that takes any of that turn. A bone of its own tilts it whole, and only
+tilts it (skeleton.json, `tilt`). blender/scripts/cuffs.py measures both.
+
+Each bone lies as the bone it follows does, so that a turn of the one is
 the same turn of the other whatever each hangs from. All heights here are
 those of the skeleton as the generator makes it, before a figure in heels is
 stood up.
@@ -56,6 +64,8 @@ BACK_MIDDLE = (0.220, 0.300)
 # The vest: where its hem lets go of the hips, how much of that its back takes, and where it is still the body's.
 VEST_HEM, VEST_BACK, VEST_BODY = (1.0195, 1.1095), 0.3, (1.0875, 1.1545)
 MIDDLE_Y = -0.045
+# A loose sleeve: how far up the forearm from the wrist the cuff's turn has faded out, and from where on it has all of it.
+CUFF = (0.090, 0.015)
 
 
 def oval(z):
@@ -91,6 +101,8 @@ def add_bones(armature):
         for name, (bearing, top, bottom), parent in (("SkirtHem", HEM, "SkirtShin"), ("SkirtTrail", TRAIL, "SkirtSeat")):
             out = (sign * math.sin(math.radians(bearing)), -math.cos(math.radians(bearing)), 0.0)
             rows.append((f"{name}.{side}", on_cloth(sign * bearing, top), on_cloth(sign * bearing, bottom), f"{parent}.{side}", out))
+        hand = armature.data.bones[f"Hand.{side}"]
+        along(hand, f"Cuff.{side}", np.array(hand.head_local) * (sign, 1.0, 1.0), f"LowerArm.{side}")
     rig.add_bones(armature, rows)
 
 
@@ -119,6 +131,21 @@ def skirt_weights(co):
         table[f"SkirtSeat.{side}"] = mine * back * (1.0 - swings)
         table[f"SkirtTrail.{side}"] = mine * back * swings
     return table
+
+
+def cuff_weights(co, table, armature):
+    """The weights of a loose sleeve (`table`), with the end of it given from the forearm to the cuff's own bone."""
+    out = dict(table)
+    for side in "LR":
+        arm = f"LowerArm.{side}"
+        if arm not in out:
+            continue
+        elbow, wrist = (np.array(rig.head_of(armature, name)) for name in (arm, f"Hand.{side}"))
+        along = (wrist - elbow) / np.linalg.norm(wrist - elbow)
+        cuff = common.smoothstep(-CUFF[0], -CUFF[1], (co - wrist) @ along)
+        out[f"Cuff.{side}"] = out[arm] * cuff
+        out[arm] = out[arm] * (1.0 - cuff)
+    return out
 
 
 def vest_weights(co, table):

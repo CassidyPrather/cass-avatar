@@ -205,6 +205,7 @@ def apply_pose(pose):
     bpy.context.view_layer.update()
     turn_twists(armature)
     carry_followers(armature)
+    tilt_cuffs(armature)
     settle_skirt(armature)
     settle_hair(armature)
     bpy.context.view_layer.update()
@@ -262,6 +263,27 @@ def carry_followers(armature):
         bpy.context.view_layer.update()
         bone.matrix = _carried(armature, bone, follow, follow["weight"])
         bpy.context.view_layer.update()
+
+
+def tilt_cuffs(armature):
+    """Leans the bones with `tilt` (skeleton.json) as their aim constraints lean them in Unity (CassPrefabs.ConfigureTilt)."""
+    def frame(ahead, up):
+        ahead = ahead.normalized()
+        up = (up - ahead * up.dot(ahead)).normalized()
+        return Matrix((ahead, up, ahead.cross(up))).transposed()
+
+    for entry in cass_spec.load_skeleton()["extra"]:
+        if "tilt" not in entry or entry["name"] not in armature.pose.bones:
+            continue
+        bone, source = armature.pose.bones[entry["name"]], armature.pose.bones[entry["tilt"]["source"]]
+        rest = bone.bone.matrix_local
+        moved = bone.parent.matrix @ bone.parent.bone.matrix_local.inverted()
+        at, resting = rest.translation, source.bone.head_local
+        aimed = (moved @ resting).lerp(source.head, entry["tilt"]["weight"])
+        forward = Vector((0.0, -1.0, 0.0))
+        turn = frame(aimed - moved @ at, moved.to_3x3() @ forward) @ frame(resting - at, forward).inverted()
+        bone.matrix = Matrix.Translation(moved @ at) @ (turn @ rest.to_3x3()).to_4x4()
+    bpy.context.view_layer.update()
 
 
 def settle_skirt(armature):

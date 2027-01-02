@@ -456,12 +456,6 @@
                     "type": "Button",
                     "icon": "ping",
                     "entries": null
-                  },
-                  {
-                    "name": "Angle",
-                    "type": "RadialPuppet",
-                    "icon": "laser-angle",
-                    "entries": null
                   }
                 ]
               },
@@ -1426,6 +1420,19 @@
                     ]
                   }
                 ]
+              }
+            ]
+          },
+          {
+            "name": "Launcher",
+            "type": "SubMenu",
+            "icon": "launcher",
+            "entries": [
+              {
+                "name": "Launcher",
+                "type": "Toggle",
+                "icon": "launcher",
+                "entries": null
               },
               {
                 "name": "Shot",
@@ -2481,6 +2488,19 @@
                     ]
                   }
                 ]
+              }
+            ]
+          },
+          {
+            "name": "Launcher",
+            "type": "SubMenu",
+            "icon": "launcher",
+            "entries": [
+              {
+                "name": "Launcher",
+                "type": "Toggle",
+                "icon": "launcher",
+                "entries": null
               },
               {
                 "name": "Shot",

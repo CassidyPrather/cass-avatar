@@ -1,5 +1,69 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &389665367166481284
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2443147154350787594}
+  m_Layer: 0
+  m_Name: Cuff.L Ahead
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2443147154350787594
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 389665367166481284}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.000000076592634, y: 0.000000031130863, z: -0.000000095916135,
+    w: 1}
+  m_LocalPosition: {x: -0.002425291, y: 0.33745056, z: 0.0032492534}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5297055246135798703}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &5590013905355495459
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5853195192163667278}
+  m_Layer: 0
+  m_Name: Cuff.R Ahead
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5853195192163667278
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5590013905355495459}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.000000032831387, y: 0.000000007911579, z: 0.0000001266581,
+    w: 1}
+  m_LocalPosition: {x: 0.0024253046, y: 0.33745083, z: 0.0032483134}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 853847437611838899}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8483563115889223123
 GameObject:
   m_ObjectHideFlags: 0
@@ -517,6 +581,14 @@ PrefabInstance:
         type: 3}
       insertIndex: 0
       addedObject: {fileID: 5692559425830163905}
+    - targetCorrespondingSourceObject: {fileID: -4246920798111629157, guid: 7257520d3213ec14f83834461f061e4e,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2443147154350787594}
+    - targetCorrespondingSourceObject: {fileID: 528181330172085895, guid: 7257520d3213ec14f83834461f061e4e,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5853195192163667278}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7257520d3213ec14f83834461f061e4e,
         type: 3}
@@ -602,6 +674,10 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 824878999997482973}
+    - targetCorrespondingSourceObject: {fileID: 5641647391793253375, guid: 7257520d3213ec14f83834461f061e4e,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4491235609849979897}
     - targetCorrespondingSourceObject: {fileID: 3893927513400910536, guid: 7257520d3213ec14f83834461f061e4e,
         type: 3}
       insertIndex: -1
@@ -610,6 +686,10 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 4271188606071746470}
+    - targetCorrespondingSourceObject: {fileID: 695620125492750155, guid: 7257520d3213ec14f83834461f061e4e,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4201491010670351310}
     - targetCorrespondingSourceObject: {fileID: 4482666712761516830, guid: 7257520d3213ec14f83834461f061e4e,
         type: 3}
       insertIndex: -1
@@ -2262,6 +2342,127 @@ MonoBehaviour:
   AffectsRotationX: 1
   AffectsRotationY: 1
   AffectsRotationZ: 1
+--- !u!1 &372203888335785087 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 695620125492750155, guid: 7257520d3213ec14f83834461f061e4e,
+    type: 3}
+  m_PrefabInstance: {fileID: 904383117758671668}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4201491010670351310
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 372203888335785087}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -926596935, guid: 58e2f01a24261a14cb82e6d3399e8b16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  IsActive: 1
+  GlobalWeight: 1
+  TargetTransform: {fileID: 0}
+  SmoothingFactor: 0
+  SolveInLocalSpace: 0
+  FreezeToWorld: 0
+  RebakeOffsetsWhenUnfrozen: 0
+  Locked: 1
+  Sources:
+    source0:
+      SourceTransform: {fileID: 1900581321261524465}
+      Weight: 0.75
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source1:
+      SourceTransform: {fileID: 5853195192163667278}
+      Weight: 0.25
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source2:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source3:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source4:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source5:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source6:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source7:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source8:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source9:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source10:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source11:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source12:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source13:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source14:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source15:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    totalLength: 2
+    overflowList: []
+  cachedExecutionGroupIndex: -1
+  latestValidExecutionGroupIndex: -1
+  RotationAtRest: {x: 358.02097, y: 357.98602, z: 0.5353015}
+  RotationOffset: {x: 0, y: 0, z: 0}
+  WorldUpTransform: {fileID: 853847437611838899}
+  AffectsRotationX: 1
+  AffectsRotationY: 1
+  AffectsRotationZ: 1
+  AimAxis: {x: 0.04251776, y: 0.9962146, z: 0.07582179}
+  UpAxis: {x: 0.9984916, y: -0.039730787, z: -0.037894744}
+  WorldUp: 2
+  WorldUpVector: {x: 0.9994963, y: -0.03169102, z: -0.0016979304}
 --- !u!4 &498863452591870341 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 747969231759637169, guid: 7257520d3213ec14f83834461f061e4e,
@@ -2295,6 +2496,12 @@ Transform:
 --- !u!4 &893966235178357638 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 64460151664572594, guid: 7257520d3213ec14f83834461f061e4e,
+    type: 3}
+  m_PrefabInstance: {fileID: 904383117758671668}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1278348623122706973 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -7120022872188577495, guid: 7257520d3213ec14f83834461f061e4e,
     type: 3}
   m_PrefabInstance: {fileID: 904383117758671668}
   m_PrefabAsset: {fileID: 0}
@@ -2338,6 +2545,12 @@ MonoBehaviour:
 --- !u!137 &1886089895104706150 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: 1630794972795428178, guid: 7257520d3213ec14f83834461f061e4e,
+    type: 3}
+  m_PrefabInstance: {fileID: 904383117758671668}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1900581321261524465 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1652041523230183109, guid: 7257520d3213ec14f83834461f061e4e,
     type: 3}
   m_PrefabInstance: {fileID: 904383117758671668}
   m_PrefabAsset: {fileID: 0}
@@ -2390,7 +2603,7 @@ MonoBehaviour:
   rootTransform: {fileID: 3453767631835128787}
   ignoreTransforms: []
   ignoreOtherPhysBones: 1
-  endpointPosition: {x: 0, y: 0.23252851, z: 0}
+  endpointPosition: {x: 0, y: 0.23252852, z: 0}
   multiChildType: 0
   pull: 0.2
   pullCurve:
@@ -2666,7 +2879,7 @@ MonoBehaviour:
   rootTransform: {fileID: 8643690699836765586}
   ignoreTransforms: []
   ignoreOtherPhysBones: 1
-  endpointPosition: {x: 0, y: 0.23314989, z: 0}
+  endpointPosition: {x: 0, y: 0.2331499, z: 0}
   multiChildType: 0
   pull: 0.2
   pullCurve:
@@ -3120,7 +3333,7 @@ MonoBehaviour:
   cachedExecutionGroupIndex: -1
   latestValidExecutionGroupIndex: -1
   RotationAtRest: {x: -0, y: 0, z: -0}
-  RotationOffset: {x: 0.00015709289, y: 0.00014768307, z: 0.91714597}
+  RotationOffset: {x: 0.00015698334, y: 0.00014768304, z: 0.91714585}
   AffectsRotationX: 0
   AffectsRotationY: 1
   AffectsRotationZ: 0
@@ -3443,7 +3656,7 @@ MonoBehaviour:
   cachedExecutionGroupIndex: -1
   latestValidExecutionGroupIndex: -1
   RotationAtRest: {x: 0, y: 0, z: 0}
-  RotationOffset: {x: 1.9965479, y: 1.9966049, z: -0.46572876}
+  RotationOffset: {x: 1.996549, y: 1.9966054, z: -0.46572876}
   AffectsRotationX: 0
   AffectsRotationY: 1
   AffectsRotationZ: 0
@@ -4071,8 +4284,8 @@ MonoBehaviour:
     overflowList: []
   cachedExecutionGroupIndex: -1
   latestValidExecutionGroupIndex: -1
-  RotationAtRest: {x: 0.00010462349, y: -0, z: 0}
-  RotationOffset: {x: 1.9966016, y: -1.9966125, z: 0.4657184}
+  RotationAtRest: {x: 0.000104623454, y: -0, z: 0}
+  RotationOffset: {x: 1.9966013, y: -1.9966125, z: 0.4657186}
   AffectsRotationX: 0
   AffectsRotationY: 1
   AffectsRotationZ: 0
@@ -4450,11 +4663,132 @@ MonoBehaviour:
     overflowList: []
   cachedExecutionGroupIndex: -1
   latestValidExecutionGroupIndex: -1
-  RotationAtRest: {x: -0.00015212232, y: 0.00014089726, z: 0}
-  RotationOffset: {x: 0.0002092663, y: -0.00022135781, z: -0.9171448}
+  RotationAtRest: {x: -0.00015212235, y: 0.00014089725, z: 0}
+  RotationOffset: {x: 0.00020938303, y: -0.00022136474, z: -0.9171448}
   AffectsRotationX: 0
   AffectsRotationY: 1
   AffectsRotationZ: 0
+--- !u!1 &4811581416007868619 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5641647391793253375, guid: 7257520d3213ec14f83834461f061e4e,
+    type: 3}
+  m_PrefabInstance: {fileID: 904383117758671668}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4491235609849979897
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4811581416007868619}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -926596935, guid: 58e2f01a24261a14cb82e6d3399e8b16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  IsActive: 1
+  GlobalWeight: 1
+  TargetTransform: {fileID: 0}
+  SmoothingFactor: 0
+  SolveInLocalSpace: 0
+  FreezeToWorld: 0
+  RebakeOffsetsWhenUnfrozen: 0
+  Locked: 1
+  Sources:
+    source0:
+      SourceTransform: {fileID: 1278348623122706973}
+      Weight: 0.75
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source1:
+      SourceTransform: {fileID: 2443147154350787594}
+      Weight: 0.25
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source2:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source3:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source4:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source5:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source6:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source7:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source8:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source9:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source10:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source11:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source12:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source13:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source14:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    source15:
+      SourceTransform: {fileID: 0}
+      Weight: 0
+      ParentPositionOffset: {x: 0, y: 0, z: 0}
+      ParentRotationOffset: {x: 0, y: 0, z: 0}
+    totalLength: 2
+    overflowList: []
+  cachedExecutionGroupIndex: -1
+  latestValidExecutionGroupIndex: -1
+  RotationAtRest: {x: 358.02103, y: 2.0138938, z: 359.4647}
+  RotationOffset: {x: 0, y: 0, z: 0}
+  WorldUpTransform: {fileID: 5297055246135798703}
+  AffectsRotationX: 1
+  AffectsRotationY: 1
+  AffectsRotationZ: 1
+  AimAxis: {x: -0.04251774, y: 0.9962141, z: 0.07582723}
+  UpAxis: {x: -0.99849147, y: -0.039730515, z: -0.03789509}
+  WorldUp: 2
+  WorldUpVector: {x: -0.99949616, y: -0.03169076, z: -0.0016995935}
 --- !u!4 &4910438289694326667 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5235542580789859519, guid: 7257520d3213ec14f83834461f061e4e,
@@ -5108,7 +5442,7 @@ MonoBehaviour:
   rootTransform: {fileID: 5007797276560323747}
   ignoreTransforms: []
   ignoreOtherPhysBones: 1
-  endpointPosition: {x: 0, y: 0.23252858, z: 0}
+  endpointPosition: {x: 0, y: 0.23252855, z: 0}
   multiChildType: 0
   pull: 0.2
   pullCurve:

@@ -84,7 +84,7 @@ WARDROBES = {
         "Outfit_Sweater": (Piece("Sweater High", ("Sweater Wool",), "outfit.default.top", 0.22),),
         "Outfit_Skirt": (Piece("Sweater High", RIBBING, "outfit.default.top", 0.3),),
         "Outfit_Shorts": (Piece("Shorts", None, "always", 0.7),),
-        "Outfit_Boots": (Piece("Boots", ("Cloth",), "always", 0.2), Piece("Socks", None, "always", 1.0)),
+        "Outfit_Boots": (Piece("Boots", ("Cloth",), "always", 0.19), Piece("Socks", None, "always", 1.0)),
         "Outfit_Hat": (Piece("Boots", ("Boots Rubber",), "always", 0.3),),
         "Outfit_Vest": (Piece("Vest", None, VEST_TILE, 0.16), Piece("Bandana", None, VEST_TILE, 0.16)),
     },
@@ -143,15 +143,22 @@ PIN_LITE = 0.12
 # a point shared between two bones that are turned apart is drawn in towards their axis by too
 # little to see. The cuff is 4 to 7 cm from it and was shared about evenly: with the hand turned
 # over it lost a quarter of its width, and the sleeve wound up behind it. A loose sleeve does not
-# wind with the arm inside it, so what these garments had on a helper is its bone's instead.
+# wind with the arm inside it, so what these garments had on a helper is its bone's instead. The
+# cuff then goes with the hand on a bone of its own (carried.cuff_weights).
 LOOSE = ("Sweater High",)
 HEELS = "High Heels"
 # The names of the objects that are drawn with the avatar's own material and go into the skin's.
 SKIN_BOUND = ("Outfit_Pin", "Outfit_Dark")
+# What is not worn on the legs, however low it hangs.
+HANGS_FREE = ("Tail", "Hair", "Ears", "Body")
 # The skin below the middle of the calf is hidden while boots are worn. These boots are short,
 # so the skin above their socks goes with the leg instead: everything this far below the top
 # of the socks and up.
 SOCK_COVER = 0.02
+# The skin of the arms is hidden under a sleeve, up to the wrist. These sleeves are wide enough to look into, and the
+# skin ended in the opening, in teeth: this far up from the wrist it is the hand's, and never hidden. Much further
+# and it comes through the crease of a sleeve whose cuff leans back (cuffs.py).
+WRIST_SHOWS = 0.040
 # The sweater tucked into the prairie skirt: the top of its waistband and where the sweater ends
 # inside it, the waistband's half-width and half-depth and its middle, how far up the sweater is
 # drawn in to it, and how much of it blouses over the band.
@@ -295,6 +302,37 @@ def _tuck(mesh, weights):
     common.set_coords(mesh, np.column_stack((x * scale, middle + y * scale, z - np.where(near, falls, 0.0))))
     mesh.update()
     return {name: values[~gone] for name, values in weights.items()}
+
+
+def _show_wrists(ctx):
+    """Gives the skin of the forearm next to the wrist to the hand, which nothing hides, cut square where that ends."""
+    skin, tiles, armature = ctx["skin"], ctx["tiles"], ctx["armature"]
+    arms, always = (cass_spec.tile_uv(tiles["by_id"][zone]) for zone in ("body.arms", "always"))
+    work = bmesh.new()
+    work.from_mesh(skin.data)
+    layer = work.loops.layers.uv[cass_spec.UV_TILE]
+    moved = 0
+    for side in "LR":
+        elbow, wrist = (rig.head_of(armature, f"{name}.{side}") for name in ("LowerArm", "Hand"))
+        along = (wrist - elbow).normalized()
+        edge = wrist - along * WRIST_SHOWS
+
+        def on_arm(face):
+            at = face.loops[0][layer].uv
+            return (math.floor(at.x), math.floor(at.y)) == (math.floor(arms[0]), math.floor(arms[1])) and face.calc_center_median().x * wrist.x > 0.0
+
+        near = [face for face in work.faces if on_arm(face)]
+        geometry = list({element for face in near for element in (face, *face.edges, *face.verts)})
+        bmesh.ops.bisect_plane(work, geom=geometry, plane_co=edge, plane_no=along, dist=1e-5)
+        for face in work.faces:
+            if on_arm(face) and (face.calc_center_median() - edge).dot(along) > 0.0:
+                for loop in face.loops:
+                    loop[layer].uv = always
+                moved += 1
+    work.to_mesh(skin.data)
+    work.free()
+    skin.data.update()
+    print(f"casual: {moved} faces of the forearms next to the wrists show in the sleeves")
 
 
 def _bare(ctx):
@@ -514,6 +552,7 @@ def dress(ctx):
                 for helper, bone in twists.items():
                     if helper in weights:
                         weights[bone] = weights.get(bone, 0.0) + weights.pop(helper)
+                weights = carried.cuff_weights(common.coords(mesh), weights, armature)
             mesh.name = name
             stray = sorted(group for group, values in weights.items() if group not in known and np.any(values > 1e-6))
             if stray:
@@ -543,6 +582,8 @@ def dress(ctx):
     common.set_weights(pin, weights)
     for piece in pieces.values():
         bpy.data.meshes.remove(piece.mesh)
+
+    _show_wrists(ctx)
 
     # Short boots: the skin above the socks is the leg's, and is not hidden with the feet. The
     # skin is cut along that line first, since a face of the low-polygon leg runs from the ankle to
@@ -583,6 +624,40 @@ def finish(ctx):
         obj = ctx["collection"].objects.get(name)
         if obj is not None:
             common.join(ctx["skin"], obj)
+
+
+def lengthen(ctx):
+    """Lengthens the thighs by `heeledThigh` (Spec/proportions.json): all that is below the knee goes down by it, and what is
+    between the knee and the hip is stretched. The skeleton goes with it, and so does whatever is worn there; what hangs behind
+    (the tail) is left as it is."""
+    collection, armature = ctx["collection"], ctx["armature"]
+    by = cass_spec.load_proportions()["heeledThigh"]
+    hip, knee = (rig.head_of(armature, f"{name}.L").z for name in ("UpperLeg", "LowerLeg"))
+
+    def lowered(z):
+        return z - by * np.clip((hip - z) / (hip - knee), 0.0, 1.0)
+
+    for obj in collection.objects:
+        if obj.type != "MESH" or obj.name in HANGS_FREE:
+            continue
+        keys = obj.data.shape_keys
+        for points in ([block.data for block in keys.key_blocks] if keys else []) + [obj.data.vertices]:
+            co = np.empty(len(points) * 3, dtype=np.float32)
+            points.foreach_get("co", co)
+            co[2::3] = lowered(co[2::3])
+            points.foreach_set("co", co)
+        obj.data.update()
+    bpy.context.view_layer.objects.active = armature
+    bpy.ops.object.mode_set(mode="EDIT")
+    for bone in armature.data.edit_bones:
+        if bone.name.startswith("Tail") or min(bone.head.z, bone.tail.z) >= hip:
+            continue
+        roll = bone.z_axis.copy()
+        bone.head.z, bone.tail.z = lowered(bone.head.z), lowered(bone.tail.z)
+        bone.align_roll(roll)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    shank = (rig.head_of(armature, "LowerLeg.L") - rig.head_of(armature, "Foot.L")).length
+    print(f"casual: the thighs are {by * 1000:.0f} mm longer, {hip - knee + by:.3f} m to a shank of {shank:.3f} m")
 
 
 def stand(ctx):

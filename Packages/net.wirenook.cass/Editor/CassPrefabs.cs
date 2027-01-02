@@ -235,6 +235,8 @@ namespace Wirenook.Cass.Editor
                 ConfigureTwist(Find(root, twist.Name), Find(root, twist.TwistSource), twist.TwistWeight);
             foreach (var follow in skeleton.FollowBones())
                 ConfigureFollow(Find(root, follow.Name), Find(root, follow.FollowSource), follow.FollowWeight);
+            foreach (var tilt in skeleton.TiltBones())
+                ConfigureTilt(root, Find(root, tilt.Name), Find(root, tilt.TiltSource), tilt.TiltWeight);
             UnifyRenderers(root, skeleton);
             ConfigureOptimizer(root);
 
@@ -749,6 +751,47 @@ namespace Wirenook.Cass.Editor
             constraint.FreezeToWorld = false;
             constraint.RebakeOffsetsWhenUnfrozen = false;
             constraint.ActivateConstraint();
+        }
+
+        /// <summary>
+        /// A bone that leans the way a limb is bent and does not turn when
+        /// the limb turns about its length: the cuff of a loose sleeve. It is
+        /// aimed, and an aim has no twist in it. What it is aimed at lies
+        /// between the source and a mark on the bone's parent where the
+        /// source rests, which is what makes it a share of the bend; it also
+        /// keeps the aim far from the axis that says which way up the bone
+        /// is, where an aim constraint spins.
+        /// </summary>
+        private static void ConfigureTilt(GameObject root, Transform helper, Transform source, float weight)
+        {
+            helper.localRotation = RestRotation(helper);
+            var mark = FeaturePrefab.Child(helper.parent.gameObject, helper.name + " Ahead").transform;
+            mark.SetPositionAndRotation(source.position, helper.parent.rotation);
+            var ahead = (source.position - helper.position).normalized;
+            // The avatar's forward: across the forearm, and the line the wrist bends furthest about.
+            var up = Vector3.ProjectOnPlane(root.transform.forward, ahead).normalized;
+
+            var constraint = Ensure<VRCAimConstraint>(helper.gameObject);
+            constraint.IsActive = false;
+            constraint.ClearSources();
+            constraint.AddSource(new VRCConstraintSource { SourceTransform = source, Weight = weight });
+            constraint.AddSource(new VRCConstraintSource { SourceTransform = mark, Weight = 1f - weight });
+            constraint.GlobalWeight = 1f;
+            constraint.AimAxis = helper.InverseTransformDirection(ahead);
+            constraint.UpAxis = helper.InverseTransformDirection(up);
+            constraint.WorldUp = VRCConstraintBase.WorldUpType.ObjectRotationUp;
+            constraint.WorldUpTransform = helper.parent;
+            constraint.WorldUpVector = helper.parent.InverseTransformDirection(up);
+            constraint.RotationAtRest = helper.localEulerAngles;
+            constraint.RotationOffset = Vector3.zero;
+            constraint.AffectsRotationX = true;
+            constraint.AffectsRotationY = true;
+            constraint.AffectsRotationZ = true;
+            constraint.FreezeToWorld = false;
+            constraint.RebakeOffsetsWhenUnfrozen = false;
+            // The axes are worked out above, so nothing is left to be measured.
+            constraint.Locked = true;
+            constraint.IsActive = true;
         }
 
         /// <summary>A bone's rotation in the model as imported.</summary>

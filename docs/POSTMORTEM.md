@@ -1903,3 +1903,42 @@ every variant and platform. All twenty avatars were uploaded that day.
     object. The hair has two, so the build gives each its own.
   - The other avatars' PhysBones (the bot's, the meta-avatar's) are not
     mended.
+
+## 2027-01-02: notes from wearing it
+
+- **Cuffs the hand came out of.** Cor's sweater has wide cuffs, and they
+  were held to the forearm alone so that turning the hand would not wring
+  them. So they stood still while the hand bent: at 80 degrees up to 75 of
+  the hand's faces crossed the cuff. They were given a share of the hand's
+  turn first, and that brought the wringing back (the sleeve behind the
+  cuff at 0.65 of its width with the hand turned over), because a share of
+  a turn has the twist in it. A bone that is aimed has none. Of 28 poses of
+  the wrist the worst now has 8 faces crossing, and the sleeve keeps nine
+  tenths of its width.
+- **Legs too short for their wearer.** "I could bend my knee a lot but the
+  avatar's leg would barely move." It was not the wearer. The heels raised
+  the eyes by 81 mm, VRChat scales by the eyes, and the legs had stayed as
+  they were: see the casual wardrobe in the README for the numbers. The
+  average they are held against is from memory of a published table of body
+  proportions and was not looked up, and the fit has not been felt in a
+  headset.
+- **The laser's 35 degrees** were a guess, with a dial to correct it. The
+  dial's zero lined up with VRChat's own pointer, so zero is built in. The
+  first rebuild left the old, tilted pointer in the prefab beside the
+  straight one: the generator edits a prefab in place, and what it no
+  longer makes it does not take away by itself. Found by comparing the
+  prefab's tree with the committed one; every check had passed.
+- **The launcher is not the tester.** They were one tool because both are
+  about contacts; one is for finding out and the other for playing. The
+  darts always had contacts. A ball 16 cm across at 18 m a second is past a
+  small receiver between two frames, so from the receiving end they seemed
+  not to. Theirs is now as long as the step between frames.
+- **Nothing on `cass-contacts` glowed.** The charge in the launcher's
+  muzzle was not in the picture of it, and neither was the flash, which had
+  been there for months. The contact reactions tint the avatar by animating
+  red, green and blue of `_Color` on every material, and Unity leaves the
+  channel that no clip names at 0. Solid surfaces do not use their alpha;
+  the additive material for light is nothing but. So on both contact
+  avatars no muzzle flash and no clonk of the shield had been seen since
+  the reactions became a tint. The layer now holds the alpha too. Found by
+  looking at a picture of a feature whose parameters all read right.

@@ -569,6 +569,12 @@ namespace Wirenook.Cass.Editor
         /// model's own description of the skeleton (which is where VRChat
         /// and the animator have the height of the hips and the feet from),
         /// and a viewpoint raised as far.
+        ///
+        /// The heeled wardrobes' thighs are longer as well (`heeledThigh` in
+        /// Spec/proportions.json), so every other bone that rests elsewhere
+        /// on its parent there than in the export the prefabs hold is moved
+        /// as far as the two exports differ. What something else on the
+        /// avatar has done to a bone is kept.
         /// </summary>
         private static void Stand(GameObject avatar, GameObject model, Dictionary<string, Transform> bones)
         {
@@ -579,6 +585,17 @@ namespace Wirenook.Cass.Editor
             if (Mathf.Abs(lift) < 1e-4f) return;
 
             mine.position += avatar.transform.TransformVector(new Vector3(0f, lift, 0f));
+            var held = AssetDatabase.LoadAssetAtPath<GameObject>(CassSpec.ModelPath).GetComponentsInChildren<Transform>(true)
+                .GroupBy(bone => bone.name).ToDictionary(bone => bone.Key, bone => bone.First());
+            foreach (var bone in theirs.GetComponentsInChildren<Transform>(true))
+            {
+                if (bone == theirs || !bones.TryGetValue(bone.name, out var moved) || !held.TryGetValue(bone.name, out var was)) continue;
+                var shift = bone.localPosition - was.localPosition;
+                if (shift.sqrMagnitude > 1e-10f) moved.localPosition += shift;
+                if (Quaternion.Angle(bone.localRotation, was.localRotation) > 0.01f)
+                    moved.localRotation = moved.localRotation * Quaternion.Inverse(was.localRotation) * bone.localRotation;
+            }
+
             var animator = avatar.GetComponent<Animator>();
             var described = model.GetComponent<Animator>();
             if (animator == null || described == null || described.avatar == null)

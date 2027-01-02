@@ -169,7 +169,8 @@ is written down once, in `Packages/net.wirenook.cass/Spec/`.
   wardrobes whose garment does not reach it; their builds end the chain
   above it. A bone
   with `follow` is turned part of the way with a limb by a constraint (the
-  skirt's two lifts, with the thighs), and a chain marked `pcOnly` has
+  skirt's two lifts, with the thighs), one with `tilt` leans the way a limb
+  is bent and does not turn with it (a loose cuff, with the hand), and a chain marked `pcOnly` has
   physics that Android and iOS builds leave out.
 - **`blendshapes.json`**: the shapes the `Body` mesh (the head) carries.
   - the 15 VRChat visemes (`vrc.v_*`);
@@ -555,7 +556,7 @@ children.
 | `cass` | Good | Everyday, and what the rest start from: the full model in the casual wardrobe, which is Cor's (a high-necked knitted sweater, denim shorts, socks and heeled lace-up boots, with an open brown vest, a brass pin and a red bandana; the vest and the bandana come off, and the boots' heel makes the figure stand 8 cm taller, on a skeleton raised to match; see [Wardrobes](#wardrobes)), locomotion baked for this avatar's own skeleton, vanishing while away (a nap on Android and iOS), the party tricks (a bonk hammer, a vanishing act in a puff of smoke, with or without a log left behind, a mosaic censor for the head or the whole body, a busy sign) and the outfit shuffle. |
 | `cass-adv` | Medium | For going out and for leading a group: everything `cass` has, and flight, a stepladder for a lifted play space, a carry seat, a catch-up portal, four seats to put down in a ring or facing a screen, a laser pointer that can ping the spot it points at, a megaphone, a flashlight and a lantern, screen notices, and a beacon that shows where the wearer is through walls. |
 | `cass-flashlight`, `cass-lantern` | Poor | `cass` with the adventure kit and one real light: a spotlight in the flashlight, or a point light in the lantern, which can be placed in the world. They carry that one tool and not the other. A light ranks an avatar Poor and a second Very Poor, hence one each. On mobile the tool is there without its light. |
-| `cass-contacts` | Medium | For playing with contacts: everything `cass` has, everything in `net.wirenook.contacts` (it reacts to VRChat's standard contact traits, and carries the tester, the shield that burns and the targets), and the shape collector. One avatar to clone for both halves of a test. On Android and iOS it is `cass`: what it is for is PC only. |
+| `cass-contacts` | Medium | For playing with contacts: everything `cass` has, everything in `net.wirenook.contacts` (it reacts to VRChat's standard contact traits, and carries the tester, the launcher, the shield that burns and the targets), and the shape collector. One avatar to clone for both halves of a test. On Android and iOS it is `cass`: what it is for is PC only. |
 | `cass-shuffle` | Medium | `cass` with the outfit shuffle taken as far as it goes. It wears the western wardrobe, whose hat, skirt, vest and boots are what there is to shuffle, and each viewer's roll can also dress her from the cyber wardrobe, or stand the robot in her place. On Android and iOS it is `cass`. See [The shuffle, with guests](#the-shuffle-with-guests). |
 | `cass-gaits` | Good | A sampler for choosing how the avatar walks: every walk style of the locomotion package, with a Walk style menu to switch between them in game. Not a variant of `cass`. See below. |
 | `cass-cyber` | Good | `cass` in the cyber wardrobe: a techwear jacket with lit seams, a utility vest, a pleated skirt with a lit hem, chunky boots and a headset in place of the hat. It crashes while away where `cass` vanishes. See [Wardrobes](#wardrobes). |
@@ -565,7 +566,7 @@ children.
 | `cass-fancy` | Medium | `cass` in the fancy wardrobe: Romantic Oath by Zorra Arce, a bought outfit refitted to this figure (a shirt and waistcoat, shorts over tights, a tailcoat and a cape), which is not in this repository. The Vest switch takes the tailcoat off and the Skirt switch the cape. Android and iOS get a thinned copy without the tailcoat. Uploaded private, and only made where the outfit has been imported and the wardrobe built from it. See [Wardrobes](#wardrobes). |
 | `wirenook-bot` | Good | Not cass at all: a low-poly robot with a sprite face, carrying the same drop-in features. See [The robot](#the-robot). |
 | `wirenook-bot-priv` | Medium | The robot with a hot spring to set down in the world, whose water gives off VRChat's standard Water tag, and the sparks and smoke the robot gives off in water; flight, the stepladder and the hand tools beside them. The spring's model is a bought asset that is not in this repository: uploaded private, and only made where it has been imported. Android and iOS get the robot with flight. See [Assets that are not in the repository](#assets-that-are-not-in-the-repository). |
-| `wirenook-contacts` | Medium | The robot as the build for playing with contacts, for whoever would sooner not wear cass to do it: the contact kit and the shape collector that `cass-contacts` carries, on the robot (the robot alone on Android and iOS). It stands on the robot's root and leaves `wirenook-bot`'s party tricks and campfire behind to fit in 256 synced bits (it uses 169), and naps when its wearer is away. |
+| `wirenook-contacts` | Medium | The robot as the build for playing with contacts, for whoever would sooner not wear cass to do it: the contact kit and the shape collector that `cass-contacts` carries, on the robot (the robot alone on Android and iOS). It stands on the robot's root and leaves `wirenook-bot`'s party tricks and campfire behind to fit in 256 synced bits (it uses 170), and naps when its wearer is away. |
 | `wirenook-manifolds` | Medium | The robot with three Calabi–Yau manifolds to set down in the world: the pictures of z1^n + z2^n = 1 for n = 3, 4 and 5, a metre across, hung at chest height and turning slowly, held in place for everyone by world-sync's placer. It carries what `wirenook-bot` carries, and flight; Android and iOS get that without the manifolds. See [The robot](#the-robot). |
 | `meta` | Excellent | Not cass either: a low-poly game master in a hooded robe with nothing in the hood, and trim in a colour its wearer chooses. The base for the avatars that run a game or watch one, kept light enough to rank Excellent on every platform. A base only (`"base": true`): built and checked, never uploaded; its own avatar was deleted on 2026-11-28. See [The game master](#the-game-master). |
 | `audience` | Good | `meta` in the tragedy mask, for watching a game (the hands change the mask, as they change cass's face, and Presence ▸ Mask puts it away): it loads seen and heard by the rest of the audience and by the tragedians who choose to watch it, and by no player. Its wearer can show themself to everyone and be heard by everyone instead; that is all it can do. No game-master kit. Flight on PC. Excellent on Android and iOS. See [Presence](#presence). |
@@ -625,8 +626,8 @@ which one to wear was a question with too many answers. The rule now:
   in the world, which has to be a mesh of its own with its own slots.
 - **When the 256 synced bits run out, features take turns; the places
   of things in the world do not get coarser.** Three variants are within
-  thirteen bits of the limit (`cass-contacts` 253, `cass-adv` 246,
-  `wirenook-bot-priv` 243). On a variant that sets things down,
+  twelve bits of the limit (`cass-contacts` 254, `cass-adv` 245,
+  `wirenook-bot-priv` 244). On a variant that sets things down,
   world-sync's bus is 57 of them for where things stand (two bytes an
   axis), and 8 more each for a value and a heading. The owner's rule, of
   2026-12-06: that precision and that round time are not what gives. What
@@ -1555,14 +1556,30 @@ differs about it:
   at the back. All of it shares a sheet with the hair (`cass-hair-casual`;
   see [Textures](#textures)), so this wardrobe has no more materials than
   any other.
+- The cuffs of the sweater are rings on bones of their own (`Cuff.L`,
+  `Cuff.R`), which an aim constraint leans three quarters of the way with a
+  bent hand and never turns with a turned one. Held to the forearm alone,
+  as they were, a wide cuff stands still while the hand bends and the palm
+  comes out through it. `blender/scripts/cuffs.py` counts what of the hand
+  crosses them over 28 poses of the wrist.
 - The boots have a block heel and a platform, and the figure stands 81 mm
   taller in them. The whole model, skeleton included, is stood up by that
-  much, so this is the one wardrobe whose bones are not where the first
-  wardrobe's are. Exchanging the meshes alone would leave the avatar's
-  soles under the floor, so a build that wears this wardrobe also takes
-  that model's hips height, its Avatar description (where VRChat and the
-  animator have the height of the hips and the feet from) and a viewpoint
-  raised as far (`CassBuildPlugin.Stand`).
+  much. Exchanging the meshes alone would leave the avatar's soles under
+  the floor, so a build that wears this wardrobe also takes that model's
+  hips height, its Avatar description (where VRChat and the animator have
+  the height of the hips and the feet from) and a viewpoint raised as far
+  (`CassBuildPlugin.Stand`).
+- Its thighs are 35 mm longer than the western wardrobe's (`heeledThigh` in
+  `Spec/proportions.json`), 116 mm taller in all. VRChat sizes an avatar to
+  its wearer by the height of the eyes. Heels raise the eyes and leave the
+  legs as they were, so scaled to the wearer the legs came out short: hip
+  to ankle was 0.517 of the height of the eyes, where a person's is about
+  0.524. A leg too short for its wearer is pulled straight while theirs is
+  still bent, and close to straight a small difference in reach is a large
+  one in the knee, so a real bend of the knee hardly showed. It is 0.527
+  now. That is worked out from averages and not from any one wearer, and
+  nobody has tried it in a client yet: for a person's own fit, set
+  `heeledThigh` so that the two shares agree.
 
 It is on VRChat. Nobody has yet said how it looks in a client.
 
@@ -1877,17 +1894,17 @@ What that costs on Android and iOS:
 | --- | --- | --- | --- | --- |
 | `cass-shuffle` | Medium | 13,428 | 2 + 0 | 2 |
 | `cass-cyber`, `cass-quickhack` | Medium | 13,374 | 2 + 0 | 2 |
-| `cass`, `cass-lite`, `cass-gaits`, `cass-contacts` | Medium | 14,982 | 2 + 0 | 2 |
-| `cass-prairie` | Medium | 14,895 | 2 + 0 | 2 |
+| `cass`, `cass-lite`, `cass-gaits`, `cass-contacts` | Medium | 14,955 | 2 + 0 | 2 |
+| `cass-prairie` | Medium | 14,929 | 2 + 0 | 2 |
 | `cass-rodeo` | Medium | 14,976 | 2 + 0 | 2 |
 | `cass-fancy` | Medium | 14,774 | 2 + 0 | 2 |
-| `cass-adv` | Very Poor | 19,918 | 2 + 6 | 10 |
-| `cass-flashlight` | Very Poor | 18,346 | 2 + 4 | 8 |
-| `cass-lantern` | Very Poor | 18,492 | 2 + 5 | 9 |
+| `cass-adv` | Very Poor | 19,891 | 2 + 6 | 10 |
+| `cass-flashlight` | Very Poor | 18,319 | 2 + 4 | 8 |
+| `cass-lantern` | Very Poor | 18,465 | 2 + 5 | 9 |
 | `wirenook-bot`, `wirenook-bot-priv`, `wirenook-contacts`, `wirenook-manifolds` | Medium | 2,325 | 2 + 0 | 2 |
 | `tragedian`, `tragedian-crypt` | Medium | 8,354 | 2 + 0 | 2 |
 
-`cass` is 18 triangles short of Medium's limit of 15,000, so anything added to
+`cass` is 45 triangles short of Medium's limit of 15,000, so anything added to
 what the lite level shows at rest has to be paid for there; that is what
 keeps the vest off mobile. What rests hidden (the shorts, the hat) or
 is marked as too much for mobile (the vest) is cut out of the mobile build
@@ -2055,7 +2072,12 @@ when layers work on each other or over time:
 - `FeaturePlay.Run <slug> "<script>"` plays a built variant's FX
   controller through a script of parameters set, seconds waited and
   pictures taken (the file's header has the grammar). It stands in for
-  contacts by setting what a receiver would.
+  contacts by setting what a receiver would. Parameter drivers do nothing
+  in the editor, so a script that depends on them starts with `drivers`,
+  which has the harness do what they would.
+- `CuffCheck.Run <slug>` bends and turns the hand of a built variant and
+  has VRChat's own constraint solver lean its cuff, for whether the
+  constraint does what `blender/scripts/cuffs.py` assumes of it.
 
 `RigProbe.Human <model>` says what Unity made of a model's humanoid rig.
 
@@ -2100,31 +2122,32 @@ copy:
 
 | Variant | Rank | Triangles | Skinned + static meshes | Material slots | Bones | Synced bits |
 | --- | --- | --- | --- | --- | --- | --- |
-| `cass-lite` | Good | 18,136 | 2 + 0 | 4 | 88 | 7 of 256 |
-| `cass` | Good | 54,876 | 2 + 3 | 7 | 89 | 86 of 256 |
-| `cass-adv` | Medium | 60,152 | 2 + 12 | 16 | 113 | 253 of 256 |
-| `cass-flashlight` | Poor (one light) | 58,574 | 2 + 8 | 12 | 108 | 242 of 256 |
-| `cass-lantern` | Poor (one light) | 58,720 | 2 + 9 | 13 | 108 | 242 of 256 |
-| `cass-contacts` | Medium | 61,963 | 3 + 11 | 16 | 142 | 256 of 256 |
-| `cass-gaits` | Good | 53,602 | 2 + 0 | 4 | 88 | 15 of 256 |
-| `cass-cyber` | Good | 50,099 | 2 + 3 | 7 | 107 | 86 of 256 |
-| `cass-prairie` | Medium | 63,358 | 2 + 4 | 8 | 97 | 94 of 256 |
+| `cass-lite` | Good | 18,122 | 2 + 0 | 4 | 90 | 7 of 256 |
+| `cass` | Good | 54,976 | 2 + 3 | 7 | 91 | 86 of 256 |
+| `cass-adv` | Medium | 60,252 | 2 + 12 | 16 | 115 | 245 of 256 |
+| `cass-flashlight` | Poor (one light) | 58,674 | 2 + 8 | 12 | 110 | 242 of 256 |
+| `cass-lantern` | Poor (one light) | 58,820 | 2 + 9 | 13 | 110 | 242 of 256 |
+| `cass-contacts` | Medium | 62,711 | 3 + 11 | 16 | 146 | 254 of 256 |
+| `cass-gaits` | Good | 53,702 | 2 + 0 | 4 | 90 | 15 of 256 |
+| `cass-cyber` | Good | 50,100 | 2 + 3 | 7 | 107 | 86 of 256 |
+| `cass-prairie` | Medium | 63,432 | 2 + 4 | 8 | 99 | 94 of 256 |
 | `cass-rodeo` | Good | 60,900 | 2 + 3 | 7 | 89 | 86 of 256 |
-| `cass-quickhack` | Very Poor (the prop's 38 meshes and 56 material slots) | 53,019 | 3 + 41 | 63 | 109 | 98 of 256 |
+| `cass-quickhack` | Very Poor (the prop's 38 meshes and 56 material slots) | 53,020 | 3 + 41 | 63 | 109 | 98 of 256 |
 | `cass-fancy` | Medium (ten material slots: the outfit's three beside the avatar's own) | 43,896 | 2 + 3 | 10 | 103 | 86 of 256 |
 
-(As `verify` measured them on 2026-12-28.)
+(As `verify` measured them on 2027-01-02.)
 
 Three of these are close to an edge. `cass-adv` and `cass-contacts` are at
 Medium's sixteen material slots exactly: one more thing left standing in
 the world takes either to Poor. (Cor's hair has a material of its own,
 which is a slot; it was paid for with the slot the outfit shuffle's
 watcher used to take for a triangle of no size, so the counts are what
-they were.) `cass-contacts` is 8,000 triangles under the 70,000 past
+they were.) `cass-contacts` is 7,000 triangles under the 70,000 past
 which an avatar is Very Poor since the short hair was retired
-(2026-12-20; it was 174 under), and has no synced bit left of the 256
-an avatar may sync: the light dial of the shape collector took its last
-three. `cass-adv` has three, and the two with a light fourteen.
+(2026-12-20; it was 174 under), and has two synced bits left of the 256
+an avatar may sync, which splitting the launcher from the tester gave
+back. `cass-adv` has eleven since the laser lost its angle dial, and the
+two with a light fourteen.
 Most of it is the 66 bits each synced position costs; things that are
 never out at once could share one such position, which nothing does yet.
 Good allows 128 PhysBone collision checks. The hair takes 18 and the ears

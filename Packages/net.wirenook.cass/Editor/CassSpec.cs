@@ -313,6 +313,7 @@ namespace Wirenook.Cass.Editor
             {
                 var twist = token["twist"];
                 var follow = token["follow"];
+                var tilt = token["tilt"];
                 spec.Extra.Add(new ExtraBone
                 {
                     Name = (string)token["name"],
@@ -325,6 +326,8 @@ namespace Wirenook.Cass.Editor
                     FollowSource = follow == null ? null : (string)follow["source"],
                     FollowWeight = follow == null ? 0f : (float)follow["weight"],
                     FollowWeightAlone = follow == null ? 0f : (float?)follow["weightAlone"] ?? (float)follow["weight"],
+                    TiltSource = tilt == null ? null : (string)tilt["source"],
+                    TiltWeight = tilt == null ? 0f : (float)tilt["weight"],
                     TwistSource = twist == null ? null : (string)twist["source"],
                     TwistWeight = twist == null ? 0f : (float)twist["weight"],
                 });
@@ -525,6 +528,9 @@ namespace Wirenook.Cass.Editor
         /// <summary>The bones that are carried part of the way with a limb.</summary>
         public IEnumerable<ExtraBone> FollowBones() => Extra.Where(bone => bone.FollowSource != null);
 
+        /// <summary>The bones that lean with a neighbour and do not turn with it.</summary>
+        public IEnumerable<ExtraBone> TiltBones() => Extra.Where(bone => bone.TiltSource != null);
+
         /// <summary>The capsules that keep physics chains off the body.</summary>
         public List<BoneCollider> Colliders = new List<BoneCollider>();
 
@@ -584,6 +590,12 @@ namespace Wirenook.Cass.Editor
 
         /// <summary>The same for a build that leaves the bone's physics out, where nothing else keeps the limb from coming through.</summary>
         public float FollowWeightAlone;
+
+        /// <summary>On a bone that leans with a limb: the bone it leans towards. Null elsewhere.</summary>
+        public string TiltSource;
+
+        /// <summary>How far such a bone goes along with its source, 0 to 1.</summary>
+        public float TiltWeight;
 
         /// <summary>On a twist helper: the bone whose turn about its length it follows. Null elsewhere.</summary>
         public string TwistSource;

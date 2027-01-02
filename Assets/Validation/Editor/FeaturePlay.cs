@@ -5,8 +5,10 @@ using System.Linq;
 using System.Text;
 using nadena.dev.ndmf;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEngine;
 using VRC.SDK3.Avatars.Components;
+using VRC.SDKBase;
 using Wirenook.Cass.Editor;
 
 namespace Wirenook.Validation.Editor
@@ -28,8 +30,11 @@ namespace Wirenook.Validation.Editor
     ///     read @Object    put that object's scale, and whether it is on, in the report
     ///     read #Object    put what that object's renderer is drawn with in the report:
     ///                     its materials, and what the animator has set of the
-    ///                     properties a spectre and a one-piece prop go by
+    ///                     properties a spectre, a tint and a one-piece prop go by
     ///                     (#* for every renderer of the avatar)
+    ///     state Layer     put the name of the state that layer is in in the report
+    ///     drivers         from here on, do what the parameter drivers of each state that is
+    ///                     entered say (set, add and copy), as the wearer's client would
     ///     layer Name=1    give a layer of the controller that weight, as a
     ///                     layer-control behaviour would in VRChat
     ///     pose Assets/x.controller#clip@0.5
@@ -38,7 +43,8 @@ namespace Wirenook.Validation.Editor
     ///
     /// Unity's own animator does the work, so layers, blend trees and
     /// animated parameters behave as they will in VRChat. VRChat's own
-    /// parts do not run: contacts, parameter drivers, constraints, sound.
+    /// parts do not run: contacts, constraints, sound, and parameter drivers
+    /// unless the script asks for them.
     /// The script stands in for contacts by setting what a receiver would.
     /// The body is left in the humanoid's own rest pose, sunk through the
     /// floor, since nothing here animates it; pictures go by where the
@@ -87,6 +93,9 @@ namespace Wirenook.Validation.Editor
                 camera.cullingMask = 1 << layer;
 
                 var shots = 0;
+                var states = States(animator.runtimeAnimatorController);
+                var entered = new int[animator.layerCount];
+                var drives = false;
                 AnimationClip pose = null;
                 var poseAt = 0f;
                 foreach (var step in script.Split(';').Select(part => part.Trim()).Where(part => part.Length > 0))
@@ -94,7 +103,11 @@ namespace Wirenook.Validation.Editor
                     if (step.StartsWith("wait "))
                     {
                         var seconds = float.Parse(step.Substring(5), CultureInfo.InvariantCulture);
-                        for (var time = 0f; time < seconds; time += 1f / 60f) animator.Update(1f / 60f);
+                        for (var time = 0f; time < seconds; time += 1f / 60f)
+                        {
+                            animator.Update(1f / 60f);
+                            if (drives) Drive(animator, states, entered);
+                        }
                     }
                     else if (step.StartsWith("read "))
                     {
@@ -123,6 +136,7 @@ namespace Wirenook.Validation.Editor
                                 var set = new[] { "_WirenookSpectral", "_WirenookSpectralLook" }
                                     .Where(property => block.HasFloat(property))
                                     .Select(property => property + " " + block.GetFloat(property).ToString("0.##", CultureInfo.InvariantCulture)).ToList();
+                                if (block.HasColor("_Color")) set.Add("_Color " + block.GetColor("_Color").ToString("0.00"));
                                 if (block.HasVector("_WirenookParts")) set.Add("_WirenookParts " + block.GetVector("_WirenookParts").ToString("0.00"));
                                 report.AppendLine("#" + renderer.name + ": " +
                                                   string.Join(", ", renderer.sharedMaterials.Select(material => material == null ? "none" : material.name)) +
@@ -140,6 +154,19 @@ namespace Wirenook.Validation.Editor
                             : parameter.type == AnimatorControllerParameterType.Int
                                 ? animator.GetInteger(name).ToString()
                                 : animator.GetFloat(name).ToString("0.000", CultureInfo.InvariantCulture)));
+                    }
+                    else if (step == "drivers")
+                    {
+                        drives = true;
+                        // What is being stood in already has had its say.
+                        for (var index = 0; index < entered.Length; index++) entered[index] = animator.GetCurrentAnimatorStateInfo(index).fullPathHash;
+                    }
+                    else if (step.StartsWith("state "))
+                    {
+                        var index = animator.GetLayerIndex(step.Substring(6).Trim());
+                        if (index < 0) return "The FX controller has no layer named " + step.Substring(6);
+                        report.AppendLine(step.Substring(6).Trim() + " is in " +
+                                          (states.TryGetValue(animator.GetCurrentAnimatorStateInfo(index).fullPathHash, out var now) ? now.name : "an unknown state"));
                     }
                     else if (step.StartsWith("layer "))
                     {
@@ -207,6 +234,59 @@ namespace Wirenook.Validation.Editor
                 Object.DestroyImmediate(lightObject);
                 Object.DestroyImmediate(built);
                 AvatarProcessor.CleanTemporaryAssets();
+            }
+        }
+
+        /// <summary>Every state of a controller, by the hash the animator gives of where it is.</summary>
+        private static Dictionary<int, AnimatorState> States(RuntimeAnimatorController controller)
+        {
+            var states = new Dictionary<int, AnimatorState>();
+            void Walk(AnimatorStateMachine machine, string path)
+            {
+                foreach (var child in machine.states) states[Animator.StringToHash(path + "." + child.state.name)] = child.state;
+                foreach (var child in machine.stateMachines) Walk(child.stateMachine, path + "." + child.stateMachine.name);
+            }
+
+            foreach (var layer in ((AnimatorController)controller).layers) Walk(layer.stateMachine, layer.name);
+            return states;
+        }
+
+        /// <summary>Applies the parameter drivers of every state entered since the last time.</summary>
+        private static void Drive(Animator animator, Dictionary<int, AnimatorState> states, int[] entered)
+        {
+            for (var index = 0; index < entered.Length; index++)
+            {
+                var hash = animator.GetCurrentAnimatorStateInfo(index).fullPathHash;
+                if (hash == entered[index]) continue;
+                entered[index] = hash;
+                if (!states.TryGetValue(hash, out var state)) continue;
+                foreach (var change in state.behaviours.OfType<VRCAvatarParameterDriver>().SelectMany(driver => driver.parameters))
+                {
+                    float Read(string name) => animator.parameters.First(parameter => parameter.name == name).type switch
+                    {
+                        AnimatorControllerParameterType.Bool => animator.GetBool(name) ? 1f : 0f,
+                        AnimatorControllerParameterType.Int => animator.GetInteger(name),
+                        _ => animator.GetFloat(name),
+                    };
+                    // A driver may name a parameter that this controller does without.
+                    var target = animator.parameters.FirstOrDefault(parameter => parameter.name == change.name);
+                    if (target == null) continue;
+                    float value;
+                    switch (change.type)
+                    {
+                        case VRC_AvatarParameterDriver.ChangeType.Set: value = change.value; break;
+                        case VRC_AvatarParameterDriver.ChangeType.Add: value = Read(change.name) + change.value; break;
+                        case VRC_AvatarParameterDriver.ChangeType.Copy when !change.convertRange: value = Read(change.source); break;
+                        default: continue;
+                    }
+
+                    switch (target.type)
+                    {
+                        case AnimatorControllerParameterType.Bool: animator.SetBool(change.name, value != 0f); break;
+                        case AnimatorControllerParameterType.Int: animator.SetInteger(change.name, Mathf.RoundToInt(value)); break;
+                        default: animator.SetFloat(change.name, value); break;
+                    }
+                }
             }
         }
     }

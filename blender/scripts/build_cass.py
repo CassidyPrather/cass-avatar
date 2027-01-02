@@ -276,6 +276,7 @@ def build_scene(level, wardrobe):
         fancy.dress(context)
     if wardrobe in CORS:
         casual.finish(context)
+        casual.lengthen(context)
         casual.stand(context)
     if wardrobe == "rodeo":
         rodeo.finish(context)
